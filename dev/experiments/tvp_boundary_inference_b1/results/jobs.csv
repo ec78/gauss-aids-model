@@ -1,0 +1,17 @@
+job_id,kind,hyp,b,started,wall_s,outer_timeout_s,timed_out,budget_killed,mem_killed,peak_ws_mb,free_gb,gauss_error,done,log
+obs,obs,0,0,2026-10-23T07:38:49,10.49,900,False,False,False,46,1.88,False,True,logs/obs.log
+rep-h1-b1,rep,1,1,2026-10-23T07:39:03,7.11,900,False,False,False,46,1.91,False,True,logs/rep-h1-b1.log
+rep-h1-b2,rep,1,2,2026-10-23T07:39:13,7.21,900,False,False,False,46,1.96,False,True,logs/rep-h1-b2.log
+rep-h1-b3,rep,1,3,2026-10-23T07:39:24,7.17,900,False,False,False,45,1.97,False,True,logs/rep-h1-b3.log
+rep-h1-b4,rep,1,4,2026-10-23T07:39:34,7.31,900,False,False,False,46,1.99,False,True,logs/rep-h1-b4.log
+rep-h1-b5,rep,1,5,2026-10-23T07:39:45,8.66,900,False,False,False,46,2.02,False,True,logs/rep-h1-b5.log
+rep-h1-b6,rep,1,6,2026-10-23T07:39:57,8.54,900,False,False,False,46,1.92,False,True,logs/rep-h1-b6.log
+rep-h1-b7,rep,1,7,2026-10-23T07:40:08,7.12,900,False,False,False,46,1.95,False,True,logs/rep-h1-b7.log
+rep-h2-b1,rep,2,1,2026-10-23T07:40:19,10.55,900,False,False,False,46,1.97,False,True,logs/rep-h2-b1.log
+rep-h2-b2,rep,2,2,2026-10-23T07:40:33,8.52,900,False,False,False,46,1.91,False,True,logs/rep-h2-b2.log
+rep-h2-b3,rep,2,3,2026-10-23T07:40:45,10.44,900,False,False,False,46,1.98,False,True,logs/rep-h2-b3.log
+rep-h2-b4,rep,2,4,2026-10-23T07:40:58,11.04,900,False,False,False,46,1.99,False,True,logs/rep-h2-b4.log
+rep-h2-b5,rep,2,5,2026-10-23T07:41:13,10.26,900,False,False,False,46,1.84,False,True,logs/rep-h2-b5.log
+rep-h2-b6,rep,2,6,2026-10-23T07:41:26,8.39,900,False,False,False,46,1.84,False,True,logs/rep-h2-b6.log
+rep-h2-b7,rep,2,7,2026-10-23T07:41:38,8.98,900,False,False,False,46,1.82,False,True,logs/rep-h2-b7.log
+replay,replay,0,0,2026-10-23T07:41:50,1.29,600,False,False,False,39,1.81,False,True,logs/replay.log

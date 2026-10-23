@@ -5,7 +5,7 @@ status`) at the start of a new session instead of relying on prior chat
 history. See `CLAUDE.md` for durable project knowledge and
 `dev/GOLD_STANDARD_TODO.md` for the full historical decision log.
 
-_Last updated: 2026-10-23 (v0.5.0 released; TVP boundary-inference B0 decision complete)_
+_Last updated: 2026-10-23 (v0.5.0 released; TVP boundary-inference B1 feasibility pilot complete)_
 
 ## Current Objective
 
@@ -30,6 +30,23 @@ floor-sensitivity, replay, failure and stop accounting. No shipped source,
 API, docs, examples or package metadata changed. Phase S0's remaining speed
 candidates require a material upstream/optimizer decision and must not be
 combined with bootstrap calibration.
+
+**Phase B1 done (2026-10-23, task `task_d5e36d358494`, local commits only;
+private dev-only, no src/API/docs/version change).** Protocol, harness and
+seed table frozen before measurement
+(`dev/experiments/tvp_boundary_inference_b1/PROTOCOL.md`, freeze hash
+`a0450e8e...`, commit `481ead8`). All gates passed (strict SSLib v2.1.2,
+Stage 6 30/30, P5 12/12, analyzer fixtures 13/13, reduced fit bit-identical
+to `quaidsTVPFit()`, constrained `Fct` = LL exactly, smoother, zero-innovation
+and seed-replay fixtures exact). The `n1=2`/tobs 200/seed 1001/oracle-H cell
+ran 69/69 optimized fits (all `retcode 0`), 7/7 COMPLETE replicates per
+hypothesis, 14/14 exact replays, floor |dLR| <= 2e-7, in 3.1 of 45 minutes.
+Measured B = 199 projection: about 58 min (66 min from maxima) for both
+hypotheses. `pilotTailFraction` is 0.125 for both (the B = 7 minimum) and is
+not a p-value. Feasibility succeeded, which authorizes only a **B2
+calibration/size protocol decision** (static-null designs over several seeds,
+two initial-state treatments, reoptimized floor check, a boundary-heavy cost
+cell). See `RESULTS.md` there for limitations.
 
 **Phase C done (2026-10-20, task `task_7acc920462f5`, local commits
 only; no src/API/version change):**
