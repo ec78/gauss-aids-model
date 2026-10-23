@@ -5,20 +5,32 @@ status`) at the start of a new session instead of relying on prior chat
 history. See `CLAUDE.md` for durable project knowledge and
 `dev/GOLD_STANDARD_TODO.md` for the full historical decision log.
 
-_Last updated: 2026-10-22 (public TVP diagnostic D5 evidence complete)_
+_Last updated: 2026-10-23 (v0.5.0 released; TVP boundary-inference B0 decision complete)_
 
 ## Current Objective
 
-**QUAIDS 0.4.0 was released 2026-10-19.** Annotated tag `v0.4.0` points
-to clean, fully gated commit `78a3340`; `master`, the tag and the GitHub
-release are pushed. The published asset `quaids.0.4.0.zip` has SHA-256
-`CF4BD4DB33A85624134F8704E0093DDC81BB1238D3631341049C5C4AB995A4F4`,
-matching the final gate record
-`release_records/0.4.0-20261019-063728.json` and GitHub's reported digest.
-The push-triggered CI run `39246013576` passed. Release URL:
-https://github.com/ec78/gauss-aids-model/releases/tag/v0.4.0.
+**QUAIDS 0.5.0 was released 2026-10-22.** Annotated tag `v0.5.0`,
+`master` and `origin/master` point to clean commit `cdabed7`. The published
+asset `quaids.0.5.0.zip` has SHA-256
+`8DB7C7D20B1F8F2A06D1E8617DBA92FDA02FBCAB6129566FE01F00F71E73DCC6`.
+The push-triggered CI run `39940231413` passed. Release URL:
+https://github.com/ec78/gauss-aids-model/releases/tag/v0.5.0.
 
-**Active next boundary: TVP convergence correctness, then speed.**
+**Active next boundary: boundary-aware Q inference; performance remains a
+separate later track. Phase B0 complete (2026-10-23; private design only).**
+Q0's boundary/flat geometry rules out ordinary Wald or regular chi-square
+claims. `dev/experiments/tvp_boundary_inference_b0/DECISION.md` selects a
+bounded B1 feasibility pilot: conditional parametric-bootstrap calibration of
+profile LR statistics for global and gamma-group near-zero Q nulls, one
+`n1=2` design and 7 replicates per hypothesis. Because exact diffuse
+initialization is improper and cannot be sampled, the pilot conditions on a
+constrained-null initial-state estimate and makes no public p-value or size
+claim. B1 is capped at 69 optimized fits and 45 minutes with explicit
+floor-sensitivity, replay, failure and stop accounting. No shipped source,
+API, docs, examples or package metadata changed. Phase S0's remaining speed
+candidates require a material upstream/optimizer decision and must not be
+combined with bootstrap calibration.
+
 **Phase C done (2026-10-20, task `task_7acc920462f5`, local commits
 only; no src/API/version change):**
 - **Protocol.** `dev/experiments/tvp_conv_study/PROTOCOL.md` was frozen
@@ -215,10 +227,9 @@ All three arms also collapse 12/12 Q elements relative to their own starts, so
 the public result correctly reports status 5 `SCALE-CAUTION` with
 `anyScaleCaution=1`. Strict SSLib 2.1.2 and frozen-private-evidence integrity
 checks passed before and after. Evidence:
-`dev/experiments/tvp_diagnostics_public_d5/RESULTS.md`. The exact final tracked
-commit must pass the clean-tree v0.5.0 release gate immediately before any tag;
-the generated release record and coordinator handoff carry that post-commit
-result. No 0.5.0 release claim has been made.
+`dev/experiments/tvp_diagnostics_public_d5/RESULTS.md`. The exact final
+tracked commit passed the clean-tree v0.5.0 release gate and was released as
+recorded at the top of this file.
 
 **PRIORITY 1 (set 2026-10-15): promote TVP-AIDS out of
 Experimental. Done 2026-10-17 (P8): Supported (scoped).** Plan, evidence, decision gate and acceptance criteria:
