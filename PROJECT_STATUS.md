@@ -5,7 +5,7 @@ status`) at the start of a new session instead of relying on prior chat
 history. See `CLAUDE.md` for durable project knowledge and
 `dev/GOLD_STANDARD_TODO.md` for the full historical decision log.
 
-_Last updated: 2026-10-23 (v0.5.0 released; TVP boundary-inference B1 feasibility pilot complete)_
+_Last updated: 2026-10-23 (v0.5.0 released; TVP boundary-inference B1 feasibility pilot complete; B2 calibration design drafted, awaiting owner decision gate)_
 
 ## Current Objective
 
@@ -47,6 +47,24 @@ not a p-value. Feasibility succeeded, which authorizes only a **B2
 calibration/size protocol decision** (static-null designs over several seeds,
 two initial-state treatments, reoptimized floor check, a boundary-heavy cost
 cell). See `RESULTS.md` there for limitations.
+
+**Phase B2 design drafted (2026-10-23, task `task_e6d82ff1c6b7`, local
+commit only; private dev-only, no measurement, no src/API/docs/version
+change). NOT authorized to run until the owner closes decisions D1-D10.**
+`dev/experiments/tvp_boundary_inference_b2/DESIGN.md` separates feasibility
+(B1), calibration (B2) and inferential validation (B3/B4+). Key design facts,
+to be verified by zero-fit and common-random-number gates rather than
+assumed: with all states exact-diffuse random walks and Z fixed, the LR is
+invariant to the simulation initial state (so B1's smoothed-state
+conditioning should not affect the LR law), and the global-null LR is then
+pivotal given (Z, H); calibration risk is concentrated in the gamma null.
+Recommended plan B: known-truth null DGPs (exact-zero variances) on Phase C
+designs 1001-1004, R = 100 per design and hypothesis, warp-speed gamma size
+(pooled R 400, CP 95% interval about [0.031, 0.076] at nominal 0.05),
+reoptimized floor checks, and a P6-anchor cost/failure cell K; 6,390 + 18
+fits, about 7.1 h mean (E ceiling 360 min, K ceiling 300 min).
+`b2_budget.py` reconciles B1's own B = 199 projection exactly and its
+fixtures pass 15/15.
 
 **Phase C done (2026-10-20, task `task_7acc920462f5`, local commits
 only; no src/API/version change):**
