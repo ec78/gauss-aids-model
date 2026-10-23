@@ -2,3 +2,4 @@
 results/work/
 results/_job_*
 *.fmt
+__pycache__/
