@@ -1,14 +1,25 @@
 # TVP-AIDS Phase B2: calibration/size protocol design and owner decision gate
 
-**Status: DRAFT v0, NOT FROZEN, NOT AUTHORIZED TO RUN (2026-10-23, Orca task
-`task_e6d82ff1c6b7`).** This is a private, dev-only design document. It
-changes no shipped source, API, public documentation, example, package
-metadata, version, SSLib install or earlier evidence (B0, B1, Q0, D0, P6,
-Phase C, D5). No GAUSS fit, simulation, calibration or sweep was run to
-write it. Every cost figure below is derived arithmetically from committed B1
-and Q0 rows by `b2_budget.py` (`budget.md`, `budget.json`). B2 may run only
-after the owner closes the decision gate (section 12) and a later task
-freezes a protocol derived from this draft.
+**Status: APPROVED v1 (owner approval of D1-D10 exactly as recommended in
+section 12, recorded 2026-10-23, Orca task `task_10659cf7524f`); frozen
+protocol in `PROTOCOL.md`.** Drafted as v0 in task `task_e6d82ff1c6b7`
+(commit `16acfa0`). The design text below is unchanged except this status
+block and the accounting note in section 10. This is a private, dev-only
+design document. It changes no shipped source, API, public documentation,
+example, package metadata, version, SSLib install or earlier evidence (B0,
+B1, Q0, D0, P6, Phase C, D5). No GAUSS fit, simulation, calibration or sweep
+was run to write it. Every cost figure below is derived arithmetically from
+committed B1 and Q0 rows by `b2_budget.py` (`budget.md`, `budget.json`).
+
+**Approval record.** D1 plan B (D 4, R 100, S1 25, KR 1); D2 Phase C nuisance
+truth; D3 exact-zero null variances, statistic on the 1e-12 floor; D4 I1
+production + I2 in the INV gates, stop and redesign on failure; D5 no
+global-null warp draws; D6 pooled gamma CP upper bound at 0.05 in
+[0.05, 0.10] plus section 13; D7 P6 anchor, 2000 iterations / 15 min, KR 1;
+D8 M = 1 (no batching path or gate); D9 E 360 min, K 300 min, separate
+sessions; D10 LR violations inside the failure budget, 1-of-25 S1 and 2%
+overall thresholds. Approval authorizes freezing the protocol and running
+**S0 only**; S1, S2 and K each need a later explicit authorization.
 
 ## 1. Feasibility, calibration and inferential validation
 
@@ -241,6 +252,14 @@ value or rejection rate):**
   state with E): observed job (global evaluation, gamma-null arm, unrestricted
   arm, reoptimized floor arm), then `KR` replicates per hypothesis. One arm
   (3 starts) per GAUSS job.
+
+**Accounting note (coordinator clarification at freeze, D1-D10 unchanged).**
+INV-F's I1 reference members are S1 grid jobs (slot 1, `r = 1..10`: global
+outer, gamma outer, gamma warp). S0 runs exactly those 50 jobs (with the 20
+I2 jobs) solely to evaluate INV-F; their 270 fits and wall time count inside
+the 6,390-fit / 360-minute E ceilings; S1 reuses them and never reruns them;
+no LR level, p value or rejection rate is computed from them during S0.
+See `PROTOCOL.md`.
 
 **Caps and ceilings (plan B).** E: per start 500 iterations / 2 min; job
 outer timeout 900 s; fit ceiling **6,390** (driver refuses beyond); wall
