@@ -1,0 +1,142 @@
+{
+  "plan": "B",
+  "stage": "S1",
+  "stop_reason": "",
+  "ceilings": {
+    "E": 6390,
+    "K": 18
+  },
+  "fits_attempted_by_cell": {
+    "1": 1890,
+    "2": 0
+  },
+  "fits_completed": 1890,
+  "counts": {
+    "global_outer": {
+      "COMPLETE": 99,
+      "INVALID": 0,
+      "CAPPED": 0,
+      "TIMEOUT": 0,
+      "LR_VIOLATION": 1,
+      "REPLAY_MISMATCH": 0,
+      "NOT_RUN": 0,
+      "planned": 100
+    },
+    "global_i2": {
+      "COMPLETE": 10,
+      "INVALID": 0,
+      "CAPPED": 0,
+      "TIMEOUT": 0,
+      "LR_VIOLATION": 0,
+      "REPLAY_MISMATCH": 0,
+      "NOT_RUN": 0,
+      "planned": 10
+    },
+    "gamma_outer": {
+      "COMPLETE": 100,
+      "INVALID": 0,
+      "CAPPED": 0,
+      "TIMEOUT": 0,
+      "LR_VIOLATION": 0,
+      "REPLAY_MISMATCH": 0,
+      "NOT_RUN": 0,
+      "planned": 100
+    },
+    "gamma_warp": {
+      "COMPLETE": 100,
+      "INVALID": 0,
+      "CAPPED": 0,
+      "TIMEOUT": 0,
+      "LR_VIOLATION": 0,
+      "REPLAY_MISMATCH": 0,
+      "NOT_RUN": 0,
+      "planned": 100
+    },
+    "gamma_i2": {
+      "COMPLETE": 10,
+      "INVALID": 0,
+      "CAPPED": 0,
+      "TIMEOUT": 0,
+      "LR_VIOLATION": 0,
+      "REPLAY_MISMATCH": 0,
+      "NOT_RUN": 0,
+      "planned": 10
+    }
+  },
+  "floor": {
+    "global_checked": 99,
+    "global_material": 0,
+    "gamma_checked": 100,
+    "gamma_material": 0,
+    "max_dlr": 5.003098522138316e-07
+  },
+  "inv_e": {
+    "n_rows": 540,
+    "expected_rows": 540,
+    "max_abs_dll": 7.73070496506989e-12,
+    "n_fail": 0,
+    "draws_ok": 20,
+    "sim_match": 20,
+    "sim_compared": 20,
+    "pass": true,
+    "detail": ""
+  },
+  "inv_f": {
+    "pass": true,
+    "max_abs_dlr": 1.000444171950221e-11,
+    "n_pass": 20,
+    "n": 20
+  },
+  "job_walls_s": {
+    "inve": {
+      "n": 1,
+      "sum": 4.19,
+      "mean": 4.19,
+      "max": 4.19
+    },
+    "gout": {
+      "n": 100,
+      "sum": 1124.11,
+      "mean": 11.2411,
+      "max": 27.77
+    },
+    "mout": {
+      "n": 100,
+      "sum": 1789.12,
+      "mean": 17.891199999999998,
+      "max": 36.71
+    },
+    "mwarp": {
+      "n": 100,
+      "sum": 1467.64,
+      "mean": 14.676400000000001,
+      "max": 36.32
+    },
+    "gcrn": {
+      "n": 10,
+      "sum": 77.21000000000001,
+      "mean": 7.721000000000001,
+      "max": 9.66
+    },
+    "mcrn": {
+      "n": 10,
+      "sum": 96.69,
+      "mean": 9.669,
+      "max": 12.26
+    },
+    "replay": {
+      "n": 5,
+      "sum": 11.02,
+      "mean": 2.2039999999999997,
+      "max": 2.8
+    }
+  },
+  "replicates_with_capped_starts": 0,
+  "max_valid_start_gap": 0.26563364402863954,
+  "clipped": 0,
+  "replay": {
+    "simulated": 320,
+    "replayed": 320,
+    "exact": 320
+  }
+}

@@ -5,7 +5,7 @@ status`) at the start of a new session instead of relying on prior chat
 history. See `CLAUDE.md` for durable project knowledge and
 `dev/GOLD_STANDARD_TODO.md` for the full historical decision log.
 
-_Last updated: 2026-10-23 (v0.5.0 released; TVP boundary-inference B1 feasibility pilot complete; B2 plan B approved and frozen, Stage S0 gates passed; S1/S2/K unrun and locked pending explicit authorization)_
+_Last updated: 2026-10-23 (v0.5.0 released; TVP boundary-inference B1 feasibility pilot complete; B2 plan B approved and frozen, Stage S0 gates passed, Stage S1 checkpoint passed; S2/K unrun and locked pending explicit authorization)_
 
 ## Current Objective
 
@@ -73,6 +73,27 @@ only). **S0 licenses only an owner request for S1. S1, S2 and K are unrun and
 hard-locked** (`run_b2.ps1` refuses each without a committed
 `AUTHORIZATION.txt` line `AUTHORIZE B2 <stage>`); no LR level, p value, size
 or inference claim exists yet.
+
+**B2 Stage S1 done; checkpoint PASSED (2026-10-23, task `task_0edb00473a9f`,
+local commits only; private dev-only).** Owner authorization commit `63b5c26`
+holds only `AUTHORIZE B2 S1`, and S2/K dry runs are refused. Preflight passed
+again, and the freeze was verified before and after. The run had 270 new jobs
+(1,620 fits) for 4 designs x `r = 1..25` x both hypotheses. The 30 S0
+reference jobs were reused, not rerun: S0 rows are byte-identical prefixes and
+no job id is duplicated. All 1,890 E fits returned `retcode 0`, and all 320
+datasets replayed exactly. Statuses: global outer 99/100 COMPLETE plus 1
+`LR_VIOLATION` (slot 3, r 10; counted, not a stop, within the 1-of-25 rule);
+gamma outer 100/100; gamma warp 100/100. Floor checks: 0 material (99 global,
+100 gamma; max `|dLR|` 5e-7). No memory, timeout or GAUSS error occurred.
+Launch was held until the owner freed host memory, and free memory was at
+least 1.57 GB at every job start. E clock: 82.6 of 360 min. The fit ceiling
+has 4,500 left, exactly the S2 plan. **Checkpoint:** the mean-based S2
+projection is 231.2 min vs 277.4 min remaining (PASS). The max-based figure,
+516.1 min, is recorded only; S1 walls ran above S0's under host load, so S2
+completion inside the wall ceiling is not assured. See
+`dev/experiments/tvp_boundary_inference_b2/RESULTS_S1.md`. **S2 and K remain
+unrun and locked pending separate explicit owner authorization;** no LR level,
+p value, size or inference claim exists.
 
 **Phase C done (2026-10-20, task `task_7acc920462f5`, local commits
 only; no src/API/version change):**
