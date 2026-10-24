@@ -5,7 +5,7 @@ status`) at the start of a new session instead of relying on prior chat
 history. See `CLAUDE.md` for durable project knowledge and
 `dev/GOLD_STANDARD_TODO.md` for the full historical decision log.
 
-_Last updated: 2026-10-23 (v0.5.0 released; TVP boundary-inference B1 feasibility pilot complete; B2 plan B approved and frozen, Stage S0 gates passed, Stage S1 checkpoint passed; S2/K unrun and locked pending explicit authorization)_
+_Last updated: 2026-10-23 (v0.5.0 released; TVP boundary-inference B1 feasibility pilot complete; B2 plan B approved and frozen, Stage S0 gates passed, Stage S1 checkpoint passed; S2 authorized and started but INTERRUPTED by a harness memory-reaper kill at 305/900 jobs, no frozen stop, one -Resume still available pending ruling; K unrun and locked)_
 
 ## Current Objective
 
@@ -94,6 +94,32 @@ completion inside the wall ceiling is not assured. See
 `dev/experiments/tvp_boundary_inference_b2/RESULTS_S1.md`. **S2 and K remain
 unrun and locked pending separate explicit owner authorization;** no LR level,
 p value, size or inference claim exists.
+
+**B2 Stage S2 INTERRUPTED, incomplete (2026-10-23, task `task_fa0acbb6fa93`,
+local commits only; private dev-only).** Owner authorization commit `809deb9`
+holds only `AUTHORIZE B2 S2`, and the K and S1 dry runs are `B2_REFUSED`.
+Preflight passed at `809deb9`, and the freeze was verified before and after.
+
+The frozen driver ran once. At 21:47:52, Claude Code's background-shell memory
+reaper killed it. This is a harness kill: it is not a GAUSS cap, gate,
+ceiling or scientific stop. There is no `STOP.txt`, and `restarts = 0`.
+
+Progress: 305 of 900 S2 jobs are recorded, all clean (slot 1 `r = 26..100`
+done; slot 2 through r 52/51). In-flight `mwarp-s2-r52` has no row; its partial
+capture is preserved in `results/logs/`. 594 jobs plus 4 replays are unrun.
+E fits: 3,414 of 6,390, all `retcode 0`. E wall: 133.25 of 360 min.
+
+All S0/S1 rows are byte-identical prefixes or unchanged, and there is no
+duplicate job id. The analyzer check returns `B2_CONTINUE`.
+
+The run launched at 1.86-1.90 GB free. A coordinator 2 GB prelaunch hold
+arrived after the launch (a message race); the coordinator then ruled to
+continue under the frozen 1 GB rule.
+
+The one protocol-allowed `-Resume` was asked of the coordinator
+(`msg_186728e7602b`), but no ruling had arrived when this was recorded. The
+S2 final analysis did not run, so no size/law table exists. See
+`dev/experiments/tvp_boundary_inference_b2/RESULTS_S2.md`.
 
 **Phase C done (2026-10-20, task `task_7acc920462f5`, local commits
 only; no src/API/version change):**
