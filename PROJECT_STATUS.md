@@ -130,7 +130,11 @@ control, D 4 x R 200, 14,625-fit / 795-min ceilings, S0 + 4 sessions of at
 most 240 min, and a prespecified NOMINAL/CONSERVATIVE/ANTI/INCONCLUSIVE/
 NC_FAIL rule. MMC (B) and double bootstrap (C) are escalations only. Cell K
 stays deferred and locked. Nothing is authorized until the owner answers
-O1-O10. No GAUSS was run.
+O1-O10. No GAUSS run, optimized fit, fitted-model simulation, empirical B3
+experiment, cell K, shipped API/docs/package change, push, merge, tag or
+publication occurred. The Python tools did run deterministic design analysis
+with fixed seeds: paired resampling of committed S2 units and stylized
+rank-level OC calculations. Neither is calibration evidence.
 
 **Phase C done (2026-10-20, task `task_7acc920462f5`, local commits
 only; no src/API/version change):**

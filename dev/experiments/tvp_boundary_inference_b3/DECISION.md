@@ -1,13 +1,29 @@
 # TVP-AIDS Phase B3: calibration-redesign decision gate (design only)
 
 **Status: DRAFT v0 for owner decision (2026-10-26, Orca task
-`task_16d1400ffc19`).** Private, dev-only. This is a design document. It
-runs no GAUSS, fit, sweep, simulation, bootstrap, cell K or new empirical
-measurement. It changes no shipped source, public API, documentation,
-example, test, package metadata, version or changelog. It changes no B0, B1
-or B2 file. Every number below comes from the committed B2 evidence (freeze
-hash `0e892a0a...`, S2 evidence commit `09ac4c3`), read-only, through
-`b3_diag.py` (`diag/`) and `b3_budget.py` (`budget.md`, `budget.json`).
+`task_16d1400ffc19`).** Private, dev-only. This is a design document.
+
+What did **not** happen:
+- no GAUSS run, optimized fit, sweep or fitted-model (TVP state-space)
+  simulation;
+- no empirical B3 experiment and no cell K;
+- no change to shipped source, public API, documentation, examples, tests,
+  package metadata, version or changelog;
+- no change to any B0, B1 or B2 file;
+- no push, merge, tag or publication.
+
+What **did** happen, in Python only, as deterministic design analysis with
+fixed seeds:
+- a paired resampling of committed B2 S2 replicate units (`b3_diag.py`,
+  section 3.2);
+- stylized rank-level operating-characteristic and negative-control-range
+  calculations (`b3_budget.py`, section 6).
+
+These calculations size and explain the design. They are **not**
+calibration evidence. Every number below comes from the committed B2
+evidence (freeze hash `0e892a0a...`, S2 evidence commit `09ac4c3`),
+read-only, through `b3_diag.py` (`diag/`) and `b3_budget.py` (`budget.md`,
+`budget.json`).
 
 **The frozen B2 verdict stands: REDESIGN.** Nothing here re-scores S2.
 Every S2-derived quantity in this document is labeled *S2-diagnostic*. It
