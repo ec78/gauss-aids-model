@@ -5,7 +5,7 @@ status`) at the start of a new session instead of relying on prior chat
 history. See `CLAUDE.md` for durable project knowledge and
 `dev/GOLD_STANDARD_TODO.md` for the full historical decision log.
 
-_Last updated: 2026-10-26 (v0.5.0 released; TVP boundary-inference B1 feasibility pilot complete; B2 plan B frozen, S0/S1 passed, and S2 completed under its single authorized resume; operational gates passed but the prespecified calibration criterion failed, so the private boundary-inference track requires REDESIGN; K remains unrun and locked)_
+_Last updated: 2026-10-26 (v0.5.0 released; TVP boundary-inference B1 feasibility pilot complete; B2 plan B frozen, S0/S1 passed, and S2 completed under its single authorized resume; operational gates passed but the prespecified calibration criterion failed, so the private boundary-inference track requires REDESIGN; K remains unrun and locked; B3 calibration-redesign decision gate drafted, design only, awaiting owner decisions)_
 
 ## Current Objective
 
@@ -116,6 +116,21 @@ band, and the failure-bound interval changes the verdict. This is a
 conservative result, but mechanically requires **REDESIGN**, not ADVANCE.
 Cell K remains unauthorized and unrun. No public inference or speed claim is
 made. See `dev/experiments/tvp_boundary_inference_b2/RESULTS_S2.md`.
+
+**B3 calibration-redesign decision gate drafted (2026-10-26, task
+`task_16d1400ffc19`, design only, local commit only; private dev-only).**
+`dev/experiments/tvp_boundary_inference_b3/DECISION.md` reads the committed
+S2 evidence read-only (`b3_diag.py`, S2-diagnostic only; the B2 REDESIGN
+verdict stands). The diagnosis rules out initial-state, floor, failure and
+optimizer causes. It cannot separate Monte Carlo noise from a modest
+conservative bias in the estimated-nuisance bootstrap: once warp-pool
+variance is included (D6's CP interval omitted it), the S2 shortfall is about
+-1.6 sd. It recommends **B3-W/O**: warp plus an oracle-nuisance CRN negative
+control, D 4 x R 200, 14,625-fit / 795-min ceilings, S0 + 4 sessions of at
+most 240 min, and a prespecified NOMINAL/CONSERVATIVE/ANTI/INCONCLUSIVE/
+NC_FAIL rule. MMC (B) and double bootstrap (C) are escalations only. Cell K
+stays deferred and locked. Nothing is authorized until the owner answers
+O1-O10. No GAUSS was run.
 
 **Phase C done (2026-10-20, task `task_7acc920462f5`, local commits
 only; no src/API/version change):**
