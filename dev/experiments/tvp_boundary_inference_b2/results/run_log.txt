@@ -1269,3 +1269,1203 @@
 2026-10-23T21:47:34 [S2] analyzer gout-s2-r52: B2_CONTINUE fits={1: 3408, 2: 0}
 2026-10-23T21:47:43 [S2] mout-s2-r52 wall=9.19s peak=46MB free@start=1.85GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=133.25min
 2026-10-23T21:47:44 [S2] analyzer mout-s2-r52: B2_CONTINUE fits={1: 3414, 2: 0}
+2026-10-26T08:57:18 [S2] RESUME after documented host kill (restart 1); accumulated clock unchanged
+2026-10-26T08:57:18 [S2] preflight start
+2026-10-26T08:58:15 [S2] preflight PASS (HEAD f8e0daf8a7ac2954f7493e39b78cb3161cedde4a, frozen hashes, reused Q0/Phase C/B1 files, seeds regenerated identical, protected paths unchanged since 16acfa0, clean tree, no other GAUSS, pin strict, analyzer + budget fixtures, Stage6 30/30, P5 12/12, b2_gates G1-G8)
+2026-10-26T08:58:15 [S2] measurement start: plan B, seeds seeds.csv, 595 jobs, accumulated e_elapsed_min 133.251213525 of 360 min
+2026-10-26T08:58:29 [S2] mwarp-s2-r52 wall=13.88s peak=46MB free@start=1.83GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=133.49min
+2026-10-26T08:58:30 [S2] analyzer mwarp-s2-r52: B2_CONTINUE fits={1: 3420, 2: 0}
+2026-10-26T08:58:41 [S2] gout-s2-r53 wall=10.3s peak=46MB free@start=1.83GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=133.69min
+2026-10-26T08:58:42 [S2] analyzer gout-s2-r53: B2_CONTINUE fits={1: 3423, 2: 0}
+2026-10-26T08:58:56 [S2] mout-s2-r53 wall=13.61s peak=46MB free@start=1.94GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=133.93min
+2026-10-26T08:58:56 [S2] analyzer mout-s2-r53: B2_CONTINUE fits={1: 3429, 2: 0}
+2026-10-26T08:59:10 [S2] mwarp-s2-r53 wall=12.92s peak=46MB free@start=1.92GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=134.16min
+2026-10-26T08:59:10 [S2] analyzer mwarp-s2-r53: B2_CONTINUE fits={1: 3435, 2: 0}
+2026-10-26T08:59:20 [S2] gout-s2-r54 wall=8.84s peak=46MB free@start=2GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=134.33min
+2026-10-26T08:59:20 [S2] analyzer gout-s2-r54: B2_CONTINUE fits={1: 3438, 2: 0}
+2026-10-26T08:59:33 [S2] mout-s2-r54 wall=12.23s peak=46MB free@start=1.96GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=134.55min
+2026-10-26T08:59:33 [S2] analyzer mout-s2-r54: B2_CONTINUE fits={1: 3444, 2: 0}
+2026-10-26T08:59:47 [S2] mwarp-s2-r54 wall=12.83s peak=46MB free@start=1.9GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=134.78min
+2026-10-26T08:59:47 [S2] analyzer mwarp-s2-r54: B2_CONTINUE fits={1: 3450, 2: 0}
+2026-10-26T08:59:57 [S2] gout-s2-r55 wall=9.45s peak=45MB free@start=1.85GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=134.96min
+2026-10-26T08:59:58 [S2] analyzer gout-s2-r55: B2_CONTINUE fits={1: 3453, 2: 0}
+2026-10-26T09:00:11 [S2] mout-s2-r55 wall=12.28s peak=46MB free@start=1.83GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=135.18min
+2026-10-26T09:00:11 [S2] analyzer mout-s2-r55: B2_CONTINUE fits={1: 3459, 2: 0}
+2026-10-26T09:00:25 [S2] mwarp-s2-r55 wall=13.6s peak=46MB free@start=1.87GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=135.43min
+2026-10-26T09:00:26 [S2] analyzer mwarp-s2-r55: B2_CONTINUE fits={1: 3465, 2: 0}
+2026-10-26T09:00:35 [S2] gout-s2-r56 wall=8.13s peak=46MB free@start=1.85GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=135.58min
+2026-10-26T09:00:35 [S2] analyzer gout-s2-r56: B2_CONTINUE fits={1: 3468, 2: 0}
+2026-10-26T09:00:48 [S2] mout-s2-r56 wall=12.13s peak=46MB free@start=1.89GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=135.8min
+2026-10-26T09:00:48 [S2] analyzer mout-s2-r56: B2_CONTINUE fits={1: 3474, 2: 0}
+2026-10-26T09:01:00 [S2] mwarp-s2-r56 wall=11.48s peak=46MB free@start=1.9GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=136.01min
+2026-10-26T09:01:01 [S2] analyzer mwarp-s2-r56: B2_CONTINUE fits={1: 3480, 2: 0}
+2026-10-26T09:01:13 [S2] gout-s2-r57 wall=11.58s peak=46MB free@start=1.95GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=136.22min
+2026-10-26T09:01:14 [S2] analyzer gout-s2-r57: B2_CONTINUE fits={1: 3483, 2: 0}
+2026-10-26T09:01:24 [S2] mout-s2-r57 wall=9.45s peak=46MB free@start=1.95GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=136.4min
+2026-10-26T09:01:24 [S2] analyzer mout-s2-r57: B2_CONTINUE fits={1: 3489, 2: 0}
+2026-10-26T09:01:39 [S2] mwarp-s2-r57 wall=14.16s peak=46MB free@start=1.93GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=136.65min
+2026-10-26T09:01:39 [S2] analyzer mwarp-s2-r57: B2_CONTINUE fits={1: 3495, 2: 0}
+2026-10-26T09:01:50 [S2] gout-s2-r58 wall=10.61s peak=46MB free@start=1.87GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=136.84min
+2026-10-26T09:01:51 [S2] analyzer gout-s2-r58: B2_CONTINUE fits={1: 3498, 2: 0}
+2026-10-26T09:02:06 [S2] mout-s2-r58 wall=14.06s peak=46MB free@start=1.93GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=137.1min
+2026-10-26T09:02:06 [S2] analyzer mout-s2-r58: B2_CONTINUE fits={1: 3504, 2: 0}
+2026-10-26T09:02:20 [S2] mwarp-s2-r58 wall=12.64s peak=46MB free@start=2.11GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=137.33min
+2026-10-26T09:02:20 [S2] analyzer mwarp-s2-r58: B2_CONTINUE fits={1: 3510, 2: 0}
+2026-10-26T09:02:33 [S2] gout-s2-r59 wall=11.82s peak=45MB free@start=2.2GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=137.54min
+2026-10-26T09:02:33 [S2] analyzer gout-s2-r59: B2_CONTINUE fits={1: 3513, 2: 0}
+2026-10-26T09:02:44 [S2] mout-s2-r59 wall=9.96s peak=46MB free@start=2.19GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=137.73min
+2026-10-26T09:02:44 [S2] analyzer mout-s2-r59: B2_CONTINUE fits={1: 3519, 2: 0}
+2026-10-26T09:02:56 [S2] mwarp-s2-r59 wall=11.23s peak=46MB free@start=2.22GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=137.93min
+2026-10-26T09:02:56 [S2] analyzer mwarp-s2-r59: B2_CONTINUE fits={1: 3525, 2: 0}
+2026-10-26T09:03:05 [S2] gout-s2-r60 wall=8.54s peak=46MB free@start=2.19GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=138.09min
+2026-10-26T09:03:06 [S2] analyzer gout-s2-r60: B2_CONTINUE fits={1: 3528, 2: 0}
+2026-10-26T09:03:19 [S2] mout-s2-r60 wall=12.37s peak=46MB free@start=2.17GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=138.32min
+2026-10-26T09:03:19 [S2] analyzer mout-s2-r60: B2_CONTINUE fits={1: 3534, 2: 0}
+2026-10-26T09:03:32 [S2] mwarp-s2-r60 wall=11.79s peak=46MB free@start=2.22GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=138.53min
+2026-10-26T09:03:32 [S2] analyzer mwarp-s2-r60: B2_CONTINUE fits={1: 3540, 2: 0}
+2026-10-26T09:03:41 [S2] gout-s2-r61 wall=8.63s peak=46MB free@start=2.17GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=138.69min
+2026-10-26T09:03:42 [S2] analyzer gout-s2-r61: B2_CONTINUE fits={1: 3543, 2: 0}
+2026-10-26T09:03:55 [S2] mout-s2-r61 wall=12.58s peak=46MB free@start=2.14GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=138.92min
+2026-10-26T09:03:56 [S2] analyzer mout-s2-r61: B2_CONTINUE fits={1: 3549, 2: 0}
+2026-10-26T09:04:08 [S2] mwarp-s2-r61 wall=11.21s peak=46MB free@start=2.14GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=139.13min
+2026-10-26T09:04:08 [S2] analyzer mwarp-s2-r61: B2_CONTINUE fits={1: 3555, 2: 0}
+2026-10-26T09:04:16 [S2] gout-s2-r62 wall=7.21s peak=46MB free@start=2.14GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=139.27min
+2026-10-26T09:04:16 [S2] analyzer gout-s2-r62: B2_CONTINUE fits={1: 3558, 2: 0}
+2026-10-26T09:04:29 [S2] mout-s2-r62 wall=12.51s peak=46MB free@start=2.25GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=139.49min
+2026-10-26T09:04:30 [S2] analyzer mout-s2-r62: B2_CONTINUE fits={1: 3564, 2: 0}
+2026-10-26T09:04:47 [S2] mwarp-s2-r62 wall=15.93s peak=46MB free@start=2.21GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=139.78min
+2026-10-26T09:04:47 [S2] analyzer mwarp-s2-r62: B2_CONTINUE fits={1: 3570, 2: 0}
+2026-10-26T09:04:57 [S2] gout-s2-r63 wall=9.3s peak=46MB free@start=2.26GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=139.95min
+2026-10-26T09:04:58 [S2] analyzer gout-s2-r63: B2_CONTINUE fits={1: 3573, 2: 0}
+2026-10-26T09:05:10 [S2] mout-s2-r63 wall=11.81s peak=46MB free@start=2.23GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=140.17min
+2026-10-26T09:05:11 [S2] analyzer mout-s2-r63: B2_CONTINUE fits={1: 3579, 2: 0}
+2026-10-26T09:05:21 [S2] mwarp-s2-r63 wall=9.89s peak=46MB free@start=2.19GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=140.36min
+2026-10-26T09:05:22 [S2] analyzer mwarp-s2-r63: B2_CONTINUE fits={1: 3585, 2: 0}
+2026-10-26T09:05:31 [S2] gout-s2-r64 wall=9.18s peak=45MB free@start=2.24GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=140.53min
+2026-10-26T09:05:32 [S2] analyzer gout-s2-r64: B2_CONTINUE fits={1: 3588, 2: 0}
+2026-10-26T09:05:44 [S2] mout-s2-r64 wall=11.8s peak=46MB free@start=2.21GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=140.74min
+2026-10-26T09:05:45 [S2] analyzer mout-s2-r64: B2_CONTINUE fits={1: 3594, 2: 0}
+2026-10-26T09:06:00 [S2] mwarp-s2-r64 wall=13.96s peak=46MB free@start=2.25GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=140.99min
+2026-10-26T09:06:00 [S2] analyzer mwarp-s2-r64: B2_CONTINUE fits={1: 3600, 2: 0}
+2026-10-26T09:06:12 [S2] gout-s2-r65 wall=11.86s peak=46MB free@start=2.48GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=141.21min
+2026-10-26T09:06:13 [S2] analyzer gout-s2-r65: B2_CONTINUE fits={1: 3603, 2: 0}
+2026-10-26T09:06:25 [S2] mout-s2-r65 wall=11.74s peak=46MB free@start=2.58GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=141.42min
+2026-10-26T09:06:26 [S2] analyzer mout-s2-r65: B2_CONTINUE fits={1: 3609, 2: 0}
+2026-10-26T09:06:39 [S2] mwarp-s2-r65 wall=12.44s peak=46MB free@start=2.58GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=141.65min
+2026-10-26T09:06:39 [S2] analyzer mwarp-s2-r65: B2_CONTINUE fits={1: 3615, 2: 0}
+2026-10-26T09:06:50 [S2] gout-s2-r66 wall=10.49s peak=46MB free@start=2.56GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=141.84min
+2026-10-26T09:06:51 [S2] analyzer gout-s2-r66: B2_CONTINUE fits={1: 3618, 2: 0}
+2026-10-26T09:07:06 [S2] mout-s2-r66 wall=14.15s peak=46MB free@start=2.57GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=142.1min
+2026-10-26T09:07:06 [S2] analyzer mout-s2-r66: B2_CONTINUE fits={1: 3624, 2: 0}
+2026-10-26T09:07:24 [S2] mwarp-s2-r66 wall=16.96s peak=46MB free@start=2.31GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=142.4min
+2026-10-26T09:07:24 [S2] analyzer mwarp-s2-r66: B2_CONTINUE fits={1: 3630, 2: 0}
+2026-10-26T09:07:34 [S2] gout-s2-r67 wall=9.47s peak=46MB free@start=2.35GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=142.58min
+2026-10-26T09:07:35 [S2] analyzer gout-s2-r67: B2_CONTINUE fits={1: 3633, 2: 0}
+2026-10-26T09:07:49 [S2] mout-s2-r67 wall=13.49s peak=46MB free@start=2.34GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=142.82min
+2026-10-26T09:07:50 [S2] analyzer mout-s2-r67: B2_CONTINUE fits={1: 3639, 2: 0}
+2026-10-26T09:08:02 [S2] mwarp-s2-r67 wall=11.53s peak=46MB free@start=2.33GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=143.03min
+2026-10-26T09:08:02 [S2] analyzer mwarp-s2-r67: B2_CONTINUE fits={1: 3645, 2: 0}
+2026-10-26T09:08:13 [S2] gout-s2-r68 wall=10.23s peak=46MB free@start=2.31GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=143.22min
+2026-10-26T09:08:14 [S2] analyzer gout-s2-r68: B2_CONTINUE fits={1: 3648, 2: 0}
+2026-10-26T09:08:26 [S2] mout-s2-r68 wall=12.23s peak=46MB free@start=2.26GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=143.44min
+2026-10-26T09:08:27 [S2] analyzer mout-s2-r68: B2_CONTINUE fits={1: 3654, 2: 0}
+2026-10-26T09:08:42 [S2] mwarp-s2-r68 wall=14.8s peak=46MB free@start=2.35GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=143.71min
+2026-10-26T09:08:43 [S2] analyzer mwarp-s2-r68: B2_CONTINUE fits={1: 3660, 2: 0}
+2026-10-26T09:08:53 [S2] gout-s2-r69 wall=9.43s peak=46MB free@start=2.38GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=143.88min
+2026-10-26T09:08:54 [S2] analyzer gout-s2-r69: B2_CONTINUE fits={1: 3663, 2: 0}
+2026-10-26T09:09:09 [S2] mout-s2-r69 wall=14.65s peak=46MB free@start=2.34GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=144.15min
+2026-10-26T09:09:09 [S2] analyzer mout-s2-r69: B2_CONTINUE fits={1: 3669, 2: 0}
+2026-10-26T09:09:24 [S2] mwarp-s2-r69 wall=14.15s peak=46MB free@start=2.33GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=144.4min
+2026-10-26T09:09:25 [S2] analyzer mwarp-s2-r69: B2_CONTINUE fits={1: 3675, 2: 0}
+2026-10-26T09:09:37 [S2] gout-s2-r70 wall=11.41s peak=46MB free@start=2.31GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=144.61min
+2026-10-26T09:09:37 [S2] analyzer gout-s2-r70: B2_CONTINUE fits={1: 3678, 2: 0}
+2026-10-26T09:09:51 [S2] mout-s2-r70 wall=13.41s peak=46MB free@start=2.29GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=144.85min
+2026-10-26T09:09:52 [S2] analyzer mout-s2-r70: B2_CONTINUE fits={1: 3684, 2: 0}
+2026-10-26T09:10:08 [S2] mwarp-s2-r70 wall=15.29s peak=46MB free@start=2.29GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=145.13min
+2026-10-26T09:10:08 [S2] analyzer mwarp-s2-r70: B2_CONTINUE fits={1: 3690, 2: 0}
+2026-10-26T09:10:19 [S2] gout-s2-r71 wall=10.03s peak=46MB free@start=2.38GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=145.32min
+2026-10-26T09:10:20 [S2] analyzer gout-s2-r71: B2_CONTINUE fits={1: 3693, 2: 0}
+2026-10-26T09:10:33 [S2] mout-s2-r71 wall=12.5s peak=46MB free@start=2.35GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=145.54min
+2026-10-26T09:10:33 [S2] analyzer mout-s2-r71: B2_CONTINUE fits={1: 3699, 2: 0}
+2026-10-26T09:10:47 [S2] mwarp-s2-r71 wall=13.39s peak=46MB free@start=2.39GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=145.79min
+2026-10-26T09:10:48 [S2] analyzer mwarp-s2-r71: B2_CONTINUE fits={1: 3705, 2: 0}
+2026-10-26T09:10:58 [S2] gout-s2-r72 wall=9.97s peak=46MB free@start=2.39GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=145.97min
+2026-10-26T09:10:59 [S2] analyzer gout-s2-r72: B2_CONTINUE fits={1: 3708, 2: 0}
+2026-10-26T09:11:10 [S2] mout-s2-r72 wall=10.6s peak=46MB free@start=2.55GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=146.17min
+2026-10-26T09:11:11 [S2] analyzer mout-s2-r72: B2_CONTINUE fits={1: 3714, 2: 0}
+2026-10-26T09:11:25 [S2] mwarp-s2-r72 wall=13.21s peak=46MB free@start=2.54GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=146.41min
+2026-10-26T09:11:25 [S2] analyzer mwarp-s2-r72: B2_CONTINUE fits={1: 3720, 2: 0}
+2026-10-26T09:11:37 [S2] gout-s2-r73 wall=10.61s peak=46MB free@start=2.49GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=146.61min
+2026-10-26T09:11:37 [S2] analyzer gout-s2-r73: B2_CONTINUE fits={1: 3723, 2: 0}
+2026-10-26T09:11:51 [S2] mout-s2-r73 wall=13.14s peak=46MB free@start=2.52GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=146.85min
+2026-10-26T09:11:52 [S2] analyzer mout-s2-r73: B2_CONTINUE fits={1: 3729, 2: 0}
+2026-10-26T09:12:06 [S2] mwarp-s2-r73 wall=13.96s peak=46MB free@start=2.52GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=147.11min
+2026-10-26T09:12:07 [S2] analyzer mwarp-s2-r73: B2_CONTINUE fits={1: 3735, 2: 0}
+2026-10-26T09:12:18 [S2] gout-s2-r74 wall=10.66s peak=46MB free@start=2.52GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=147.31min
+2026-10-26T09:12:19 [S2] analyzer gout-s2-r74: B2_CONTINUE fits={1: 3738, 2: 0}
+2026-10-26T09:12:29 [S2] mout-s2-r74 wall=9.98s peak=46MB free@start=2.55GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=147.49min
+2026-10-26T09:12:30 [S2] analyzer mout-s2-r74: B2_CONTINUE fits={1: 3744, 2: 0}
+2026-10-26T09:12:42 [S2] mwarp-s2-r74 wall=11.86s peak=46MB free@start=2.53GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=147.71min
+2026-10-26T09:12:43 [S2] analyzer mwarp-s2-r74: B2_CONTINUE fits={1: 3750, 2: 0}
+2026-10-26T09:12:53 [S2] gout-s2-r75 wall=9.18s peak=46MB free@start=2.53GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=147.88min
+2026-10-26T09:12:53 [S2] analyzer gout-s2-r75: B2_CONTINUE fits={1: 3753, 2: 0}
+2026-10-26T09:13:06 [S2] mout-s2-r75 wall=11.88s peak=46MB free@start=2.49GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=148.1min
+2026-10-26T09:13:06 [S2] analyzer mout-s2-r75: B2_CONTINUE fits={1: 3759, 2: 0}
+2026-10-26T09:13:25 [S2] mwarp-s2-r75 wall=17.71s peak=46MB free@start=2.5GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=148.41min
+2026-10-26T09:13:25 [S2] analyzer mwarp-s2-r75: B2_CONTINUE fits={1: 3765, 2: 0}
+2026-10-26T09:13:36 [S2] gout-s2-r76 wall=9.94s peak=46MB free@start=2.54GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=148.6min
+2026-10-26T09:13:36 [S2] analyzer gout-s2-r76: B2_CONTINUE fits={1: 3768, 2: 0}
+2026-10-26T09:13:49 [S2] mout-s2-r76 wall=12.53s peak=46MB free@start=2.49GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=148.83min
+2026-10-26T09:13:50 [S2] analyzer mout-s2-r76: B2_CONTINUE fits={1: 3774, 2: 0}
+2026-10-26T09:14:02 [S2] mwarp-s2-r76 wall=11.87s peak=45MB free@start=2.52GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=149.04min
+2026-10-26T09:14:03 [S2] analyzer mwarp-s2-r76: B2_CONTINUE fits={1: 3780, 2: 0}
+2026-10-26T09:14:13 [S2] gout-s2-r77 wall=9.4s peak=46MB free@start=2.42GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=149.22min
+2026-10-26T09:14:14 [S2] analyzer gout-s2-r77: B2_CONTINUE fits={1: 3783, 2: 0}
+2026-10-26T09:14:26 [S2] mout-s2-r77 wall=12.19s peak=46MB free@start=2.33GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=149.44min
+2026-10-26T09:14:27 [S2] analyzer mout-s2-r77: B2_CONTINUE fits={1: 3789, 2: 0}
+2026-10-26T09:14:40 [S2] mwarp-s2-r77 wall=12.05s peak=46MB free@start=2.3GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=149.66min
+2026-10-26T09:14:40 [S2] analyzer mwarp-s2-r77: B2_CONTINUE fits={1: 3795, 2: 0}
+2026-10-26T09:14:51 [S2] gout-s2-r78 wall=10.12s peak=45MB free@start=2.43GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=149.85min
+2026-10-26T09:14:52 [S2] analyzer gout-s2-r78: B2_CONTINUE fits={1: 3798, 2: 0}
+2026-10-26T09:15:04 [S2] mout-s2-r78 wall=11.5s peak=45MB free@start=2.45GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=150.07min
+2026-10-26T09:15:05 [S2] analyzer mout-s2-r78: B2_CONTINUE fits={1: 3804, 2: 0}
+2026-10-26T09:15:17 [S2] mwarp-s2-r78 wall=12.02s peak=46MB free@start=2.48GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=150.29min
+2026-10-26T09:15:18 [S2] analyzer mwarp-s2-r78: B2_CONTINUE fits={1: 3810, 2: 0}
+2026-10-26T09:15:31 [S2] gout-s2-r79 wall=12.72s peak=46MB free@start=2.48GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=150.52min
+2026-10-26T09:15:32 [S2] analyzer gout-s2-r79: B2_CONTINUE fits={1: 3813, 2: 0}
+2026-10-26T09:15:44 [S2] mout-s2-r79 wall=11.48s peak=46MB free@start=2.45GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=150.74min
+2026-10-26T09:15:45 [S2] analyzer mout-s2-r79: B2_CONTINUE fits={1: 3819, 2: 0}
+2026-10-26T09:15:59 [S2] mwarp-s2-r79 wall=13.31s peak=46MB free@start=2.48GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=150.98min
+2026-10-26T09:15:59 [S2] analyzer mwarp-s2-r79: B2_CONTINUE fits={1: 3825, 2: 0}
+2026-10-26T09:16:08 [S2] gout-s2-r80 wall=8.65s peak=46MB free@start=2.51GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=151.14min
+2026-10-26T09:16:09 [S2] analyzer gout-s2-r80: B2_CONTINUE fits={1: 3828, 2: 0}
+2026-10-26T09:16:21 [S2] mout-s2-r80 wall=11.84s peak=46MB free@start=2.46GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=151.36min
+2026-10-26T09:16:22 [S2] analyzer mout-s2-r80: B2_CONTINUE fits={1: 3834, 2: 0}
+2026-10-26T09:16:33 [S2] mwarp-s2-r80 wall=10.77s peak=46MB free@start=2.52GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=151.56min
+2026-10-26T09:16:34 [S2] analyzer mwarp-s2-r80: B2_CONTINUE fits={1: 3840, 2: 0}
+2026-10-26T09:16:45 [S2] gout-s2-r81 wall=10.09s peak=46MB free@start=2.34GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=151.75min
+2026-10-26T09:16:46 [S2] analyzer gout-s2-r81: B2_CONTINUE fits={1: 3843, 2: 0}
+2026-10-26T09:16:56 [S2] mout-s2-r81 wall=10.04s peak=46MB free@start=2.43GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=151.94min
+2026-10-26T09:16:57 [S2] analyzer mout-s2-r81: B2_CONTINUE fits={1: 3849, 2: 0}
+2026-10-26T09:17:07 [S2] mwarp-s2-r81 wall=10.09s peak=46MB free@start=2.46GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=152.12min
+2026-10-26T09:17:08 [S2] analyzer mwarp-s2-r81: B2_CONTINUE fits={1: 3855, 2: 0}
+2026-10-26T09:17:17 [S2] gout-s2-r82 wall=8.7s peak=46MB free@start=2.44GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=152.29min
+2026-10-26T09:17:18 [S2] analyzer gout-s2-r82: B2_CONTINUE fits={1: 3858, 2: 0}
+2026-10-26T09:17:32 [S2] mout-s2-r82 wall=13.96s peak=46MB free@start=2.42GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=152.54min
+2026-10-26T09:17:33 [S2] analyzer mout-s2-r82: B2_CONTINUE fits={1: 3864, 2: 0}
+2026-10-26T09:17:46 [S2] mwarp-s2-r82 wall=12.12s peak=46MB free@start=2.45GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=152.76min
+2026-10-26T09:17:46 [S2] analyzer mwarp-s2-r82: B2_CONTINUE fits={1: 3870, 2: 0}
+2026-10-26T09:17:55 [S2] gout-s2-r83 wall=8.04s peak=45MB free@start=2.43GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=152.91min
+2026-10-26T09:17:55 [S2] analyzer gout-s2-r83: B2_CONTINUE fits={1: 3873, 2: 0}
+2026-10-26T09:18:10 [S2] mout-s2-r83 wall=14.05s peak=46MB free@start=2.45GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=153.17min
+2026-10-26T09:18:11 [S2] analyzer mout-s2-r83: B2_CONTINUE fits={1: 3879, 2: 0}
+2026-10-26T09:18:25 [S2] mwarp-s2-r83 wall=13.45s peak=46MB free@start=2.41GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=153.42min
+2026-10-26T09:18:26 [S2] analyzer mwarp-s2-r83: B2_CONTINUE fits={1: 3885, 2: 0}
+2026-10-26T09:18:35 [S2] gout-s2-r84 wall=9.31s peak=45MB free@start=2.39GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=153.59min
+2026-10-26T09:18:36 [S2] analyzer gout-s2-r84: B2_CONTINUE fits={1: 3888, 2: 0}
+2026-10-26T09:18:47 [S2] mout-s2-r84 wall=9.94s peak=46MB free@start=2.44GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=153.78min
+2026-10-26T09:18:47 [S2] analyzer mout-s2-r84: B2_CONTINUE fits={1: 3894, 2: 0}
+2026-10-26T09:19:01 [S2] mwarp-s2-r84 wall=12.72s peak=46MB free@start=2.4GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=154.01min
+2026-10-26T09:19:01 [S2] analyzer mwarp-s2-r84: B2_CONTINUE fits={1: 3900, 2: 0}
+2026-10-26T09:19:11 [S2] gout-s2-r85 wall=9.24s peak=46MB free@start=2.38GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=154.19min
+2026-10-26T09:19:12 [S2] analyzer gout-s2-r85: B2_CONTINUE fits={1: 3903, 2: 0}
+2026-10-26T09:19:22 [S2] mout-s2-r85 wall=9.92s peak=46MB free@start=2.41GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=154.37min
+2026-10-26T09:19:23 [S2] analyzer mout-s2-r85: B2_CONTINUE fits={1: 3909, 2: 0}
+2026-10-26T09:19:34 [S2] mwarp-s2-r85 wall=10.64s peak=46MB free@start=2.39GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=154.57min
+2026-10-26T09:19:35 [S2] analyzer mwarp-s2-r85: B2_CONTINUE fits={1: 3915, 2: 0}
+2026-10-26T09:19:45 [S2] gout-s2-r86 wall=9.16s peak=46MB free@start=2.47GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=154.75min
+2026-10-26T09:19:45 [S2] analyzer gout-s2-r86: B2_CONTINUE fits={1: 3918, 2: 0}
+2026-10-26T09:19:57 [S2] mout-s2-r86 wall=11.29s peak=46MB free@start=2.46GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=154.95min
+2026-10-26T09:19:58 [S2] analyzer mout-s2-r86: B2_CONTINUE fits={1: 3924, 2: 0}
+2026-10-26T09:20:10 [S2] mwarp-s2-r86 wall=11.9s peak=46MB free@start=2.46GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=155.18min
+2026-10-26T09:20:11 [S2] analyzer mwarp-s2-r86: B2_CONTINUE fits={1: 3930, 2: 0}
+2026-10-26T09:20:20 [S2] gout-s2-r87 wall=8.58s peak=46MB free@start=2.44GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=155.34min
+2026-10-26T09:20:21 [S2] analyzer gout-s2-r87: B2_CONTINUE fits={1: 3933, 2: 0}
+2026-10-26T09:20:37 [S2] mout-s2-r87 wall=15.2s peak=46MB free@start=2.39GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=155.61min
+2026-10-26T09:20:37 [S2] analyzer mout-s2-r87: B2_CONTINUE fits={1: 3939, 2: 0}
+2026-10-26T09:20:50 [S2] mwarp-s2-r87 wall=12.61s peak=46MB free@start=2.38GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=155.84min
+2026-10-26T09:20:51 [S2] analyzer mwarp-s2-r87: B2_CONTINUE fits={1: 3945, 2: 0}
+2026-10-26T09:21:07 [S2] gout-s2-r88 wall=15.24s peak=46MB free@start=2.42GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=156.12min
+2026-10-26T09:21:08 [S2] analyzer gout-s2-r88: B2_CONTINUE fits={1: 3948, 2: 0}
+2026-10-26T09:21:21 [S2] mout-s2-r88 wall=13.19s peak=46MB free@start=2.52GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=156.36min
+2026-10-26T09:21:22 [S2] analyzer mout-s2-r88: B2_CONTINUE fits={1: 3954, 2: 0}
+2026-10-26T09:21:35 [S2] mwarp-s2-r88 wall=12.54s peak=46MB free@start=2.57GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=156.58min
+2026-10-26T09:21:36 [S2] analyzer mwarp-s2-r88: B2_CONTINUE fits={1: 3960, 2: 0}
+2026-10-26T09:21:44 [S2] gout-s2-r89 wall=7.93s peak=46MB free@start=2.49GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=156.74min
+2026-10-26T09:21:45 [S2] analyzer gout-s2-r89: B2_CONTINUE fits={1: 3963, 2: 0}
+2026-10-26T09:22:00 [S2] mout-s2-r89 wall=14.02s peak=46MB free@start=2.49GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=157min
+2026-10-26T09:22:00 [S2] analyzer mout-s2-r89: B2_CONTINUE fits={1: 3969, 2: 0}
+2026-10-26T09:22:13 [S2] mwarp-s2-r89 wall=11.91s peak=46MB free@start=2.59GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=157.22min
+2026-10-26T09:22:14 [S2] analyzer mwarp-s2-r89: B2_CONTINUE fits={1: 3975, 2: 0}
+2026-10-26T09:22:23 [S2] gout-s2-r90 wall=9.24s peak=46MB free@start=2.57GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=157.39min
+2026-10-26T09:22:24 [S2] analyzer gout-s2-r90: B2_CONTINUE fits={1: 3978, 2: 0}
+2026-10-26T09:22:38 [S2] mout-s2-r90 wall=13.85s peak=46MB free@start=2.58GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=157.64min
+2026-10-26T09:22:39 [S2] analyzer mout-s2-r90: B2_CONTINUE fits={1: 3984, 2: 0}
+2026-10-26T09:22:52 [S2] mwarp-s2-r90 wall=12.56s peak=46MB free@start=2.52GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=157.87min
+2026-10-26T09:22:53 [S2] analyzer mwarp-s2-r90: B2_CONTINUE fits={1: 3990, 2: 0}
+2026-10-26T09:23:03 [S2] gout-s2-r91 wall=9.27s peak=46MB free@start=2.58GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=158.05min
+2026-10-26T09:23:03 [S2] analyzer gout-s2-r91: B2_CONTINUE fits={1: 3993, 2: 0}
+2026-10-26T09:23:15 [S2] mout-s2-r91 wall=10.57s peak=46MB free@start=2.52GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=158.24min
+2026-10-26T09:23:15 [S2] analyzer mout-s2-r91: B2_CONTINUE fits={1: 3999, 2: 0}
+2026-10-26T09:23:28 [S2] mwarp-s2-r91 wall=12.54s peak=46MB free@start=2.5GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=158.47min
+2026-10-26T09:23:29 [S2] analyzer mwarp-s2-r91: B2_CONTINUE fits={1: 4005, 2: 0}
+2026-10-26T09:23:39 [S2] gout-s2-r92 wall=9.27s peak=45MB free@start=2.58GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=158.65min
+2026-10-26T09:23:39 [S2] analyzer gout-s2-r92: B2_CONTINUE fits={1: 4008, 2: 0}
+2026-10-26T09:23:51 [S2] mout-s2-r92 wall=11.29s peak=46MB free@start=2.53GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=158.86min
+2026-10-26T09:23:52 [S2] analyzer mout-s2-r92: B2_CONTINUE fits={1: 4014, 2: 0}
+2026-10-26T09:24:04 [S2] mwarp-s2-r92 wall=11.29s peak=46MB free@start=2.61GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=159.06min
+2026-10-26T09:24:04 [S2] analyzer mwarp-s2-r92: B2_CONTINUE fits={1: 4020, 2: 0}
+2026-10-26T09:24:16 [S2] gout-s2-r93 wall=10.61s peak=46MB free@start=2.58GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=159.26min
+2026-10-26T09:24:16 [S2] analyzer gout-s2-r93: B2_CONTINUE fits={1: 4023, 2: 0}
+2026-10-26T09:24:28 [S2] mout-s2-r93 wall=11.24s peak=46MB free@start=2.61GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=159.47min
+2026-10-26T09:24:29 [S2] analyzer mout-s2-r93: B2_CONTINUE fits={1: 4029, 2: 0}
+2026-10-26T09:24:42 [S2] mwarp-s2-r93 wall=12.6s peak=46MB free@start=2.61GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=159.7min
+2026-10-26T09:24:43 [S2] analyzer mwarp-s2-r93: B2_CONTINUE fits={1: 4035, 2: 0}
+2026-10-26T09:24:53 [S2] gout-s2-r94 wall=9.25s peak=46MB free@start=2.59GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=159.88min
+2026-10-26T09:24:53 [S2] analyzer gout-s2-r94: B2_CONTINUE fits={1: 4038, 2: 0}
+2026-10-26T09:25:06 [S2] mout-s2-r94 wall=12.01s peak=46MB free@start=2.56GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=160.1min
+2026-10-26T09:25:07 [S2] analyzer mout-s2-r94: B2_CONTINUE fits={1: 4044, 2: 0}
+2026-10-26T09:25:18 [S2] mwarp-s2-r94 wall=11.25s peak=46MB free@start=2.53GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=160.31min
+2026-10-26T09:25:19 [S2] analyzer mwarp-s2-r94: B2_CONTINUE fits={1: 4050, 2: 0}
+2026-10-26T09:25:28 [S2] gout-s2-r95 wall=7.95s peak=46MB free@start=2.58GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=160.46min
+2026-10-26T09:25:29 [S2] analyzer gout-s2-r95: B2_CONTINUE fits={1: 4053, 2: 0}
+2026-10-26T09:25:44 [S2] mout-s2-r95 wall=14.72s peak=46MB free@start=2.56GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=160.73min
+2026-10-26T09:25:45 [S2] analyzer mout-s2-r95: B2_CONTINUE fits={1: 4059, 2: 0}
+2026-10-26T09:25:59 [S2] mwarp-s2-r95 wall=13.85s peak=46MB free@start=2.6GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=160.98min
+2026-10-26T09:26:00 [S2] analyzer mwarp-s2-r95: B2_CONTINUE fits={1: 4065, 2: 0}
+2026-10-26T09:26:11 [S2] gout-s2-r96 wall=10.63s peak=46MB free@start=2.57GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=161.18min
+2026-10-26T09:26:11 [S2] analyzer gout-s2-r96: B2_CONTINUE fits={1: 4068, 2: 0}
+2026-10-26T09:26:24 [S2] mout-s2-r96 wall=12s peak=46MB free@start=2.57GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=161.4min
+2026-10-26T09:26:25 [S2] analyzer mout-s2-r96: B2_CONTINUE fits={1: 4074, 2: 0}
+2026-10-26T09:26:37 [S2] mwarp-s2-r96 wall=11.28s peak=46MB free@start=2.55GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=161.61min
+2026-10-26T09:26:37 [S2] analyzer mwarp-s2-r96: B2_CONTINUE fits={1: 4080, 2: 0}
+2026-10-26T09:26:47 [S2] gout-s2-r97 wall=9.26s peak=46MB free@start=2.51GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=161.79min
+2026-10-26T09:26:48 [S2] analyzer gout-s2-r97: B2_CONTINUE fits={1: 4083, 2: 0}
+2026-10-26T09:27:00 [S2] mout-s2-r97 wall=11.25s peak=46MB free@start=2.49GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=162min
+2026-10-26T09:27:00 [S2] analyzer mout-s2-r97: B2_CONTINUE fits={1: 4089, 2: 0}
+2026-10-26T09:27:12 [S2] mwarp-s2-r97 wall=11.2s peak=46MB free@start=2.52GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=162.2min
+2026-10-26T09:27:13 [S2] analyzer mwarp-s2-r97: B2_CONTINUE fits={1: 4095, 2: 0}
+2026-10-26T09:27:23 [S2] gout-s2-r98 wall=9.26s peak=46MB free@start=2.47GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=162.38min
+2026-10-26T09:27:24 [S2] analyzer gout-s2-r98: B2_CONTINUE fits={1: 4098, 2: 0}
+2026-10-26T09:27:39 [S2] mout-s2-r98 wall=14.71s peak=46MB free@start=2.55GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=162.65min
+2026-10-26T09:27:40 [S2] analyzer mout-s2-r98: B2_CONTINUE fits={1: 4104, 2: 0}
+2026-10-26T09:27:52 [S2] mwarp-s2-r98 wall=11.92s peak=46MB free@start=2.58GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=162.87min
+2026-10-26T09:27:53 [S2] analyzer mwarp-s2-r98: B2_CONTINUE fits={1: 4110, 2: 0}
+2026-10-26T09:28:02 [S2] gout-s2-r99 wall=8.64s peak=46MB free@start=2.56GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=163.04min
+2026-10-26T09:28:03 [S2] analyzer gout-s2-r99: B2_CONTINUE fits={1: 4113, 2: 0}
+2026-10-26T09:28:16 [S2] mout-s2-r99 wall=12.54s peak=46MB free@start=2.53GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=163.27min
+2026-10-26T09:28:17 [S2] analyzer mout-s2-r99: B2_CONTINUE fits={1: 4119, 2: 0}
+2026-10-26T09:28:29 [S2] mwarp-s2-r99 wall=11.92s peak=46MB free@start=2.51GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=163.49min
+2026-10-26T09:28:30 [S2] analyzer mwarp-s2-r99: B2_CONTINUE fits={1: 4125, 2: 0}
+2026-10-26T09:28:40 [S2] gout-s2-r100 wall=9.29s peak=45MB free@start=2.49GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=163.66min
+2026-10-26T09:28:40 [S2] analyzer gout-s2-r100: B2_CONTINUE fits={1: 4128, 2: 0}
+2026-10-26T09:28:52 [S2] mout-s2-r100 wall=10.58s peak=46MB free@start=2.5GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=163.86min
+2026-10-26T09:28:52 [S2] analyzer mout-s2-r100: B2_CONTINUE fits={1: 4134, 2: 0}
+2026-10-26T09:29:06 [S2] mwarp-s2-r100 wall=13.23s peak=46MB free@start=2.52GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=164.11min
+2026-10-26T09:29:07 [S2] analyzer mwarp-s2-r100: B2_CONTINUE fits={1: 4140, 2: 0}
+2026-10-26T09:29:15 [S2] gout-s3-r26 wall=7.94s peak=45MB free@start=2.47GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=164.26min
+2026-10-26T09:29:16 [S2] analyzer gout-s3-r26: B2_CONTINUE fits={1: 4143, 2: 0}
+2026-10-26T09:29:29 [S2] mout-s3-r26 wall=12.52s peak=46MB free@start=2.52GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=164.49min
+2026-10-26T09:29:30 [S2] analyzer mout-s3-r26: B2_CONTINUE fits={1: 4149, 2: 0}
+2026-10-26T09:29:44 [S2] mwarp-s3-r26 wall=13.24s peak=46MB free@start=2.45GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=164.73min
+2026-10-26T09:29:44 [S2] analyzer mwarp-s3-r26: B2_CONTINUE fits={1: 4155, 2: 0}
+2026-10-26T09:29:54 [S2] gout-s3-r27 wall=9.36s peak=46MB free@start=2.49GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=164.91min
+2026-10-26T09:29:55 [S2] analyzer gout-s3-r27: B2_CONTINUE fits={1: 4158, 2: 0}
+2026-10-26T09:30:08 [S2] mout-s3-r27 wall=12.45s peak=46MB free@start=2.46GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=165.14min
+2026-10-26T09:30:09 [S2] analyzer mout-s3-r27: B2_CONTINUE fits={1: 4164, 2: 0}
+2026-10-26T09:30:21 [S2] mwarp-s3-r27 wall=11.81s peak=46MB free@start=2.57GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=165.36min
+2026-10-26T09:30:22 [S2] analyzer mwarp-s3-r27: B2_CONTINUE fits={1: 4170, 2: 0}
+2026-10-26T09:30:33 [S2] gout-s3-r28 wall=9.91s peak=46MB free@start=2.54GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=165.54min
+2026-10-26T09:30:33 [S2] analyzer gout-s3-r28: B2_CONTINUE fits={1: 4173, 2: 0}
+2026-10-26T09:30:45 [S2] mout-s3-r28 wall=11.21s peak=46MB free@start=2.5GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=165.75min
+2026-10-26T09:30:46 [S2] analyzer mout-s3-r28: B2_CONTINUE fits={1: 4179, 2: 0}
+2026-10-26T09:31:00 [S2] mwarp-s3-r28 wall=13.79s peak=46MB free@start=2.48GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=166min
+2026-10-26T09:31:01 [S2] analyzer mwarp-s3-r28: B2_CONTINUE fits={1: 4185, 2: 0}
+2026-10-26T09:31:12 [S2] gout-s3-r29 wall=9.97s peak=45MB free@start=2.47GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=166.2min
+2026-10-26T09:31:12 [S2] analyzer gout-s3-r29: B2_CONTINUE fits={1: 4188, 2: 0}
+2026-10-26T09:31:26 [S2] mout-s3-r29 wall=12.5s peak=46MB free@start=2.47GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=166.43min
+2026-10-26T09:31:27 [S2] analyzer mout-s3-r29: B2_CONTINUE fits={1: 4194, 2: 0}
+2026-10-26T09:31:39 [S2] mwarp-s3-r29 wall=12.01s peak=46MB free@start=2.47GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=166.65min
+2026-10-26T09:31:40 [S2] analyzer mwarp-s3-r29: B2_CONTINUE fits={1: 4200, 2: 0}
+2026-10-26T09:31:48 [S2] gout-s3-r30 wall=7.88s peak=46MB free@start=2.63GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=166.81min
+2026-10-26T09:31:49 [S2] analyzer gout-s3-r30: B2_CONTINUE fits={1: 4203, 2: 0}
+2026-10-26T09:32:02 [S2] mout-s3-r30 wall=12.35s peak=46MB free@start=2.62GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=167.03min
+2026-10-26T09:32:03 [S2] analyzer mout-s3-r30: B2_CONTINUE fits={1: 4209, 2: 0}
+2026-10-26T09:32:15 [S2] mwarp-s3-r30 wall=11.81s peak=46MB free@start=2.58GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=167.25min
+2026-10-26T09:32:16 [S2] analyzer mwarp-s3-r30: B2_CONTINUE fits={1: 4215, 2: 0}
+2026-10-26T09:32:25 [S2] gout-s3-r31 wall=8.5s peak=46MB free@start=2.65GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=167.42min
+2026-10-26T09:32:26 [S2] analyzer gout-s3-r31: B2_CONTINUE fits={1: 4218, 2: 0}
+2026-10-26T09:32:43 [S2] mout-s3-r31 wall=15.97s peak=46MB free@start=2.64GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=167.71min
+2026-10-26T09:32:43 [S2] analyzer mout-s3-r31: B2_CONTINUE fits={1: 4224, 2: 0}
+2026-10-26T09:32:54 [S2] mwarp-s3-r31 wall=9.86s peak=46MB free@start=2.63GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=167.9min
+2026-10-26T09:32:55 [S2] analyzer mwarp-s3-r31: B2_CONTINUE fits={1: 4230, 2: 0}
+2026-10-26T09:33:04 [S2] gout-s3-r32 wall=8.49s peak=45MB free@start=2.67GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=168.06min
+2026-10-26T09:33:04 [S2] analyzer gout-s3-r32: B2_CONTINUE fits={1: 4233, 2: 0}
+2026-10-26T09:33:15 [S2] mout-s3-r32 wall=10.44s peak=46MB free@start=2.63GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=168.26min
+2026-10-26T09:33:16 [S2] analyzer mout-s3-r32: B2_CONTINUE fits={1: 4239, 2: 0}
+2026-10-26T09:33:30 [S2] mwarp-s3-r32 wall=13.02s peak=46MB free@start=2.6GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=168.5min
+2026-10-26T09:33:30 [S2] analyzer mwarp-s3-r32: B2_CONTINUE fits={1: 4245, 2: 0}
+2026-10-26T09:33:41 [S2] gout-s3-r33 wall=9.8s peak=45MB free@start=2.58GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=168.68min
+2026-10-26T09:33:41 [S2] analyzer gout-s3-r33: B2_CONTINUE fits={1: 4248, 2: 0}
+2026-10-26T09:33:55 [S2] mout-s3-r33 wall=13.11s peak=46MB free@start=2.6GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=168.92min
+2026-10-26T09:33:56 [S2] analyzer mout-s3-r33: B2_CONTINUE fits={1: 4254, 2: 0}
+2026-10-26T09:34:10 [S2] mwarp-s3-r33 wall=13.12s peak=46MB free@start=2.59GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=169.17min
+2026-10-26T09:34:11 [S2] analyzer mwarp-s3-r33: B2_CONTINUE fits={1: 4260, 2: 0}
+2026-10-26T09:34:22 [S2] gout-s3-r34 wall=10.59s peak=46MB free@start=2.6GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=169.37min
+2026-10-26T09:34:23 [S2] analyzer gout-s3-r34: B2_CONTINUE fits={1: 4263, 2: 0}
+2026-10-26T09:34:38 [S2] mout-s3-r34 wall=14.37s peak=46MB free@start=2.55GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=169.63min
+2026-10-26T09:34:39 [S2] analyzer mout-s3-r34: B2_CONTINUE fits={1: 4269, 2: 0}
+2026-10-26T09:34:51 [S2] mwarp-s3-r34 wall=11.18s peak=46MB free@start=2.65GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=169.85min
+2026-10-26T09:34:51 [S2] analyzer mwarp-s3-r34: B2_CONTINUE fits={1: 4275, 2: 0}
+2026-10-26T09:35:00 [S2] gout-s3-r35 wall=8.49s peak=46MB free@start=2.62GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=170.01min
+2026-10-26T09:35:01 [S2] analyzer gout-s3-r35: B2_CONTINUE fits={1: 4278, 2: 0}
+2026-10-26T09:35:13 [S2] mout-s3-r35 wall=11.09s peak=46MB free@start=2.58GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=170.21min
+2026-10-26T09:35:14 [S2] analyzer mout-s3-r35: B2_CONTINUE fits={1: 4284, 2: 0}
+2026-10-26T09:35:26 [S2] mwarp-s3-r35 wall=12.35s peak=46MB free@start=2.61GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=170.44min
+2026-10-26T09:35:27 [S2] analyzer mwarp-s3-r35: B2_CONTINUE fits={1: 4290, 2: 0}
+2026-10-26T09:35:40 [S2] gout-s3-r36 wall=11.81s peak=46MB free@start=2.55GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=170.66min
+2026-10-26T09:35:40 [S2] analyzer gout-s3-r36: B2_CONTINUE fits={1: 4293, 2: 0}
+2026-10-26T09:35:52 [S2] mout-s3-r36 wall=11.11s peak=46MB free@start=2.56GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=170.87min
+2026-10-26T09:35:53 [S2] analyzer mout-s3-r36: B2_CONTINUE fits={1: 4299, 2: 0}
+2026-10-26T09:36:05 [S2] mwarp-s3-r36 wall=11.93s peak=46MB free@start=2.58GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=171.09min
+2026-10-26T09:36:06 [S2] analyzer mwarp-s3-r36: B2_CONTINUE fits={1: 4305, 2: 0}
+2026-10-26T09:36:15 [S2] gout-s3-r37 wall=8.63s peak=45MB free@start=2.53GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=171.26min
+2026-10-26T09:36:16 [S2] analyzer gout-s3-r37: B2_CONTINUE fits={1: 4308, 2: 0}
+2026-10-26T09:36:29 [S2] mout-s3-r37 wall=12.43s peak=46MB free@start=2.67GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=171.49min
+2026-10-26T09:36:30 [S2] analyzer mout-s3-r37: B2_CONTINUE fits={1: 4314, 2: 0}
+2026-10-26T09:36:44 [S2] mwarp-s3-r37 wall=13.3s peak=46MB free@start=2.65GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=171.74min
+2026-10-26T09:36:45 [S2] analyzer mwarp-s3-r37: B2_CONTINUE fits={1: 4320, 2: 0}
+2026-10-26T09:36:56 [S2] gout-s3-r38 wall=9.94s peak=46MB free@start=2.66GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=171.93min
+2026-10-26T09:36:56 [S2] analyzer gout-s3-r38: B2_CONTINUE fits={1: 4323, 2: 0}
+2026-10-26T09:37:07 [S2] mout-s3-r38 wall=10.45s peak=46MB free@start=2.61GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=172.12min
+2026-10-26T09:37:08 [S2] analyzer mout-s3-r38: B2_CONTINUE fits={1: 4329, 2: 0}
+2026-10-26T09:37:20 [S2] mwarp-s3-r38 wall=11.76s peak=46MB free@start=2.6GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=172.34min
+2026-10-26T09:37:21 [S2] analyzer mwarp-s3-r38: B2_CONTINUE fits={1: 4335, 2: 0}
+2026-10-26T09:37:31 [S2] gout-s3-r39 wall=9.14s peak=46MB free@start=2.6GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=172.52min
+2026-10-26T09:37:32 [S2] analyzer gout-s3-r39: B2_CONTINUE fits={1: 4338, 2: 0}
+2026-10-26T09:37:45 [S2] mout-s3-r39 wall=12.54s peak=46MB free@start=2.56GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=172.75min
+2026-10-26T09:37:46 [S2] analyzer mout-s3-r39: B2_CONTINUE fits={1: 4344, 2: 0}
+2026-10-26T09:37:57 [S2] mwarp-s3-r39 wall=11.12s peak=46MB free@start=2.57GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=172.96min
+2026-10-26T09:37:58 [S2] analyzer mwarp-s3-r39: B2_CONTINUE fits={1: 4350, 2: 0}
+2026-10-26T09:38:07 [S2] gout-s3-r40 wall=8.58s peak=46MB free@start=2.64GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=173.12min
+2026-10-26T09:38:08 [S2] analyzer gout-s3-r40: B2_CONTINUE fits={1: 4353, 2: 0}
+2026-10-26T09:38:20 [S2] mout-s3-r40 wall=11.84s peak=46MB free@start=2.64GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=173.34min
+2026-10-26T09:38:21 [S2] analyzer mout-s3-r40: B2_CONTINUE fits={1: 4359, 2: 0}
+2026-10-26T09:38:37 [S2] mwarp-s3-r40 wall=15.07s peak=46MB free@start=2.65GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=173.62min
+2026-10-26T09:38:38 [S2] analyzer mwarp-s3-r40: B2_CONTINUE fits={1: 4365, 2: 0}
+2026-10-26T09:38:49 [S2] gout-s3-r41 wall=10.45s peak=45MB free@start=2.63GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=173.81min
+2026-10-26T09:38:49 [S2] analyzer gout-s3-r41: B2_CONTINUE fits={1: 4368, 2: 0}
+2026-10-26T09:39:02 [S2] mout-s3-r41 wall=12.45s peak=46MB free@start=2.6GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=174.04min
+2026-10-26T09:39:04 [S2] analyzer mout-s3-r41: B2_CONTINUE fits={1: 4374, 2: 0}
+2026-10-26T09:39:18 [S2] mwarp-s3-r41 wall=13.82s peak=46MB free@start=2.58GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=174.3min
+2026-10-26T09:39:19 [S2] analyzer mwarp-s3-r41: B2_CONTINUE fits={1: 4380, 2: 0}
+2026-10-26T09:39:27 [S2] gout-s3-r42 wall=7.21s peak=46MB free@start=2.56GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=174.45min
+2026-10-26T09:39:27 [S2] analyzer gout-s3-r42: B2_CONTINUE fits={1: 4383, 2: 0}
+2026-10-26T09:39:41 [S2] mout-s3-r42 wall=13.06s peak=46MB free@start=2.56GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=174.69min
+2026-10-26T09:39:42 [S2] analyzer mout-s3-r42: B2_CONTINUE fits={1: 4389, 2: 0}
+2026-10-26T09:39:54 [S2] mwarp-s3-r42 wall=11.1s peak=46MB free@start=2.55GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=174.89min
+2026-10-26T09:39:55 [S2] analyzer mwarp-s3-r42: B2_CONTINUE fits={1: 4395, 2: 0}
+2026-10-26T09:40:06 [S2] gout-s3-r43 wall=11.26s peak=46MB free@start=2.65GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=175.11min
+2026-10-26T09:40:07 [S2] analyzer gout-s3-r43: B2_CONTINUE fits={1: 4398, 2: 0}
+2026-10-26T09:40:18 [S2] mout-s3-r43 wall=10.48s peak=46MB free@start=2.61GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=175.31min
+2026-10-26T09:40:19 [S2] analyzer mout-s3-r43: B2_CONTINUE fits={1: 4404, 2: 0}
+2026-10-26T09:40:30 [S2] mwarp-s3-r43 wall=10.44s peak=46MB free@start=2.61GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=175.5min
+2026-10-26T09:40:31 [S2] analyzer mwarp-s3-r43: B2_CONTINUE fits={1: 4410, 2: 0}
+2026-10-26T09:40:42 [S2] gout-s3-r44 wall=10.6s peak=46MB free@start=2.6GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=175.71min
+2026-10-26T09:40:43 [S2] analyzer gout-s3-r44: B2_CONTINUE fits={1: 4413, 2: 0}
+2026-10-26T09:40:54 [S2] mout-s3-r44 wall=10.47s peak=46MB free@start=2.58GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=175.91min
+2026-10-26T09:40:55 [S2] analyzer mout-s3-r44: B2_CONTINUE fits={1: 4419, 2: 0}
+2026-10-26T09:41:05 [S2] mwarp-s3-r44 wall=9.84s peak=46MB free@start=2.58GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=176.09min
+2026-10-26T09:41:06 [S2] analyzer mwarp-s3-r44: B2_CONTINUE fits={1: 4425, 2: 0}
+2026-10-26T09:41:17 [S2] gout-s3-r45 wall=9.81s peak=46MB free@start=2.54GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=176.28min
+2026-10-26T09:41:18 [S2] analyzer gout-s3-r45: B2_CONTINUE fits={1: 4428, 2: 0}
+2026-10-26T09:41:31 [S2] mout-s3-r45 wall=13.1s peak=46MB free@start=2.57GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=176.52min
+2026-10-26T09:41:32 [S2] analyzer mout-s3-r45: B2_CONTINUE fits={1: 4434, 2: 0}
+2026-10-26T09:41:48 [S2] mwarp-s3-r45 wall=15.11s peak=46MB free@start=2.42GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=176.8min
+2026-10-26T09:41:49 [S2] analyzer mwarp-s3-r45: B2_CONTINUE fits={1: 4440, 2: 0}
+2026-10-26T09:42:00 [S2] gout-s3-r46 wall=11.17s peak=46MB free@start=2.4GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=177.01min
+2026-10-26T09:42:01 [S2] analyzer gout-s3-r46: B2_CONTINUE fits={1: 4443, 2: 0}
+2026-10-26T09:42:13 [S2] mout-s3-r46 wall=11.12s peak=46MB free@start=2.48GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=177.22min
+2026-10-26T09:42:14 [S2] analyzer mout-s3-r46: B2_CONTINUE fits={1: 4449, 2: 0}
+2026-10-26T09:42:25 [S2] mwarp-s3-r46 wall=11.2s peak=46MB free@start=2.5GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=177.43min
+2026-10-26T09:42:26 [S2] analyzer mwarp-s3-r46: B2_CONTINUE fits={1: 4455, 2: 0}
+2026-10-26T09:42:37 [S2] gout-s3-r47 wall=9.94s peak=45MB free@start=2.47GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=177.62min
+2026-10-26T09:42:38 [S2] analyzer gout-s3-r47: B2_CONTINUE fits={1: 4458, 2: 0}
+2026-10-26T09:42:51 [S2] mout-s3-r47 wall=12.62s peak=46MB free@start=2.48GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=177.86min
+2026-10-26T09:42:52 [S2] analyzer mout-s3-r47: B2_CONTINUE fits={1: 4464, 2: 0}
+2026-10-26T09:43:06 [S2] mwarp-s3-r47 wall=13.18s peak=46MB free@start=2.43GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=178.11min
+2026-10-26T09:43:07 [S2] analyzer mwarp-s3-r47: B2_CONTINUE fits={1: 4470, 2: 0}
+2026-10-26T09:43:18 [S2] gout-s3-r48 wall=10.58s peak=46MB free@start=2.43GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=178.31min
+2026-10-26T09:43:19 [S2] analyzer gout-s3-r48: B2_CONTINUE fits={1: 4473, 2: 0}
+2026-10-26T09:43:33 [S2] mout-s3-r48 wall=12.57s peak=46MB free@start=2.47GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=178.55min
+2026-10-26T09:43:34 [S2] analyzer mout-s3-r48: B2_CONTINUE fits={1: 4479, 2: 0}
+2026-10-26T09:43:47 [S2] mwarp-s3-r48 wall=12.66s peak=46MB free@start=2.45GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=178.78min
+2026-10-26T09:43:48 [S2] analyzer mwarp-s3-r48: B2_CONTINUE fits={1: 4485, 2: 0}
+2026-10-26T09:43:58 [S2] gout-s3-r49 wall=9.86s peak=46MB free@start=2.47GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=178.97min
+2026-10-26T09:43:59 [S2] analyzer gout-s3-r49: B2_CONTINUE fits={1: 4488, 2: 0}
+2026-10-26T09:44:13 [S2] mout-s3-r49 wall=13.3s peak=46MB free@start=2.43GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=179.22min
+2026-10-26T09:44:14 [S2] analyzer mout-s3-r49: B2_CONTINUE fits={1: 4494, 2: 0}
+2026-10-26T09:44:26 [S2] mwarp-s3-r49 wall=11.86s peak=46MB free@start=2.55GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=179.44min
+2026-10-26T09:44:27 [S2] analyzer mwarp-s3-r49: B2_CONTINUE fits={1: 4500, 2: 0}
+2026-10-26T09:44:38 [S2] gout-s3-r50 wall=9.92s peak=46MB free@start=2.51GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=179.63min
+2026-10-26T09:44:38 [S2] analyzer gout-s3-r50: B2_CONTINUE fits={1: 4503, 2: 0}
+2026-10-26T09:44:52 [S2] mout-s3-r50 wall=13.1s peak=46MB free@start=2.5GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=179.87min
+2026-10-26T09:44:53 [S2] analyzer mout-s3-r50: B2_CONTINUE fits={1: 4509, 2: 0}
+2026-10-26T09:45:06 [S2] mwarp-s3-r50 wall=12.44s peak=46MB free@start=2.52GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=180.1min
+2026-10-26T09:45:07 [S2] analyzer mwarp-s3-r50: B2_CONTINUE fits={1: 4515, 2: 0}
+2026-10-26T09:45:17 [S2] gout-s3-r51 wall=9.23s peak=46MB free@start=2.48GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=180.28min
+2026-10-26T09:45:17 [S2] analyzer gout-s3-r51: B2_CONTINUE fits={1: 4518, 2: 0}
+2026-10-26T09:45:28 [S2] mout-s3-r51 wall=10.51s peak=46MB free@start=2.47GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=180.48min
+2026-10-26T09:45:29 [S2] analyzer mout-s3-r51: B2_CONTINUE fits={1: 4524, 2: 0}
+2026-10-26T09:45:41 [S2] mwarp-s3-r51 wall=11.19s peak=46MB free@start=2.46GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=180.69min
+2026-10-26T09:45:42 [S2] analyzer mwarp-s3-r51: B2_CONTINUE fits={1: 4530, 2: 0}
+2026-10-26T09:45:51 [S2] gout-s3-r52 wall=8.6s peak=45MB free@start=2.55GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=180.86min
+2026-10-26T09:45:52 [S2] analyzer gout-s3-r52: B2_CONTINUE fits={1: 4533, 2: 0}
+2026-10-26T09:46:06 [S2] mout-s3-r52 wall=13.77s peak=46MB free@start=2.52GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=181.11min
+2026-10-26T09:46:07 [S2] analyzer mout-s3-r52: B2_CONTINUE fits={1: 4539, 2: 0}
+2026-10-26T09:46:22 [S2] mwarp-s3-r52 wall=13.83s peak=46MB free@start=2.52GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=181.36min
+2026-10-26T09:46:23 [S2] analyzer mwarp-s3-r52: B2_CONTINUE fits={1: 4545, 2: 0}
+2026-10-26T09:46:31 [S2] gout-s3-r53 wall=8s peak=46MB free@start=2.48GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=181.52min
+2026-10-26T09:46:32 [S2] analyzer gout-s3-r53: B2_CONTINUE fits={1: 4548, 2: 0}
+2026-10-26T09:46:43 [S2] mout-s3-r53 wall=10.49s peak=46MB free@start=2.47GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=181.72min
+2026-10-26T09:46:44 [S2] analyzer mout-s3-r53: B2_CONTINUE fits={1: 4554, 2: 0}
+2026-10-26T09:46:58 [S2] mwarp-s3-r53 wall=13.16s peak=46MB free@start=2.46GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=181.97min
+2026-10-26T09:46:59 [S2] analyzer mwarp-s3-r53: B2_CONTINUE fits={1: 4560, 2: 0}
+2026-10-26T09:47:08 [S2] gout-s3-r54 wall=8.53s peak=45MB free@start=2.49GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=182.13min
+2026-10-26T09:47:09 [S2] analyzer gout-s3-r54: B2_CONTINUE fits={1: 4563, 2: 0}
+2026-10-26T09:47:20 [S2] mout-s3-r54 wall=10.55s peak=46MB free@start=2.44GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=182.33min
+2026-10-26T09:47:21 [S2] analyzer mout-s3-r54: B2_CONTINUE fits={1: 4569, 2: 0}
+2026-10-26T09:47:36 [S2] mwarp-s3-r54 wall=14.86s peak=46MB free@start=2.54GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=182.61min
+2026-10-26T09:47:37 [S2] analyzer mwarp-s3-r54: B2_CONTINUE fits={1: 4575, 2: 0}
+2026-10-26T09:47:47 [S2] gout-s3-r55 wall=9.29s peak=46MB free@start=2.47GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=182.79min
+2026-10-26T09:47:48 [S2] analyzer gout-s3-r55: B2_CONTINUE fits={1: 4578, 2: 0}
+2026-10-26T09:48:00 [S2] mout-s3-r55 wall=11.79s peak=46MB free@start=2.48GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=183.01min
+2026-10-26T09:48:01 [S2] analyzer mout-s3-r55: B2_CONTINUE fits={1: 4584, 2: 0}
+2026-10-26T09:48:13 [S2] mwarp-s3-r55 wall=11.19s peak=46MB free@start=2.47GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=183.22min
+2026-10-26T09:48:14 [S2] analyzer mwarp-s3-r55: B2_CONTINUE fits={1: 4590, 2: 0}
+2026-10-26T09:48:24 [S2] gout-s3-r56 wall=9.2s peak=46MB free@start=2.43GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=183.39min
+2026-10-26T09:48:24 [S2] analyzer gout-s3-r56: B2_CONTINUE fits={1: 4593, 2: 0}
+2026-10-26T09:48:38 [S2] mout-s3-r56 wall=12.52s peak=46MB free@start=2.44GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=183.63min
+2026-10-26T09:48:38 [S2] analyzer mout-s3-r56: B2_CONTINUE fits={1: 4599, 2: 0}
+2026-10-26T09:48:50 [S2] mwarp-s3-r56 wall=10.63s peak=46MB free@start=2.43GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=183.83min
+2026-10-26T09:48:50 [S2] analyzer mwarp-s3-r56: B2_CONTINUE fits={1: 4605, 2: 0}
+2026-10-26T09:49:01 [S2] gout-s3-r57 wall=9.86s peak=46MB free@start=2.44GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=184.02min
+2026-10-26T09:49:02 [S2] analyzer gout-s3-r57: B2_CONTINUE fits={1: 4608, 2: 0}
+2026-10-26T09:49:16 [S2] mout-s3-r57 wall=13.27s peak=46MB free@start=2.44GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=184.27min
+2026-10-26T09:49:17 [S2] analyzer mout-s3-r57: B2_CONTINUE fits={1: 4614, 2: 0}
+2026-10-26T09:49:29 [S2] mwarp-s3-r57 wall=11.81s peak=46MB free@start=2.53GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=184.49min
+2026-10-26T09:49:30 [S2] analyzer mwarp-s3-r57: B2_CONTINUE fits={1: 4620, 2: 0}
+2026-10-26T09:49:39 [S2] gout-s3-r58 wall=8.56s peak=46MB free@start=2.49GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=184.66min
+2026-10-26T09:49:40 [S2] analyzer gout-s3-r58: B2_CONTINUE fits={1: 4623, 2: 0}
+2026-10-26T09:49:53 [S2] mout-s3-r58 wall=12.48s peak=46MB free@start=2.48GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=184.89min
+2026-10-26T09:49:54 [S2] analyzer mout-s3-r58: B2_CONTINUE fits={1: 4629, 2: 0}
+2026-10-26T09:50:09 [S2] mwarp-s3-r58 wall=14.47s peak=46MB free@start=2.44GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=185.15min
+2026-10-26T09:50:10 [S2] analyzer mwarp-s3-r58: B2_CONTINUE fits={1: 4635, 2: 0}
+2026-10-26T09:50:21 [S2] gout-s3-r59 wall=10.55s peak=46MB free@start=2.43GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=185.35min
+2026-10-26T09:50:22 [S2] analyzer gout-s3-r59: B2_CONTINUE fits={1: 4638, 2: 0}
+2026-10-26T09:50:36 [S2] mout-s3-r59 wall=13.79s peak=46MB free@start=2.39GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=185.61min
+2026-10-26T09:50:37 [S2] analyzer mout-s3-r59: B2_CONTINUE fits={1: 4644, 2: 0}
+2026-10-26T09:50:50 [S2] mwarp-s3-r59 wall=12.46s peak=46MB free@start=2.37GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=185.84min
+2026-10-26T09:50:51 [S2] analyzer mwarp-s3-r59: B2_CONTINUE fits={1: 4650, 2: 0}
+2026-10-26T09:51:02 [S2] gout-s3-r60 wall=9.89s peak=46MB free@start=2.38GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=186.03min
+2026-10-26T09:51:03 [S2] analyzer gout-s3-r60: B2_CONTINUE fits={1: 4653, 2: 0}
+2026-10-26T09:51:15 [S2] mout-s3-r60 wall=11.86s peak=46MB free@start=2.49GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=186.25min
+2026-10-26T09:51:16 [S2] analyzer mout-s3-r60: B2_CONTINUE fits={1: 4659, 2: 0}
+2026-10-26T09:51:34 [S2] mwarp-s3-r60 wall=17.14s peak=46MB free@start=2.38GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=186.56min
+2026-10-26T09:51:35 [S2] analyzer mwarp-s3-r60: B2_CONTINUE fits={1: 4665, 2: 0}
+2026-10-26T09:51:44 [S2] gout-s3-r61 wall=8.6s peak=46MB free@start=2.45GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=186.73min
+2026-10-26T09:51:45 [S2] analyzer gout-s3-r61: B2_CONTINUE fits={1: 4668, 2: 0}
+2026-10-26T09:51:57 [S2] mout-s3-r61 wall=11.88s peak=46MB free@start=2.46GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=186.95min
+2026-10-26T09:51:58 [S2] analyzer mout-s3-r61: B2_CONTINUE fits={1: 4674, 2: 0}
+2026-10-26T09:52:12 [S2] mwarp-s3-r61 wall=13.17s peak=46MB free@start=2.4GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=187.2min
+2026-10-26T09:52:13 [S2] analyzer mwarp-s3-r61: B2_CONTINUE fits={1: 4680, 2: 0}
+2026-10-26T09:52:22 [S2] gout-s3-r62 wall=8.57s peak=45MB free@start=2.41GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=187.37min
+2026-10-26T09:52:23 [S2] analyzer gout-s3-r62: B2_CONTINUE fits={1: 4683, 2: 0}
+2026-10-26T09:52:37 [S2] mout-s3-r62 wall=13.83s peak=46MB free@start=2.39GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=187.62min
+2026-10-26T09:52:38 [S2] analyzer mout-s3-r62: B2_CONTINUE fits={1: 4689, 2: 0}
+2026-10-26T09:52:49 [S2] mwarp-s3-r62 wall=10.53s peak=46MB free@start=2.4GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=187.82min
+2026-10-26T09:52:50 [S2] analyzer mwarp-s3-r62: B2_CONTINUE fits={1: 4695, 2: 0}
+2026-10-26T09:53:02 [S2] gout-s3-r63 wall=10.6s peak=46MB free@start=2.38GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=188.03min
+2026-10-26T09:53:03 [S2] analyzer gout-s3-r63: B2_CONTINUE fits={1: 4698, 2: 0}
+2026-10-26T09:53:16 [S2] mout-s3-r63 wall=12.7s peak=46MB free@start=2.35GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=188.27min
+2026-10-26T09:53:17 [S2] analyzer mout-s3-r63: B2_CONTINUE fits={1: 4704, 2: 0}
+2026-10-26T09:53:29 [S2] mwarp-s3-r63 wall=11.26s peak=46MB free@start=2.51GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=188.48min
+2026-10-26T09:53:30 [S2] analyzer mwarp-s3-r63: B2_CONTINUE fits={1: 4710, 2: 0}
+2026-10-26T09:53:41 [S2] gout-s3-r64 wall=10.6s peak=46MB free@start=2.47GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=188.68min
+2026-10-26T09:53:42 [S2] analyzer gout-s3-r64: B2_CONTINUE fits={1: 4713, 2: 0}
+2026-10-26T09:53:53 [S2] mout-s3-r64 wall=10.57s peak=46MB free@start=2.48GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=188.89min
+2026-10-26T09:53:54 [S2] analyzer mout-s3-r64: B2_CONTINUE fits={1: 4719, 2: 0}
+2026-10-26T09:54:05 [S2] mwarp-s3-r64 wall=10.53s peak=46MB free@start=2.45GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=189.09min
+2026-10-26T09:54:06 [S2] analyzer mwarp-s3-r64: B2_CONTINUE fits={1: 4725, 2: 0}
+2026-10-26T09:54:16 [S2] gout-s3-r65 wall=9.3s peak=46MB free@start=2.45GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=189.27min
+2026-10-26T09:54:17 [S2] analyzer gout-s3-r65: B2_CONTINUE fits={1: 4728, 2: 0}
+2026-10-26T09:54:30 [S2] mout-s3-r65 wall=12.52s peak=46MB free@start=2.42GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=189.5min
+2026-10-26T09:54:31 [S2] analyzer mout-s3-r65: B2_CONTINUE fits={1: 4734, 2: 0}
+2026-10-26T09:54:43 [S2] mwarp-s3-r65 wall=11.85s peak=46MB free@start=2.4GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=189.73min
+2026-10-26T09:54:44 [S2] analyzer mwarp-s3-r65: B2_CONTINUE fits={1: 4740, 2: 0}
+2026-10-26T09:54:53 [S2] gout-s3-r66 wall=8.58s peak=46MB free@start=2.41GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=189.89min
+2026-10-26T09:54:54 [S2] analyzer gout-s3-r66: B2_CONTINUE fits={1: 4743, 2: 0}
+2026-10-26T09:55:11 [S2] mout-s3-r66 wall=15.8s peak=46MB free@start=2.41GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=190.18min
+2026-10-26T09:55:12 [S2] analyzer mout-s3-r66: B2_CONTINUE fits={1: 4749, 2: 0}
+2026-10-26T09:55:22 [S2] mwarp-s3-r66 wall=9.89s peak=46MB free@start=2.41GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=190.37min
+2026-10-26T09:55:23 [S2] analyzer mwarp-s3-r66: B2_CONTINUE fits={1: 4755, 2: 0}
+2026-10-26T09:55:34 [S2] gout-s3-r67 wall=10.66s peak=46MB free@start=2.51GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=190.57min
+2026-10-26T09:55:35 [S2] analyzer gout-s3-r67: B2_CONTINUE fits={1: 4758, 2: 0}
+2026-10-26T09:55:45 [S2] mout-s3-r67 wall=9.2s peak=46MB free@start=2.45GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=190.75min
+2026-10-26T09:55:46 [S2] analyzer mout-s3-r67: B2_CONTINUE fits={1: 4764, 2: 0}
+2026-10-26T09:56:00 [S2] mwarp-s3-r67 wall=13.21s peak=46MB free@start=2.48GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=191min
+2026-10-26T09:56:01 [S2] analyzer mwarp-s3-r67: B2_CONTINUE fits={1: 4770, 2: 0}
+2026-10-26T09:56:09 [S2] gout-s3-r68 wall=7.96s peak=45MB free@start=2.5GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=191.16min
+2026-10-26T09:56:10 [S2] analyzer gout-s3-r68: B2_CONTINUE fits={1: 4773, 2: 0}
+2026-10-26T09:56:21 [S2] mout-s3-r68 wall=10.75s peak=46MB free@start=2.46GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=191.36min
+2026-10-26T09:56:23 [S2] analyzer mout-s3-r68: B2_CONTINUE fits={1: 4779, 2: 0}
+2026-10-26T09:56:35 [S2] mwarp-s3-r68 wall=11.56s peak=46MB free@start=2.26GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=191.58min
+2026-10-26T09:56:36 [S2] analyzer mwarp-s3-r68: B2_CONTINUE fits={1: 4785, 2: 0}
+2026-10-26T09:56:47 [S2] gout-s3-r69 wall=10.28s peak=46MB free@start=2.21GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=191.78min
+2026-10-26T09:56:48 [S2] analyzer gout-s3-r69: B2_CONTINUE fits={1: 4788, 2: 0}
+2026-10-26T09:57:04 [S2] mout-s3-r69 wall=15.46s peak=46MB free@start=2.21GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=192.06min
+2026-10-26T09:57:05 [S2] analyzer mout-s3-r69: B2_CONTINUE fits={1: 4794, 2: 0}
+2026-10-26T09:57:19 [S2] mwarp-s3-r69 wall=14.04s peak=46MB free@start=2.24GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=192.32min
+2026-10-26T09:57:20 [S2] analyzer mwarp-s3-r69: B2_CONTINUE fits={1: 4800, 2: 0}
+2026-10-26T09:57:30 [S2] gout-s3-r70 wall=9.32s peak=46MB free@start=2.3GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=192.51min
+2026-10-26T09:57:31 [S2] analyzer gout-s3-r70: B2_CONTINUE fits={1: 4803, 2: 0}
+2026-10-26T09:57:46 [S2] mout-s3-r70 wall=14.65s peak=46MB free@start=2.21GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=192.78min
+2026-10-26T09:57:47 [S2] analyzer mout-s3-r70: B2_CONTINUE fits={1: 4809, 2: 0}
+2026-10-26T09:57:59 [S2] mwarp-s3-r70 wall=11.22s peak=46MB free@start=2.23GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=192.99min
+2026-10-26T09:58:00 [S2] analyzer mwarp-s3-r70: B2_CONTINUE fits={1: 4815, 2: 0}
+2026-10-26T09:58:10 [S2] gout-s3-r71 wall=9.28s peak=46MB free@start=2.35GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=193.17min
+2026-10-26T09:58:12 [S2] analyzer gout-s3-r71: B2_CONTINUE fits={1: 4818, 2: 0}
+2026-10-26T09:58:23 [S2] mout-s3-r71 wall=10.63s peak=46MB free@start=2.33GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=193.38min
+2026-10-26T09:58:24 [S2] analyzer mout-s3-r71: B2_CONTINUE fits={1: 4824, 2: 0}
+2026-10-26T09:58:37 [S2] mwarp-s3-r71 wall=12.67s peak=46MB free@start=2.29GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=193.62min
+2026-10-26T09:58:39 [S2] analyzer mwarp-s3-r71: B2_CONTINUE fits={1: 4830, 2: 0}
+2026-10-26T09:58:49 [S2] gout-s3-r72 wall=9.36s peak=46MB free@start=2.26GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=193.81min
+2026-10-26T09:58:50 [S2] analyzer gout-s3-r72: B2_CONTINUE fits={1: 4833, 2: 0}
+2026-10-26T09:59:02 [S2] mout-s3-r72 wall=11.34s peak=46MB free@start=2.26GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=194.03min
+2026-10-26T09:59:03 [S2] analyzer mout-s3-r72: B2_CONTINUE fits={1: 4839, 2: 0}
+2026-10-26T09:59:15 [S2] mwarp-s3-r72 wall=11.95s peak=46MB free@start=2.33GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=194.26min
+2026-10-26T09:59:16 [S2] analyzer mwarp-s3-r72: B2_CONTINUE fits={1: 4845, 2: 0}
+2026-10-26T09:59:27 [S2] gout-s3-r73 wall=10.02s peak=46MB free@start=2.33GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=194.45min
+2026-10-26T09:59:28 [S2] analyzer gout-s3-r73: B2_CONTINUE fits={1: 4848, 2: 0}
+2026-10-26T09:59:41 [S2] mout-s3-r73 wall=11.95s peak=46MB free@start=2.37GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=194.68min
+2026-10-26T09:59:42 [S2] analyzer mout-s3-r73: B2_CONTINUE fits={1: 4854, 2: 0}
+2026-10-26T09:59:54 [S2] mwarp-s3-r73 wall=11.92s peak=46MB free@start=2.32GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=194.9min
+2026-10-26T09:59:55 [S2] analyzer mwarp-s3-r73: B2_CONTINUE fits={1: 4860, 2: 0}
+2026-10-26T10:00:07 [S2] gout-s3-r74 wall=11.32s peak=46MB free@start=2.36GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=195.12min
+2026-10-26T10:00:08 [S2] analyzer gout-s3-r74: B2_CONTINUE fits={1: 4863, 2: 0}
+2026-10-26T10:00:21 [S2] mout-s3-r74 wall=11.96s peak=46MB free@start=2.3GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=195.35min
+2026-10-26T10:00:22 [S2] analyzer mout-s3-r74: B2_CONTINUE fits={1: 4869, 2: 0}
+2026-10-26T10:00:36 [S2] mwarp-s3-r74 wall=13.18s peak=46MB free@start=2.24GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=195.6min
+2026-10-26T10:00:37 [S2] analyzer mwarp-s3-r74: B2_CONTINUE fits={1: 4875, 2: 0}
+2026-10-26T10:00:45 [S2] gout-s3-r75 wall=8.08s peak=45MB free@start=2.2GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=195.76min
+2026-10-26T10:00:46 [S2] analyzer gout-s3-r75: B2_CONTINUE fits={1: 4878, 2: 0}
+2026-10-26T10:00:58 [S2] mout-s3-r75 wall=11.5s peak=46MB free@start=2.14GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=195.98min
+2026-10-26T10:00:59 [S2] analyzer mout-s3-r75: B2_CONTINUE fits={1: 4884, 2: 0}
+2026-10-26T10:01:11 [S2] mwarp-s3-r75 wall=10.76s peak=46MB free@start=2.17GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=196.18min
+2026-10-26T10:01:12 [S2] analyzer mwarp-s3-r75: B2_CONTINUE fits={1: 4890, 2: 0}
+2026-10-26T10:01:22 [S2] gout-s3-r76 wall=10.06s peak=46MB free@start=2.18GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=196.37min
+2026-10-26T10:01:23 [S2] analyzer gout-s3-r76: B2_CONTINUE fits={1: 4893, 2: 0}
+2026-10-26T10:01:37 [S2] mout-s3-r76 wall=12.76s peak=46MB free@start=2.18GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=196.61min
+2026-10-26T10:01:38 [S2] analyzer mout-s3-r76: B2_CONTINUE fits={1: 4899, 2: 0}
+2026-10-26T10:01:50 [S2] mwarp-s3-r76 wall=12.17s peak=46MB free@start=2.3GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=196.84min
+2026-10-26T10:01:51 [S2] analyzer mwarp-s3-r76: B2_CONTINUE fits={1: 4905, 2: 0}
+2026-10-26T10:02:01 [S2] gout-s3-r77 wall=9.35s peak=46MB free@start=2.26GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=197.03min
+2026-10-26T10:02:02 [S2] analyzer gout-s3-r77: B2_CONTINUE fits={1: 4908, 2: 0}
+2026-10-26T10:02:15 [S2] mout-s3-r77 wall=11.89s peak=46MB free@start=2.42GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=197.25min
+2026-10-26T10:02:16 [S2] analyzer mout-s3-r77: B2_CONTINUE fits={1: 4914, 2: 0}
+2026-10-26T10:02:28 [S2] mwarp-s3-r77 wall=11.31s peak=46MB free@start=2.4GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=197.47min
+2026-10-26T10:02:29 [S2] analyzer mwarp-s3-r77: B2_CONTINUE fits={1: 4920, 2: 0}
+2026-10-26T10:02:39 [S2] gout-s3-r78 wall=9.38s peak=46MB free@start=2.35GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=197.66min
+2026-10-26T10:02:40 [S2] analyzer gout-s3-r78: B2_CONTINUE fits={1: 4923, 2: 0}
+2026-10-26T10:02:52 [S2] mout-s3-r78 wall=10.61s peak=46MB free@start=2.34GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=197.86min
+2026-10-26T10:02:53 [S2] analyzer mout-s3-r78: B2_CONTINUE fits={1: 4929, 2: 0}
+2026-10-26T10:03:06 [S2] mwarp-s3-r78 wall=13.3s peak=46MB free@start=2.32GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=198.11min
+2026-10-26T10:03:07 [S2] analyzer mwarp-s3-r78: B2_CONTINUE fits={1: 4935, 2: 0}
+2026-10-26T10:03:19 [S2] gout-s3-r79 wall=10.65s peak=46MB free@start=2.33GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=198.31min
+2026-10-26T10:03:20 [S2] analyzer gout-s3-r79: B2_CONTINUE fits={1: 4938, 2: 0}
+2026-10-26T10:03:31 [S2] mout-s3-r79 wall=10.65s peak=46MB free@start=2.34GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=198.52min
+2026-10-26T10:03:32 [S2] analyzer mout-s3-r79: B2_CONTINUE fits={1: 4944, 2: 0}
+2026-10-26T10:03:46 [S2] mwarp-s3-r79 wall=13.89s peak=46MB free@start=2.3GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=198.77min
+2026-10-26T10:03:47 [S2] analyzer mwarp-s3-r79: B2_CONTINUE fits={1: 4950, 2: 0}
+2026-10-26T10:03:57 [S2] gout-s3-r80 wall=9.28s peak=46MB free@start=2.29GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=198.95min
+2026-10-26T10:03:58 [S2] analyzer gout-s3-r80: B2_CONTINUE fits={1: 4953, 2: 0}
+2026-10-26T10:04:10 [S2] mout-s3-r80 wall=11.3s peak=46MB free@start=2.42GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=199.17min
+2026-10-26T10:04:11 [S2] analyzer mout-s3-r80: B2_CONTINUE fits={1: 4959, 2: 0}
+2026-10-26T10:04:27 [S2] mwarp-s3-r80 wall=15.82s peak=46MB free@start=2.39GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=199.46min
+2026-10-26T10:04:28 [S2] analyzer mwarp-s3-r80: B2_CONTINUE fits={1: 4965, 2: 0}
+2026-10-26T10:04:39 [S2] gout-s3-r81 wall=10.06s peak=46MB free@start=2.4GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=199.65min
+2026-10-26T10:04:40 [S2] analyzer gout-s3-r81: B2_CONTINUE fits={1: 4968, 2: 0}
+2026-10-26T10:04:51 [S2] mout-s3-r81 wall=10.59s peak=46MB free@start=2.34GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=199.86min
+2026-10-26T10:04:52 [S2] analyzer mout-s3-r81: B2_CONTINUE fits={1: 4974, 2: 0}
+2026-10-26T10:05:04 [S2] mwarp-s3-r81 wall=11.2s peak=46MB free@start=2.42GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=200.07min
+2026-10-26T10:05:05 [S2] analyzer mwarp-s3-r81: B2_CONTINUE fits={1: 4980, 2: 0}
+2026-10-26T10:05:15 [S2] gout-s3-r82 wall=8.64s peak=46MB free@start=2.36GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=200.24min
+2026-10-26T10:05:16 [S2] analyzer gout-s3-r82: B2_CONTINUE fits={1: 4983, 2: 0}
+2026-10-26T10:05:27 [S2] mout-s3-r82 wall=10.55s peak=46MB free@start=2.37GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=200.45min
+2026-10-26T10:05:28 [S2] analyzer mout-s3-r82: B2_CONTINUE fits={1: 4989, 2: 0}
+2026-10-26T10:05:41 [S2] mwarp-s3-r82 wall=12.63s peak=46MB free@start=2.37GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=200.69min
+2026-10-26T10:05:43 [S2] analyzer mwarp-s3-r82: B2_CONTINUE fits={1: 4995, 2: 0}
+2026-10-26T10:05:54 [S2] gout-s3-r83 wall=10.6s peak=46MB free@start=2.51GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=200.9min
+2026-10-26T10:05:55 [S2] analyzer gout-s3-r83: B2_CONTINUE fits={1: 4998, 2: 0}
+2026-10-26T10:06:09 [S2] mout-s3-r83 wall=13.17s peak=46MB free@start=2.47GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=201.14min
+2026-10-26T10:06:10 [S2] analyzer mout-s3-r83: B2_CONTINUE fits={1: 5004, 2: 0}
+2026-10-26T10:06:23 [S2] mwarp-s3-r83 wall=11.99s peak=46MB free@start=2.48GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=201.38min
+2026-10-26T10:06:24 [S2] analyzer mwarp-s3-r83: B2_CONTINUE fits={1: 5010, 2: 0}
+2026-10-26T10:06:33 [S2] gout-s3-r84 wall=9.21s peak=46MB free@start=2.65GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=201.56min
+2026-10-26T10:06:34 [S2] analyzer gout-s3-r84: B2_CONTINUE fits={1: 5013, 2: 0}
+2026-10-26T10:06:46 [S2] mout-s3-r84 wall=11.18s peak=46MB free@start=2.62GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=201.77min
+2026-10-26T10:06:47 [S2] analyzer mout-s3-r84: B2_CONTINUE fits={1: 5019, 2: 0}
+2026-10-26T10:07:01 [S2] mwarp-s3-r84 wall=13.14s peak=46MB free@start=2.59GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=202.02min
+2026-10-26T10:07:02 [S2] analyzer mwarp-s3-r84: B2_CONTINUE fits={1: 5025, 2: 0}
+2026-10-26T10:07:12 [S2] gout-s3-r85 wall=9.81s peak=46MB free@start=2.57GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=202.21min
+2026-10-26T10:07:13 [S2] analyzer gout-s3-r85: B2_CONTINUE fits={1: 5028, 2: 0}
+2026-10-26T10:07:26 [S2] mout-s3-r85 wall=12.46s peak=46MB free@start=2.64GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=202.44min
+2026-10-26T10:07:28 [S2] analyzer mout-s3-r85: B2_CONTINUE fits={1: 5034, 2: 0}
+2026-10-26T10:07:42 [S2] mwarp-s3-r85 wall=13.86s peak=46MB free@start=2.6GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=202.71min
+2026-10-26T10:07:43 [S2] analyzer mwarp-s3-r85: B2_CONTINUE fits={1: 5040, 2: 0}
+2026-10-26T10:07:52 [S2] gout-s3-r86 wall=8.53s peak=46MB free@start=2.59GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=202.87min
+2026-10-26T10:07:53 [S2] analyzer gout-s3-r86: B2_CONTINUE fits={1: 5043, 2: 0}
+2026-10-26T10:08:04 [S2] mout-s3-r86 wall=9.83s peak=46MB free@start=2.66GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=203.06min
+2026-10-26T10:08:05 [S2] analyzer mout-s3-r86: B2_CONTINUE fits={1: 5049, 2: 0}
+2026-10-26T10:08:19 [S2] mwarp-s3-r86 wall=13.76s peak=46MB free@start=2.66GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=203.32min
+2026-10-26T10:08:20 [S2] analyzer mwarp-s3-r86: B2_CONTINUE fits={1: 5055, 2: 0}
+2026-10-26T10:08:30 [S2] gout-s3-r87 wall=8.57s peak=45MB free@start=2.64GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=203.5min
+2026-10-26T10:08:31 [S2] analyzer gout-s3-r87: B2_CONTINUE fits={1: 5058, 2: 0}
+2026-10-26T10:08:43 [S2] mout-s3-r87 wall=11.9s peak=46MB free@start=2.63GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=203.72min
+2026-10-26T10:08:44 [S2] analyzer mout-s3-r87: B2_CONTINUE fits={1: 5064, 2: 0}
+2026-10-26T10:08:56 [S2] mwarp-s3-r87 wall=11.28s peak=46MB free@start=2.4GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=203.94min
+2026-10-26T10:08:57 [S2] analyzer mwarp-s3-r87: B2_CONTINUE fits={1: 5070, 2: 0}
+2026-10-26T10:09:07 [S2] gout-s3-r88 wall=9.23s peak=45MB free@start=2.4GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=204.12min
+2026-10-26T10:09:08 [S2] analyzer gout-s3-r88: B2_CONTINUE fits={1: 5073, 2: 0}
+2026-10-26T10:09:18 [S2] mout-s3-r88 wall=9.33s peak=46MB free@start=2.4GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=204.31min
+2026-10-26T10:09:19 [S2] analyzer mout-s3-r88: B2_CONTINUE fits={1: 5079, 2: 0}
+2026-10-26T10:09:31 [S2] mwarp-s3-r88 wall=11.43s peak=46MB free@start=2.39GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=204.52min
+2026-10-26T10:09:32 [S2] analyzer mwarp-s3-r88: B2_CONTINUE fits={1: 5085, 2: 0}
+2026-10-26T10:09:43 [S2] gout-s3-r89 wall=9.5s peak=45MB free@start=2.17GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=204.71min
+2026-10-26T10:09:44 [S2] analyzer gout-s3-r89: B2_CONTINUE fits={1: 5088, 2: 0}
+2026-10-26T10:09:56 [S2] mout-s3-r89 wall=12.04s peak=46MB free@start=2.33GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=204.94min
+2026-10-26T10:09:57 [S2] analyzer mout-s3-r89: B2_CONTINUE fits={1: 5094, 2: 0}
+2026-10-26T10:10:11 [S2] mwarp-s3-r89 wall=12.79s peak=46MB free@start=2.31GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=205.18min
+2026-10-26T10:10:12 [S2] analyzer mwarp-s3-r89: B2_CONTINUE fits={1: 5100, 2: 0}
+2026-10-26T10:10:22 [S2] gout-s3-r90 wall=9.3s peak=46MB free@start=2.28GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=205.36min
+2026-10-26T10:10:23 [S2] analyzer gout-s3-r90: B2_CONTINUE fits={1: 5103, 2: 0}
+2026-10-26T10:10:40 [S2] mout-s3-r90 wall=16.2s peak=46MB free@start=2.24GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=205.66min
+2026-10-26T10:10:41 [S2] analyzer mout-s3-r90: B2_CONTINUE fits={1: 5109, 2: 0}
+2026-10-26T10:10:54 [S2] mwarp-s3-r90 wall=12.08s peak=46MB free@start=2.27GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=205.89min
+2026-10-26T10:10:55 [S2] analyzer mwarp-s3-r90: B2_CONTINUE fits={1: 5115, 2: 0}
+2026-10-26T10:11:05 [S2] gout-s3-r91 wall=10.07s peak=46MB free@start=2.23GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=206.09min
+2026-10-26T10:11:06 [S2] analyzer gout-s3-r91: B2_CONTINUE fits={1: 5118, 2: 0}
+2026-10-26T10:11:17 [S2] mout-s3-r91 wall=10.05s peak=45MB free@start=2.21GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=206.28min
+2026-10-26T10:11:18 [S2] analyzer mout-s3-r91: B2_CONTINUE fits={1: 5124, 2: 0}
+2026-10-26T10:11:32 [S2] mwarp-s3-r91 wall=13.43s peak=46MB free@start=2.2GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=206.54min
+2026-10-26T10:11:33 [S2] analyzer mwarp-s3-r91: B2_CONTINUE fits={1: 5130, 2: 0}
+2026-10-26T10:11:43 [S2] gout-s3-r92 wall=9.33s peak=46MB free@start=2.19GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=206.72min
+2026-10-26T10:11:44 [S2] analyzer gout-s3-r92: B2_CONTINUE fits={1: 5133, 2: 0}
+2026-10-26T10:11:58 [S2] mout-s3-r92 wall=13.44s peak=46MB free@start=2.17GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=206.97min
+2026-10-26T10:11:59 [S2] analyzer mout-s3-r92: B2_CONTINUE fits={1: 5139, 2: 0}
+2026-10-26T10:12:13 [S2] mwarp-s3-r92 wall=13.38s peak=46MB free@start=2.29GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=207.22min
+2026-10-26T10:12:14 [S2] analyzer mwarp-s3-r92: B2_CONTINUE fits={1: 5145, 2: 0}
+2026-10-26T10:12:23 [S2] gout-s3-r93 wall=8.03s peak=46MB free@start=2.26GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=207.38min
+2026-10-26T10:12:24 [S2] analyzer gout-s3-r93: B2_CONTINUE fits={1: 5148, 2: 0}
+2026-10-26T10:12:35 [S2] mout-s3-r93 wall=10.76s peak=46MB free@start=2.27GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=207.59min
+2026-10-26T10:12:37 [S2] analyzer mout-s3-r93: B2_CONTINUE fits={1: 5154, 2: 0}
+2026-10-26T10:12:50 [S2] mwarp-s3-r93 wall=12.69s peak=46MB free@start=2.21GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=207.83min
+2026-10-26T10:12:51 [S2] analyzer mwarp-s3-r93: B2_CONTINUE fits={1: 5160, 2: 0}
+2026-10-26T10:13:00 [S2] gout-s3-r94 wall=8.53s peak=46MB free@start=2.3GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=208min
+2026-10-26T10:13:01 [S2] analyzer gout-s3-r94: B2_CONTINUE fits={1: 5163, 2: 0}
+2026-10-26T10:13:14 [S2] mout-s3-r94 wall=12.58s peak=46MB free@start=2.39GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=208.24min
+2026-10-26T10:13:15 [S2] analyzer mout-s3-r94: B2_CONTINUE fits={1: 5169, 2: 0}
+2026-10-26T10:13:30 [S2] mwarp-s3-r94 wall=13.83s peak=46MB free@start=2.36GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=208.49min
+2026-10-26T10:13:31 [S2] analyzer mwarp-s3-r94: B2_CONTINUE fits={1: 5175, 2: 0}
+2026-10-26T10:13:41 [S2] gout-s3-r95 wall=9.89s peak=46MB free@start=2.36GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=208.69min
+2026-10-26T10:13:43 [S2] analyzer gout-s3-r95: B2_CONTINUE fits={1: 5178, 2: 0}
+2026-10-26T10:13:59 [S2] mout-s3-r95 wall=15.98s peak=46MB free@start=2.37GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=208.99min
+2026-10-26T10:14:01 [S2] analyzer mout-s3-r95: B2_CONTINUE fits={1: 5184, 2: 0}
+2026-10-26T10:14:15 [S2] mwarp-s3-r95 wall=13.36s peak=46MB free@start=2.36GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=209.25min
+2026-10-26T10:14:16 [S2] analyzer mwarp-s3-r95: B2_CONTINUE fits={1: 5190, 2: 0}
+2026-10-26T10:14:26 [S2] gout-s3-r96 wall=8.72s peak=46MB free@start=2.34GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=209.43min
+2026-10-26T10:14:27 [S2] analyzer gout-s3-r96: B2_CONTINUE fits={1: 5193, 2: 0}
+2026-10-26T10:14:40 [S2] mout-s3-r96 wall=11.98s peak=46MB free@start=2.3GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=209.66min
+2026-10-26T10:14:41 [S2] analyzer mout-s3-r96: B2_CONTINUE fits={1: 5199, 2: 0}
+2026-10-26T10:14:55 [S2] mwarp-s3-r96 wall=13.4s peak=46MB free@start=2.31GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=209.92min
+2026-10-26T10:14:56 [S2] analyzer mwarp-s3-r96: B2_CONTINUE fits={1: 5205, 2: 0}
+2026-10-26T10:15:07 [S2] gout-s3-r97 wall=10.62s peak=45MB free@start=2.28GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=210.13min
+2026-10-26T10:15:09 [S2] analyzer gout-s3-r97: B2_CONTINUE fits={1: 5208, 2: 0}
+2026-10-26T10:15:23 [S2] mout-s3-r97 wall=13.41s peak=46MB free@start=2.28GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=210.38min
+2026-10-26T10:15:24 [S2] analyzer mout-s3-r97: B2_CONTINUE fits={1: 5214, 2: 0}
+2026-10-26T10:15:38 [S2] mwarp-s3-r97 wall=13.17s peak=46MB free@start=2.23GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=210.63min
+2026-10-26T10:15:39 [S2] analyzer mwarp-s3-r97: B2_CONTINUE fits={1: 5220, 2: 0}
+2026-10-26T10:15:49 [S2] gout-s3-r98 wall=9.89s peak=45MB free@start=2.35GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=210.83min
+2026-10-26T10:15:51 [S2] analyzer gout-s3-r98: B2_CONTINUE fits={1: 5223, 2: 0}
+2026-10-26T10:16:00 [S2] mout-s3-r98 wall=9.27s peak=46MB free@start=2.28GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=211.01min
+2026-10-26T10:16:02 [S2] analyzer mout-s3-r98: B2_CONTINUE fits={1: 5229, 2: 0}
+2026-10-26T10:16:14 [S2] mwarp-s3-r98 wall=11.84s peak=46MB free@start=2.41GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=211.23min
+2026-10-26T10:16:15 [S2] analyzer mwarp-s3-r98: B2_CONTINUE fits={1: 5235, 2: 0}
+2026-10-26T10:16:25 [S2] gout-s3-r99 wall=9.24s peak=46MB free@start=2.41GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=211.42min
+2026-10-26T10:16:26 [S2] analyzer gout-s3-r99: B2_CONTINUE fits={1: 5238, 2: 0}
+2026-10-26T10:16:39 [S2] mout-s3-r99 wall=12.01s peak=46MB free@start=2.41GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=211.65min
+2026-10-26T10:16:40 [S2] analyzer mout-s3-r99: B2_CONTINUE fits={1: 5244, 2: 0}
+2026-10-26T10:16:53 [S2] mwarp-s3-r99 wall=12.44s peak=46MB free@start=2.41GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=211.89min
+2026-10-26T10:16:54 [S2] analyzer mwarp-s3-r99: B2_CONTINUE fits={1: 5250, 2: 0}
+2026-10-26T10:17:04 [S2] gout-s3-r100 wall=8.59s peak=46MB free@start=2.39GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=212.06min
+2026-10-26T10:17:05 [S2] analyzer gout-s3-r100: B2_CONTINUE fits={1: 5253, 2: 0}
+2026-10-26T10:17:17 [S2] mout-s3-r100 wall=11.8s peak=46MB free@start=2.67GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=212.29min
+2026-10-26T10:17:18 [S2] analyzer mout-s3-r100: B2_CONTINUE fits={1: 5259, 2: 0}
+2026-10-26T10:17:31 [S2] mwarp-s3-r100 wall=12.11s peak=46MB free@start=2.66GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=212.52min
+2026-10-26T10:17:32 [S2] analyzer mwarp-s3-r100: B2_CONTINUE fits={1: 5265, 2: 0}
+2026-10-26T10:17:41 [S2] gout-s4-r26 wall=8.59s peak=46MB free@start=2.64GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=212.69min
+2026-10-26T10:17:42 [S2] analyzer gout-s4-r26: B2_CONTINUE fits={1: 5268, 2: 0}
+2026-10-26T10:17:57 [S2] mout-s4-r26 wall=13.78s peak=46MB free@start=2.63GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=212.94min
+2026-10-26T10:17:58 [S2] analyzer mout-s4-r26: B2_CONTINUE fits={1: 5274, 2: 0}
+2026-10-26T10:18:11 [S2] mwarp-s4-r26 wall=12.72s peak=46MB free@start=2.64GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=213.18min
+2026-10-26T10:18:12 [S2] analyzer mwarp-s4-r26: B2_CONTINUE fits={1: 5280, 2: 0}
+2026-10-26T10:18:22 [S2] gout-s4-r27 wall=9.42s peak=46MB free@start=2.41GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=213.37min
+2026-10-26T10:18:23 [S2] analyzer gout-s4-r27: B2_CONTINUE fits={1: 5283, 2: 0}
+2026-10-26T10:18:38 [S2] mout-s4-r27 wall=14.22s peak=46MB free@start=2.39GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=213.64min
+2026-10-26T10:18:39 [S2] analyzer mout-s4-r27: B2_CONTINUE fits={1: 5289, 2: 0}
+2026-10-26T10:18:53 [S2] mwarp-s4-r27 wall=12.74s peak=46MB free@start=2.54GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=213.88min
+2026-10-26T10:18:54 [S2] analyzer mwarp-s4-r27: B2_CONTINUE fits={1: 5295, 2: 0}
+2026-10-26T10:19:02 [S2] gout-s4-r28 wall=8.03s peak=46MB free@start=2.5GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=214.04min
+2026-10-26T10:19:04 [S2] analyzer gout-s4-r28: B2_CONTINUE fits={1: 5298, 2: 0}
+2026-10-26T10:19:16 [S2] mout-s4-r28 wall=12.01s peak=46MB free@start=2.49GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=214.27min
+2026-10-26T10:19:17 [S2] analyzer mout-s4-r28: B2_CONTINUE fits={1: 5304, 2: 0}
+2026-10-26T10:19:31 [S2] mwarp-s4-r28 wall=12.74s peak=46MB free@start=2.47GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=214.51min
+2026-10-26T10:19:32 [S2] analyzer mwarp-s4-r28: B2_CONTINUE fits={1: 5310, 2: 0}
+2026-10-26T10:19:42 [S2] gout-s4-r29 wall=9.64s peak=46MB free@start=2.44GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=214.7min
+2026-10-26T10:19:43 [S2] analyzer gout-s4-r29: B2_CONTINUE fits={1: 5313, 2: 0}
+2026-10-26T10:19:57 [S2] mout-s4-r29 wall=12.72s peak=46MB free@start=2.37GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=214.95min
+2026-10-26T10:19:58 [S2] analyzer mout-s4-r29: B2_CONTINUE fits={1: 5319, 2: 0}
+2026-10-26T10:20:13 [S2] mwarp-s4-r29 wall=14.24s peak=46MB free@start=2.47GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=215.21min
+2026-10-26T10:20:14 [S2] analyzer mwarp-s4-r29: B2_CONTINUE fits={1: 5325, 2: 0}
+2026-10-26T10:20:24 [S2] gout-s4-r30 wall=9.99s peak=46MB free@start=2.41GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=215.41min
+2026-10-26T10:20:26 [S2] analyzer gout-s4-r30: B2_CONTINUE fits={1: 5328, 2: 0}
+2026-10-26T10:20:38 [S2] mout-s4-r30 wall=11.98s peak=46MB free@start=2.52GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=215.64min
+2026-10-26T10:20:39 [S2] analyzer mout-s4-r30: B2_CONTINUE fits={1: 5334, 2: 0}
+2026-10-26T10:20:54 [S2] mwarp-s4-r30 wall=14s peak=46MB free@start=2.47GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=215.9min
+2026-10-26T10:20:55 [S2] analyzer mwarp-s4-r30: B2_CONTINUE fits={1: 5340, 2: 0}
+2026-10-26T10:21:06 [S2] gout-s4-r31 wall=9.97s peak=46MB free@start=2.6GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=216.1min
+2026-10-26T10:21:07 [S2] analyzer gout-s4-r31: B2_CONTINUE fits={1: 5343, 2: 0}
+2026-10-26T10:21:19 [S2] mout-s4-r31 wall=11.38s peak=46MB free@start=2.56GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=216.32min
+2026-10-26T10:21:20 [S2] analyzer mout-s4-r31: B2_CONTINUE fits={1: 5349, 2: 0}
+2026-10-26T10:21:33 [S2] mwarp-s4-r31 wall=12.1s peak=46MB free@start=2.52GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=216.55min
+2026-10-26T10:21:34 [S2] analyzer mwarp-s4-r31: B2_CONTINUE fits={1: 5355, 2: 0}
+2026-10-26T10:21:44 [S2] gout-s4-r32 wall=9.38s peak=46MB free@start=2.47GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=216.74min
+2026-10-26T10:21:46 [S2] analyzer gout-s4-r32: B2_CONTINUE fits={1: 5358, 2: 0}
+2026-10-26T10:22:00 [S2] mout-s4-r32 wall=13.37s peak=46MB free@start=2.48GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=216.99min
+2026-10-26T10:22:01 [S2] analyzer mout-s4-r32: B2_CONTINUE fits={1: 5364, 2: 0}
+2026-10-26T10:22:17 [S2] mwarp-s4-r32 wall=15.38s peak=46MB free@start=2.5GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=217.28min
+2026-10-26T10:22:18 [S2] analyzer mwarp-s4-r32: B2_CONTINUE fits={1: 5370, 2: 0}
+2026-10-26T10:22:29 [S2] gout-s4-r33 wall=10.02s peak=45MB free@start=2.49GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=217.49min
+2026-10-26T10:22:30 [S2] analyzer gout-s4-r33: B2_CONTINUE fits={1: 5373, 2: 0}
+2026-10-26T10:22:43 [S2] mout-s4-r33 wall=11.92s peak=46MB free@start=2.42GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=217.71min
+2026-10-26T10:22:44 [S2] analyzer mout-s4-r33: B2_CONTINUE fits={1: 5379, 2: 0}
+2026-10-26T10:22:59 [S2] mwarp-s4-r33 wall=14.57s peak=46MB free@start=2.45GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=217.99min
+2026-10-26T10:23:01 [S2] analyzer mwarp-s4-r33: B2_CONTINUE fits={1: 5385, 2: 0}
+2026-10-26T10:23:12 [S2] gout-s4-r34 wall=10.66s peak=46MB free@start=2.46GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=218.2min
+2026-10-26T10:23:14 [S2] analyzer gout-s4-r34: B2_CONTINUE fits={1: 5388, 2: 0}
+2026-10-26T10:23:29 [S2] mout-s4-r34 wall=14.65s peak=46MB free@start=2.42GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=218.48min
+2026-10-26T10:23:30 [S2] analyzer mout-s4-r34: B2_CONTINUE fits={1: 5394, 2: 0}
+2026-10-26T10:23:44 [S2] mwarp-s4-r34 wall=13.3s peak=46MB free@start=2.44GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=218.74min
+2026-10-26T10:23:45 [S2] analyzer mwarp-s4-r34: B2_CONTINUE fits={1: 5400, 2: 0}
+2026-10-26T10:23:55 [S2] gout-s4-r35 wall=8.72s peak=46MB free@start=2.58GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=218.91min
+2026-10-26T10:23:56 [S2] analyzer gout-s4-r35: B2_CONTINUE fits={1: 5403, 2: 0}
+2026-10-26T10:24:08 [S2] mout-s4-r35 wall=11.3s peak=46MB free@start=2.54GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=219.13min
+2026-10-26T10:24:09 [S2] analyzer mout-s4-r35: B2_CONTINUE fits={1: 5409, 2: 0}
+2026-10-26T10:24:22 [S2] mwarp-s4-r35 wall=12.62s peak=46MB free@start=2.54GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=219.37min
+2026-10-26T10:24:23 [S2] analyzer mwarp-s4-r35: B2_CONTINUE fits={1: 5415, 2: 0}
+2026-10-26T10:24:35 [S2] gout-s4-r36 wall=11.3s peak=46MB free@start=2.5GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=219.59min
+2026-10-26T10:24:36 [S2] analyzer gout-s4-r36: B2_CONTINUE fits={1: 5418, 2: 0}
+2026-10-26T10:24:49 [S2] mout-s4-r36 wall=11.93s peak=46MB free@start=2.45GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=219.81min
+2026-10-26T10:24:50 [S2] analyzer mout-s4-r36: B2_CONTINUE fits={1: 5424, 2: 0}
+2026-10-26T10:25:02 [S2] mwarp-s4-r36 wall=11.3s peak=46MB free@start=2.48GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=220.04min
+2026-10-26T10:25:04 [S2] analyzer mwarp-s4-r36: B2_CONTINUE fits={1: 5430, 2: 0}
+2026-10-26T10:25:14 [S2] gout-s4-r37 wall=9.93s peak=46MB free@start=2.43GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=220.24min
+2026-10-26T10:25:15 [S2] analyzer gout-s4-r37: B2_CONTINUE fits={1: 5433, 2: 0}
+2026-10-26T10:25:32 [S2] mout-s4-r37 wall=16.2s peak=46MB free@start=2.48GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=220.54min
+2026-10-26T10:25:34 [S2] analyzer mout-s4-r37: B2_CONTINUE fits={1: 5439, 2: 0}
+2026-10-26T10:25:48 [S2] mwarp-s4-r37 wall=13.43s peak=46MB free@start=2.35GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=220.79min
+2026-10-26T10:25:49 [S2] analyzer mwarp-s4-r37: B2_CONTINUE fits={1: 5445, 2: 0}
+2026-10-26T10:25:59 [S2] gout-s4-r38 wall=8.81s peak=46MB free@start=2.42GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=220.98min
+2026-10-26T10:26:00 [S2] analyzer gout-s4-r38: B2_CONTINUE fits={1: 5448, 2: 0}
+2026-10-26T10:26:16 [S2] mout-s4-r38 wall=15.4s peak=46MB free@start=2.59GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=221.27min
+2026-10-26T10:26:18 [S2] analyzer mout-s4-r38: B2_CONTINUE fits={1: 5454, 2: 0}
+2026-10-26T10:26:46 [S2] mwarp-s4-r38 wall=26.76s peak=46MB free@start=2.56GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=221.77min
+2026-10-26T10:26:48 [S2] analyzer mwarp-s4-r38: B2_CONTINUE fits={1: 5460, 2: 0}
+2026-10-26T10:27:08 [S2] gout-s4-r39 wall=18.38s peak=45MB free@start=2.5GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=222.13min
+2026-10-26T10:27:10 [S2] analyzer gout-s4-r39: B2_CONTINUE fits={1: 5463, 2: 0}
+2026-10-26T10:27:32 [S2] mout-s4-r39 wall=20.58s peak=46MB free@start=2.94GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=222.53min
+2026-10-26T10:27:34 [S2] analyzer mout-s4-r39: B2_CONTINUE fits={1: 5469, 2: 0}
+2026-10-26T10:27:55 [S2] mwarp-s4-r39 wall=20.25s peak=46MB free@start=3.01GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=222.92min
+2026-10-26T10:27:57 [S2] analyzer mwarp-s4-r39: B2_CONTINUE fits={1: 5475, 2: 0}
+2026-10-26T10:28:14 [S2] gout-s4-r40 wall=15.79s peak=46MB free@start=2.98GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=223.24min
+2026-10-26T10:28:16 [S2] analyzer gout-s4-r40: B2_CONTINUE fits={1: 5478, 2: 0}
+2026-10-26T10:28:41 [S2] mout-s4-r40 wall=24.04s peak=46MB free@start=2.98GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=223.69min
+2026-10-26T10:28:44 [S2] analyzer mout-s4-r40: B2_CONTINUE fits={1: 5484, 2: 0}
+2026-10-26T10:29:08 [S2] mwarp-s4-r40 wall=23.38s peak=46MB free@start=3.01GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=224.14min
+2026-10-26T10:29:10 [S2] analyzer mwarp-s4-r40: B2_CONTINUE fits={1: 5490, 2: 0}
+2026-10-26T10:29:28 [S2] gout-s4-r41 wall=17.24s peak=46MB free@start=2.97GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=224.48min
+2026-10-26T10:29:31 [S2] analyzer gout-s4-r41: B2_CONTINUE fits={1: 5493, 2: 0}
+2026-10-26T10:29:57 [S2] mout-s4-r41 wall=24.89s peak=46MB free@start=3GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=224.94min
+2026-10-26T10:29:59 [S2] analyzer mout-s4-r41: B2_CONTINUE fits={1: 5499, 2: 0}
+2026-10-26T10:30:24 [S2] mwarp-s4-r41 wall=24.03s peak=46MB free@start=2.93GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=225.4min
+2026-10-26T10:30:26 [S2] analyzer mwarp-s4-r41: B2_CONTINUE fits={1: 5505, 2: 0}
+2026-10-26T10:30:43 [S2] gout-s4-r42 wall=15.56s peak=46MB free@start=3.01GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=225.71min
+2026-10-26T10:30:45 [S2] analyzer gout-s4-r42: B2_CONTINUE fits={1: 5508, 2: 0}
+2026-10-26T10:31:08 [S2] mout-s4-r42 wall=22.16s peak=46MB free@start=2.96GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=226.14min
+2026-10-26T10:31:10 [S2] analyzer mout-s4-r42: B2_CONTINUE fits={1: 5514, 2: 0}
+2026-10-26T10:31:33 [S2] mwarp-s4-r42 wall=21.63s peak=46MB free@start=3.03GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=226.55min
+2026-10-26T10:31:35 [S2] analyzer mwarp-s4-r42: B2_CONTINUE fits={1: 5520, 2: 0}
+2026-10-26T10:31:56 [S2] gout-s4-r43 wall=19.5s peak=46MB free@start=3.06GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=226.93min
+2026-10-26T10:31:58 [S2] analyzer gout-s4-r43: B2_CONTINUE fits={1: 5523, 2: 0}
+2026-10-26T10:32:23 [S2] mout-s4-r43 wall=24.05s peak=46MB free@start=3.04GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=227.38min
+2026-10-26T10:32:25 [S2] analyzer mout-s4-r43: B2_CONTINUE fits={1: 5529, 2: 0}
+2026-10-26T10:32:48 [S2] mwarp-s4-r43 wall=22.22s peak=46MB free@start=3.14GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=227.81min
+2026-10-26T10:32:51 [S2] analyzer mwarp-s4-r43: B2_CONTINUE fits={1: 5535, 2: 0}
+2026-10-26T10:33:08 [S2] gout-s4-r44 wall=16.36s peak=46MB free@start=3.08GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=228.13min
+2026-10-26T10:33:10 [S2] analyzer gout-s4-r44: B2_CONTINUE fits={1: 5538, 2: 0}
+2026-10-26T10:33:37 [S2] mout-s4-r44 wall=25.98s peak=46MB free@start=3.06GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=228.62min
+2026-10-26T10:33:40 [S2] analyzer mout-s4-r44: B2_CONTINUE fits={1: 5544, 2: 0}
+2026-10-26T10:33:58 [S2] mwarp-s4-r44 wall=17.21s peak=46MB free@start=3.08GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=228.96min
+2026-10-26T10:34:00 [S2] analyzer mwarp-s4-r44: B2_CONTINUE fits={1: 5550, 2: 0}
+2026-10-26T10:34:21 [S2] gout-s4-r45 wall=20.12s peak=46MB free@start=3.04GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=229.36min
+2026-10-26T10:34:24 [S2] analyzer gout-s4-r45: B2_CONTINUE fits={1: 5553, 2: 0}
+2026-10-26T10:34:46 [S2] mout-s4-r45 wall=21.66s peak=46MB free@start=3.08GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=229.77min
+2026-10-26T10:34:48 [S2] analyzer mout-s4-r45: B2_CONTINUE fits={1: 5559, 2: 0}
+2026-10-26T10:35:11 [S2] mwarp-s4-r45 wall=21.65s peak=46MB free@start=3.02GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=230.18min
+2026-10-26T10:35:13 [S2] analyzer mwarp-s4-r45: B2_CONTINUE fits={1: 5565, 2: 0}
+2026-10-26T10:35:32 [S2] gout-s4-r46 wall=17.32s peak=46MB free@start=3.02GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=230.53min
+2026-10-26T10:35:34 [S2] analyzer gout-s4-r46: B2_CONTINUE fits={1: 5568, 2: 0}
+2026-10-26T10:35:57 [S2] mout-s4-r46 wall=21.69s peak=46MB free@start=2.95GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=230.95min
+2026-10-26T10:35:59 [S2] analyzer mout-s4-r46: B2_CONTINUE fits={1: 5574, 2: 0}
+2026-10-26T10:36:23 [S2] mwarp-s4-r46 wall=22.93s peak=46MB free@start=3.12GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=231.38min
+2026-10-26T10:36:25 [S2] analyzer mwarp-s4-r46: B2_CONTINUE fits={1: 5580, 2: 0}
+2026-10-26T10:36:49 [S2] gout-s4-r47 wall=22.42s peak=46MB free@start=3.12GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=231.81min
+2026-10-26T10:36:51 [S2] analyzer gout-s4-r47: B2_CONTINUE fits={1: 5583, 2: 0}
+2026-10-26T10:37:13 [S2] mout-s4-r47 wall=20.83s peak=46MB free@start=3.15GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=232.22min
+2026-10-26T10:37:15 [S2] analyzer mout-s4-r47: B2_CONTINUE fits={1: 5589, 2: 0}
+2026-10-26T10:37:36 [S2] mwarp-s4-r47 wall=20.2s peak=46MB free@start=3.25GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=232.61min
+2026-10-26T10:37:39 [S2] analyzer mwarp-s4-r47: B2_CONTINUE fits={1: 5595, 2: 0}
+2026-10-26T10:37:57 [S2] gout-s4-r48 wall=17.81s peak=46MB free@start=3.21GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=232.96min
+2026-10-26T10:38:00 [S2] analyzer gout-s4-r48: B2_CONTINUE fits={1: 5598, 2: 0}
+2026-10-26T10:38:21 [S2] mout-s4-r48 wall=20.78s peak=46MB free@start=3.2GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=233.36min
+2026-10-26T10:38:24 [S2] analyzer mout-s4-r48: B2_CONTINUE fits={1: 5604, 2: 0}
+2026-10-26T10:38:51 [S2] mwarp-s4-r48 wall=25.95s peak=46MB free@start=3.26GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=233.85min
+2026-10-26T10:38:53 [S2] analyzer mwarp-s4-r48: B2_CONTINUE fits={1: 5610, 2: 0}
+2026-10-26T10:39:10 [S2] gout-s4-r49 wall=16.34s peak=46MB free@start=3.24GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=234.17min
+2026-10-26T10:39:13 [S2] analyzer gout-s4-r49: B2_CONTINUE fits={1: 5613, 2: 0}
+2026-10-26T10:39:38 [S2] mout-s4-r49 wall=24.54s peak=46MB free@start=3.26GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=234.64min
+2026-10-26T10:39:41 [S2] analyzer mout-s4-r49: B2_CONTINUE fits={1: 5619, 2: 0}
+2026-10-26T10:40:13 [S2] mwarp-s4-r49 wall=31.98s peak=46MB free@start=3.23GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=235.22min
+2026-10-26T10:40:16 [S2] analyzer mwarp-s4-r49: B2_CONTINUE fits={1: 5625, 2: 0}
+2026-10-26T10:40:38 [S2] gout-s4-r50 wall=21.56s peak=46MB free@start=3.18GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=235.64min
+2026-10-26T10:40:41 [S2] analyzer gout-s4-r50: B2_CONTINUE fits={1: 5628, 2: 0}
+2026-10-26T10:41:02 [S2] mout-s4-r50 wall=20.73s peak=46MB free@start=3.19GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=236.04min
+2026-10-26T10:41:05 [S2] analyzer mout-s4-r50: B2_CONTINUE fits={1: 5634, 2: 0}
+2026-10-26T10:41:35 [S2] mwarp-s4-r50 wall=28.99s peak=46MB free@start=3.16GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=236.58min
+2026-10-26T10:41:37 [S2] analyzer mwarp-s4-r50: B2_CONTINUE fits={1: 5640, 2: 0}
+2026-10-26T10:41:54 [S2] gout-s4-r51 wall=16.29s peak=45MB free@start=3.12GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=236.91min
+2026-10-26T10:41:57 [S2] analyzer gout-s4-r51: B2_CONTINUE fits={1: 5643, 2: 0}
+2026-10-26T10:42:19 [S2] mout-s4-r51 wall=21.38s peak=46MB free@start=3.18GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=237.32min
+2026-10-26T10:42:21 [S2] analyzer mout-s4-r51: B2_CONTINUE fits={1: 5649, 2: 0}
+2026-10-26T10:42:46 [S2] mwarp-s4-r51 wall=23.7s peak=46MB free@start=3.18GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=237.77min
+2026-10-26T10:42:48 [S2] analyzer mwarp-s4-r51: B2_CONTINUE fits={1: 5655, 2: 0}
+2026-10-26T10:43:06 [S2] gout-s4-r52 wall=16.94s peak=46MB free@start=3.15GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=238.11min
+2026-10-26T10:43:09 [S2] analyzer gout-s4-r52: B2_CONTINUE fits={1: 5658, 2: 0}
+2026-10-26T10:43:30 [S2] mout-s4-r52 wall=20.68s peak=46MB free@start=3.11GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=238.51min
+2026-10-26T10:43:33 [S2] analyzer mout-s4-r52: B2_CONTINUE fits={1: 5664, 2: 0}
+2026-10-26T10:43:50 [S2] mwarp-s4-r52 wall=16.29s peak=46MB free@start=3.17GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=238.83min
+2026-10-26T10:43:52 [S2] analyzer mwarp-s4-r52: B2_CONTINUE fits={1: 5670, 2: 0}
+2026-10-26T10:44:14 [S2] gout-s4-r53 wall=20.69s peak=46MB free@start=3.13GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=239.23min
+2026-10-26T10:44:16 [S2] analyzer gout-s4-r53: B2_CONTINUE fits={1: 5673, 2: 0}
+2026-10-26T10:44:37 [S2] mout-s4-r53 wall=19.91s peak=46MB free@start=3.1GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=239.62min
+2026-10-26T10:44:39 [S2] analyzer mout-s4-r53: B2_CONTINUE fits={1: 5679, 2: 0}
+2026-10-26T10:45:05 [S2] mwarp-s4-r53 wall=24.33s peak=46MB free@start=3.08GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=240.08min
+2026-10-26T10:45:07 [S2] analyzer mwarp-s4-r53: B2_CONTINUE fits={1: 5685, 2: 0}
+2026-10-26T10:45:27 [S2] gout-s4-r54 wall=19.11s peak=46MB free@start=3.11GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=240.45min
+2026-10-26T10:45:30 [S2] analyzer gout-s4-r54: B2_CONTINUE fits={1: 5688, 2: 0}
+2026-10-26T10:45:55 [S2] mout-s4-r54 wall=24.32s peak=46MB free@start=3.2GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=240.91min
+2026-10-26T10:45:57 [S2] analyzer mout-s4-r54: B2_CONTINUE fits={1: 5694, 2: 0}
+2026-10-26T10:46:23 [S2] mwarp-s4-r54 wall=25.15s peak=46MB free@start=3.17GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=241.39min
+2026-10-26T10:46:26 [S2] analyzer mwarp-s4-r54: B2_CONTINUE fits={1: 5700, 2: 0}
+2026-10-26T10:46:47 [S2] gout-s4-r55 wall=20.02s peak=45MB free@start=3.2GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=241.78min
+2026-10-26T10:46:49 [S2] analyzer gout-s4-r55: B2_CONTINUE fits={1: 5703, 2: 0}
+2026-10-26T10:47:11 [S2] mout-s4-r55 wall=21.33s peak=46MB free@start=3.22GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=242.19min
+2026-10-26T10:47:14 [S2] analyzer mout-s4-r55: B2_CONTINUE fits={1: 5709, 2: 0}
+2026-10-26T10:47:39 [S2] mwarp-s4-r55 wall=24.13s peak=46MB free@start=3.24GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=242.65min
+2026-10-26T10:47:41 [S2] analyzer mwarp-s4-r55: B2_CONTINUE fits={1: 5715, 2: 0}
+2026-10-26T10:48:05 [S2] gout-s4-r56 wall=22.3s peak=46MB free@start=3.18GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=243.08min
+2026-10-26T10:48:07 [S2] analyzer gout-s4-r56: B2_CONTINUE fits={1: 5718, 2: 0}
+2026-10-26T10:48:29 [S2] mout-s4-r56 wall=20.59s peak=46MB free@start=3.1GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=243.48min
+2026-10-26T10:48:31 [S2] analyzer mout-s4-r56: B2_CONTINUE fits={1: 5724, 2: 0}
+2026-10-26T10:48:55 [S2] mwarp-s4-r56 wall=23.22s peak=46MB free@start=3.08GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=243.92min
+2026-10-26T10:48:58 [S2] analyzer mwarp-s4-r56: B2_CONTINUE fits={1: 5730, 2: 0}
+2026-10-26T10:49:16 [S2] gout-s4-r57 wall=16.96s peak=46MB free@start=2.94GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=244.26min
+2026-10-26T10:49:18 [S2] analyzer gout-s4-r57: B2_CONTINUE fits={1: 5733, 2: 0}
+2026-10-26T10:49:44 [S2] mout-s4-r57 wall=24.5s peak=46MB free@start=2.98GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=244.73min
+2026-10-26T10:49:46 [S2] analyzer mout-s4-r57: B2_CONTINUE fits={1: 5739, 2: 0}
+2026-10-26T10:50:06 [S2] mwarp-s4-r57 wall=19.26s peak=46MB free@start=2.94GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=245.11min
+2026-10-26T10:50:09 [S2] analyzer mwarp-s4-r57: B2_CONTINUE fits={1: 5745, 2: 0}
+2026-10-26T10:50:27 [S2] gout-s4-r58 wall=17.04s peak=45MB free@start=3.03GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=245.45min
+2026-10-26T10:50:29 [S2] analyzer gout-s4-r58: B2_CONTINUE fits={1: 5748, 2: 0}
+2026-10-26T10:50:53 [S2] mout-s4-r58 wall=22.94s peak=46MB free@start=3.03GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=245.89min
+2026-10-26T10:50:56 [S2] analyzer mout-s4-r58: B2_CONTINUE fits={1: 5754, 2: 0}
+2026-10-26T10:51:19 [S2] mwarp-s4-r58 wall=22.13s peak=46MB free@start=3GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=246.31min
+2026-10-26T10:51:21 [S2] analyzer mwarp-s4-r58: B2_CONTINUE fits={1: 5760, 2: 0}
+2026-10-26T10:51:40 [S2] gout-s4-r59 wall=17.79s peak=46MB free@start=3.01GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=246.67min
+2026-10-26T10:51:42 [S2] analyzer gout-s4-r59: B2_CONTINUE fits={1: 5763, 2: 0}
+2026-10-26T10:52:06 [S2] mout-s4-r59 wall=22.83s peak=46MB free@start=2.88GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=247.1min
+2026-10-26T10:52:09 [S2] analyzer mout-s4-r59: B2_CONTINUE fits={1: 5769, 2: 0}
+2026-10-26T10:52:31 [S2] mwarp-s4-r59 wall=21.28s peak=46MB free@start=3.01GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=247.51min
+2026-10-26T10:52:33 [S2] analyzer mwarp-s4-r59: B2_CONTINUE fits={1: 5775, 2: 0}
+2026-10-26T10:52:54 [S2] gout-s4-r60 wall=19.1s peak=46MB free@start=2.96GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=247.89min
+2026-10-26T10:52:56 [S2] analyzer gout-s4-r60: B2_CONTINUE fits={1: 5778, 2: 0}
+2026-10-26T10:53:17 [S2] mout-s4-r60 wall=20.57s peak=46MB free@start=3GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=248.29min
+2026-10-26T10:53:20 [S2] analyzer mout-s4-r60: B2_CONTINUE fits={1: 5784, 2: 0}
+2026-10-26T10:53:42 [S2] mwarp-s4-r60 wall=21.41s peak=46MB free@start=3.02GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=248.71min
+2026-10-26T10:53:45 [S2] analyzer mwarp-s4-r60: B2_CONTINUE fits={1: 5790, 2: 0}
+2026-10-26T10:54:04 [S2] gout-s4-r61 wall=18.42s peak=46MB free@start=3.07GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=249.07min
+2026-10-26T10:54:07 [S2] analyzer gout-s4-r61: B2_CONTINUE fits={1: 5793, 2: 0}
+2026-10-26T10:54:30 [S2] mout-s4-r61 wall=22.2s peak=46MB free@start=3.05GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=249.5min
+2026-10-26T10:54:32 [S2] analyzer mout-s4-r61: B2_CONTINUE fits={1: 5799, 2: 0}
+2026-10-26T11:39:47 [S2] mwarp-s4-r61 wall=2719.55s peak=46MB free@start=3.03GB done=False gerr=False timeout=True budgetkill=False memkill=False elapsed=294.79min
+2026-10-26T11:39:52 [S2] analyzer mwarp-s4-r61: B2_CONTINUE fits={1: 5804, 2: 0}
+2026-10-26T11:40:06 [S2] gout-s4-r62 wall=12.91s peak=46MB free@start=1.26GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=295.11min
+2026-10-26T11:40:07 [S2] analyzer gout-s4-r62: B2_CONTINUE fits={1: 5807, 2: 0}
+2026-10-26T11:40:15 [S2] mout-s4-r62 wall=7.23s peak=46MB free@start=2.16GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=295.25min
+2026-10-26T11:40:16 [S2] analyzer mout-s4-r62: B2_CONTINUE fits={1: 5813, 2: 0}
+2026-10-26T11:40:28 [S2] mwarp-s4-r62 wall=11.32s peak=46MB free@start=2.16GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=295.46min
+2026-10-26T11:40:29 [S2] analyzer mwarp-s4-r62: B2_CONTINUE fits={1: 5819, 2: 0}
+2026-10-26T11:40:36 [S2] gout-s4-r63 wall=6.4s peak=45MB free@start=2.29GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=295.59min
+2026-10-26T11:40:37 [S2] analyzer gout-s4-r63: B2_CONTINUE fits={1: 5822, 2: 0}
+2026-10-26T11:40:47 [S2] mout-s4-r63 wall=9.95s peak=46MB free@start=2.16GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=295.79min
+2026-10-26T11:40:48 [S2] analyzer mout-s4-r63: B2_CONTINUE fits={1: 5828, 2: 0}
+2026-10-26T11:41:02 [S2] mwarp-s4-r63 wall=12.96s peak=46MB free@start=1.94GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=296.03min
+2026-10-26T11:41:03 [S2] analyzer mwarp-s4-r63: B2_CONTINUE fits={1: 5834, 2: 0}
+2026-10-26T11:41:12 [S2] gout-s4-r64 wall=8.76s peak=46MB free@start=2.44GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=296.2min
+2026-10-26T11:41:13 [S2] analyzer gout-s4-r64: B2_CONTINUE fits={1: 5837, 2: 0}
+2026-10-26T11:41:25 [S2] mout-s4-r64 wall=11.34s peak=46MB free@start=2.22GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=296.42min
+2026-10-26T11:41:26 [S2] analyzer mout-s4-r64: B2_CONTINUE fits={1: 5843, 2: 0}
+2026-10-26T11:41:40 [S2] mwarp-s4-r64 wall=12.85s peak=46MB free@start=2.28GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=296.66min
+2026-10-26T11:41:41 [S2] analyzer mwarp-s4-r64: B2_CONTINUE fits={1: 5849, 2: 0}
+2026-10-26T11:41:51 [S2] gout-s4-r65 wall=9.47s peak=46MB free@start=2.03GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=296.85min
+2026-10-26T11:41:52 [S2] analyzer gout-s4-r65: B2_CONTINUE fits={1: 5852, 2: 0}
+2026-10-26T11:42:05 [S2] mout-s4-r65 wall=13.25s peak=46MB free@start=2.15GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=297.09min
+2026-10-26T11:42:07 [S2] analyzer mout-s4-r65: B2_CONTINUE fits={1: 5858, 2: 0}
+2026-10-26T11:42:17 [S2] mwarp-s4-r65 wall=9.92s peak=46MB free@start=2.21GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=297.28min
+2026-10-26T11:42:18 [S2] analyzer mwarp-s4-r65: B2_CONTINUE fits={1: 5864, 2: 0}
+2026-10-26T11:42:28 [S2] gout-s4-r66 wall=9.25s peak=46MB free@start=2.26GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=297.47min
+2026-10-26T11:42:29 [S2] analyzer gout-s4-r66: B2_CONTINUE fits={1: 5867, 2: 0}
+2026-10-26T11:42:39 [S2] mout-s4-r66 wall=9.84s peak=46MB free@start=2.26GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=297.66min
+2026-10-26T11:42:40 [S2] analyzer mout-s4-r66: B2_CONTINUE fits={1: 5873, 2: 0}
+2026-10-26T11:42:48 [S2] mwarp-s4-r66 wall=7.59s peak=46MB free@start=2.67GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=297.81min
+2026-10-26T11:42:49 [S2] analyzer mwarp-s4-r66: B2_CONTINUE fits={1: 5879, 2: 0}
+2026-10-26T11:42:57 [S2] gout-s4-r67 wall=6.97s peak=46MB free@start=2.65GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=297.95min
+2026-10-26T11:42:58 [S2] analyzer gout-s4-r67: B2_CONTINUE fits={1: 5882, 2: 0}
+2026-10-26T11:43:07 [S2] mout-s4-r67 wall=8.71s peak=46MB free@start=2.55GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=298.12min
+2026-10-26T11:43:08 [S2] analyzer mout-s4-r67: B2_CONTINUE fits={1: 5888, 2: 0}
+2026-10-26T11:43:20 [S2] mwarp-s4-r67 wall=11.28s peak=46MB free@start=2.53GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=298.33min
+2026-10-26T11:43:21 [S2] analyzer mwarp-s4-r67: B2_CONTINUE fits={1: 5894, 2: 0}
+2026-10-26T11:43:27 [S2] gout-s4-r68 wall=6.28s peak=46MB free@start=2.52GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=298.46min
+2026-10-26T11:43:28 [S2] analyzer gout-s4-r68: B2_CONTINUE fits={1: 5897, 2: 0}
+2026-10-26T11:43:40 [S2] mout-s4-r68 wall=11.17s peak=46MB free@start=2.54GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=298.67min
+2026-10-26T11:43:41 [S2] analyzer mout-s4-r68: B2_CONTINUE fits={1: 5903, 2: 0}
+2026-10-26T11:43:50 [S2] mwarp-s4-r68 wall=8.14s peak=46MB free@start=2.52GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=298.83min
+2026-10-26T11:43:51 [S2] analyzer mwarp-s4-r68: B2_CONTINUE fits={1: 5909, 2: 0}
+2026-10-26T11:43:58 [S2] gout-s4-r69 wall=6.77s peak=46MB free@start=2.53GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=298.97min
+2026-10-26T11:43:59 [S2] analyzer gout-s4-r69: B2_CONTINUE fits={1: 5912, 2: 0}
+2026-10-26T11:44:09 [S2] mout-s4-r69 wall=9.4s peak=46MB free@start=2.52GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=299.15min
+2026-10-26T11:44:10 [S2] analyzer mout-s4-r69: B2_CONTINUE fits={1: 5918, 2: 0}
+2026-10-26T11:44:18 [S2] mwarp-s4-r69 wall=8.11s peak=46MB free@start=2.65GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=299.31min
+2026-10-26T11:44:19 [S2] analyzer mwarp-s4-r69: B2_CONTINUE fits={1: 5924, 2: 0}
+2026-10-26T11:44:26 [S2] gout-s4-r70 wall=6.3s peak=46MB free@start=2.63GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=299.44min
+2026-10-26T11:44:27 [S2] analyzer gout-s4-r70: B2_CONTINUE fits={1: 5927, 2: 0}
+2026-10-26T11:44:36 [S2] mout-s4-r70 wall=8.73s peak=46MB free@start=2.57GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=299.61min
+2026-10-26T11:44:37 [S2] analyzer mout-s4-r70: B2_CONTINUE fits={1: 5933, 2: 0}
+2026-10-26T11:44:46 [S2] mwarp-s4-r70 wall=8.12s peak=46MB free@start=2.55GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=299.77min
+2026-10-26T11:44:47 [S2] analyzer mwarp-s4-r70: B2_CONTINUE fits={1: 5939, 2: 0}
+2026-10-26T11:44:54 [S2] gout-s4-r71 wall=6.24s peak=46MB free@start=2.52GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=299.9min
+2026-10-26T11:44:55 [S2] analyzer gout-s4-r71: B2_CONTINUE fits={1: 5942, 2: 0}
+2026-10-26T11:45:02 [S2] mout-s4-r71 wall=6.8s peak=46MB free@start=2.61GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=300.03min
+2026-10-26T11:45:03 [S2] analyzer mout-s4-r71: B2_CONTINUE fits={1: 5948, 2: 0}
+2026-10-26T11:45:12 [S2] mwarp-s4-r71 wall=8.73s peak=46MB free@start=2.62GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=300.2min
+2026-10-26T11:45:13 [S2] analyzer mwarp-s4-r71: B2_CONTINUE fits={1: 5954, 2: 0}
+2026-10-26T11:45:23 [S2] gout-s4-r72 wall=9.38s peak=46MB free@start=2.58GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=300.39min
+2026-10-26T11:45:24 [S2] analyzer gout-s4-r72: B2_CONTINUE fits={1: 5957, 2: 0}
+2026-10-26T11:45:34 [S2] mout-s4-r72 wall=9.26s peak=46MB free@start=2.56GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=300.57min
+2026-10-26T11:45:35 [S2] analyzer mout-s4-r72: B2_CONTINUE fits={1: 5963, 2: 0}
+2026-10-26T11:45:45 [S2] mwarp-s4-r72 wall=9.95s peak=46MB free@start=2.69GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=300.76min
+2026-10-26T11:45:46 [S2] analyzer mwarp-s4-r72: B2_CONTINUE fits={1: 5969, 2: 0}
+2026-10-26T11:45:56 [S2] gout-s4-r73 wall=8.7s peak=46MB free@start=2.64GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=300.93min
+2026-10-26T11:45:57 [S2] analyzer gout-s4-r73: B2_CONTINUE fits={1: 5972, 2: 0}
+2026-10-26T11:46:05 [S2] mout-s4-r73 wall=8.29s peak=46MB free@start=2.44GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=301.09min
+2026-10-26T11:46:06 [S2] analyzer mout-s4-r73: B2_CONTINUE fits={1: 5978, 2: 0}
+2026-10-26T11:46:17 [S2] mwarp-s4-r73 wall=10.24s peak=46MB free@start=2.42GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=301.29min
+2026-10-26T11:46:18 [S2] analyzer mwarp-s4-r73: B2_CONTINUE fits={1: 5984, 2: 0}
+2026-10-26T11:46:25 [S2] gout-s4-r74 wall=6.47s peak=46MB free@start=2.4GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=301.42min
+2026-10-26T11:46:26 [S2] analyzer gout-s4-r74: B2_CONTINUE fits={1: 5987, 2: 0}
+2026-10-26T11:46:36 [S2] mout-s4-r74 wall=9.09s peak=46MB free@start=2.35GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=301.6min
+2026-10-26T11:46:37 [S2] analyzer mout-s4-r74: B2_CONTINUE fits={1: 5993, 2: 0}
+2026-10-26T11:46:46 [S2] mwarp-s4-r74 wall=8.97s peak=46MB free@start=2.35GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=301.77min
+2026-10-26T11:46:47 [S2] analyzer mwarp-s4-r74: B2_CONTINUE fits={1: 5999, 2: 0}
+2026-10-26T11:46:57 [S2] gout-s4-r75 wall=9.08s peak=46MB free@start=2.31GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=301.95min
+2026-10-26T11:46:58 [S2] analyzer gout-s4-r75: B2_CONTINUE fits={1: 6002, 2: 0}
+2026-10-26T11:47:06 [S2] mout-s4-r75 wall=7.65s peak=46MB free@start=2.32GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=302.1min
+2026-10-26T11:47:07 [S2] analyzer mout-s4-r75: B2_CONTINUE fits={1: 6008, 2: 0}
+2026-10-26T11:47:17 [S2] mwarp-s4-r75 wall=9.61s peak=46MB free@start=2.34GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=302.29min
+2026-10-26T11:47:18 [S2] analyzer mwarp-s4-r75: B2_CONTINUE fits={1: 6014, 2: 0}
+2026-10-26T11:47:26 [S2] gout-s4-r76 wall=7.01s peak=46MB free@start=2.38GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=302.43min
+2026-10-26T11:47:27 [S2] analyzer gout-s4-r76: B2_CONTINUE fits={1: 6017, 2: 0}
+2026-10-26T11:47:37 [S2] mout-s4-r76 wall=9.2s peak=46MB free@start=2.38GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=302.61min
+2026-10-26T11:47:38 [S2] analyzer mout-s4-r76: B2_CONTINUE fits={1: 6023, 2: 0}
+2026-10-26T11:47:49 [S2] mwarp-s4-r76 wall=10.68s peak=46MB free@start=2.35GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=302.82min
+2026-10-26T11:47:50 [S2] analyzer mwarp-s4-r76: B2_CONTINUE fits={1: 6029, 2: 0}
+2026-10-26T11:47:57 [S2] gout-s4-r77 wall=6.93s peak=46MB free@start=2.29GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=302.96min
+2026-10-26T11:47:58 [S2] analyzer gout-s4-r77: B2_CONTINUE fits={1: 6032, 2: 0}
+2026-10-26T11:48:09 [S2] mout-s4-r77 wall=10s peak=46MB free@start=2.32GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=303.15min
+2026-10-26T11:48:10 [S2] analyzer mout-s4-r77: B2_CONTINUE fits={1: 6038, 2: 0}
+2026-10-26T11:48:21 [S2] mwarp-s4-r77 wall=10.73s peak=46MB free@start=2.3GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=303.36min
+2026-10-26T11:48:22 [S2] analyzer mwarp-s4-r77: B2_CONTINUE fits={1: 6044, 2: 0}
+2026-10-26T11:48:30 [S2] gout-s4-r78 wall=6.98s peak=46MB free@start=2.29GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=303.5min
+2026-10-26T11:48:31 [S2] analyzer gout-s4-r78: B2_CONTINUE fits={1: 6047, 2: 0}
+2026-10-26T11:48:41 [S2] mout-s4-r78 wall=10.03s peak=46MB free@start=2.45GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=303.69min
+2026-10-26T11:48:42 [S2] analyzer mout-s4-r78: B2_CONTINUE fits={1: 6053, 2: 0}
+2026-10-26T11:48:52 [S2] mwarp-s4-r78 wall=9.6s peak=45MB free@start=2.42GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=303.88min
+2026-10-26T11:48:54 [S2] analyzer mwarp-s4-r78: B2_CONTINUE fits={1: 6059, 2: 0}
+2026-10-26T11:49:02 [S2] gout-s4-r79 wall=7.57s peak=46MB free@start=2.41GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=304.03min
+2026-10-26T11:49:03 [S2] analyzer gout-s4-r79: B2_CONTINUE fits={1: 6062, 2: 0}
+2026-10-26T11:49:13 [S2] mout-s4-r79 wall=10.02s peak=46MB free@start=2.36GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=304.22min
+2026-10-26T11:49:14 [S2] analyzer mout-s4-r79: B2_CONTINUE fits={1: 6068, 2: 0}
+2026-10-26T11:49:24 [S2] mwarp-s4-r79 wall=8.91s peak=46MB free@start=2.32GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=304.4min
+2026-10-26T11:49:25 [S2] analyzer mwarp-s4-r79: B2_CONTINUE fits={1: 6074, 2: 0}
+2026-10-26T11:49:32 [S2] gout-s4-r80 wall=6.92s peak=46MB free@start=2.31GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=304.54min
+2026-10-26T11:49:33 [S2] analyzer gout-s4-r80: B2_CONTINUE fits={1: 6077, 2: 0}
+2026-10-26T11:49:41 [S2] mout-s4-r80 wall=7.52s peak=46MB free@start=2.31GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=304.69min
+2026-10-26T11:49:42 [S2] analyzer mout-s4-r80: B2_CONTINUE fits={1: 6083, 2: 0}
+2026-10-26T11:49:52 [S2] mwarp-s4-r80 wall=9.6s peak=46MB free@start=2.33GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=304.88min
+2026-10-26T11:49:53 [S2] analyzer mwarp-s4-r80: B2_CONTINUE fits={1: 6089, 2: 0}
+2026-10-26T11:50:02 [S2] gout-s4-r81 wall=7.58s peak=46MB free@start=2.37GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=305.03min
+2026-10-26T11:50:03 [S2] analyzer gout-s4-r81: B2_CONTINUE fits={1: 6092, 2: 0}
+2026-10-26T11:50:15 [S2] mout-s4-r81 wall=11.89s peak=46MB free@start=2.47GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=305.25min
+2026-10-26T11:50:16 [S2] analyzer mout-s4-r81: B2_CONTINUE fits={1: 6098, 2: 0}
+2026-10-26T11:50:27 [S2] mwarp-s4-r81 wall=10.7s peak=46MB free@start=2.45GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=305.46min
+2026-10-26T11:50:28 [S2] analyzer mwarp-s4-r81: B2_CONTINUE fits={1: 6104, 2: 0}
+2026-10-26T11:50:37 [S2] gout-s4-r82 wall=7.63s peak=46MB free@start=2.48GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=305.61min
+2026-10-26T11:50:38 [S2] analyzer gout-s4-r82: B2_CONTINUE fits={1: 6107, 2: 0}
+2026-10-26T11:50:50 [S2] mout-s4-r82 wall=11.44s peak=46MB free@start=2.47GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=305.83min
+2026-10-26T11:50:51 [S2] analyzer mout-s4-r82: B2_CONTINUE fits={1: 6113, 2: 0}
+2026-10-26T11:51:01 [S2] mwarp-s4-r82 wall=9.99s peak=46MB free@start=2.44GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=306.02min
+2026-10-26T11:51:02 [S2] analyzer mwarp-s4-r82: B2_CONTINUE fits={1: 6119, 2: 0}
+2026-10-26T11:51:10 [S2] gout-s4-r83 wall=7.02s peak=46MB free@start=2.41GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=306.17min
+2026-10-26T11:51:11 [S2] analyzer gout-s4-r83: B2_CONTINUE fits={1: 6122, 2: 0}
+2026-10-26T11:51:20 [S2] mout-s4-r83 wall=8.23s peak=46MB free@start=2.37GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=306.33min
+2026-10-26T11:51:21 [S2] analyzer mout-s4-r83: B2_CONTINUE fits={1: 6128, 2: 0}
+2026-10-26T11:51:30 [S2] mwarp-s4-r83 wall=8.88s peak=46MB free@start=2.36GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=306.5min
+2026-10-26T11:51:31 [S2] analyzer mwarp-s4-r83: B2_CONTINUE fits={1: 6134, 2: 0}
+2026-10-26T11:51:41 [S2] gout-s4-r84 wall=9.03s peak=46MB free@start=2.38GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=306.68min
+2026-10-26T11:51:42 [S2] analyzer gout-s4-r84: B2_CONTINUE fits={1: 6137, 2: 0}
+2026-10-26T11:51:52 [S2] mout-s4-r84 wall=9.55s peak=46MB free@start=2.44GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=306.87min
+2026-10-26T11:51:53 [S2] analyzer mout-s4-r84: B2_CONTINUE fits={1: 6143, 2: 0}
+2026-10-26T11:52:04 [S2] mwarp-s4-r84 wall=10.03s peak=46MB free@start=2.74GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=307.06min
+2026-10-26T11:52:05 [S2] analyzer mwarp-s4-r84: B2_CONTINUE fits={1: 6149, 2: 0}
+2026-10-26T11:52:13 [S2] gout-s4-r85 wall=7.46s peak=46MB free@start=2.69GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=307.21min
+2026-10-26T11:52:14 [S2] analyzer gout-s4-r85: B2_CONTINUE fits={1: 6152, 2: 0}
+2026-10-26T11:52:24 [S2] mout-s4-r85 wall=9.32s peak=46MB free@start=2.79GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=307.4min
+2026-10-26T11:52:25 [S2] analyzer mout-s4-r85: B2_CONTINUE fits={1: 6158, 2: 0}
+2026-10-26T11:52:34 [S2] mwarp-s4-r85 wall=8.15s peak=46MB free@start=2.77GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=307.57min
+2026-10-26T11:52:35 [S2] analyzer mwarp-s4-r85: B2_CONTINUE fits={1: 6164, 2: 0}
+2026-10-26T11:52:42 [S2] gout-s4-r86 wall=6.23s peak=45MB free@start=2.74GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=307.7min
+2026-10-26T11:52:43 [S2] analyzer gout-s4-r86: B2_CONTINUE fits={1: 6167, 2: 0}
+2026-10-26T11:52:53 [S2] mout-s4-r86 wall=10.01s peak=46MB free@start=2.7GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=307.89min
+2026-10-26T11:52:55 [S2] analyzer mout-s4-r86: B2_CONTINUE fits={1: 6173, 2: 0}
+2026-10-26T11:53:04 [S2] mwarp-s4-r86 wall=9.39s peak=46MB free@start=2.68GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=308.08min
+2026-10-26T11:53:06 [S2] analyzer mwarp-s4-r86: B2_CONTINUE fits={1: 6179, 2: 0}
+2026-10-26T11:53:14 [S2] gout-s4-r87 wall=7.41s peak=46MB free@start=2.66GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=308.23min
+2026-10-26T11:53:15 [S2] analyzer gout-s4-r87: B2_CONTINUE fits={1: 6182, 2: 0}
+2026-10-26T11:53:25 [S2] mout-s4-r87 wall=9.49s peak=46MB free@start=2.65GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=308.41min
+2026-10-26T11:53:26 [S2] analyzer mout-s4-r87: B2_CONTINUE fits={1: 6188, 2: 0}
+2026-10-26T11:53:35 [S2] mwarp-s4-r87 wall=8.83s peak=46MB free@start=2.6GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=308.58min
+2026-10-26T11:53:36 [S2] analyzer mwarp-s4-r87: B2_CONTINUE fits={1: 6194, 2: 0}
+2026-10-26T11:53:44 [S2] gout-s4-r88 wall=6.9s peak=46MB free@start=2.76GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=308.73min
+2026-10-26T11:53:45 [S2] analyzer gout-s4-r88: B2_CONTINUE fits={1: 6197, 2: 0}
+2026-10-26T11:53:54 [S2] mout-s4-r88 wall=8.86s peak=46MB free@start=2.75GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=308.9min
+2026-10-26T11:53:55 [S2] analyzer mout-s4-r88: B2_CONTINUE fits={1: 6203, 2: 0}
+2026-10-26T11:54:05 [S2] mwarp-s4-r88 wall=10.03s peak=46MB free@start=2.67GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=309.09min
+2026-10-26T11:54:07 [S2] analyzer mwarp-s4-r88: B2_CONTINUE fits={1: 6209, 2: 0}
+2026-10-26T11:54:15 [S2] gout-s4-r89 wall=7.57s peak=46MB free@start=2.67GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=309.25min
+2026-10-26T11:54:16 [S2] analyzer gout-s4-r89: B2_CONTINUE fits={1: 6212, 2: 0}
+2026-10-26T11:54:26 [S2] mout-s4-r89 wall=9.35s peak=46MB free@start=2.65GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=309.43min
+2026-10-26T11:54:27 [S2] analyzer mout-s4-r89: B2_CONTINUE fits={1: 6218, 2: 0}
+2026-10-26T11:54:36 [S2] mwarp-s4-r89 wall=8.78s peak=46MB free@start=2.65GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=309.6min
+2026-10-26T11:54:37 [S2] analyzer mwarp-s4-r89: B2_CONTINUE fits={1: 6224, 2: 0}
+2026-10-26T11:54:45 [S2] gout-s4-r90 wall=6.9s peak=46MB free@start=2.6GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=309.75min
+2026-10-26T11:54:46 [S2] analyzer gout-s4-r90: B2_CONTINUE fits={1: 6227, 2: 0}
+2026-10-26T11:54:59 [S2] mout-s4-r90 wall=12.34s peak=46MB free@start=2.72GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=309.98min
+2026-10-26T11:55:00 [S2] analyzer mout-s4-r90: B2_CONTINUE fits={1: 6233, 2: 0}
+2026-10-26T11:55:10 [S2] mwarp-s4-r90 wall=9.63s peak=46MB free@start=2.51GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=310.17min
+2026-10-26T11:55:11 [S2] analyzer mwarp-s4-r90: B2_CONTINUE fits={1: 6239, 2: 0}
+2026-10-26T11:55:20 [S2] gout-s4-r91 wall=7.67s peak=46MB free@start=2.54GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=310.33min
+2026-10-26T11:55:21 [S2] analyzer gout-s4-r91: B2_CONTINUE fits={1: 6242, 2: 0}
+2026-10-26T11:55:29 [S2] mout-s4-r91 wall=8.34s peak=46MB free@start=2.49GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=310.49min
+2026-10-26T11:55:31 [S2] analyzer mout-s4-r91: B2_CONTINUE fits={1: 6248, 2: 0}
+2026-10-26T11:55:41 [S2] mwarp-s4-r91 wall=10.13s peak=46MB free@start=2.56GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=310.69min
+2026-10-26T11:55:42 [S2] analyzer mwarp-s4-r91: B2_CONTINUE fits={1: 6254, 2: 0}
+2026-10-26T11:55:51 [S2] gout-s4-r92 wall=8.29s peak=46MB free@start=2.48GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=310.86min
+2026-10-26T11:55:52 [S2] analyzer gout-s4-r92: B2_CONTINUE fits={1: 6257, 2: 0}
+2026-10-26T11:56:03 [S2] mout-s4-r92 wall=10.19s peak=46MB free@start=2.47GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=311.05min
+2026-10-26T11:56:04 [S2] analyzer mout-s4-r92: B2_CONTINUE fits={1: 6263, 2: 0}
+2026-10-26T11:56:15 [S2] mwarp-s4-r92 wall=10.21s peak=46MB free@start=2.46GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=311.25min
+2026-10-26T11:56:16 [S2] analyzer mwarp-s4-r92: B2_CONTINUE fits={1: 6269, 2: 0}
+2026-10-26T11:56:26 [S2] gout-s4-r93 wall=9.6s peak=46MB free@start=2.43GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=311.44min
+2026-10-26T11:56:27 [S2] analyzer gout-s4-r93: B2_CONTINUE fits={1: 6272, 2: 0}
+2026-10-26T11:56:38 [S2] mout-s4-r93 wall=10.16s peak=45MB free@start=2.58GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=311.64min
+2026-10-26T11:56:39 [S2] analyzer mout-s4-r93: B2_CONTINUE fits={1: 6278, 2: 0}
+2026-10-26T11:56:50 [S2] mwarp-s4-r93 wall=10.15s peak=46MB free@start=2.57GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=311.83min
+2026-10-26T11:56:51 [S2] analyzer mwarp-s4-r93: B2_CONTINUE fits={1: 6284, 2: 0}
+2026-10-26T11:56:59 [S2] gout-s4-r94 wall=7.56s peak=45MB free@start=2.56GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=311.99min
+2026-10-26T11:57:00 [S2] analyzer gout-s4-r94: B2_CONTINUE fits={1: 6287, 2: 0}
+2026-10-26T11:57:10 [S2] mout-s4-r94 wall=8.9s peak=46MB free@start=2.52GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=312.17min
+2026-10-26T11:57:11 [S2] analyzer mout-s4-r94: B2_CONTINUE fits={1: 6293, 2: 0}
+2026-10-26T11:57:20 [S2] mwarp-s4-r94 wall=8.31s peak=46MB free@start=2.47GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=312.34min
+2026-10-26T11:57:21 [S2] analyzer mwarp-s4-r94: B2_CONTINUE fits={1: 6299, 2: 0}
+2026-10-26T11:57:29 [S2] gout-s4-r95 wall=6.98s peak=45MB free@start=2.56GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=312.48min
+2026-10-26T11:57:30 [S2] analyzer gout-s4-r95: B2_CONTINUE fits={1: 6302, 2: 0}
+2026-10-26T11:57:40 [S2] mout-s4-r95 wall=9.37s peak=46MB free@start=2.55GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=312.66min
+2026-10-26T11:57:41 [S2] analyzer mout-s4-r95: B2_CONTINUE fits={1: 6308, 2: 0}
+2026-10-26T11:57:51 [S2] mwarp-s4-r95 wall=9.4s peak=46MB free@start=2.55GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=312.85min
+2026-10-26T11:57:52 [S2] analyzer mwarp-s4-r95: B2_CONTINUE fits={1: 6314, 2: 0}
+2026-10-26T11:58:00 [S2] gout-s4-r96 wall=6.92s peak=46MB free@start=2.71GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=313min
+2026-10-26T11:58:01 [S2] analyzer gout-s4-r96: B2_CONTINUE fits={1: 6317, 2: 0}
+2026-10-26T11:58:11 [S2] mout-s4-r96 wall=9.43s peak=46MB free@start=2.67GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=313.18min
+2026-10-26T11:58:12 [S2] analyzer mout-s4-r96: B2_CONTINUE fits={1: 6323, 2: 0}
+2026-10-26T11:58:22 [S2] mwarp-s4-r96 wall=9.52s peak=46MB free@start=2.64GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=313.37min
+2026-10-26T11:58:23 [S2] analyzer mwarp-s4-r96: B2_CONTINUE fits={1: 6329, 2: 0}
+2026-10-26T11:58:31 [S2] gout-s4-r97 wall=6.92s peak=46MB free@start=2.62GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=313.51min
+2026-10-26T11:58:32 [S2] analyzer gout-s4-r97: B2_CONTINUE fits={1: 6332, 2: 0}
+2026-10-26T11:58:41 [S2] mout-s4-r97 wall=8.82s peak=46MB free@start=2.58GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=313.69min
+2026-10-26T11:58:43 [S2] analyzer mout-s4-r97: B2_CONTINUE fits={1: 6338, 2: 0}
+2026-10-26T11:58:53 [S2] mwarp-s4-r97 wall=10.02s peak=46MB free@start=2.68GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=313.89min
+2026-10-26T11:58:54 [S2] analyzer mwarp-s4-r97: B2_CONTINUE fits={1: 6344, 2: 0}
+2026-10-26T11:59:03 [S2] gout-s4-r98 wall=8.18s peak=46MB free@start=2.7GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=314.05min
+2026-10-26T11:59:04 [S2] analyzer gout-s4-r98: B2_CONTINUE fits={1: 6347, 2: 0}
+2026-10-26T11:59:14 [S2] mout-s4-r98 wall=9.56s peak=46MB free@start=2.65GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=314.24min
+2026-10-26T11:59:16 [S2] analyzer mout-s4-r98: B2_CONTINUE fits={1: 6353, 2: 0}
+2026-10-26T11:59:27 [S2] mwarp-s4-r98 wall=10.8s peak=46MB free@start=2.65GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=314.45min
+2026-10-26T11:59:28 [S2] analyzer mwarp-s4-r98: B2_CONTINUE fits={1: 6359, 2: 0}
+2026-10-26T11:59:36 [S2] gout-s4-r99 wall=6.86s peak=46MB free@start=2.63GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=314.6min
+2026-10-26T11:59:37 [S2] analyzer gout-s4-r99: B2_CONTINUE fits={1: 6362, 2: 0}
+2026-10-26T11:59:49 [S2] mout-s4-r99 wall=11.36s peak=46MB free@start=2.59GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=314.81min
+2026-10-26T11:59:50 [S2] analyzer mout-s4-r99: B2_CONTINUE fits={1: 6368, 2: 0}
+2026-10-26T12:00:02 [S2] mwarp-s4-r99 wall=11.16s peak=46MB free@start=2.53GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=315.03min
+2026-10-26T12:00:03 [S2] analyzer mwarp-s4-r99: B2_CONTINUE fits={1: 6374, 2: 0}
+2026-10-26T12:00:12 [S2] gout-s4-r100 wall=7.81s peak=45MB free@start=2.49GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=315.2min
+2026-10-26T12:00:13 [S2] analyzer gout-s4-r100: B2_CONTINUE fits={1: 6377, 2: 0}
+2026-10-26T12:00:26 [S2] mout-s4-r100 wall=12.92s peak=46MB free@start=2.43GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=315.44min
+2026-10-26T12:00:28 [S2] analyzer mout-s4-r100: B2_CONTINUE fits={1: 6383, 2: 0}
+2026-10-26T12:00:40 [S2] mwarp-s4-r100 wall=11.35s peak=46MB free@start=2.55GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=315.66min
+2026-10-26T12:00:41 [S2] analyzer mwarp-s4-r100: B2_CONTINUE fits={1: 6389, 2: 0}
+2026-10-26T12:00:47 [S2] replay-S2-c1-s1 wall=4.67s peak=42MB free@start=2.48GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=315.78min
+2026-10-26T12:00:50 [S2] replay-S2-c1-s2 wall=2.61s peak=42MB free@start=2.41GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=315.84min
+2026-10-26T12:00:53 [S2] replay-S2-c1-s3 wall=1.99s peak=42MB free@start=2.37GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=315.88min
+2026-10-26T12:00:55 [S2] replay-S2-c1-s4 wall=1.96s peak=42MB free@start=2.33GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=315.92min
+2026-10-26T12:00:56 [S2] analyzer S2 after replay: B2_CONTINUE fits={1: 6389, 2: 0}
+2026-10-26T12:01:02 [S2] final analysis: B2_FINAL stage=S2 replay={'simulated': 1220, 'replayed': 1220, 'exact': 1220}; e_elapsed_min 316.04 of 360 min
