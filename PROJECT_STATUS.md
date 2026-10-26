@@ -5,7 +5,7 @@ status`) at the start of a new session instead of relying on prior chat
 history. See `CLAUDE.md` for durable project knowledge and
 `dev/GOLD_STANDARD_TODO.md` for the full historical decision log.
 
-_Last updated: 2026-10-26 (v0.5.0 released; TVP boundary-inference B1 feasibility pilot complete; B2 plan B frozen, S0/S1 passed, and S2 completed under its single authorized resume; operational gates passed but the prespecified calibration criterion failed, so the private boundary-inference track requires REDESIGN; K remains unrun and locked; B3 calibration-redesign decision gate drafted, design only, awaiting owner decisions)_
+_Last updated: 2026-10-26 (v0.5.0 released; TVP boundary-inference B1 feasibility pilot complete; B2 plan B frozen, S0/S1 passed, and S2 completed under its single authorized resume; operational gates passed but the prespecified calibration criterion failed, so the private boundary-inference track requires REDESIGN; K remains unrun and locked; B3 calibration-redesign decision gate approved (O1-O10 as recommended); B3-W/O protocol and harness frozen and S0 passed; S1-S4 and K remain unrun and locked)_
 
 ## Current Objective
 
@@ -135,6 +135,24 @@ experiment, cell K, shipped API/docs/package change, push, merge, tag or
 publication occurred. The Python tools did run deterministic design analysis
 with fixed seeds: paired resampling of committed S2 units and stylized
 rank-level OC calculations. Neither is calibration evidence.
+
+**B3-W/O frozen and S0 passed (2026-10-26, task `task_3c1b16b96d57`, local
+commits only; private dev-only).** The owner approved O1-O10 exactly as
+recommended and authorized S0 only (`AUTHORIZATION.txt`: `AUTHORIZE B3 S0`).
+`dev/experiments/tvp_boundary_inference_b3/PROTOCOL.md` is frozen at hash
+`b0ed260a...` (pre-run commit `04a51fc`). It covers 800 B3 seeds and a
+harness derived from the frozen B2 harness: six GAUSS files byte-copied and
+verified against the B2 freeze, a new `moracle` CRN-oracle template,
+INV-E-lite and replay templates, `run_b3.ps1`, and `analyze_b3.py`, which
+imports B2's rules unchanged. S0 passed in one session with no restart:
+pin strict, fixtures 71/71 + 30/30 + 15/15, Stage 6 30/30, P5 12/12.
+G-EQ reproduced the committed B2 slot-1 r = 1..5 `mout`/`mwarp` rows
+bitwise (30/30). The theta_hat-mode oracle equaled `mwarp` (15/15).
+INV-E-lite passed 240/240 (max `|dLL|` 4.1e-12). Accounting: 105/105 fits,
+16 jobs, 2.90 of 795 min, peak 46 MB, >= 2.27 GB free. No LR level, p value,
+S_W, S_O, Delta or verdict was computed. S1-S4 and cell K remain unrun and
+locked, and the next step is an explicit owner S1 authorization. See
+`dev/experiments/tvp_boundary_inference_b3/RESULTS_S0.md`.
 
 **Phase C done (2026-10-20, task `task_7acc920462f5`, local commits
 only; no src/API/version change):**

@@ -1,0 +1,20 @@
+﻿{
+    "session_head":  "04a51fc44038f83f67b2d9e758a37ccd1db69a46",
+    "restarts":  0,
+    "stopped":  false,
+    "sessions":  [
+                     {
+                         "stage":  "S0",
+                         "started":  "2026-10-26T15:17:13.3465902-05:00",
+                         "head":  "04a51fc44038f83f67b2d9e758a37ccd1db69a46",
+                         "restarts":  0,
+                         "session_min":  2.9028795416666666,
+                         "end_reason":  "stage_done"
+                     }
+                 ],
+    "elapsed_min":  2.9028795416666666,
+    "stages_done":  [
+                        "S0"
+                    ],
+    "s0_passed":  true
+}

@@ -1,0 +1,12 @@
+stage,time,check,result,evidence
+S0,2026-10-26T15:14:41,freeze_hashes_driver,PASS,23 files; freeze hash b0ed260a28bd9c431161ab428859359f0eafc06e58eb6492df61616d0b2cbf26
+S0,2026-10-26T15:14:41,reused_files,PASS,Q0 q0_data.inc q0_design.inc; Phase C conv_lib.src equal their freezes
+S0,2026-10-26T15:14:41,verify_b3_freeze.py,PASS,B3_FREEZE_OK b0ed260a28bd9c431161ab428859359f0eafc06e58eb6492df61616d0b2cbf26 files=23 seeds=800 copies=6 b2_freeze=0e892a0ac9ad
+S0,2026-10-26T15:14:41,seeds_regenerated,PASS,seeds.csv equals b3_seeds.py --write
+S0,2026-10-26T15:14:42,protected_paths,PASS,changes since ff56cac only under dev/experiments/tvp_boundary_inference_b3/ or PROJECT_STATUS.md; clean outside results: True; HEAD 04a51fc44038f83f67b2d9e758a37ccd1db69a46
+S0,2026-10-26T15:14:42,sslib_pin_strict,PASS,verify_sslib_pin.ps1: PASS -- installed sslib at C:\gauss26\pkgs\sslib matches the pinned commit a32885be37544c41e6379ffda1505f19b66855cb (10 files verified  version 2.1.2)
+S0,2026-10-26T15:16:02,test_analyze_b3.py,PASS,ALL 71 CHECKS PASSED
+S0,2026-10-26T15:16:58,test_b3.py,PASS,ALL 30 CHECKS PASSED
+S0,2026-10-26T15:17:07,test_run_b3_guards.ps1,PASS,ALL 15 CHECKS PASSED
+S0,2026-10-26T15:17:11,quaidstvpfit_test.e,PASS,ALL 30 CHECKS PASSED wall 3.9 s peak 44 MB
+S0,2026-10-26T15:17:13,quaidstvp_loglik_xcheck_test.e,PASS,ALL 12 CHECKS PASSED wall 1.3 s peak 40 MB
