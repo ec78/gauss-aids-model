@@ -5,7 +5,7 @@ status`) at the start of a new session instead of relying on prior chat
 history. See `CLAUDE.md` for durable project knowledge and
 `dev/GOLD_STANDARD_TODO.md` for the full historical decision log.
 
-_Last updated: 2026-10-26 (v0.5.0 released; TVP boundary-inference B1 feasibility pilot complete; B2 plan B frozen, S0/S1 passed, and S2 completed under its single authorized resume; operational gates passed but the prespecified calibration criterion failed, so the private boundary-inference track requires REDESIGN; K remains unrun and locked; B3 calibration-redesign decision gate approved (O1-O10 as recommended); B3-W/O protocol and harness frozen and S0 passed; B3 S1 STOPPED on a frozen-driver defect (study oracle jobs skipped), track locked; S2-S4 and K remain unrun and locked; B3 protocol v2 (Amendment A1) frozen zero-measurement, awaiting owner approval)_
+_Last updated: 2026-10-26 (v0.5.0 released; TVP boundary-inference B1 feasibility pilot complete; B2 plan B frozen, S0/S1 passed, and S2 completed under its single authorized resume; operational gates passed but the prespecified calibration criterion failed, so the private boundary-inference track requires REDESIGN; K remains unrun and locked; B3 calibration-redesign decision gate approved (O1-O10 as recommended); B3-W/O protocol and harness frozen and S0 passed; B3 S1 STOPPED on a frozen-driver defect (study oracle jobs skipped), track locked; S2-S4 and K remain unrun and locked; B3 protocol v2 (Amendment A1) frozen, owner-approved, v2 S0 authorized and passed; v2 S1-S4 and K remain unrun and locked)_
 
 ## Current Objective
 
@@ -206,9 +206,30 @@ Gates passed:
 - a negative control with the v1 bug re-injected fails
 - test_b3 30/30, strict pin, Stage 6 30/30, P5 12/12
 
-No GAUSS study job, fit, simulation or smoke ran. **Next:** the owner
-decides whether to approve A1 and the v2 freeze and authorize v2 S0 only.
-See `AMENDMENT_A1_STATUS.md` there.
+No GAUSS study job, fit, simulation or smoke ran at the freeze. See
+`AMENDMENT_A1_STATUS.md` there.
+
+**B3 v2 S0 passed (2026-10-27, task `task_5a0cd1fdeb05`, local commits
+only; private dev-only).** The owner approved A1 and freeze `865a5ff2...`,
+and authorized v2 S0 only. Pre-run commit `ab806f4` makes
+`AUTHORIZATION.txt` exactly `AUTHORIZE B3V2 S0`. S1-S4 are refused
+(exit 4) and K fails parameter validation. One driver invocation ran 16
+jobs and 105/105 fits, all COMPLETE:
+
+- G-EQ vs B2: 30/30 bitwise equal
+- theta_hat-mode oracle vs warp: 15/15 equal
+- INV-E-lite: 240/240, max `|dLL|` 4.09e-12
+- CRN: 5 pairs pass
+- 0 skips, stops, reruns or restarts; peak 46 MB; free memory at least
+  1.96 GB
+- wall 5.76 of 795 min (about 2.2 min of it is other-GAUSS gate waits,
+  inferred, caused by an idle GAUSS GUI already open on the host)
+
+All preflight gates passed before the run, and post-run freezes and pins
+pass. The S0 rows also equal v1's S0 rows. **Next:** the owner decides
+whether to authorize v2 S1 separately. S2-S4 and K stay locked, and no LR,
+p value, S_W/S_O/Delta or claim exists. See
+`dev/experiments/tvp_boundary_inference_b3_v2/RESULTS_S0.md`.
 
 **Phase C done (2026-10-20, task `task_7acc920462f5`, local commits
 only; no src/API/version change):**

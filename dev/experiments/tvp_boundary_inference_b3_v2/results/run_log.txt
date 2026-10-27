@@ -1,0 +1,37 @@
+﻿2026-10-27T06:17:57 [S0] preflight start
+2026-10-27T06:21:04 [S0] preflight PASS (HEAD ab806f467825653c2d05adc1f9dbe3b46e8caca8, frozen hashes, B3 freeze + copy fidelity + B2 freeze, reused Q0/Phase C files, seeds regenerated identical, protected paths unchanged since 8b5774a, clean tree, no other GAUSS, pin strict, analyzer fixtures, B3 design checks, driver guards, Stage6 30/30, P5 12/12)
+2026-10-27T06:21:04 [S0] measurement start: 16 jobs, accumulated 0 of 795 min, session 0 of 240 min
+2026-10-27T06:21:10 [S0] inve-s1 wall=2.52s peak=43MB free@start=2.67GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=0.1min session=0.1min
+2026-10-27T06:21:10 [S0] analyzer inve-s1: B3_CONTINUE fits=0
+2026-10-27T06:21:26 [S0] geq-mout-s1-r1 wall=12.22s peak=46MB free@start=2.66GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=0.36min session=0.36min
+2026-10-27T06:21:26 [S0] analyzer geq-mout-s1-r1: B3_CONTINUE fits=9
+2026-10-27T06:21:37 [S0] geq-mwarp-s1-r1 wall=8.29s peak=46MB free@start=2.69GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=0.55min session=0.55min
+2026-10-27T06:21:37 [S0] analyzer geq-mwarp-s1-r1: B3_CONTINUE fits=15
+2026-10-27T06:21:50 [S0] geq-moracle-s1-r1 wall=8.86s peak=46MB free@start=2.71GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=0.76min session=0.76min
+2026-10-27T06:21:50 [S0] analyzer geq-moracle-s1-r1: B3_CONTINUE fits=21
+2026-10-27T06:22:06 [S0] geq-mout-s1-r2 wall=13.19s peak=46MB free@start=2.71GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=1.03min session=1.03min
+2026-10-27T06:22:06 [S0] analyzer geq-mout-s1-r2: B3_CONTINUE fits=30
+2026-10-27T06:22:19 [S0] geq-mwarp-s1-r2 wall=9.38s peak=46MB free@start=2.72GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=1.24min session=1.24min
+2026-10-27T06:22:19 [S0] analyzer geq-mwarp-s1-r2: B3_CONTINUE fits=36
+2026-10-27T06:22:32 [S0] geq-moracle-s1-r2 wall=10.13s peak=46MB free@start=2.72GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=1.47min session=1.47min
+2026-10-27T06:22:32 [S0] analyzer geq-moracle-s1-r2: B3_CONTINUE fits=42
+2026-10-27T06:22:48 [S0] geq-mout-s1-r3 wall=12.77s peak=46MB free@start=2.65GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=1.74min session=1.74min
+2026-10-27T06:22:49 [S0] analyzer geq-mout-s1-r3: B3_CONTINUE fits=51
+2026-10-27T06:23:02 [S0] geq-mwarp-s1-r3 wall=9.87s peak=46MB free@start=2.6GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=1.96min session=1.96min
+2026-10-27T06:23:02 [S0] analyzer geq-mwarp-s1-r3: B3_CONTINUE fits=57
+2026-10-27T06:23:15 [S0] geq-moracle-s1-r3 wall=9.7s peak=46MB free@start=2.4GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=2.17min session=2.17min
+2026-10-27T06:23:15 [S0] analyzer geq-moracle-s1-r3: B3_CONTINUE fits=63
+2026-10-27T06:23:47 [S0] geq-mout-s1-r4 wall=10.5s peak=46MB free@start=2.3GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=2.71min session=2.71min
+2026-10-27T06:23:47 [S0] analyzer geq-mout-s1-r4: B3_CONTINUE fits=72
+2026-10-27T06:23:59 [S0] geq-mwarp-s1-r4 wall=8.52s peak=46MB free@start=2.28GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=2.91min session=2.91min
+2026-10-27T06:23:59 [S0] analyzer geq-mwarp-s1-r4: B3_CONTINUE fits=78
+2026-10-27T06:24:29 [S0] geq-moracle-s1-r4 wall=8.33s peak=46MB free@start=2.4GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=3.41min session=3.41min
+2026-10-27T06:24:29 [S0] analyzer geq-moracle-s1-r4: B3_CONTINUE fits=84
+2026-10-27T06:24:48 [S0] geq-mout-s1-r5 wall=16.33s peak=46MB free@start=2.45GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=3.74min session=3.74min
+2026-10-27T06:24:48 [S0] analyzer geq-mout-s1-r5: B3_CONTINUE fits=93
+2026-10-27T06:26:35 [S0] geq-mwarp-s1-r5 wall=11.91s peak=46MB free@start=2.23GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=5.51min session=5.51min
+2026-10-27T06:26:35 [S0] analyzer geq-mwarp-s1-r5: B3_CONTINUE fits=99
+2026-10-27T06:26:49 [S0] geq-moracle-s1-r5 wall=11.03s peak=46MB free@start=1.96GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=5.75min session=5.75min
+2026-10-27T06:26:49 [S0] analyzer geq-moracle-s1-r5: B3_CONTINUE fits=105
+2026-10-27T06:26:50 [S0] analyzer S0 gates: B3_S0_GATES_PASS inv_e_lite_max_abs_dll=4.093e-12 inv_e_lite_rows=240 geq_equal=45/45 geq_fits=105 crn_pairs=5
+2026-10-27T06:26:51 [S0] final analysis: B3_FINAL stage=S0 fits=105 replay={'simulated': 0, 'replayed': 0, 'exact': 0}; elapsed_min 5.77 of 795 min
