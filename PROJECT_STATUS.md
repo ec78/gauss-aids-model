@@ -256,6 +256,18 @@ frozen stop, recorded through the driver's own guard: `STOP.txt`,
 pin pass. **The v2 track is locked.** Any continuation needs a new amendment
 and an owner decision. No LR, p value, S_W/S_O/Delta or claim exists. See
 `dev/experiments/tvp_boundary_inference_b3_v2/RESULTS_S1.md`.
+**B3 v2 host diagnostic (2026-10-27, task `task_d56097d36891`,
+diagnosis only).** Interruption 1 is confirmed as Claude Code's
+memory-pressure reaper (trigger: about 2.5 GB free; no OS OOM).
+Interruption 2 remains unexplained. The reaper, OS memory, GAUSS/TSMT, the
+frozen driver, WMI job teardown and the coordinator's Ctrl+C are excluded.
+An external console-control or close event is the leading but unconfirmed
+hypothesis: the WMI launch gave the driver a visible console. The
+recommendation is GO to *draft* a dated amendment in a new namespace (a
+supervised, console-less launch outside agent trees, exit-code telemetry and
+a pre-run host gate) and NO-GO for any measurement. A2 is not authorized or
+created. Owner decisions are listed in
+`dev/experiments/tvp_boundary_inference_b3_v2/HOST_DIAGNOSTIC.md`.
 
 **Phase C done (2026-10-20, task `task_7acc920462f5`, local commits
 only; no src/API/version change):**
