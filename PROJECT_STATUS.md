@@ -5,7 +5,7 @@ status`) at the start of a new session instead of relying on prior chat
 history. See `CLAUDE.md` for durable project knowledge and
 `dev/GOLD_STANDARD_TODO.md` for the full historical decision log.
 
-_Last updated: 2026-10-26 (v0.5.0 released; TVP boundary-inference B1 feasibility pilot complete; B2 plan B frozen, S0/S1 passed, and S2 completed under its single authorized resume; operational gates passed but the prespecified calibration criterion failed, so the private boundary-inference track requires REDESIGN; K remains unrun and locked; B3 calibration-redesign decision gate approved (O1-O10 as recommended); B3-W/O protocol and harness frozen and S0 passed; B3 S1 STOPPED on a frozen-driver defect (study oracle jobs skipped), track locked; S2-S4 and K remain unrun and locked; B3 protocol v2 (Amendment A1) frozen, owner-approved, v2 S0 authorized and passed; v2 S1-S4 and K remain unrun and locked)_
+_Last updated: 2026-10-27 (v0.5.0 released; TVP boundary-inference B1 feasibility pilot complete; B2 plan B frozen, S0/S1 passed, and S2 completed under its single authorized resume; operational gates passed but the prespecified calibration criterion failed, so the private boundary-inference track requires REDESIGN; K remains unrun and locked; B3 calibration-redesign decision gate approved (O1-O10 as recommended); B3-W/O protocol and harness frozen and S0 passed; B3 S1 STOPPED on a frozen-driver defect (study oracle jobs skipped), track locked; S2-S4 and K remain unrun and locked; B3 protocol v2 (Amendment A1) frozen, owner-approved, v2 S0 authorized and passed; v2 S1 authorized and STOPPED operationally after two host kills (slot 1 r 1..35 run), v2 track locked; v2 S2-S4 and K remain unrun and locked)_
 
 ## Current Objective
 
@@ -226,10 +226,36 @@ jobs and 105/105 fits, all COMPLETE:
   inferred, caused by an idle GAUSS GUI already open on the host)
 
 All preflight gates passed before the run, and post-run freezes and pins
-pass. The S0 rows also equal v1's S0 rows. **Next:** the owner decides
-whether to authorize v2 S1 separately. S2-S4 and K stay locked, and no LR,
+pass. The S0 rows also equal v1's S0 rows. The owner then authorized v2 S1
+separately (below). S2-S4 and K stay locked, and no LR,
 p value, S_W/S_O/Delta or claim exists. See
 `dev/experiments/tvp_boundary_inference_b3_v2/RESULTS_S0.md`.
+
+**B3 v2 S1 STOPPED (2026-10-27, task `task_2e1bf34edfba`, local commits
+only; private dev-only).** The owner authorized v2 S1 only. Pre-run commit
+`66bc5f3` makes `AUTHORIZATION.txt` exactly `AUTHORIZE B3V2 S1`. S0
+refuses (already completed), S2-S4 refuse (exit 4) and K fails parameter
+validation. All preflight gates passed. The plan held 600 jobs and 3,720
+fits, with 200/200 study `moracle` jobs planned with empty dependencies and
+correct CRN seeds. The run reached slot 1, r 1..35:
+
+- 104 jobs recorded, all done, 0 skipped; 654 recorded fits, plus 6
+  unrecorded starts from the interrupted `moracle-s1-r35`
+- 34 study-mode oracle jobs ran (the A1 fix works)
+- non-COMPLETE units: outer 0, warp 0, oracle 1 (`LR_VIOLATION`, s1 r18);
+  limits are more than 4 per stage, or 17 overall
+- floor checks: 10 of 40 ran, 0 material
+- CRN 34/34; peak 46 MB; free memory at least 1.81 GB
+- wall: 27.28 min S1, 33.04 of 795 min accumulated
+
+Claude Code's memory reaper killed the driver mid-job at 07:06. The single
+documented `-Resume` was authorized and launched detached, then died during
+preflight with an unexplained `^C` at 07:17. That second host kill is a
+frozen stop, recorded through the driver's own guard: `STOP.txt`,
+`stopped = true`. No job was rerun. Post-run freezes, v1 pins and the strict
+pin pass. **The v2 track is locked.** Any continuation needs a new amendment
+and an owner decision. No LR, p value, S_W/S_O/Delta or claim exists. See
+`dev/experiments/tvp_boundary_inference_b3_v2/RESULTS_S1.md`.
 
 **Phase C done (2026-10-20, task `task_7acc920462f5`, local commits
 only; no src/API/version change):**

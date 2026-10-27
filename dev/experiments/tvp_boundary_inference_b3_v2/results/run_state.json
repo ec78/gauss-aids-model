@@ -1,7 +1,8 @@
 ﻿{
-    "session_head":  "ab806f467825653c2d05adc1f9dbe3b46e8caca8",
-    "restarts":  0,
-    "stopped":  false,
+    "session_head":  "66bc5f3d6414bae04c126c3236209fa0106638a1",
+    "restarts":  1,
+    "stopped":  true,
+    "stop_reason":  "second host kill in one S1 session after its documented restart",
     "sessions":  [
                      {
                          "stage":  "S0",
@@ -10,9 +11,17 @@
                          "restarts":  0,
                          "session_min":  5.760510775,
                          "end_reason":  "stage_done"
+                     },
+                     {
+                         "stage":  "S1",
+                         "started":  "2026-10-27T06:39:02.0971409-05:00",
+                         "head":  "66bc5f3d6414bae04c126c3236209fa0106638a1",
+                         "restarts":  1,
+                         "session_min":  27.282924263333335,
+                         "end_reason":  "stop"
                      }
                  ],
-    "elapsed_min":  5.760510775,
+    "elapsed_min":  33.043435038333335,
     "stages_done":  [
                         "S0"
                     ],
