@@ -5,7 +5,7 @@ status`) at the start of a new session instead of relying on prior chat
 history. See `CLAUDE.md` for durable project knowledge and
 `dev/GOLD_STANDARD_TODO.md` for the full historical decision log.
 
-_Last updated: 2026-10-27 (v0.5.0 released; TVP boundary-inference B1 feasibility pilot complete; B2 plan B frozen, S0/S1 passed, and S2 completed under its single authorized resume; operational gates passed but the prespecified calibration criterion failed, so the private boundary-inference track requires REDESIGN; K remains unrun and locked; B3 calibration-redesign decision gate approved (O1-O10 as recommended); B3-W/O protocol and harness frozen and S0 passed; B3 S1 STOPPED on a frozen-driver defect (study oracle jobs skipped), track locked; S2-S4 and K remain unrun and locked; B3 protocol v2 (Amendment A1) frozen, owner-approved, v2 S0 authorized and passed; v2 S1 authorized and STOPPED operationally after two host kills (slot 1 r 1..35 run), v2 track locked; v2 S2-S4 and K remain unrun and locked)_
+_Last updated: 2026-10-27 (v0.5.0 released; TVP boundary-inference B1 feasibility pilot complete; B2 plan B frozen, S0/S1 passed, and S2 completed under its single authorized resume; operational gates passed but the prespecified calibration criterion failed, so the private boundary-inference track requires REDESIGN; K remains unrun and locked; B3 calibration-redesign decision gate approved (O1-O10 as recommended); B3-W/O protocol and harness frozen and S0 passed; B3 S1 STOPPED on a frozen-driver defect (study oracle jobs skipped), track locked; S2-S4 and K remain unrun and locked; B3 protocol v2 (Amendment A1) frozen, owner-approved, v2 S0 authorized and passed; v2 S1 authorized and STOPPED operationally after two host kills (slot 1 r 1..35 run), v2 track locked; v2 S2-S4 and K remain unrun and locked; B3 protocol v3 (Host-Isolation Amendment HI-1) frozen zero-measurement in a new namespace, nothing authorized)_
 
 ## Current Objective
 
@@ -268,6 +268,32 @@ supervised, console-less launch outside agent trees, exit-code telemetry and
 a pre-run host gate) and NO-GO for any measurement. A2 is not authorized or
 created. Owner decisions are listed in
 `dev/experiments/tvp_boundary_inference_b3_v2/HOST_DIAGNOSTIC.md`.
+
+**B3 protocol v3 (Host-Isolation Amendment HI-1) frozen, zero-measurement
+(2026-10-27, task `task_910a7379604b`, local commit only; private
+dev-only).** New namespace `dev/experiments/tvp_boundary_inference_b3_v3/`,
+freeze `8dec086b...`, token `AUTHORIZE B3V3 <stage>`; `AUTHORIZATION.txt`
+authorizes nothing and `results/` holds only its README. The v2 statistical
+design is carried over byte-identical (27 files: protocol, seeds, harness,
+templates, analyzer, budgets). Only the operational layer changes: a
+console-less supervisor (`b3v3_supervisor.py`, `pythonw`, one launch path
+with `CREATE_NO_WINDOW | CREATE_NEW_PROCESS_GROUP`, flushed start/exit
+records, 30-s heartbeat, exit code in decimal and hex, deterministic exit
+classes), a frozen host gate (4.0 GiB available for 5 min, AC, sleep off, no
+pending reboot/update, no Resource-Exhaustion event, fresh supervisor, no
+console, no agent ancestry or agent-owned job, identical-path canary 600 s
+at S0), one restart per stage only after a classified external kill with
+preserved evidence, and a lock on every unknown exit, telemetry gap, console
+exposure, agent ancestry or second interruption. The driver differs from v2
+only by 16 listed substitutions and refuses any launch that is not the
+supervisor's child. v1/v2 rows are never pooled; history is reported: 978
+recorded fits + 6 interrupted starts, 38.97 min before v3. Host tests 70/70,
+guards 31/31, analyzer 94/94, design 30/30, strict pin, and Stage 6 30/30
+and P5 12/12 run console-less all pass, and v1/v2 freezes verify unchanged.
+No scheduled task or system setting was touched. Next owner decision:
+approve HI-1 and authorize v3 S0 only; the owner, not an agent, then
+registers the one-shot task. See
+`dev/experiments/tvp_boundary_inference_b3_v3/HOST_ISOLATION_STATUS_2026-10-27.md`.
 
 **Phase C done (2026-10-20, task `task_7acc920462f5`, local commits
 only; no src/API/version change):**

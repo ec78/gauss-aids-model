@@ -1,0 +1,69 @@
+<?xml version="1.0"?>
+<!--
+  INERT TEMPLATE - B3 protocol v3, Host-Isolation Amendment HI-1 (2026-10-27).
+  Nothing in this repository registers, runs, edits or deletes a scheduled
+  task, and no agent may. Only the owner, after a committed
+  "AUTHORIZE B3V3 <stage>" line, fills the placeholders and registers one
+  one-shot task per stage session from their own shell:
+
+    {{STAGE}}           S0 | S1 | S2 | S3 | S4
+    {{MODE_ARGS}}       empty, or "~~resume" / "~~continue" (two hyphens;
+                        written with ~~ here only because XML comments cannot
+                        contain a double hyphen) as the supervisor ledger allows
+    {{PYTHONW}}         full path of pythonw.exe (console-less interpreter)
+    {{V3DIR}}           full path of dev\experiments\tvp_boundary_inference_b3_v3
+    {{START_BOUNDARY}}  local start time, e.g. 2026-10-28T21:00:00
+    {{USER}}            DOMAIN\user of the interactive session
+
+  Design notes: InteractiveToken + LeastPrivilege (same session and rights as
+  the earlier runs, no elevation); one start only (IgnoreNew); never started
+  on battery (the gate also requires AC); not stopped by Task Scheduler for
+  battery, idle or time (a scheduler stop would kill the supervisor with no
+  exit record, i.e. an unattributed exit that locks the track); no wake
+  timer. The supervisor's own exit code is also kept in the
+  TaskScheduler/Operational log. Agents only read results\supervisor\.
+-->
+<Task version="1.2" xmlns="http://schemas.microsoft.com/windows/2004/02/mit/task">
+  <RegistrationInfo>
+    <Description>B3 v3 supervised stage session {{STAGE}} (HI-1). One-shot; owner-registered.</Description>
+  </RegistrationInfo>
+  <Triggers>
+    <TimeTrigger>
+      <StartBoundary>{{START_BOUNDARY}}</StartBoundary>
+      <Enabled>true</Enabled>
+    </TimeTrigger>
+  </Triggers>
+  <Principals>
+    <Principal id="Author">
+      <UserId>{{USER}}</UserId>
+      <LogonType>InteractiveToken</LogonType>
+      <RunLevel>LeastPrivilege</RunLevel>
+    </Principal>
+  </Principals>
+  <Settings>
+    <MultipleInstancesPolicy>IgnoreNew</MultipleInstancesPolicy>
+    <DisallowStartIfOnBatteries>true</DisallowStartIfOnBatteries>
+    <StopIfGoingOnBatteries>false</StopIfGoingOnBatteries>
+    <AllowHardTerminate>false</AllowHardTerminate>
+    <StartWhenAvailable>false</StartWhenAvailable>
+    <RunOnlyIfNetworkAvailable>false</RunOnlyIfNetworkAvailable>
+    <IdleSettings>
+      <StopOnIdleEnd>false</StopOnIdleEnd>
+      <RestartOnIdle>false</RestartOnIdle>
+    </IdleSettings>
+    <AllowStartOnDemand>false</AllowStartOnDemand>
+    <Enabled>true</Enabled>
+    <Hidden>false</Hidden>
+    <RunOnlyIfIdle>false</RunOnlyIfIdle>
+    <WakeToRun>false</WakeToRun>
+    <ExecutionTimeLimit>PT0S</ExecutionTimeLimit>
+    <Priority>7</Priority>
+  </Settings>
+  <Actions Context="Author">
+    <Exec>
+      <Command>{{PYTHONW}}</Command>
+      <Arguments>-I -B b3v3_supervisor.py run-stage --stage {{STAGE}} {{MODE_ARGS}}</Arguments>
+      <WorkingDirectory>{{V3DIR}}</WorkingDirectory>
+    </Exec>
+  </Actions>
+</Task>
