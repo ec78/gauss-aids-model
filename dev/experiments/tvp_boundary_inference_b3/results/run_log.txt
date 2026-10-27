@@ -35,3 +35,45 @@
 2026-10-26T15:20:06 [S0] analyzer geq-moracle-s1-r5: B3_CONTINUE fits=105
 2026-10-26T15:20:07 [S0] analyzer S0 gates: B3_S0_GATES_PASS inv_e_lite_max_abs_dll=4.093e-12 inv_e_lite_rows=240 geq_equal=45/45 geq_fits=105 crn_pairs=5
 2026-10-26T15:20:08 [S0] final analysis: B3_FINAL stage=S0 fits=105 replay={'simulated': 0, 'replayed': 0, 'exact': 0}; elapsed_min 2.91 of 795 min
+2026-10-26T20:01:27 [S1] preflight start
+2026-10-26T20:03:43 [S1] preflight PASS (HEAD 04ada3a490b031d69d91064c3d7247bc54c49971, frozen hashes, B3 freeze + copy fidelity + B2 freeze, reused Q0/Phase C files, seeds regenerated identical, protected paths unchanged since ff56cac, clean tree, no other GAUSS, pin strict, analyzer fixtures, B3 design checks, driver guards, Stage6 30/30, P5 12/12)
+2026-10-26T20:03:43 [S1] measurement start: 600 jobs, accumulated 2.90287954166667 of 795 min, session 0 of 240 min
+2026-10-26T20:03:56 [S1] mout-s1-r1 wall=12.2s peak=46MB free@start=1.99GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=3.11min session=0.21min
+2026-10-26T20:03:56 [S1] analyzer mout-s1-r1: B3_CONTINUE fits=114
+2026-10-26T20:04:10 [S1] mwarp-s1-r1 wall=13.47s peak=46MB free@start=2.04GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=3.34min session=0.44min
+2026-10-26T20:04:10 [S1] analyzer mwarp-s1-r1: B3_CONTINUE fits=120
+2026-10-26T20:04:10 [S1] moracle-s1-r1 not run: input  was not saved by its source job (analyzer records the status)
+2026-10-26T20:04:22 [S1] mout-s1-r2 wall=12.26s peak=46MB free@start=2.06GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=3.55min session=0.65min
+2026-10-26T20:04:22 [S1] analyzer mout-s1-r2: B3_CONTINUE fits=129
+2026-10-26T20:04:32 [S1] mwarp-s1-r2 wall=9.07s peak=46MB free@start=2.05GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=3.71min session=0.81min
+2026-10-26T20:04:32 [S1] analyzer mwarp-s1-r2: B3_CONTINUE fits=135
+2026-10-26T20:04:32 [S1] moracle-s1-r2 not run: input  was not saved by its source job (analyzer records the status)
+2026-10-26T20:04:43 [S1] mout-s1-r3 wall=10.48s peak=46MB free@start=2.05GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=3.89min session=0.99min
+2026-10-26T20:04:43 [S1] analyzer mout-s1-r3: B3_CONTINUE fits=144
+2026-10-26T20:04:52 [S1] mwarp-s1-r3 wall=9.17s peak=46MB free@start=2.04GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=4.05min session=1.15min
+2026-10-26T20:04:52 [S1] analyzer mwarp-s1-r3: B3_CONTINUE fits=150
+2026-10-26T20:04:52 [S1] moracle-s1-r3 not run: input  was not saved by its source job (analyzer records the status)
+2026-10-26T20:05:09 [S1] mout-s1-r4 wall=16.3s peak=46MB free@start=1.89GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=4.33min session=1.43min
+2026-10-26T20:05:09 [S1] analyzer mout-s1-r4: B3_CONTINUE fits=159
+2026-10-26T20:05:19 [S1] mwarp-s1-r4 wall=10.19s peak=46MB free@start=1.77GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=4.51min session=1.6min
+2026-10-26T20:05:19 [S1] analyzer mwarp-s1-r4: B3_CONTINUE fits=165
+2026-10-26T20:05:19 [S1] moracle-s1-r4 not run: input  was not saved by its source job (analyzer records the status)
+2026-10-26T20:05:32 [S1] mout-s1-r5 wall=12.4s peak=46MB free@start=1.76GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=4.72min session=1.82min
+2026-10-26T20:05:32 [S1] analyzer mout-s1-r5: B3_CONTINUE fits=174
+2026-10-26T20:05:41 [S1] mwarp-s1-r5 wall=8.52s peak=46MB free@start=1.78GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=4.87min session=1.97min
+2026-10-26T20:05:41 [S1] analyzer mwarp-s1-r5: B3_CONTINUE fits=180
+2026-10-26T20:05:41 [S1] moracle-s1-r5 not run: input  was not saved by its source job (analyzer records the status)
+2026-10-26T20:05:57 [S1] mout-s1-r6 wall=16.02s peak=46MB free@start=1.82GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=5.14min session=2.24min
+2026-10-26T20:05:58 [S1] analyzer mout-s1-r6: B3_CONTINUE fits=189
+2026-10-26T20:06:07 [S1] mwarp-s1-r6 wall=8.73s peak=46MB free@start=1.89GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=5.29min session=2.39min
+2026-10-26T20:06:07 [S1] analyzer mwarp-s1-r6: B3_CONTINUE fits=195
+2026-10-26T20:06:07 [S1] moracle-s1-r6 not run: input  was not saved by its source job (analyzer records the status)
+2026-10-26T20:06:21 [S1] mout-s1-r7 wall=13.67s peak=46MB free@start=1.88GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=5.53min session=2.63min
+2026-10-26T20:06:21 [S1] analyzer mout-s1-r7: B3_CONTINUE fits=204
+2026-10-26T20:06:32 [S1] mwarp-s1-r7 wall=10.57s peak=46MB free@start=1.91GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=5.71min session=2.81min
+2026-10-26T20:06:32 [S1] analyzer mwarp-s1-r7: B3_CONTINUE fits=210
+2026-10-26T20:06:32 [S1] moracle-s1-r7 not run: input  was not saved by its source job (analyzer records the status)
+2026-10-26T20:06:45 [S1] mout-s1-r8 wall=12.89s peak=46MB free@start=1.88GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=5.93min session=3.03min
+2026-10-26T20:06:45 [S1] analyzer mout-s1-r8: B3_CONTINUE fits=219
+2026-10-26T20:08:23 [S1] STAGE S1 HALTED: coordinator stop of S1: frozen run_b3.ps1 skips every study moracle job (needs = null from an empty if/else array; line 145), so the oracle family is never run; coordinator terminated the driver and its tgauss child during mwarp-s1-r8 (truncated, unrecorded; not a host kill) (recorded by hand after the coordinator stop, mirroring Stop-Study)
+2026-10-26T20:08:23 [S1] final analysis (partial, no verdict): B3_FINAL stage=S1 fits=219 replay={'simulated': 15, 'replayed': 0, 'exact': 0}

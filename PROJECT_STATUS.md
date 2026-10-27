@@ -5,7 +5,7 @@ status`) at the start of a new session instead of relying on prior chat
 history. See `CLAUDE.md` for durable project knowledge and
 `dev/GOLD_STANDARD_TODO.md` for the full historical decision log.
 
-_Last updated: 2026-10-26 (v0.5.0 released; TVP boundary-inference B1 feasibility pilot complete; B2 plan B frozen, S0/S1 passed, and S2 completed under its single authorized resume; operational gates passed but the prespecified calibration criterion failed, so the private boundary-inference track requires REDESIGN; K remains unrun and locked; B3 calibration-redesign decision gate approved (O1-O10 as recommended); B3-W/O protocol and harness frozen and S0 passed; S1-S4 and K remain unrun and locked)_
+_Last updated: 2026-10-26 (v0.5.0 released; TVP boundary-inference B1 feasibility pilot complete; B2 plan B frozen, S0/S1 passed, and S2 completed under its single authorized resume; operational gates passed but the prespecified calibration criterion failed, so the private boundary-inference track requires REDESIGN; K remains unrun and locked; B3 calibration-redesign decision gate approved (O1-O10 as recommended); B3-W/O protocol and harness frozen and S0 passed; B3 S1 STOPPED on a frozen-driver defect (study oracle jobs skipped), track locked; S2-S4 and K remain unrun and locked)_
 
 ## Current Objective
 
@@ -153,6 +153,28 @@ INV-E-lite passed 240/240 (max `|dLL|` 4.1e-12). Accounting: 105/105 fits,
 S_W, S_O, Delta or verdict was computed. S1-S4 and cell K remain unrun and
 locked, and the next step is an explicit owner S1 authorization. See
 `dev/experiments/tvp_boundary_inference_b3/RESULTS_S0.md`.
+
+**B3 S1 STOPPED; track locked (2026-10-26, task `task_4135c6d56424`,
+local commits only; private dev-only).** The owner authorized S1 only.
+Authorization commit `04ada3a` set `AUTHORIZATION.txt` to exactly
+`AUTHORIZE B3 S1`, and S0, S2, S3 and S4 were refused. The S1 preflight
+passed in full: freeze `b0ed260a...`, pin strict, fixtures 71/71 + 30/30
++ 5/5, Stage 6 30/30, P5 12/12, S0 prerequisite. 15 jobs were recorded
+(slot 1 `mout` r1-8, `mwarp` r1-7, all COMPLETE): 114 study fits (219 of
+14,625 cumulative), 5.93 of 795 min, peak 46 MB, >= 1.76 GB free. The
+floor arm had 8/8 non-material results, and seeds matched for all 15
+datasets. A frozen-driver defect then appeared: `run_b3.ps1` line 145
+yields `$null` from an empty `if/else` array, the `needs` pipeline tests
+`work\.fmt`, and every study `moracle` job is skipped. S0 missed it
+because G-EQ oracle jobs have non-empty `needs`. The frozen analyzer
+records the skipped jobs as NOT_RUN and does not fire its failure budget.
+The coordinator terminated the driver and its tgauss child during
+`mwarp-s1-r8` (truncated, unrecorded, not a host kill; no `-Resume` used).
+`STOP.txt` and `run_state.stopped` were written mirroring `Stop-Study`.
+No LR level, p value, S_W, S_O, Delta or verdict was computed. Continuing
+needs a dated PROTOCOL amendment, a re-freeze and fresh owner approval.
+S2-S4 and K remain unrun and locked, and B2 REDESIGN stays final. See
+`dev/experiments/tvp_boundary_inference_b3/RESULTS_S1.md`.
 
 **Phase C done (2026-10-20, task `task_7acc920462f5`, local commits
 only; no src/API/version change):**

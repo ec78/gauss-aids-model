@@ -1,0 +1,1 @@
+﻿[S1] coordinator stop of S1: frozen run_b3.ps1 skips every study moracle job (needs = null from an empty if/else array; line 145), so the oracle family is never run; coordinator terminated the driver and its tgauss child during mwarp-s1-r8 (truncated, unrecorded; not a host kill)
