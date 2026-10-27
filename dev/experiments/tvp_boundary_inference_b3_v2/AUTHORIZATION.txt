@@ -1,0 +1,4 @@
+# B3 protocol v2 (amendment A1, 2026-10-27): ZERO-MEASUREMENT FREEZE.
+# No stage is authorized. run_b3.ps1 refuses every stage until the owner
+# explicitly authorizes one and its own line is committed here. See
+# PROTOCOL.md, Amendment A1, owner gate.

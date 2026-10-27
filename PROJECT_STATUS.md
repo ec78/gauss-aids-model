@@ -5,7 +5,7 @@ status`) at the start of a new session instead of relying on prior chat
 history. See `CLAUDE.md` for durable project knowledge and
 `dev/GOLD_STANDARD_TODO.md` for the full historical decision log.
 
-_Last updated: 2026-10-26 (v0.5.0 released; TVP boundary-inference B1 feasibility pilot complete; B2 plan B frozen, S0/S1 passed, and S2 completed under its single authorized resume; operational gates passed but the prespecified calibration criterion failed, so the private boundary-inference track requires REDESIGN; K remains unrun and locked; B3 calibration-redesign decision gate approved (O1-O10 as recommended); B3-W/O protocol and harness frozen and S0 passed; B3 S1 STOPPED on a frozen-driver defect (study oracle jobs skipped), track locked; S2-S4 and K remain unrun and locked)_
+_Last updated: 2026-10-26 (v0.5.0 released; TVP boundary-inference B1 feasibility pilot complete; B2 plan B frozen, S0/S1 passed, and S2 completed under its single authorized resume; operational gates passed but the prespecified calibration criterion failed, so the private boundary-inference track requires REDESIGN; K remains unrun and locked; B3 calibration-redesign decision gate approved (O1-O10 as recommended); B3-W/O protocol and harness frozen and S0 passed; B3 S1 STOPPED on a frozen-driver defect (study oracle jobs skipped), track locked; S2-S4 and K remain unrun and locked; B3 protocol v2 (Amendment A1) frozen zero-measurement, awaiting owner approval)_
 
 ## Current Objective
 
@@ -175,6 +175,40 @@ No LR level, p value, S_W, S_O, Delta or verdict was computed. Continuing
 needs a dated PROTOCOL amendment, a re-freeze and fresh owner approval.
 S2-S4 and K remain unrun and locked, and B2 REDESIGN stays final. See
 `dev/experiments/tvp_boundary_inference_b3/RESULTS_S1.md`.
+
+**B3 protocol v2 (Amendment A1) frozen, zero-measurement (2026-10-27,
+task `task_1cbc18b9d8d6`, local commit only; private dev-only).** The
+amendment lives in a new sibling, `dev/experiments/tvp_boundary_inference_b3_v2/`.
+v1 (`../tvp_boundary_inference_b3/`) is byte-for-byte unchanged and still
+verifies at `b0ed260a...`. `V1_EVIDENCE.sha256` pins all 98 tracked v1
+files.
+
+What A1 fixes:
+
+- **Empty dependency.** Study `moracle` jobs now get a real empty
+  dependency array. A null or blank list throws a plan defect.
+- **Skips count.** A planned job that is not run is `SKIPPED`: recorded in
+  `skipped.csv`, inferred from a gap in driver order, or counted at stage
+  end. It counts in the unchanged failure budgets, so the v1 S1 sequence
+  now stops at the 5th skipped oracle.
+- **Plan inspection.** `-PlanOnly` lists the plan and runs nothing.
+
+The v2 freeze hash is `865a5ff2...`. v2 uses a fresh `results/` namespace
+and the new token `AUTHORIZE B3V2 <stage>`. `AUTHORIZATION.txt` authorizes
+nothing, so S0-S4 are refused and K is not a stage. A v2 S1 needs a passed
+v2 S0 and restarts at r1 with no v1 reuse. The seed schedule is unchanged.
+
+Gates passed:
+
+- analyzer fixtures 94/94
+- guards 31/31 (40/40 under a temporary uncommitted S0/S1 dry-run
+  authorization)
+- a negative control with the v1 bug re-injected fails
+- test_b3 30/30, strict pin, Stage 6 30/30, P5 12/12
+
+No GAUSS study job, fit, simulation or smoke ran. **Next:** the owner
+decides whether to approve A1 and the v2 freeze and authorize v2 S0 only.
+See `AMENDMENT_A1_STATUS.md` there.
 
 **Phase C done (2026-10-20, task `task_7acc920462f5`, local commits
 only; no src/API/version change):**
