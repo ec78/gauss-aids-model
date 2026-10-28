@@ -1,0 +1,1 @@
+B3 protocol v3.1: no stage is authorized (Operational Hotfix HF-1, frozen zero-measurement).

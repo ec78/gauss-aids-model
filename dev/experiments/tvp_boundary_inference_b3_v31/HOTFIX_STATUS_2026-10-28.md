@@ -1,0 +1,54 @@
+# TVP-AIDS Phase B3, protocol v3.1: Operational Hotfix HF-1 status (frozen, zero-measurement, not authorized)
+
+_Recorded 2026-10-28, Orca task `task_4416a5d6234a`. Private and dev-only.
+Operational re-freeze only: no GAUSS process, study job, optimized fit,
+simulation, replay, canary, host gate, RAM gate, supervisor stage session or
+empirical S0-S4 stage or cell K ran, and no LR level, p value, size,
+calibration, inference, convergence-speed or performance quantity was
+computed, inspected or claimed. No scheduled task, power or Windows setting,
+installed package or remote was created, changed or contacted._
+
+The authoritative text is `OPERATIONAL_HOTFIX_HF1_2026-10-28.md` (frozen).
+
+## Freeze
+
+| item | value |
+|---|---|
+| v3.1 freeze hash (SHA-256 of `FREEZE.sha256`, CR removed) | `aea512920e831c197a9d374391d632dc36a608d9c2a7e1116c540871f2554f82` |
+| `python -I -B verify_b3_freeze.py` | `B3V31_FREEZE_OK aea51292... files=35 same_as_v3=30 derived=7 new=4 seeds=800 v3_evidence=68 v3_freeze=8dec086b9be2 v2_freeze=865a5ff246da v1_freeze=b0ed260a28bd b2_freeze=0e892a0ac9ad v3_lock=driver_error authorization=none measurement=zero empirical_rows=0` |
+| v3 freeze (unchanged, still locked) | `8dec086b...`; v3's verifier prints `B3V3_FREEZE_OK 8dec086b... authorized=S0 measurement=started empirical_rows=0` before and after |
+| v2 / v1 freezes (unchanged) | `865a5ff2...` (`B3V2_FREEZE_OK`), `b0ed260a...` (`B3_FREEZE_OK`), before and after |
+| v3 evidence | `V3_EVIDENCE.sha256`: 68 files = 42 git-tracked v3 files + 26 files of `results/supervisor/` (sessions `20261028T123001Z-S0-c3851911`, `20261028T180000Z-S0-8ecf4048`, `LOCKED.json`); raw bytes of all 26 supervisor files identical before and after this task |
+| authorization | `AUTHORIZATION.txt` holds no `AUTHORIZE` line |
+| results namespace | `results/` holds only `README.md`; no study table exists |
+
+## Commands and results (this task)
+
+| command (from the directory shown) | result |
+|---|---|
+| `python -I -B verify_b3_freeze.py` (v3.1) | `B3V31_FREEZE_OK aea51292...` (line above) |
+| `python -I -B test_b3v31_wrapper_path.py` (v3.1) | `ALL 43 CHECKS PASSED` (S0, S1 -Resume, S2 -Continue, S3, S4 -Resume bind exactly; v3 wrapper negative control fails with the locked session's exact text; v1/v2/v3 tokens refused; no GAUSS process; real results unchanged) |
+| same test in a scratch copy with the v3 wrapper substituted (mutation check, deleted afterwards) | `15 CHECKS FAILED` (every fixed-wrapper binding case fails with `Stage` = `-Stage`) |
+| `python -I -B test_b3v3_host.py` (v3.1; TEST-mode supervisor sessions in temp dirs, FakeProbe facts, ~2 s fixture canary sleeps, never stage mode, never GAUSS, never a real results/ write) | `ALL 70 CHECKS PASSED` |
+| `powershell -File test_run_b3_guards.ps1` (v3.1; -DryRun/-PlanOnly in temp dirs) | `ALL 31 CHECKS PASSED` (S0-S4 refused without authorization; no v1/v2/v3 token authorizes v3.1) |
+| `python -I -B test_analyze_b3.py` (v3.1) | `ALL 94 CHECKS PASSED` |
+| `python -I -B test_b3.py` (v3.1) | `ALL 30 CHECKS PASSED` |
+| `powershell -File scripts\verify_sslib_pin.ps1 -Strict` (repo root) | `PASS` (pinned commit `a32885be...`, 10 files, sslib 2.1.2) |
+| `python -I -B verify_b3_freeze.py` in `..\tvp_boundary_inference_b3`, `_v2`, `_v3` | `B3_FREEZE_OK b0ed260a...`, `B3V2_FREEZE_OK 865a5ff2...`, `B3V3_FREEZE_OK 8dec086b...` |
+
+The original v3 `test_b3v3_host.py` was not rerun: v3's inheritance is
+proven by its own freeze verifier and by the byte-identity / listed-
+substitution checks in the v3.1 verifier, and it would only exercise the
+locked namespace.
+
+## Notes
+
+- Inherited label text in `test_b3v3_host.py` still reads "real v3
+  directory" for checks that run against the v3.1 directory itself (only the
+  token and scratch path were substituted, to keep the derivation minimal).
+- The `B3V3_*` environment variables and supervisor/wrapper log markers are
+  kept from v3 on purpose (HI-1 unchanged); the v3.1-specific markers are
+  the token `AUTHORIZE B3V31` and `B3V31_FREEZE_OK`.
+- Next step is the owner's only: decide whether to authorize v3.1 S0 with a
+  committed `AUTHORIZE B3V31 S0` line and register a one-shot task from
+  `b3v3_task_template.xml` (v3.1 path). Nothing here authorizes it.
