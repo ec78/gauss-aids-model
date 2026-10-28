@@ -5,7 +5,7 @@ status`) at the start of a new session instead of relying on prior chat
 history. See `CLAUDE.md` for durable project knowledge and
 `dev/GOLD_STANDARD_TODO.md` for the full historical decision log.
 
-_Last updated: 2026-10-27 (v0.5.0 released; TVP boundary-inference B1 feasibility pilot complete; B2 plan B frozen, S0/S1 passed, and S2 completed under its single authorized resume; operational gates passed but the prespecified calibration criterion failed, so the private boundary-inference track requires REDESIGN; K remains unrun and locked; B3 calibration-redesign decision gate approved (O1-O10 as recommended); B3-W/O protocol and harness frozen and S0 passed; B3 S1 STOPPED on a frozen-driver defect (study oracle jobs skipped), track locked; S2-S4 and K remain unrun and locked; B3 protocol v2 (Amendment A1) frozen, owner-approved, v2 S0 authorized and passed; v2 S1 authorized and STOPPED operationally after two host kills (slot 1 r 1..35 run), v2 track locked; v2 S2-S4 and K remain unrun and locked; B3 protocol v3 (Host-Isolation Amendment HI-1) frozen zero-measurement in a new namespace, nothing authorized)_
+_Last updated: 2026-10-28 (v0.5.0 released; TVP boundary-inference B1 feasibility pilot complete; B2 plan B frozen, S0/S1 passed, and S2 completed under its single authorized resume; operational gates passed but the prespecified calibration criterion failed, so the private boundary-inference track requires REDESIGN; K remains unrun and locked; B3 calibration-redesign decision gate approved (O1-O10 as recommended); B3-W/O protocol and harness frozen and S0 passed; B3 S1 STOPPED on a frozen-driver defect (study oracle jobs skipped), track locked; S2-S4 and K remain unrun and locked; B3 protocol v2 (Amendment A1) frozen, owner-approved, v2 S0 authorized and passed; v2 S1 authorized and STOPPED operationally after two host kills (slot 1 r 1..35 run), v2 track locked; v2 S2-S4 and K remain unrun and locked; B3 protocol v3 (Host-Isolation Amendment HI-1) frozen zero-measurement in a new namespace, owner-approved 2026-10-28, v3 S0 only authorized and not yet run)_
 
 ## Current Objective
 
@@ -294,6 +294,17 @@ No scheduled task or system setting was touched. Next owner decision:
 approve HI-1 and authorize v3 S0 only; the owner, not an agent, then
 registers the one-shot task. See
 `dev/experiments/tvp_boundary_inference_b3_v3/HOST_ISOLATION_STATUS_2026-10-27.md`.
+
+**B3 v3 HI-1 approved; v3 S0 authorized, not run (2026-10-28, task
+`task_e923de3007cd`, local commit only; private dev-only).** The owner
+approved HI-1 and freeze `8dec086b...` (unchanged); `AUTHORIZATION.txt` is
+exactly `AUTHORIZE B3V3 S0`, so S1-S4 stay refused and K is not a stage.
+The v3 verifier prints `authorized=S0 measurement=zero empirical_rows=0`,
+`results/` holds only its README, v1/v2 freezes verify unchanged, and the
+driver guards pass with the authorized-S0 branch (dry run only). Nothing
+was run and no scheduled task or system setting was touched. Next step,
+owner only: register one one-shot task from `b3v3_task_template.xml`
+(`--stage S0`) from the owner's own shell, per HI-1.8.
 
 **Phase C done (2026-10-20, task `task_7acc920462f5`, local commits
 only; no src/API/version change):**

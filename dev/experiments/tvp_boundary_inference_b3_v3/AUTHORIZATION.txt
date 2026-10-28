@@ -1,1 +1,1 @@
-B3 protocol v3: no stage is authorized (Host-Isolation Amendment HI-1, frozen zero-measurement).
+AUTHORIZE B3V3 S0

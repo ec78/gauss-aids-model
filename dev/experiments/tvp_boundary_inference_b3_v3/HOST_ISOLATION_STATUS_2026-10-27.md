@@ -140,7 +140,39 @@ interrupted starts. v1/v2 rows are reproducibility evidence only.
   and synthetic host facts, and those records can never license a driver
   launch.
 
-## Exact next owner decision
+## Owner approval and S0 authorization (2026-10-28)
+
+_Recorded 2026-10-28, Orca task `task_e923de3007cd`. Authorization only:
+S0, the canary, the host gate, preflights, GAUSS jobs, replays, sweeps,
+optimized fits and analysis were not run; no scheduled task was registered,
+started, edited or deleted; no Windows or power setting was changed._
+
+- The owner approved Host-Isolation Amendment HI-1 and the v3 freeze
+  `8dec086b9be221fa8f2401a3a691649e4373256eafbc50451bcd627b457784c1`,
+  including the HI-1.3 ruling and HI-1.7's S0 definition, as drafted
+  below. No frozen file changed; the freeze hash is unchanged.
+- `AUTHORIZATION.txt` is exactly `AUTHORIZE B3V3 S0`. S1-S4 are not
+  authorized and K is not a stage.
+- `python -I -B verify_b3_freeze.py`: `B3V3_FREEZE_OK 8dec086b... files=32
+  same_as_v2=27 derived=2 new=9 seeds=800 v2_evidence=194 v1_evidence=98
+  v2_freeze=865a5ff246da v1_freeze=b0ed260a28bd b2_freeze=0e892a0ac9ad
+  authorized=S0 measurement=zero empirical_rows=0`. `results/` still holds
+  only `README.md`; v2 and v1 verifiers still print `B3V2_FREEZE_OK
+  865a5ff2...` / `B3_FREEZE_OK b0ed260a...`.
+- Focused guards, nothing launched: `test_run_b3_guards.ps1` (dry run and
+  plan-only, temporary directories outside the repository; the driver exits
+  before its host layer) passes with the authorized-S0 branch active
+  (authorized S0 dry run plans 16 jobs / 105 fits; S1-S4 refused for lack
+  of their token; K refused). The real supervisor refuses S1-S4 against the
+  real namespace before writing anything, and rejects K. S0 was not
+  exercised through the supervisor, since that would start a live session.
+
+Next step (owner only, not run by any agent): close heavy applications,
+keep AC power on, set sleep/hibernate to never for the run window, fill
+`b3v3_task_template.xml` for `--stage S0`, register it from the owner's own
+shell as one one-shot Task Scheduler task, and let it run once.
+
+## Exact next owner decision (as drafted 2026-10-27; approved 2026-10-28)
 
 Approve HI-1 and v3 freeze `8dec086b...`, including the HI-1.3 ruling
 (no pooling, fresh 14,625-fit / 795-min plan, cumulative cost always
