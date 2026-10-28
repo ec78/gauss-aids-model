@@ -73,3 +73,28 @@ Next step, owner only (HI-1.8): register one one-shot task under a new name
 `GAUSS-B3V31-S0-<yyyymmdd>-<hhmm>` from `b3v3_task_template.xml` with this
 directory as the working directory and `--stage S0`, from the owner's own
 shell. The v3 tasks are not reused.
+
+## S1 authorization (2026-10-28, Orca task `task_267bcba59a70`)
+
+After the v3.1 S0 PASS (`RESULTS_S0.md`, pinned by `S0_EVIDENCE.sha256`), the
+owner authorized **v3.1 S1 only**. `AUTHORIZATION.txt` (outside the freeze
+manifest) is exactly `AUTHORIZE B3V31 S1`; S0 is no longer authorized (it is
+complete and is never replanned), S2-S4 are refused and K is not a stage.
+Pre-run commit: S1, its RAM gate, canary and host gate and every GAUSS job
+are unrun; no scheduled task was registered, started, edited or deleted;
+`results/` is byte-identical to the S0 PASS commit `0db630e`.
+
+| command | result |
+|---|---|
+| `python -I -B verify_b3_freeze.py` | `B3V31_FREEZE_OK aea512920e83... v3_lock=driver_error authorization=S1 measurement=started empirical_rows=682` |
+| `sha256sum -c S0_EVIDENCE.sha256` | all 112 files OK; `results/` (+ freeze/evidence manifests) SHA-256 identical before and after |
+| `run_b3.ps1 -Stage S0 -DryRun` (real `results/`) | exit 4, `B3V3_REFUSED stage S0 requires the line 'AUTHORIZE B3V31 S0'` (S0 not replanned; `run_state.json` also records `stages_done=[S0]`, `s0_passed=true`) |
+| `run_b3.ps1 -Stage S1 -DryRun` (real `results/`) | exit 0, `600 GAUSS jobs to run, 3720 optimized fit starts; plan total 14625 (ceiling 14625; ... S1 600/3720 ...); already recorded 0`, 600 plan lines; nothing written |
+| `run_b3.ps1 -Stage S2/S3/S4 -DryRun` | exit 4, each `B3V3_REFUSED stage S<k> requires the line 'AUTHORIZE B3V31 S<k>'` |
+| `powershell -File test_run_b3_guards.ps1` | `ALL 31 CHECKS PASSED` (authorized S1 still needs its prerequisite in an empty temp results dir; S0, S2-S4 refused) |
+| `python -I -B test_b3v31_wrapper_path.py` / `test_analyze_b3.py` / `test_b3.py` | 43/43, 94/94, 30/30 |
+
+Next step, owner only (HI-1.8): register one one-shot task under the new name
+`GAUSS-B3V31-S1-<yyyymmdd>-<hhmm>` from `b3v3_task_template.xml` with this
+directory as the working directory, `--stage S1` and no mode argument, from
+the owner's own shell. The S0 task is not reused.

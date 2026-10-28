@@ -5,7 +5,7 @@ status`) at the start of a new session instead of relying on prior chat
 history. See `CLAUDE.md` for durable project knowledge and
 `dev/GOLD_STANDARD_TODO.md` for the full historical decision log.
 
-_Last updated: 2026-10-28 (v0.5.0 released; TVP boundary-inference B1 feasibility pilot complete; B2 plan B frozen, S0/S1 passed, and S2 completed under its single authorized resume; operational gates passed but the prespecified calibration criterion failed, so the private boundary-inference track requires REDESIGN; K remains unrun and locked; B3 calibration-redesign decision gate approved (O1-O10 as recommended); B3-W/O protocol and harness frozen and S0 passed; B3 S1 STOPPED on a frozen-driver defect (study oracle jobs skipped), track locked; S2-S4 and K remain unrun and locked; B3 protocol v2 (Amendment A1) frozen, owner-approved, v2 S0 authorized and passed; v2 S1 authorized and STOPPED operationally after two host kills (slot 1 r 1..35 run), v2 track locked; v2 S2-S4 and K remain unrun and locked; B3 protocol v3 (Host-Isolation Amendment HI-1) frozen zero-measurement in a new namespace, owner-approved 2026-10-28, v3 S0 only authorized; v3 S0 driver launch failed on a wrapper Stage-binding defect, v3 track locked; B3 protocol v3.1 (Operational Hotfix HF-1, wrapper fix only) frozen zero-measurement in a new namespace, v3.1 S0 only authorized 2026-10-28 and PASSED (stage_done, 16 jobs / 105 fits, G-EQ 30/30 + 15/15, INV-E-lite 240/240); v3.1 S1-S4 and K unrun and not authorized)_
+_Last updated: 2026-10-28 (v0.5.0 released; TVP boundary-inference B1 feasibility pilot complete; B2 plan B frozen, S0/S1 passed, and S2 completed under its single authorized resume; operational gates passed but the prespecified calibration criterion failed, so the private boundary-inference track requires REDESIGN; K remains unrun and locked; B3 calibration-redesign decision gate approved (O1-O10 as recommended); B3-W/O protocol and harness frozen and S0 passed; B3 S1 STOPPED on a frozen-driver defect (study oracle jobs skipped), track locked; S2-S4 and K remain unrun and locked; B3 protocol v2 (Amendment A1) frozen, owner-approved, v2 S0 authorized and passed; v2 S1 authorized and STOPPED operationally after two host kills (slot 1 r 1..35 run), v2 track locked; v2 S2-S4 and K remain unrun and locked; B3 protocol v3 (Host-Isolation Amendment HI-1) frozen zero-measurement in a new namespace, owner-approved 2026-10-28, v3 S0 only authorized; v3 S0 driver launch failed on a wrapper Stage-binding defect, v3 track locked; B3 protocol v3.1 (Operational Hotfix HF-1, wrapper fix only) frozen zero-measurement in a new namespace, v3.1 S0 only authorized 2026-10-28 and PASSED (stage_done, 16 jobs / 105 fits, G-EQ 30/30 + 15/15, INV-E-lite 240/240); v3.1 S1 authorized 2026-10-28 and not yet run; v3.1 S2-S4 and K unrun and not authorized)_
 
 ## Current Objective
 
@@ -357,6 +357,20 @@ pinned in `S0_EVIDENCE.sha256`; `AUTHORIZATION.txt` still exactly
 `dev/experiments/tvp_boundary_inference_b3_v31/RESULTS_S0.md`. Next step,
 owner only: decide whether to authorize v3.1 S1 (`AUTHORIZE B3V31 S1` plus a
 new one-shot task, HI-1.8). Nothing here authorizes it.
+
+**B3 v3.1 S1 authorized, not run (2026-10-28, task `task_267bcba59a70`,
+local commit only; private dev-only).** The owner authorized v3.1 S1 only:
+`AUTHORIZATION.txt` is exactly `AUTHORIZE B3V31 S1`, so S0 (complete, never
+replanned) and S2-S4 are refused and K is not a stage. Freeze `aea51292`
+unchanged (verifier: `authorization=S1 measurement=started
+empirical_rows=682`); S0 evidence byte-identical (`S0_EVIDENCE.sha256` 112/112).
+Real-results dry runs: S1 plans exactly 600 jobs / 3,720 fits (plan 14,625),
+S0/S2/S3/S4 exit 4 refused; guards 31/31, wrapper 43/43, analyzer 94/94,
+design 30/30. No GAUSS process, gate, canary or scheduled-task action ran.
+Details: `dev/experiments/tvp_boundary_inference_b3_v31/HOTFIX_STATUS_2026-10-28.md`.
+Next step, owner only: register one one-shot task
+`GAUSS-B3V31-S1-<date>-<hhmm>` (`--stage S1`, no `--resume`/`--continue`)
+from `b3v3_task_template.xml`, per HI-1.8.
 
 **Phase C done (2026-10-20, task `task_7acc920462f5`, local commits
 only; no src/API/version change):**
