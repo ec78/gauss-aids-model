@@ -1,0 +1,17 @@
+job_id,jtype,stage,cell,slot,hyp,r,started,wall_s,outer_timeout_s,timed_out,budget_killed,mem_killed,peak_ws_mb,free_gb,gauss_error,done,log
+inve-s1,inve,S0,1,1,0,0,2026-10-28T17:48:41,2.21,900,False,False,False,43,6.84,False,True,logs/inve-s1.log
+geq-mout-s1-r1,geq-mout,S0,1,1,2,1,2026-10-28T17:48:44,10.65,900,False,False,False,46,6.85,False,True,logs/geq-mout-s1-r1.log
+geq-mwarp-s1-r1,geq-mwarp,S0,1,1,2,1,2026-10-28T17:48:55,7.83,900,False,False,False,46,6.85,False,True,logs/geq-mwarp-s1-r1.log
+geq-moracle-s1-r1,geq-moracle,S0,1,1,2,1,2026-10-28T17:49:03,7.82,900,False,False,False,46,6.85,False,True,logs/geq-moracle-s1-r1.log
+geq-mout-s1-r2,geq-mout,S0,1,1,2,2,2026-10-28T17:49:11,12.32,900,False,False,False,46,6.84,False,True,logs/geq-mout-s1-r2.log
+geq-mwarp-s1-r2,geq-mwarp,S0,1,1,2,2,2026-10-28T17:49:23,8.89,900,False,False,False,46,6.85,False,True,logs/geq-mwarp-s1-r2.log
+geq-moracle-s1-r2,geq-moracle,S0,1,1,2,2,2026-10-28T17:49:32,8.9,900,False,False,False,46,6.84,False,True,logs/geq-moracle-s1-r2.log
+geq-mout-s1-r3,geq-mout,S0,1,1,2,3,2026-10-28T17:49:42,11.25,900,False,False,False,46,6.85,False,True,logs/geq-mout-s1-r3.log
+geq-mwarp-s1-r3,geq-mwarp,S0,1,1,2,3,2026-10-28T17:49:53,8.39,900,False,False,False,46,6.81,False,True,logs/geq-mwarp-s1-r3.log
+geq-moracle-s1-r3,geq-moracle,S0,1,1,2,3,2026-10-28T17:50:02,8.41,900,False,False,False,46,6.83,False,True,logs/geq-moracle-s1-r3.log
+geq-mout-s1-r4,geq-mout,S0,1,1,2,4,2026-10-28T17:50:10,9.01,900,False,False,False,46,6.83,False,True,logs/geq-mout-s1-r4.log
+geq-mwarp-s1-r4,geq-mwarp,S0,1,1,2,4,2026-10-28T17:50:20,7.31,900,False,False,False,45,6.83,False,True,logs/geq-mwarp-s1-r4.log
+geq-moracle-s1-r4,geq-moracle,S0,1,1,2,4,2026-10-28T17:50:27,7.24,900,False,False,False,45,6.84,False,True,logs/geq-moracle-s1-r4.log
+geq-mout-s1-r5,geq-mout,S0,1,1,2,5,2026-10-28T17:50:35,13.01,900,False,False,False,46,6.83,False,True,logs/geq-mout-s1-r5.log
+geq-mwarp-s1-r5,geq-mwarp,S0,1,1,2,5,2026-10-28T17:50:48,10.09,900,False,False,False,45,6.83,False,True,logs/geq-mwarp-s1-r5.log
+geq-moracle-s1-r5,geq-moracle,S0,1,1,2,5,2026-10-28T17:50:58,10.13,900,False,False,False,46,6.83,False,True,logs/geq-moracle-s1-r5.log
