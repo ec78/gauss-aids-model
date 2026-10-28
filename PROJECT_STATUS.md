@@ -5,7 +5,7 @@ status`) at the start of a new session instead of relying on prior chat
 history. See `CLAUDE.md` for durable project knowledge and
 `dev/GOLD_STANDARD_TODO.md` for the full historical decision log.
 
-_Last updated: 2026-10-28 (v0.5.0 released; TVP boundary-inference B1 feasibility pilot complete; B2 plan B frozen, S0/S1 passed, and S2 completed under its single authorized resume; operational gates passed but the prespecified calibration criterion failed, so the private boundary-inference track requires REDESIGN; K remains unrun and locked; B3 calibration-redesign decision gate approved (O1-O10 as recommended); B3-W/O protocol and harness frozen and S0 passed; B3 S1 STOPPED on a frozen-driver defect (study oracle jobs skipped), track locked; S2-S4 and K remain unrun and locked; B3 protocol v2 (Amendment A1) frozen, owner-approved, v2 S0 authorized and passed; v2 S1 authorized and STOPPED operationally after two host kills (slot 1 r 1..35 run), v2 track locked; v2 S2-S4 and K remain unrun and locked; B3 protocol v3 (Host-Isolation Amendment HI-1) frozen zero-measurement in a new namespace, owner-approved 2026-10-28, v3 S0 only authorized; v3 S0 driver launch failed on a wrapper Stage-binding defect, v3 track locked; B3 protocol v3.1 (Operational Hotfix HF-1, wrapper fix only) frozen zero-measurement in a new namespace, not authorized)_
+_Last updated: 2026-10-28 (v0.5.0 released; TVP boundary-inference B1 feasibility pilot complete; B2 plan B frozen, S0/S1 passed, and S2 completed under its single authorized resume; operational gates passed but the prespecified calibration criterion failed, so the private boundary-inference track requires REDESIGN; K remains unrun and locked; B3 calibration-redesign decision gate approved (O1-O10 as recommended); B3-W/O protocol and harness frozen and S0 passed; B3 S1 STOPPED on a frozen-driver defect (study oracle jobs skipped), track locked; S2-S4 and K remain unrun and locked; B3 protocol v2 (Amendment A1) frozen, owner-approved, v2 S0 authorized and passed; v2 S1 authorized and STOPPED operationally after two host kills (slot 1 r 1..35 run), v2 track locked; v2 S2-S4 and K remain unrun and locked; B3 protocol v3 (Host-Isolation Amendment HI-1) frozen zero-measurement in a new namespace, owner-approved 2026-10-28, v3 S0 only authorized; v3 S0 driver launch failed on a wrapper Stage-binding defect, v3 track locked; B3 protocol v3.1 (Operational Hotfix HF-1, wrapper fix only) frozen zero-measurement in a new namespace, v3.1 S0 only authorized 2026-10-28 and not yet run)_
 
 ## Current Objective
 
@@ -323,6 +323,20 @@ defect, runs no GAUSS). Freeze `aea51292...`; verifier prints
 verify unchanged. Details:
 `dev/experiments/tvp_boundary_inference_b3_v31/HOTFIX_STATUS_2026-10-28.md`.
 Next step, owner only: decide whether to authorize v3.1 S0.
+
+**B3 v3.1 S0 authorized, not run (2026-10-28, task `task_07620d69dd05`,
+local commit only; private dev-only).** The owner authorized v3.1 S0 only:
+`AUTHORIZATION.txt` is exactly `AUTHORIZE B3V31 S0`, so S1-S4 stay refused
+and K is not a stage. `AUTHORIZATION.txt` is outside the freeze manifest, so
+the freeze is unchanged: the verifier prints `B3V31_FREEZE_OK aea51292...
+v3_lock=driver_error authorization=S0 measurement=zero empirical_rows=0`;
+`results/` holds only its README; v1/v2/v3 freezes verify unchanged and the
+v3 supervisor evidence is byte-identical. Driver guards 40/40 (authorized-S0
+branch by dry run only), wrapper path 43/43, host layer 70/70 (TEST mode),
+analyzer 94/94, test_b3 30/30, strict sslib pin PASS. Nothing was run and no
+scheduled task or system setting was touched. Next step, owner only:
+register one one-shot task (new name `GAUSS-B3V31-S0-<date>-<hhmm>`) from
+`b3v3_task_template.xml` with the v3.1 path, per HI-1.8.
 
 **Phase C done (2026-10-20, task `task_7acc920462f5`, local commits
 only; no src/API/version change):**

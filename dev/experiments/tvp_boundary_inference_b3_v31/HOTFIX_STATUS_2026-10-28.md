@@ -52,3 +52,24 @@ locked namespace.
 - Next step is the owner's only: decide whether to authorize v3.1 S0 with a
   committed `AUTHORIZE B3V31 S0` line and register a one-shot task from
   `b3v3_task_template.xml` (v3.1 path). Nothing here authorizes it.
+
+## Authorization (2026-10-28, Orca task `task_07620d69dd05`)
+
+The owner authorized **v3.1 S0 only**. `AUTHORIZATION.txt` (outside the
+freeze manifest) is exactly `AUTHORIZE B3V31 S0`; S1-S4 are refused and K is
+not a stage. Pre-run commit: S0, the RAM gate, the canary, the host gate and
+every GAUSS job are unrun; no scheduled task was registered, started, edited
+or deleted; `results/` holds only `README.md`.
+
+| command | result |
+|---|---|
+| `python -I -B verify_b3_freeze.py` | `B3V31_FREEZE_OK aea512920e83... v3_lock=driver_error authorization=S0 measurement=zero empirical_rows=0` |
+| `powershell -File test_run_b3_guards.ps1` | `ALL 40 CHECKS PASSED` (authorized-S0 branch by `-DryRun` only; S1-S4 refused; no v1/v2/v3 token authorizes v3.1) |
+| `python -I -B test_b3v31_wrapper_path.py` / `test_b3v3_host.py` / `test_analyze_b3.py` / `test_b3.py` | 43/43, 70/70 (TEST mode, temp dirs), 94/94, 30/30 |
+| v1 / v2 / v3 verifiers; v3 `results/` SHA-256 before/after | `b0ed260a...`, `865a5ff2...`, `8dec086b...` unchanged; 27 v3 result files byte-identical |
+| `scriptserify_sslib_pin.ps1 -Strict` | `PASS` (`a32885be...`, 2.1.2) |
+
+Next step, owner only (HI-1.8): register one one-shot task under a new name
+`GAUSS-B3V31-S0-<yyyymmdd>-<hhmm>` from `b3v3_task_template.xml` with this
+directory as the working directory and `--stage S0`, from the owner's own
+shell. The v3 tasks are not reused.
