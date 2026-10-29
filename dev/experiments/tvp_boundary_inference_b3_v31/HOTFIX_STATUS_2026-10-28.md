@@ -194,3 +194,67 @@ schtasks /query /tn $name /v /fo list                 # check: One Time Only, $s
 
 Agents afterwards read only `results/supervisor/*/heartbeat.json`,
 `gate.json`, `exit.json` and the driver's `run_log.txt`.
+
+## S4 authorization (2026-10-29, Orca task `task_72dce6daf43f`)
+
+After the v3.1 S3 operational checkpoint (`RESULTS_S3.md`, pinned by
+`S3_EVIDENCE.sha256`, committed in `54ca6a8`), the owner explicitly
+authorized **v3.1 S4 only**, as the next stage. `AUTHORIZATION.txt` (outside
+the freeze manifest) is exactly `AUTHORIZE B3V31 S4`; S0-S3 are complete
+(`run_state.json` `stages_done` [S0, S1, S2, S3]) and are never replanned,
+and K is not a stage. Per the frozen `PROTOCOL.md` ("Stages S1-S4"), S4 is
+r = 151..200 (600 jobs / 3,600 fits), then the replay of every simulated
+dataset (4 replay jobs, 0 fits) and the single final analysis; nothing in
+that plan, the freeze or the stop rules changes here.
+
+**S4 is authorized but NOT launched.** Pre-run commit: S4, its RAM gate,
+canary and host gate, every GAUSS job, the replay and the final analysis are
+unrun; no scheduled task was registered, started, edited or deleted; no
+`run_b3.ps1` invocation (not even `-DryRun`) was made for this commit. No
+start time has been supplied by the owner, so none is chosen here. Checks at
+this commit (read-only):
+
+| command | result |
+|---|---|
+| `python -I -B verify_b3_freeze.py` | `B3V31_FREEZE_OK aea512920e83... authorization=S4 measurement=started empirical_rows=41882` (rows unchanged from the S3 checkpoint) |
+| `sha256sum -c S3_EVIDENCE.sha256` | all 7,388 files OK |
+| SHA-256 of every `results/` file | identical to the S3 as-found snapshot (7,389 incl. README) |
+| `git diff 08ec300 HEAD` on every `FREEZE.sha256` path, `FREEZE.sha256` and the S0-S2 manifests | empty; the only freeze-adjacent byte change is `AUTHORIZATION.txt` (S3 -> S4) |
+
+Frozen isolation unchanged (`b3v3_host.py`, `b3v3_task_template.xml` pinned
+by `FREEZE.sha256`): RAM gate 4.0 GiB held 300 s, canary 60 s, 240-min
+session cap, one-shot time trigger, `IgnoreNew`, no restart-on-failure,
+`AllowStartOnDemand` and `StartWhenAvailable` false, no wake timer.
+
+### Owner-controlled launch boundary for S4 (HI-1.8; not registered or run by any agent)
+
+The S4 one-shot task is registered **only by the owner**, from the owner's
+own (non-elevated) PowerShell, **at a future start time the owner supplies**.
+No agent registers, edits, deletes or starts it, and no agent picks the time.
+Constraints: one session, `--stage S4` with **no** `--resume`/`--continue`
+(no resume, continue, replay or rerun outside the frozen S4 plan); the time
+must be in the future at registration because late start is disabled; AC
+power, sleep and hibernate off, heavy applications closed; the S0-S3 tasks
+are not reused, and nothing starts the task on demand. Run in this directory,
+after this commit:
+
+```powershell
+$start = Read-Host 'S4 start, local yyyy-MM-ddTHH:mm:00'   # owner supplies; no default
+$t  = [datetime]::ParseExact($start, 'yyyy-MM-ddTHH:mm:ss', $null)
+if ($t -le (Get-Date).AddMinutes(5)) { throw 'start must be > 5 min in the future' }
+if ((Get-Content -Raw AUTHORIZATION.txt).Trim() -ne 'AUTHORIZE B3V31 S4') { throw 'not authorized' }
+if (git status --porcelain -- .) { throw 'study directory not clean' }
+$name = 'GAUSS-B3V31-S4-' + $t.ToString('yyyyMMdd-HHmm')
+$xml  = (Get-Content -Raw b3v3_task_template.xml) -replace '(?s)<!--.*?-->', ''
+$xml  = $xml.Replace('{{STAGE}}','S4').Replace(' {{MODE_ARGS}}','').
+        Replace('{{PYTHONW}}',(Get-Command pythonw.exe).Source).
+        Replace('{{V3DIR}}',(Get-Location).Path).
+        Replace('{{START_BOUNDARY}}',$t.ToString('yyyy-MM-ddTHH:mm:ss')).
+        Replace('{{USER}}',"$env:USERDOMAIN\$env:USERNAME")
+if ($xml -match '\{\{') { throw 'unfilled placeholder' }
+Register-ScheduledTask -TaskName $name -Xml $xml      # registers only; never Start-ScheduledTask
+schtasks /query /tn $name /v /fo list                 # check: One Time Only, $start, args end '--stage S4'
+```
+
+Agents afterwards read only `results/supervisor/*/heartbeat.json`,
+`gate.json`, `exit.json` and the driver's `run_log.txt`.
