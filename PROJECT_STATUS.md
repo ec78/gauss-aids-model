@@ -5,7 +5,7 @@ status`) at the start of a new session instead of relying on prior chat
 history. See `CLAUDE.md` for durable project knowledge and
 `dev/GOLD_STANDARD_TODO.md` for the full historical decision log.
 
-_Last updated: 2026-10-28 (v0.5.0 released; TVP boundary-inference B1 feasibility pilot complete; B2 plan B frozen, S0/S1 passed, and S2 completed under its single authorized resume; operational gates passed but the prespecified calibration criterion failed, so the private boundary-inference track requires REDESIGN; K remains unrun and locked; B3 calibration-redesign decision gate approved (O1-O10 as recommended); B3-W/O protocol and harness frozen and S0 passed; B3 S1 STOPPED on a frozen-driver defect (study oracle jobs skipped), track locked; S2-S4 and K remain unrun and locked; B3 protocol v2 (Amendment A1) frozen, owner-approved, v2 S0 authorized and passed; v2 S1 authorized and STOPPED operationally after two host kills (slot 1 r 1..35 run), v2 track locked; v2 S2-S4 and K remain unrun and locked; B3 protocol v3 (Host-Isolation Amendment HI-1) frozen zero-measurement in a new namespace, owner-approved 2026-10-28, v3 S0 only authorized; v3 S0 driver launch failed on a wrapper Stage-binding defect, v3 track locked; B3 protocol v3.1 (Operational Hotfix HF-1, wrapper fix only) frozen zero-measurement in a new namespace, v3.1 S0 only authorized 2026-10-28 and PASSED (stage_done, 16 jobs / 105 fits, G-EQ 30/30 + 15/15, INV-E-lite 240/240); v3.1 S1 authorized 2026-10-28 and not yet run; v3.1 S2-S4 and K unrun and not authorized)_
+_Last updated: 2026-10-29 (v0.5.0 released; TVP boundary-inference B1 feasibility pilot complete; B2 plan B frozen, S0/S1 passed, and S2 completed under its single authorized resume; operational gates passed but the prespecified calibration criterion failed, so the private boundary-inference track requires REDESIGN; K remains unrun and locked; B3 calibration-redesign decision gate approved (O1-O10 as recommended); B3-W/O protocol and harness frozen and S0 passed; B3 S1 STOPPED on a frozen-driver defect (study oracle jobs skipped), track locked; S2-S4 and K remain unrun and locked; B3 protocol v2 (Amendment A1) frozen, owner-approved, v2 S0 authorized and passed; v2 S1 authorized and STOPPED operationally after two host kills (slot 1 r 1..35 run), v2 track locked; v2 S2-S4 and K remain unrun and locked; B3 protocol v3 (Host-Isolation Amendment HI-1) frozen zero-measurement in a new namespace, owner-approved 2026-10-28, v3 S0 only authorized; v3 S0 driver launch failed on a wrapper Stage-binding defect, v3 track locked; B3 protocol v3.1 (Operational Hotfix HF-1, wrapper fix only) frozen zero-measurement in a new namespace, v3.1 S0 only authorized 2026-10-28 and PASSED (stage_done, 16 jobs / 105 fits, G-EQ 30/30 + 15/15, INV-E-lite 240/240); v3.1 S1 authorized 2026-10-28 and COMPLETED with no stop (stage_done, 600 jobs / 3,720 fits; operational checkpoint passed, no inferential quantity formed); v3.1 S2-S4 and K unrun and not authorized)_
 
 ## Current Objective
 
@@ -371,6 +371,24 @@ Details: `dev/experiments/tvp_boundary_inference_b3_v31/HOTFIX_STATUS_2026-10-28
 Next step, owner only: register one one-shot task
 `GAUSS-B3V31-S1-<date>-<hhmm>` (`--stage S1`, no `--resume`/`--continue`)
 from `b3v3_task_template.xml`, per HI-1.8.
+
+**B3 v3.1 S1 COMPLETED, checkpoint passed (2026-10-28 22:00 local,
+scheduled task `GAUSS-B3V31-S1-20261028-2200`, supervisor session
+`20261029T030000Z-S1-e0278efa`; audited read-only by task
+`task_b6e0cb7ac0f7`, local commit only; private dev-only).** Host gate 11/11
+(60 s canary 60.78 s), exit class `stage_done` (not locking), preflight
+34/34, exactly 600/600 S1 jobs and 3,720/3,720 fits (all rc 0 / valid 1), 0
+restarts, no STOP/LOCKED/skipped. Statuses: outer 197 COMPLETE + 3
+LR_VIOLATION (`mout-s1-r40`, `mout-s2-r24`, `mout-s3-r24`), warp 200
+COMPLETE, oracle 199 + 1 LR_VIOLATION (`moracle-s1-r18`); all within the
+frozen budget (> 4 per family per stage stops). Floor 40/40, 0 material;
+CRN 200/200. v3.1 to date 3,825 of 14,625 fits, 98.45 of 795 min. No LR
+level, p value, size or calibration quantity was formed. Details and
+evidence: `dev/experiments/tvp_boundary_inference_b3_v31/RESULTS_S1.md`,
+`S1_EVIDENCE.sha256` (2,540 files incl. ignored logs/work).
+`AUTHORIZATION.txt` still exactly `AUTHORIZE B3V31 S1`. Next step, owner
+only: decide whether to authorize v3.1 S2 (`AUTHORIZE B3V31 S2` plus a new
+one-shot task, HI-1.8). Nothing here authorizes it.
 
 **Phase C done (2026-10-20, task `task_7acc920462f5`, local commits
 only; no src/API/version change):**

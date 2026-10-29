@@ -1,0 +1,47 @@
+{
+ "child": {
+  "class": "stage_done",
+  "duration_s": 5966.22,
+  "ended": "2026-10-29T04:45:28.206+00:00",
+  "exit_record": {
+   "code": 0,
+   "how": "returned",
+   "kind": "driver",
+   "marker": false,
+   "t": "2026-10-29T04:45:28.1617039Z"
+  },
+  "kind": "driver",
+  "marker": false,
+  "max_heartbeat_gap_s": 30.08,
+  "pid": 13720,
+  "power_events": 0,
+  "rc": 0,
+  "rc_hex": "0x00000000",
+  "rc_unsigned": 0,
+  "start_record": {
+   "console_hwnd": 0,
+   "console_visible": false,
+   "continue": false,
+   "in_job": true,
+   "job_agent_owned": false,
+   "job_agents": {},
+   "job_foreign_non_agent": 0,
+   "job_members": 4,
+   "kind": "driver",
+   "pid": 13720,
+   "ppid": 18252,
+   "resume": false,
+   "stage": "S1",
+   "t": "2026-10-29T03:06:02.4855858Z"
+  },
+  "started": "2026-10-29T03:06:01.987+00:00"
+ },
+ "class": "stage_done",
+ "jobs_at_exit": {
+  "rows": 616,
+  "sha256": "c15753af996fcb0520cfc5ffe80982ee00c09883043adaa5f0cf43c14ca5be8b"
+ },
+ "launched": true,
+ "locking": false,
+ "t": "2026-10-29T04:45:28.317+00:00"
+}

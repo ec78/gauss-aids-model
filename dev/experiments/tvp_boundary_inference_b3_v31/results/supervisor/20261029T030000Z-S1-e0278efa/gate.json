@@ -1,0 +1,240 @@
+{
+ "canary": {
+  "class": "canary_ok",
+  "duration_s": 60.78,
+  "ended": "2026-10-29T03:06:01.889+00:00",
+  "exit_record": {
+   "code": 0,
+   "how": "returned",
+   "kind": "canary",
+   "marker": true,
+   "t": "2026-10-29T03:06:01.8662092Z"
+  },
+  "kind": "canary",
+  "marker": true,
+  "max_heartbeat_gap_s": 30.01,
+  "pid": 22632,
+  "power_events": 0,
+  "rc": 0,
+  "rc_hex": "0x00000000",
+  "rc_unsigned": 0,
+  "start_record": {
+   "console_hwnd": 0,
+   "console_visible": false,
+   "continue": false,
+   "in_job": true,
+   "job_agent_owned": false,
+   "job_agents": {},
+   "job_foreign_non_agent": 0,
+   "job_members": 4,
+   "kind": "canary",
+   "pid": 22632,
+   "ppid": 18252,
+   "resume": false,
+   "stage": "S1",
+   "t": "2026-10-29T03:05:01.6341251Z"
+  },
+  "started": "2026-10-29T03:05:01.109+00:00"
+ },
+ "items": [
+  {
+   "evidence": "31 samples over 300 s, min 6.899 GiB (floor 4.0 GiB for 300 s)",
+   "item": "ram_floor",
+   "ok": true
+  },
+  {
+   "evidence": "ACLineStatus=1 battery=100%",
+   "item": "ac_power",
+   "ok": true
+  },
+  {
+   "evidence": "AC standby idle=0 hibernate idle=0 (0 = never)",
+   "item": "sleep_disabled",
+   "ok": true
+  },
+  {
+   "evidence": "indicators=[]",
+   "item": "no_pending_reboot",
+   "ok": true
+  },
+  {
+   "evidence": "procs=[]",
+   "item": "no_update_install",
+   "ok": true
+  },
+  {
+   "evidence": "events in prior 3600 s=0",
+   "item": "no_resource_exhaustion",
+   "ok": true
+  },
+  {
+   "evidence": "heartbeat age 0.9 s (<= 90)",
+   "item": "supervisor_fresh",
+   "ok": true
+  },
+  {
+   "evidence": "console_hwnd=0 visible=False",
+   "item": "no_console",
+   "ok": true
+  },
+  {
+   "evidence": "chain=pythonw.exe<svchost.exe<services.exe<wininit.exe agents=[]",
+   "item": "no_agent_ancestry",
+   "ok": true
+  },
+  {
+   "evidence": "in_job=True flags=0x0 members=1 agent_owned=False foreign_non_agent=0 co-member agents=[]",
+   "item": "no_agent_job",
+   "ok": true
+  },
+  {
+   "evidence": "class=canary_ok rc=0 marker=True duration 60.78 s (>= 60, identical launch path)",
+   "item": "canary",
+   "ok": true
+  }
+ ],
+ "passed": true,
+ "ram_samples": [
+  [
+   0.0,
+   6.926
+  ],
+  [
+   10.0,
+   6.93
+  ],
+  [
+   20.0,
+   6.922
+  ],
+  [
+   30.0,
+   6.925
+  ],
+  [
+   40.0,
+   6.913
+  ],
+  [
+   50.0,
+   6.918
+  ],
+  [
+   60.0,
+   6.905
+  ],
+  [
+   70.0,
+   6.915
+  ],
+  [
+   80.0,
+   6.914
+  ],
+  [
+   90.0,
+   6.905
+  ],
+  [
+   100.0,
+   6.915
+  ],
+  [
+   110.0,
+   6.918
+  ],
+  [
+   120.0,
+   6.91
+  ],
+  [
+   130.0,
+   6.919
+  ],
+  [
+   140.0,
+   6.921
+  ],
+  [
+   150.0,
+   6.919
+  ],
+  [
+   160.0,
+   6.912
+  ],
+  [
+   170.0,
+   6.912
+  ],
+  [
+   180.0,
+   6.899
+  ],
+  [
+   190.0,
+   6.906
+  ],
+  [
+   200.0,
+   6.905
+  ],
+  [
+   210.0,
+   6.911
+  ],
+  [
+   220.0,
+   6.905
+  ],
+  [
+   230.0,
+   6.907
+  ],
+  [
+   240.0,
+   6.899
+  ],
+  [
+   250.0,
+   6.904
+  ],
+  [
+   260.0,
+   6.911
+  ],
+  [
+   270.0,
+   6.913
+  ],
+  [
+   280.0,
+   6.91
+  ],
+  [
+   290.0,
+   6.917
+  ],
+  [
+   300.0,
+   6.908
+  ]
+ ],
+ "session": "20261029T030000Z-S1-e0278efa",
+ "stage": "S1",
+ "static": {
+  "pending_reboot": [],
+  "power": {
+   "ac_line_status": 1,
+   "battery_flag": 1,
+   "battery_percent": 100
+  },
+  "rex_events_1h": 0,
+  "sleep": {
+   "hibernate_ac": 0,
+   "standby_ac": 0
+  },
+  "update_install_procs": []
+ },
+ "t": "2026-10-29T03:06:01.982+00:00"
+}

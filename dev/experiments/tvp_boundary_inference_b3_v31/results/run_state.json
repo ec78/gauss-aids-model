@@ -1,5 +1,5 @@
 ﻿{
-    "session_head":  "9d17fbcce000551691d0565c78fefa644cc783f2",
+    "session_head":  "22a630052371ec8bee9ae9d84f8195b017eb3060",
     "restarts":  0,
     "stopped":  false,
     "sessions":  [
@@ -10,11 +10,20 @@
                          "restarts":  0,
                          "session_min":  2.464883735,
                          "end_reason":  "stage_done"
+                     },
+                     {
+                         "stage":  "S1",
+                         "started":  "2026-10-28T22:09:28.8863283-05:00",
+                         "head":  "22a630052371ec8bee9ae9d84f8195b017eb3060",
+                         "restarts":  0,
+                         "session_min":  95.983847876666673,
+                         "end_reason":  "stage_done"
                      }
                  ],
-    "elapsed_min":  2.464883735,
+    "elapsed_min":  98.448731611666673,
     "stages_done":  [
-                        "S0"
+                        "S0",
+                        "S1"
                     ],
     "s0_passed":  true
 }
