@@ -98,3 +98,37 @@ Next step, owner only (HI-1.8): register one one-shot task under the new name
 `GAUSS-B3V31-S1-<yyyymmdd>-<hhmm>` from `b3v3_task_template.xml` with this
 directory as the working directory, `--stage S1` and no mode argument, from
 the owner's own shell. The S0 task is not reused.
+
+## S2 authorization (2026-10-29, Orca task `task_97ad87bb561f`)
+
+After the v3.1 S1 operational checkpoint (`RESULTS_S1.md`, pinned by
+`S1_EVIDENCE.sha256`), the owner authorized **v3.1 S2 only**.
+`AUTHORIZATION.txt` (outside the freeze manifest) is exactly
+`AUTHORIZE B3V31 S2`; S0 and S1 are complete (`run_state.json`
+`stages_done` [S0, S1], `restarts` 0, `stopped` false) and are never
+replanned, S3-S4 are refused and K is not a stage. Pre-run commit: S2, its
+RAM gate, canary and host gate and every GAUSS job are unrun; no scheduled
+task was registered, started, edited or deleted; every `results/` file
+(2,541 incl. README) is SHA-256 identical before and after these checks.
+
+| command | result |
+|---|---|
+| `python -I -B verify_b3_freeze.py` | `B3V31_FREEZE_OK aea512920e83... v3_lock=driver_error authorization=S2 measurement=started empirical_rows=14682` (rows unchanged from the S1 checkpoint) |
+| `sha256sum -c S1_EVIDENCE.sha256` | all 2,540 files OK |
+| `S0_EVIDENCE.sha256` re-check | 112/112: 101 byte-identical; the 10 S1-appended files still begin with the exact pinned S0 bytes; `run_state.json` S0 version at `0db630e` matches |
+| `run_b3.ps1 -Stage S0/S1 -DryRun` (real `results/`) | exit 4, `B3V3_REFUSED stage S<k> requires the line 'AUTHORIZE B3V31 S<k>'` (neither replanned; guard "completed stage not rerun" also passes) |
+| `run_b3.ps1 -Stage S2 -DryRun` (real `results/`) | exit 0, `600 GAUSS jobs to run, 3600 optimized fit starts; plan total 14625 (ceiling 14625; ... S2 600/3600 ...); already recorded 0`; 600 plan lines (200 each mout/mwarp/moracle, r 51..100); nothing written |
+| `run_b3.ps1 -Stage S3/S4 -DryRun` | exit 4, each `B3V3_REFUSED stage S<k> requires the line 'AUTHORIZE B3V31 S<k>'` |
+| `powershell -File test_run_b3_guards.ps1` | `ALL 31 CHECKS PASSED` |
+| `python -I -B test_b3v31_wrapper_path.py` / `test_analyze_b3.py` / `test_b3.py` | 43/43, 94/94, 30/30 |
+
+Frozen isolation unchanged (`b3v3_host.py`, `b3v3_task_template.xml` pinned
+by `FREEZE.sha256`): RAM gate 4.0 GiB held 300 s, canary 60 s at S2, 240-min
+session cap, one-shot time trigger, `IgnoreNew`, no restart-on-failure,
+`AllowStartOnDemand` and `StartWhenAvailable` false, no wake timer.
+
+Next step, owner only (HI-1.8): register the one-shot task
+`GAUSS-B3V31-S2-20261029-0800` (time trigger 2026-10-29 08:00 local) from
+the comment-stripped `b3v3_task_template.xml` with this directory as the
+working directory, `--stage S2` and no mode argument, from the owner's own
+shell, before 08:00 (late start is disabled). The S1 task is not reused.
