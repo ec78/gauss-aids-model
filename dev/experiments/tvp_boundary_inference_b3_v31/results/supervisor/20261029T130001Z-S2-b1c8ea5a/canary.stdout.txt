@@ -1,0 +1,1 @@
+CANARY_OK seconds=60.2 steps=2

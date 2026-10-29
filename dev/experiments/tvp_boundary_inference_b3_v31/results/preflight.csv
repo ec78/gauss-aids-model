@@ -67,3 +67,37 @@ S1,2026-10-28T22:09:02,test_b3v3_host.py,PASS,ALL 70 CHECKS PASSED
 S1,2026-10-28T22:09:21,test_run_b3_guards.ps1,PASS,ALL 31 CHECKS PASSED
 S1,2026-10-28T22:09:27,quaidstvpfit_test.e,PASS,ALL 30 CHECKS PASSED wall 5.6 s peak 44 MB
 S1,2026-10-28T22:09:28,quaidstvp_loglik_xcheck_test.e,PASS,ALL 12 CHECKS PASSED wall 1.12 s peak 39 MB
+S2,2026-10-29T08:06:05,host_supervisor_session,PASS,session='20261029T130001Z-S2-b1c8ea5a' dir='C:\\Users\\Owner\\orca\\workspaces\\gauss-aids-model\\tvp-boundary-inference-b0\\dev\\experiments\\tvp_boundary_inference_b3_v31\\results\\supervisor\\20261029T130001Z-S2-b1c8ea5a' expected under C:\Users\Owner\orca\workspaces\gauss-aids-model\tvp-boundary-inference-b0\dev\experiments\tvp_boundary_inference_b3_v31\results\supervisor
+S2,2026-10-29T08:06:05,host_stage_mode,PASS,mode=stage stage=S2 resume_of=None production_config=True
+S2,2026-10-29T08:06:05,host_driver_parent_is_supervisor,PASS,driver 19640 parent 10660 supervisor 10660 (pythonw.exe)
+S2,2026-10-29T08:06:05,host_helper_is_driver_child,PASS,helper 4344 parent 19640
+S2,2026-10-29T08:06:05,host_driver_start_record,PASS,wrapper record pid=19640 console_hwnd=0 job_agent_owned=False
+S2,2026-10-29T08:06:05,host_supervisor_fresh,PASS,heartbeat age 3.2 s (<= 90)
+S2,2026-10-29T08:06:05,host_host_gate_recorded,PASS,passed=True items=11 age 2.1 s (<= 1800) canary 61.01 s (>= 60)
+S2,2026-10-29T08:06:05,host_gate_ram_floor,PASS,31 samples over 300 s  min 5.732 GiB (floor 4.0 GiB for 300 s)
+S2,2026-10-29T08:06:05,host_gate_ac_power,PASS,ACLineStatus=1 battery=100%
+S2,2026-10-29T08:06:05,host_gate_sleep_disabled,PASS,AC standby idle=0 hibernate idle=0 (0 = never)
+S2,2026-10-29T08:06:05,host_gate_no_pending_reboot,PASS,indicators=[]
+S2,2026-10-29T08:06:05,host_gate_no_update_install,PASS,procs=[]
+S2,2026-10-29T08:06:05,host_gate_no_resource_exhaustion,PASS,events in prior 3600 s=0
+S2,2026-10-29T08:06:05,host_gate_supervisor_fresh,PASS,heartbeat age 1.1 s (<= 90)
+S2,2026-10-29T08:06:05,host_gate_no_console,PASS,console_hwnd=0 visible=False
+S2,2026-10-29T08:06:05,host_gate_no_agent_ancestry,PASS,chain=pythonw.exe<svchost.exe<services.exe<wininit.exe agents=[]
+S2,2026-10-29T08:06:05,host_gate_no_agent_job,PASS,in_job=True flags=0x0 members=1 agent_owned=False foreign_non_agent=0 co-member agents=[]
+S2,2026-10-29T08:06:05,host_gate_canary,PASS,class=canary_ok rc=0 marker=True duration 61.01 s (>= 60  identical launch path)
+S2,2026-10-29T08:06:05,host_driver_no_agent_ancestry,PASS,chain=powershell.exe<pythonw.exe<svchost.exe<services.exe<wininit.exe agents=[]
+S2,2026-10-29T08:06:05,host_driver_no_console,PASS,console_hwnd=0
+S2,2026-10-29T08:06:05,host_driver_no_agent_job,PASS,in_job=True members=4 agent_owned=False foreign_non_agent=0
+S2,2026-10-29T08:06:05,host_ledger,PASS,no pending interruption for S2
+S2,2026-10-29T08:06:05,freeze_hashes_driver,PASS,35 files; freeze hash aea512920e831c197a9d374391d632dc36a608d9c2a7e1116c540871f2554f82
+S2,2026-10-29T08:06:05,reused_files,PASS,Q0 q0_data.inc q0_design.inc; Phase C conv_lib.src equal their freezes
+S2,2026-10-29T08:06:09,verify_b3_freeze.py,PASS,B3V31_FREEZE_OK aea512920e831c197a9d374391d632dc36a608d9c2a7e1116c540871f2554f82 files=35 same_as_v3=30 derived=7 new=4 seeds=800 v3_evidence=68 v3_freeze=8dec086b9be2 v2_freeze=865a5ff246da v1_freeze=b0ed260a28bd b2_freeze=0e892a0ac9ad v3_lock=driver_error authorization=S2 measurement=started empirical_rows=14682
+S2,2026-10-29T08:06:09,seeds_regenerated,PASS,seeds.csv equals b3_seeds.py --write
+S2,2026-10-29T08:06:10,protected_paths,PASS,changes since 0613c3f only under dev/experiments/tvp_boundary_inference_b3_v31/ or dev/experiments/tvp_boundary_inference_b3_v3/results/supervisor/ or PROJECT_STATUS.md; clean outside results: True; HEAD 22b57493342d98bc872160bf417094e33c3d1f0c
+S2,2026-10-29T08:06:11,sslib_pin_strict,PASS,verify_sslib_pin.ps1: PASS -- installed sslib at C:\gauss26\pkgs\sslib matches the pinned commit a32885be37544c41e6379ffda1505f19b66855cb (10 files verified  version 2.1.2)
+S2,2026-10-29T08:07:29,test_analyze_b3.py,PASS,ALL 94 CHECKS PASSED
+S2,2026-10-29T08:08:17,test_b3.py,PASS,ALL 30 CHECKS PASSED
+S2,2026-10-29T08:09:14,test_b3v3_host.py,PASS,ALL 70 CHECKS PASSED
+S2,2026-10-29T08:09:34,test_run_b3_guards.ps1,PASS,ALL 31 CHECKS PASSED
+S2,2026-10-29T08:09:38,quaidstvpfit_test.e,PASS,ALL 30 CHECKS PASSED wall 3.97 s peak 44 MB
+S2,2026-10-29T08:09:39,quaidstvp_loglik_xcheck_test.e,PASS,ALL 12 CHECKS PASSED wall 1.17 s peak 39 MB
