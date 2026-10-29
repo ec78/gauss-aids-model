@@ -1,0 +1,18 @@
+{
+    "console_hwnd":  0,
+    "pid":  24996,
+    "console_visible":  false,
+    "resume":  false,
+    "stage":  "S3",
+    "job_members":  4,
+    "kind":  "driver",
+    "job_foreign_non_agent":  0,
+    "in_job":  true,
+    "job_agents":  {
+
+                   },
+    "t":  "2026-10-29T16:26:02.2954381Z",
+    "ppid":  21552,
+    "job_agent_owned":  false,
+    "continue":  false
+}
