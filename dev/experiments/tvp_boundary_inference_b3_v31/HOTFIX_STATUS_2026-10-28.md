@@ -132,3 +132,65 @@ Next step, owner only (HI-1.8): register the one-shot task
 the comment-stripped `b3v3_task_template.xml` with this directory as the
 working directory, `--stage S2` and no mode argument, from the owner's own
 shell, before 08:00 (late start is disabled). The S1 task is not reused.
+
+## S3 authorization (2026-10-29, Orca task `task_958c2bb09d3e`)
+
+After the v3.1 S2 operational checkpoint (`RESULTS_S2.md`, pinned by
+`S2_EVIDENCE.sha256`), the owner authorized **v3.1 S3 only**.
+`AUTHORIZATION.txt` (outside the freeze manifest) is exactly
+`AUTHORIZE B3V31 S3`; S0, S1 and S2 are complete (`run_state.json`
+`stages_done` [S0, S1, S2]) and are never replanned, S4 is refused and K is
+not a stage. Pre-run commit: S3, its RAM gate, canary and host gate and every
+GAUSS job are unrun; no scheduled task was registered, started, edited or
+deleted; every `results/` file (4,965 incl. README) and `FREEZE.sha256`,
+`PROTOCOL.md` and all three stage manifests are SHA-256 identical before and
+after these checks; no `tgauss`/`gauss`/`pythonw` process was running.
+
+| command | result |
+|---|---|
+| `python -I -B verify_b3_freeze.py` | `B3V31_FREEZE_OK aea512920e83... v3_lock=driver_error authorization=S3 measurement=started empirical_rows=28282` (rows unchanged from the S2 checkpoint) |
+| `sha256sum -c S2_EVIDENCE.sha256` | all 4,964 files OK |
+| `S1_EVIDENCE.sha256` re-check | 2,526 byte-identical; 10 S2-appended files keep the exact S1 prefix at a line boundary; `outer`/`warp`/`oracle.csv` (analyzer sorted rewrite) and `run_state.json` as accounted in `RESULTS_S2.md`; `git diff HEAD -- results/` empty |
+| `S0_EVIDENCE.sha256` re-check | 101 byte-identical; 10 appended files keep the exact S0 prefix; `run_state.json` S0 version at `0db630e` |
+| `run_b3.ps1 -Stage S0/S1/S2 -DryRun` (real `results/`) | exit 4, `B3V3_REFUSED stage S<k> requires the line 'AUTHORIZE B3V31 S<k>'` (none replanned) |
+| `run_b3.ps1 -Stage S3 -DryRun` (real `results/`) | exit 0, `600 GAUSS jobs to run, 3600 optimized fit starts; plan total 14625 (ceiling 14625; ... S3 600/3600 ...); already recorded 0`; 600 plan lines (200 each mout/mwarp/moracle, r 101..150, 50 distinct r); nothing written |
+| `run_b3.ps1 -Stage S4 -DryRun` | exit 4, `B3V3_REFUSED stage S4 requires the line 'AUTHORIZE B3V31 S4'` |
+| `run_b3.ps1 -Stage K -DryRun` | exit 1, rejected by `ValidateSet` (S0..S4 only) |
+| `powershell -File test_run_b3_guards.ps1` | `ALL 31 CHECKS PASSED` |
+| `python -I -B test_b3v31_wrapper_path.py` / `test_analyze_b3.py` / `test_b3.py` | 43/43, 94/94, 30/30 |
+
+Frozen isolation unchanged (`b3v3_host.py`, `b3v3_task_template.xml` pinned
+by `FREEZE.sha256`): RAM gate 4.0 GiB held 300 s, canary 60 s, 240-min
+session cap, one-shot time trigger, `IgnoreNew`, no restart-on-failure,
+`AllowStartOnDemand` and `StartWhenAvailable` false, no wake timer.
+
+### Owner-run one-shot plan for S3 (HI-1.8; not registered or run by any agent)
+
+Constraints: one session, `--stage S3` with **no** `--resume`/`--continue`
+(no resume, continue, replay or rerun); one start time chosen and supplied
+by the owner (none is chosen here); the time must be in the future at
+registration because late start is disabled; AC power, sleep and hibernate
+off, heavy applications closed; the S0-S2 tasks are not reused, and nothing
+starts the task on demand. Run from the owner's own (non-elevated)
+PowerShell, in this directory, after this commit:
+
+```powershell
+$start = Read-Host 'S3 start, local yyyy-MM-ddTHH:mm:00'   # owner supplies; no default
+$t  = [datetime]::ParseExact($start, 'yyyy-MM-ddTHH:mm:ss', $null)
+if ($t -le (Get-Date).AddMinutes(5)) { throw 'start must be > 5 min in the future' }
+if ((Get-Content -Raw AUTHORIZATION.txt).Trim() -ne 'AUTHORIZE B3V31 S3') { throw 'not authorized' }
+if (git status --porcelain -- .) { throw 'study directory not clean' }
+$name = 'GAUSS-B3V31-S3-' + $t.ToString('yyyyMMdd-HHmm')
+$xml  = (Get-Content -Raw b3v3_task_template.xml) -replace '(?s)<!--.*?-->', ''
+$xml  = $xml.Replace('{{STAGE}}','S3').Replace(' {{MODE_ARGS}}','').
+        Replace('{{PYTHONW}}',(Get-Command pythonw.exe).Source).
+        Replace('{{V3DIR}}',(Get-Location).Path).
+        Replace('{{START_BOUNDARY}}',$t.ToString('yyyy-MM-ddTHH:mm:ss')).
+        Replace('{{USER}}',"$env:USERDOMAIN\$env:USERNAME")
+if ($xml -match '\{\{') { throw 'unfilled placeholder' }
+Register-ScheduledTask -TaskName $name -Xml $xml      # registers only; never Start-ScheduledTask
+schtasks /query /tn $name /v /fo list                 # check: One Time Only, $start, args end '--stage S3'
+```
+
+Agents afterwards read only `results/supervisor/*/heartbeat.json`,
+`gate.json`, `exit.json` and the driver's `run_log.txt`.
