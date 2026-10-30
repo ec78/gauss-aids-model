@@ -1,0 +1,19 @@
+{
+ "argv": [
+  "powershell.exe",
+  "-NoProfile",
+  "-NonInteractive",
+  "-ExecutionPolicy",
+  "Bypass",
+  "-File",
+  "C:\\Users\\Owner\\orca\\workspaces\\gauss-aids-model\\tvp-boundary-inference-b0\\dev\\experiments\\tvp_boundary_inference_b3_v31\\b3v3_launch_driver.ps1",
+  "-Stage",
+  "S4"
+ ],
+ "create_time": 134377770616881189,
+ "creation_flags": "0x08000200",
+ "cwd": "C:\\Users\\Owner\\orca\\workspaces\\gauss-aids-model\\tvp-boundary-inference-b0\\dev\\experiments\\tvp_boundary_inference_b3_v31",
+ "kind": "driver",
+ "pid": 24116,
+ "t": "2026-10-29T19:51:01.686+00:00"
+}

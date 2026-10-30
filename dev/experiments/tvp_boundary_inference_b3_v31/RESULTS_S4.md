@@ -112,6 +112,14 @@ files changed (S4-appended tables, the analyzer-rewritten `outer`/`warp`/
 scripts, logs, work files and supervisor session). As for S0-S3, the hashes
 pin working-tree bytes as written, not a fresh checkout under `* text=auto`.
 
+The full manifest also includes **7,291 ignored files** (4,830 `results/work/*.fmt`
+intermediates and 2,461 `*.log` files; 87,719,441 bytes at audit time). These
+were present and hash-verified in the original run worktree, but remain excluded
+from Git by the repository/experiment `.gitignore` rules and are not force-added.
+Consequently, the full `S4_EVIDENCE.sha256` verifies the original run workspace;
+a clean checkout needs those ignored files from that workspace or a separate
+archive to verify all manifest entries.
+
 `S3_EVIDENCE.sha256` is **historical**. It pins the tree as of S3 and does
 **not** verify the S4-modified tree (16 of its files have since changed by
 design).
