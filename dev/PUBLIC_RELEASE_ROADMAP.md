@@ -275,6 +275,9 @@ files touched).
 
 ### PR-202 — Add a solution-stability diagnostic
 
+**Status: D0 design drafted, awaiting owner decisions** --
+`dev/PR202_STABILITY_DIAGNOSTIC_DESIGN.md` (2026-12-18). No code yet.
+
 - **Priority / effort:** P0 for a production-readiness claim; P1 for a clearly
   labeled public alpha / L
 - **Work:**

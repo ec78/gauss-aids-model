@@ -17,6 +17,10 @@ as internal milestone history and were never public compatibility promises.
 
 ### Documentation
 
+- PR-202 design draft (maintainer note, no package API change): added
+  `dev/PR202_STABILITY_DIAGNOSTIC_DESIGN.md`, the D0 design for a
+  solution-stability diagnostic for iterated AIDS/QUAIDS. Not approved
+  and not implemented.
 - D5 evidence records (no package API change): recorded the D5 protocol
   time-cap unit correction as an explicit amendment, added payload
   provenance, and pinned the D5 payload to LF so its recorded hash
