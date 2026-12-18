@@ -21,24 +21,36 @@ anchor passed its prespecified acceptance checks. Release URL:
 https://github.com/ec78/gauss-aids-model/releases/tag/v0.5.0.
 
 **Open items after 0.5.0:**
-- **Release-date mismatch.** `CHANGELOG.md` (`## 0.5.0 - 2026-10-22`) and
-  `CITATION.cff` (`date-released: 2026-10-22`) give 2026-10-22, but the
-  `v0.5.0` tag and GitHub release are dated 2026-10-23. Not yet reconciled.
+- **Release date reconciled.** `CHANGELOG.md` (`## 0.5.0`) and
+  `CITATION.cff` (`date-released`) now give 2026-10-23, matching the
+  `v0.5.0` tag and GitHub release. The tag was not moved.
 - **No recorded D5 independent review.** D3 had an independent review; the
   D5 public evidence (`dev/experiments/tvp_diagnostics_public_d5/`) has none
   on record.
+- **Boundary-aware Q inference: private evidence finished, fate pending.**
+  Phases B0-B3 already ran on branch `ec78/tvp-boundary-inference-b0`
+  (tip `62a24e7`), pushed to origin as a backup but not merged into
+  `master` (no PR). B2's
+  prespecified calibration criterion failed (REDESIGN); the redesigned B3
+  protocol v3.1 completed S0-S4 with no stop, and its frozen final analysis
+  reports verdict `NOMINAL` (14,625/14,625 fits at the frozen ceiling;
+  2,400/2,400 replays exact). Evidence:
+  `dev/experiments/tvp_boundary_inference_b3_v31/RESULTS_S4.md` on that
+  branch. This is private dev-only evidence covering only the frozen B3
+  v3.1 designs; no public inference, size or coverage claim is made, and
+  nothing shipped changed. The owner has not yet decided the branch's fate.
 - **Pending owner decisions:** (1) whether to pursue a material TVP speed
-  candidate (Phase S0 below); (2) whether to start boundary-aware Q
-  inference (Phase Q0 below; needs non-regular machinery); (3) whether to
-  take up any of the diagnostics deliberately excluded from 0.5.0 (custom
-  start grids, Hessian/rank/profile diagnostics, score thresholds,
-  fixed-point residuals, automatic retry, parallel fitting; see
-  `dev/TVP_DIAGNOSTIC_PUBLIC_API_DESIGN.md` section 1).
-- **In progress, unreleased and uncommitted (owner's main checkout):** a
-  tooling-only change making `tests/run_source_tests.ps1` run
-  `scripts/verify_sslib_pin.ps1 -Strict` before the sslib-dependent TVP
-  tests, and making `-Strict` fail on an empty `verifiedFiles` pin. It is
-  not on `master` and not part of 0.5.0; no package API change.
+  candidate (Phase S0 below); (2) the fate of the boundary-inference branch
+  above; (3) whether to take up any of the diagnostics deliberately
+  excluded from 0.5.0 (custom start grids, Hessian/rank/profile
+  diagnostics, score thresholds, fixed-point residuals, automatic retry,
+  parallel fitting; see `dev/TVP_DIAGNOSTIC_PUBLIC_API_DESIGN.md`
+  section 1).
+- **Open, unreleased (PR #3):** a tooling-only change making
+  `tests/run_source_tests.ps1` run `scripts/verify_sslib_pin.ps1 -Strict`
+  before the sslib-dependent TVP tests, and making `-Strict` fail on an
+  empty `verifiedFiles` pin. Branch `ec78/sslib-strict-pin-gate`; not yet
+  on `master` and not part of 0.5.0; no package API change.
 
 **Prior release: QUAIDS 0.4.0 (2026-10-19).** Annotated tag `v0.4.0` points
 to clean, fully gated commit `78a3340`; `master`, the tag and the GitHub
@@ -139,9 +151,10 @@ Q identification and boundary geometry.**
     near zero (<= 0.05 LL).
 
 Evidence: `dev/experiments/tvp_q_identification/RESULTS.md`. No Q
-inference, intervals or identification claims. Next boundary item
-(owner decision): boundary-aware Q inference, which needs non-regular
-machinery.
+inference, intervals or identification claims. Boundary-aware Q inference
+(non-regular machinery) was then pursued privately as Phases B0-B3 on
+branch `ec78/tvp-boundary-inference-b0` (pushed as a backup, not merged);
+see Open items above.
 
 **Phase D0 done (2026-10-21, task `task_e13646b8facc`, isolated local
 branch; no src/API/version/docs change): reliability-diagnostic

@@ -1,6 +1,11 @@
 # GAUSS AIDS Library Gold Standard Roadmap
 
-Status date: 2026-09-03
+Status date: 2026-12-18 (header refresh only). The milestone snapshot and
+release-status sections below date from 2026-09-03 (internal milestone
+version `0.24.0`) and are kept as history. Public semantic versioning began
+at `0.1.0` (2026-09-10); the current shipped public release is `0.5.0`
+(tag `v0.5.0`, 2026-10-23). For current work state, read
+`PROJECT_STATUS.md`.
 
 This is the release-readiness checklist and roadmap for turning this repository
 into the reference GAUSS implementation of the Almost Ideal Demand System (AIDS)
@@ -10,6 +15,8 @@ structure as `GOLD_STANDARD_TODO.md` in the `gauss-qardl` repository so the two
 libraries stay consistent to maintain and to use.
 
 ## Current Status Snapshot
+
+_Historical snapshot as of 2026-09-03; see the status note at the top._
 
 The repository is pre-alpha, package version `0.24.0`. **The original ten-
 milestone roadmap is complete, plus Milestones 11-31**, as of

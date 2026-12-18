@@ -1,6 +1,8 @@
 # TVP-AIDS Promotion Roadmap
 
-_Created: 2026-10-15. Status: **Priority 1 (active)**. P1 (D0 = option A,
+_Created: 2026-10-15. Status: **complete** (P8 passed 2026-10-17; TVP-AIDS
+is **Supported (scoped)** and shipped in 0.4.0, tag `v0.4.0`, 2026-10-19,
+with SSLib v2.1.2). This was Priority 1 while active. P1 (D0 = option A,
 v2.1.0), P2, P3, P4 and P7 implemented on 2026-10-15 in package 0.4.0, and
 P5 on 2026-10-16 (see section 10). P5 found an upstream blocker: a
 non-diagonal H gave a wrong diffuse likelihood in sslib v2.1.0. On
@@ -324,6 +326,15 @@ This TVP gate is therefore local, and its record in `PROJECT_STATUS.md`
 is the evidence.
 
 ## 7. Promotion claims: safe now vs blocked
+
+_Status note (2026-12-18): this section is the pre-gate view of 2026-10-15
+and is kept as history. The P8 gate passed on 2026-10-17 (section 10), so
+the "blocked" list below is no longer current: `quaidsTVPFit()` is tested
+and release-gated, the install passes `verify_sslib_pin.ps1 -Strict`, and
+TVP-AIDS moved from Experimental to **Supported (scoped)** (fixed diagonal
+H, finite `maxIters`/`maxTime`, mandatory `mleRetcode == 0` check). Still
+not claimed: convergence, standard errors, IV/endogeneity treatment, or
+non-diagonal H estimation. The README tier row is the current claim._
 
 **Safe to claim now:**
 - The Stage 1 state plumbing and `quaidsTVPStateToFullB()` (56/56) and
