@@ -1,6 +1,10 @@
 # Public TVP diagnostic API design
 
-Status: **D4 public integration complete on an isolated branch; D5 release gate pending.**
+Status: **Shipped in 0.5.0 (tag `v0.5.0`, 2026-10-23).** D4 public integration
+is merged, and the D5 bounded public evidence passed
+(`dev/experiments/tvp_diagnostics_public_d5/RESULTS.md`). The D5
+acceptance item "an independent review finds no overclaim or
+optional-dependency regression" has no independent review on record yet.
 
 This design promotes the two evidence-backed diagnostic tiers from the private
 D1/P6 work without promoting its underspecified edges. The implementation is a

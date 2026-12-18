@@ -15,7 +15,7 @@ as internal milestone history and were never public compatibility promises.
   `sslib.pin.json` has no `verifiedFiles` entries instead of silently
   passing; without `-Strict` the check stays advisory (warning, exit 0).
 
-## 0.5.0 - 2026-10-22
+## 0.5.0 - 2026-10-23
 
 ### Added
 
