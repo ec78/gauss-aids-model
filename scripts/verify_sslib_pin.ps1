@@ -14,10 +14,11 @@
 #
 # Exit code is 0 (even with a mismatch) unless -Strict is passed -- a
 # newer sslib commit may still work fine, so this is advisory by default;
-# use -Strict for a hard gate (e.g. before a release).
+# use -Strict for a hard gate (e.g. before a release). Under -Strict a
+# missing install, any drift, or a pin with no verifiedFiles all exit 1.
 #
-# Wired into tests/run_source_tests.ps1's -SkipTVPKalman-false branch,
-# run once before the sslib-dependent tests themselves.
+# Wired into tests/run_source_tests.ps1's -SkipTVPKalman-false branch with
+# -Strict (a hard gate), run once before the sslib-dependent tests themselves.
 
 param(
     [string]$RepoRoot = (Resolve-Path (Join-Path $PSScriptRoot "..")).Path,
@@ -52,6 +53,11 @@ if (-not (Test-Path -LiteralPath $installPath)) {
 
 if ($trackedFiles.Count -eq 0) {
     Write-Warning "verify_sslib_pin.ps1: sslib.pin.json has no verifiedFiles yet -- run scripts\sync_sslib.ps1 to populate it. Skipping the drift check for now."
+    # An empty pin verifies nothing, so -Strict must not report success.
+    if ($Strict) {
+        Write-Host "verify_sslib_pin.ps1: FAIL (-Strict) -- no verifiedFiles to check"
+        exit 1
+    }
     exit 0
 }
 
