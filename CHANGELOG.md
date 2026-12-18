@@ -4,6 +4,17 @@ All notable changes to this project are documented here. Public semantic
 versioning begins with `0.1.0`; the higher-numbered entries below are retained
 as internal milestone history and were never public compatibility promises.
 
+## [Unreleased]
+
+### Changed
+
+- Release assurance (tooling only, no package API change):
+  `tests/run_source_tests.ps1` now runs `scripts/verify_sslib_pin.ps1`
+  with `-Strict` before the sslib-dependent TVP tests, failing immediately
+  on a missing or drifted sslib install. `-Strict` also now fails when
+  `sslib.pin.json` has no `verifiedFiles` entries instead of silently
+  passing; without `-Strict` the check stays advisory (warning, exit 0).
+
 ## 0.5.0 - 2026-10-22
 
 ### Added

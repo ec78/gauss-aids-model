@@ -84,9 +84,11 @@
 # tvpfit_bad_*.e guard cases share the sslib dependency/-SkipTVPKalman
 # flag/GAUSS26_CFG override of Stages 2-4 (quaidsTVPFit() calls
 # _quaidsTVPMLEFit() internally). Also runs scripts/verify_sslib_pin.ps1
-# once, right before the sslib-dependent tests, printing a warning (not a
-# hard failure -- see that script's own header) if the installed sslib
-# copy no longer matches sslib.pin.json's documented commit.
+# -Strict once, right before the sslib-dependent tests: a missing sslib
+# install or any drift from sslib.pin.json's documented commit fails this
+# script immediately, before any GAUSS test runs, so the TVP evidence path
+# (including run_release_gate.ps1, which reaches here without
+# -SkipTVPKalman) can never pass against an unpinned sslib.
 #
 # TVP-AIDS promotion P5: quaidstvp_loglik_xcheck_test.e (fixed-Q
 # log-likelihood vs a committed statsmodels reference, see
@@ -192,10 +194,14 @@ if (-not $SkipBootstrap) {
 
 $sslibTests = @()
 if (-not $SkipTVPKalman) {
-    & powershell -ExecutionPolicy Bypass -File (Join-Path $scriptsDir "verify_sslib_pin.ps1") -RepoRoot $RepoRoot
-    # Advisory only (verify_sslib_pin.ps1 exits 0 on drift unless -Strict) --
-    # a warning here is a heads-up before the sslib-dependent tests below,
-    # not a gate on this script's own exit code.
+    # Hard gate (-Strict): an absent or drifted sslib install fails here,
+    # before any GAUSS test runs, rather than surfacing later as a confusing
+    # low-level compile/filter error or a pass against unpinned code.
+    & powershell -ExecutionPolicy Bypass -File (Join-Path $scriptsDir "verify_sslib_pin.ps1") -RepoRoot $RepoRoot -Strict
+    if ($LASTEXITCODE -ne 0) {
+        Write-Host "FAIL  sslib pin verification (scripts/verify_sslib_pin.ps1 -Strict); pass -SkipTVPKalman only on a machine without the pinned sslib"
+        exit $LASTEXITCODE
+    }
 
     $sslibTests += "quaidstvp_kalman_test.e"
     $gaussTests += "quaidstvp_kalman_test.e"

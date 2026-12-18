@@ -142,8 +142,11 @@ an optional adapter dependency exactly like `optmt`/`pubtable`, never a
   `-Commit <hash>` to deliberately repin) in one reproducible step,
   replacing any ad hoc `git archive`-by-hand process; `scripts\
   verify_sslib_pin.ps1` checks the current install against the pin
-  (advisory by default — pass `-Strict` to hard-fail) and is wired into
-  `run_source_tests.ps1`'s `-SkipTVPKalman`-false branch. Check
+  (advisory by default — pass `-Strict` to hard-fail on a missing
+  install, any drift, or an empty `verifiedFiles` pin) and is wired into
+  `run_source_tests.ps1`'s `-SkipTVPKalman`-false branch **with
+  `-Strict`**, so that test branch (and the release gate through it)
+  fails before any GAUSS test runs against an unpinned sslib. Check
   `sslib.pin.json`/rerun `verify_sslib_pin.ps1` for whether the install is
   current before assuming it's available or matches this repo's own
   tests. `sslib` stays out of `package.json`'s `deps` array and every
