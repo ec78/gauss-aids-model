@@ -25,3 +25,7 @@ tests/print_format_probe_shares.txt
 tests/print_format_probe_noint.txt
 examples/blanciforti_results.txt
 release_records/
+
+# By-product of tests/run_source_tests.ps1 (an early step writes a
+# no-deps package-lock.json at the repo root); never tracked.
+/package-lock.json
