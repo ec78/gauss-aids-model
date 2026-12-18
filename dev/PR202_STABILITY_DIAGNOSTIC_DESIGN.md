@@ -1,6 +1,8 @@
 # PR-202 design: solution-stability diagnostic for iterated AIDS/QUAIDS
 
-Status: **D0 design, owner-approved for D1 (2026-12-18); decisions in §12.0. No `src/` code.**
+Status: **D0 design, owner-approved for D1 (2026-12-18); decisions in §12.0.
+D1 complete; owner decisions from D1 in §12.0a; D2 frozen-protocol draft:
+`dev/PR202_STABILITY_D2_PROTOCOL.md` (awaiting freeze approval). No `src/` code.**
 Roadmap item: `dev/PUBLIC_RELEASE_ROADMAP.md`, PR-202 and the
 Production-Readiness Exit Criteria ("PR-202 is complete and detects the
 known wrong-fixed-point cases").
@@ -445,6 +447,21 @@ D1 scope note: A1 (§7.1) was run on the 60 dev-seed fits only, because
 the owner's D1 instruction excludes held-out seeds. The 340 held-out
 A1 fits are to run at the start of D5, before any held-out diagnostic
 output exists. D1 results: `dev/experiments/pr202_stability_d1/RESULTS.md`.
+
+### 12.0a Owner decisions from D1 (recorded 2026-12-18, D2 approval)
+
+After `dev/experiments/pr202_stability_d1/RESULTS.md`, the owner approved
+D2 and decided the following. Where these differ from §4, §7.3, §7.4 or
+§12.0, these take precedence. The frozen detail is in
+`dev/PR202_STABILITY_D2_PROTOCOL.md`.
+
+| # | Decision |
+|---|---|
+| 1 | **G1 label.** G1 detection is gated on E0's projection-free structural error **excluding the u row** (`pfErr > 1`), not on the sweep `bS` bucket. u-row-only wrong cases (`bsErr > 1`, `pfErr <= 1`; dev AIDS 22 and QUAIDS 22) are reported separately as a documented known limitation, never silently dropped, and the `bS`-bucket result is reported alongside. G1 = **zero** undetected structurally wrong held-out cases; a failure is published as a result. This revises the Q3 answer for gating purposes only. |
+| 2 | **G2.** False-alarm ceiling stays **10%** of correctly converged fits, with the Clopper-Pearson upper bound reported (Q9 unchanged). |
+| 3 | **Candidate generator (Q1).** The direct-LM **criterion probe is required** in the multi-start tier, as a reference criterion only, never returned as an estimate. Fixed-point restarts are kept for clustering (`MULTIPLE-SOLUTIONS`) and arm-failure caution. |
+| 4 | **QUAIDS probe** uses **L16 only**, no C16 continuation. |
+| 5 | **Cheap tier (Q6)** is **struct-only**: C5 dropped (never fired on dev) and C3a dropped as noise. |
 
 **Blocking D1**
 
