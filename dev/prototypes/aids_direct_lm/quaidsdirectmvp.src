@@ -1,0 +1,261 @@
+/*
+** quaidsdirectmvp.src
+**
+** PRIVATE EXPERIMENTAL MVP WRAPPER -- symmetric point estimates for the
+** iterated, homogeneity-constrained AIDS model by direct Levenberg-
+** Marquardt with in-objective symmetry (arm S of SYMMETRY_PROTOCOL.md v1,
+** verdict PROCEED). Owner decisions: dev/AIDS_DIRECT_LM_DESIGN.md
+** section 12 (D1-D6, U2-U5 as resolved 2026-12-18).
+**
+** Status:
+**   - Not public API, not shipped, not loaded by `library quaids;`. It
+**     lives under dev/, outside src/ (never in package.json's src array
+**     or a release artifact). Nothing is listed in docs/public-api.json
+**     or the command reference. No version bump.
+**   - quaidsFit(), quaidsControl, quaidsOut and every shipped proc are
+**     untouched. The result is a separate struct, _quaidsSymMvpOut, so
+**     it cannot flow into any downstream procedure that takes quaidsOut.
+**   - quaidsdirect.src and quaidsdirectsym.src are covered by
+**     symmetry/SYM_FREEZE_MANIFEST.json and are called, never modified.
+**
+** What it runs: EXACTLY the studied procedure, by calling the frozen
+** procs unchanged, in the harness order (sym_harness.src _symRunData):
+**   1. H = _quaidsDirectFit(...)      homogeneity-only endpoint (L16)
+**   2. S = _quaidsDirectSymFit(...)   in-objective symmetry (16 paired
+**      starts, internal seed 20261009, E2 LM constants, design section 5
+**      selection: strictly largest critExact, ties to the lower start,
+**      no tolerance, no fallback)
+** Each call runs its own first stage (quaidsFit() with maxiter = 1), as
+** in the study; the wrapper checks that both first stages agree
+** bitwise. quaidsdirectmvp_test.e reproduces stored stage C and
+** real-data results bit for bit.
+**
+** Limitations the evidence imposes (state them wherever results are
+** shown; also in the returned `scope` string):
+**   - evidence is one synthetic DGP family (n = 5 goods, T = 3000),
+**     correct on 170/170 held-out seeds; real data is outside it;
+**   - there is NO per-fit reliability signal: the selection diagnostics
+**     describe the multi-start run, they do not certify the estimate;
+**   - truth-free checks (e.g. S vs H criterion) are falsification-only;
+**   - AIDS only (aCtl.linear = 1), aCtl.homogenous = 1, unweighted, no
+**     user aCtl.b0 -- anything else is refused with an error;
+**   - point estimates only: no covariance, standard errors, tests or LR
+**     statistic (design D4: a sandwich plus a full-procedure bootstrap
+**     check will be prespecified separately);
+**   - no speed claim, no QUAIDS, no comparison with shipped quaidsFit().
+**
+** Usage (working directory tests/):
+**     #include ../src/quaids.sdf;  (+ quaidsutil, quaidsiv, quaidselas,
+**                                    quaidsslutzky, quaids.src)
+**     #include ../dev/prototypes/aids_direct_lm/quaidsdirect.src;
+**     #include ../dev/prototypes/aids_direct_lm/quaidsdirectsym.src;
+**     #include ../dev/prototypes/aids_direct_lm/quaidsdirectmvp.src;
+**     struct _quaidsSymMvpOut mOut;
+**     mOut = _quaidsSymMvpFit(w, intcpt, prices, totexp, instr, aCtl);
+**     if mOut.ok; ... mOut.bFull ...; endif;
+**
+** Layouts (inherited from quaidsdirect.src): bRaw is the ng x n1 reduced
+** layout [intercepts 1..nIntFull | gamma 1..n1 | beta | u]; bFull is the
+** (ng+1) x n recovery [intercepts | gamma 1..n | beta | u] (n-th gamma row
+** from homogeneity, n-th column from adding-up), in RELATIVE-price form
+** -- not quaidsOut.b's absolute-price layout.
+*/
+
+struct _quaidsSymMvpOut {
+    string model;               // "AIDS direct LM, in-objective symmetry (private MVP)"
+    string scope;               // the evidence limitations, verbatim (header)
+    matrix experimental;        // always 1
+    matrix ok;                  // 1 = a symmetric estimate was selected
+    matrix status;              // 0 = S selected; 1 = no eligible S start (no result)
+    matrix nobs;
+    matrix n;                   // goods
+    matrix n1;                  // n - 1
+    matrix ng;                  // nIntFull + n1 + 2 (rows of bRaw)
+    matrix nIntFull;            // intercept rows (constant + shifters)
+
+    /* ---- S: symmetric point estimates (missing when ok = 0) ---- */
+    matrix bRaw;                // ng x n1, gamma block bitwise symmetric
+    matrix bFull;               // (ng+1) x n, homogeneity + adding-up + symmetry
+    matrix crit;                // selected critExact = -ln det(Sigma)
+    matrix gnorm;               // scaled GN gradient inf-norm at the endpoint
+    matrix iterations;
+    matrix asym;                // max |G - G'| of bRaw (0 by construction)
+    matrix addUpErr;            // max_r |sum_j bFull[r,j] - e_r|
+    matrix homogErr;            // max_j |sum_k gamma_kj| over bFull
+
+    /* ---- S selection diagnostics (descriptive, NOT a reliability signal) ---- */
+    matrix selStart;            // selected start (1..nStarts), missing if ok = 0
+    matrix nStarts;             // 16
+    matrix nEligible;
+    matrix exactTies;           // other eligible starts with exactly the selected crit
+    matrix marginOtherBasin;    // selected crit minus best crit in another basin
+    matrix nearTie;             // 1 when marginOtherBasin < 0.01
+    matrix startTable;          // nStarts x 13, as _quaidsDirectOut.startTable
+    matrix startRaw;            // (nStarts*ng) x n1 reconstructed endpoints
+
+    /* ---- H: homogeneity-only endpoint (U3; descriptive) ---- */
+    matrix hOk;                 // 1 = H selected an estimate
+    matrix hStatus;             // 0 = selected, 1 = no eligible start
+    matrix hBRaw;               // ng x n1 (missing if hOk = 0)
+    matrix hBFull;              // (ng+1) x n (missing if hOk = 0)
+    matrix hCrit;               // H's selected critExact (missing if hOk = 0)
+    matrix hGnorm;
+    matrix hIterations;
+    matrix hSelStart;
+    matrix hNEligible;
+    matrix hExactTies;
+    matrix hMarginOtherBasin;
+    matrix hNearTie;
+    matrix hStartTable;         // nStarts x 13
+    matrix hStartRaw;           // (nStarts*ng) x n1
+
+    /* ---- context ---- */
+    matrix bStone;              // ng x n first-stage (Stone) start, = H's and S's
+    matrix intcptFull;          // T x nIntFull
+    matrix u;                   // T x 1 first-stage control-function residual
+    matrix scaleSym;            // kS x 1 scale of S's free coordinates
+    matrix hScaleVec;           // (ng*n1) x 1 scale of H's coordinates
+};
+
+/* Evidence limitations, returned verbatim in mOut.scope. */
+proc (1) = _quaidsSymMvpScope();
+    retp("PRIVATE EXPERIMENTAL MVP. Evidence: one synthetic DGP family (n = 5, T = 3000), "
+        $+ "correct on 170/170 held-out seeds (SYMMETRY_PROTOCOL.md v1, PROCEED). "
+        $+ "No per-fit reliability signal; selection diagnostics are descriptive only; "
+        $+ "truth-free checks are falsification-only. AIDS only, homogenous = 1, "
+        $+ "unweighted, no user b0. Point estimates only: no covariance, standard "
+        $+ "errors, tests or LR statistic.");
+endp;
+
+/* Refusals, with this wrapper's own prefix, before any computation. */
+proc (0) = _quaidsSymMvpCheck(w, intcpt, prices, totexp, instr, struct quaidsControl aCtl, weight);
+    if rows(weight)*cols(weight) /= 1;
+        errorlog "_quaidsSymMvpFit: sampling weights are not supported (unweighted estimation only; omit the weight argument).";
+        end;
+    endif;
+    if scalmiss(weight);
+        errorlog "_quaidsSymMvpFit: sampling weights are not supported (unweighted estimation only; omit the weight argument).";
+        end;
+    endif;
+    if weight /= 0;
+        errorlog "_quaidsSymMvpFit: sampling weights are not supported (unweighted estimation only; omit the weight argument).";
+        end;
+    endif;
+    if rows(aCtl.linear)*cols(aCtl.linear) /= 1 or aCtl.linear /= 1;
+        errorlog "_quaidsSymMvpFit: aCtl.linear must be 1 (AIDS only; QUAIDS is not supported).";
+        end;
+    endif;
+    if rows(aCtl.homogenous)*cols(aCtl.homogenous) /= 1 or aCtl.homogenous /= 1;
+        errorlog "_quaidsSymMvpFit: aCtl.homogenous must be 1 (symmetry is imposed together with homogeneity).";
+        end;
+    endif;
+    if rows(aCtl.b0)*cols(aCtl.b0) /= 1 or aCtl.b0 /= 0;
+        errorlog "_quaidsSymMvpFit: aCtl.b0 must be scalar 0 (user starting values are not supported).";
+        end;
+    endif;
+    /* shape and missing-value guards: the studied procedure's own */
+    _quaidsDirectCheckInputs(w, intcpt, prices, totexp, instr, aCtl);
+endp;
+
+/* asym, addUpErr, homogErr of a reduced raw (as sym_harness.src's
+   _symStructErrs); missing when raw is missing. */
+proc (3) = _quaidsSymMvpStructErrs(raw, nIntFull);
+    local full, n, e, addUp, homog;
+    if scalmiss(raw);
+        retp(miss(0, 0), miss(0, 0), miss(0, 0));
+    endif;
+    full = _quaidsDirectFull(raw, nIntFull);
+    n = cols(full);
+    e = 1|zeros(rows(full)-1, 1);
+    addUp = maxc(abs(sumc(full') - e));
+    homog = maxc(abs(sumc(full[nIntFull+1:nIntFull+n, .])));
+    retp(_quaidsDirectSymAsym(raw, nIntFull), addUp, homog);
+endp;
+
+/* exact, missing-aware equality */
+proc (1) = _quaidsSymMvpSame(a, b);
+    if rows(a) /= rows(b) or cols(a) /= cols(b);
+        retp(0);
+    endif;
+    retp(missrv(a, -1e300) == missrv(b, -1e300));
+endp;
+
+/*
+** _quaidsSymMvpFit -- private MVP entry point. Same data arguments as
+** quaidsFit(); `weight` exists only so a weighted call is refused with a
+** clear message (any value other than the default scalar 0 is refused).
+*/
+proc (struct _quaidsSymMvpOut) = _quaidsSymMvpFit(w, intcpt, prices, totexp, instr, struct quaidsControl aCtl, weight=0);
+    local asym, addUp, homog;
+    struct _quaidsDirectOut dH, dS;
+    struct _quaidsSymMvpOut mOut;
+
+    _quaidsSymMvpCheck(w, intcpt, prices, totexp, instr, aCtl, weight);
+
+    /* the studied procedure, in the harness order (H, then S) */
+    dH = _quaidsDirectFit(w, intcpt, prices, totexp, instr, aCtl);
+    dS = _quaidsDirectSymFit(w, intcpt, prices, totexp, instr, aCtl);
+
+    /* protocol I5: both first stages are the same computation */
+    if not (_quaidsSymMvpSame(dH.bStone, dS.bStone)
+        and _quaidsSymMvpSame(dH.u, dS.u)
+        and _quaidsSymMvpSame(dH.intcptFull, dS.intcptFull));
+        errorlog "_quaidsSymMvpFit: internal error: the H and S first stages differ.";
+        end;
+    endif;
+
+    mOut.model = "AIDS direct LM, in-objective symmetry (private MVP)";
+    mOut.scope = _quaidsSymMvpScope();
+    mOut.experimental = 1;
+    mOut.nobs = dS.nobs;
+    mOut.n = dS.n;
+    mOut.n1 = dS.n1;
+    mOut.ng = dS.ng;
+    mOut.nIntFull = dS.nIntFull;
+
+    /* S */
+    mOut.ok = dS.ok;
+    mOut.status = dS.status;
+    mOut.bRaw = dS.bRaw;
+    mOut.bFull = dS.bFull;
+    mOut.crit = dS.homogCrit;
+    mOut.gnorm = dS.gnorm;
+    mOut.iterations = dS.iterations;
+    { asym, addUp, homog } = _quaidsSymMvpStructErrs(dS.bRaw, dS.nIntFull);
+    mOut.asym = asym;
+    mOut.addUpErr = addUp;
+    mOut.homogErr = homog;
+    mOut.selStart = dS.selStart;
+    mOut.nStarts = dS.nStarts;
+    mOut.nEligible = dS.nEligible;
+    mOut.exactTies = dS.exactTies;
+    mOut.marginOtherBasin = dS.marginOtherBasin;
+    mOut.nearTie = dS.nearTie;
+    mOut.startTable = dS.startTable;
+    mOut.startRaw = dS.startRaw;
+
+    /* H */
+    mOut.hOk = dH.ok;
+    mOut.hStatus = dH.status;
+    mOut.hBRaw = dH.bRaw;
+    mOut.hBFull = dH.bFull;
+    mOut.hCrit = dH.homogCrit;
+    mOut.hGnorm = dH.gnorm;
+    mOut.hIterations = dH.iterations;
+    mOut.hSelStart = dH.selStart;
+    mOut.hNEligible = dH.nEligible;
+    mOut.hExactTies = dH.exactTies;
+    mOut.hMarginOtherBasin = dH.marginOtherBasin;
+    mOut.hNearTie = dH.nearTie;
+    mOut.hStartTable = dH.startTable;
+    mOut.hStartRaw = dH.startRaw;
+
+    /* context */
+    mOut.bStone = dS.bStone;
+    mOut.intcptFull = dS.intcptFull;
+    mOut.u = dS.u;
+    mOut.scaleSym = dS.scaleVec;
+    mOut.hScaleVec = dH.scaleVec;
+
+    retp(mOut);
+endp;

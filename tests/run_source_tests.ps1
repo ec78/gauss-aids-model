@@ -106,9 +106,14 @@
 # dev/experiments/convergence-anderson/ (read-only) and needs optmt --
 # pass -SkipDirectEvidence to skip it. dev/ is never shipped, so in an
 # extracted release artifact (no dev/prototypes/aids_direct_lm/ and no
-# .git) all seven prototype checks are skipped with an explicit SKIP
+# .git) all prototype checks are skipped with an explicit SKIP
 # notice. In a git checkout a missing prototype directory is a hard
 # failure, not a skip, so the checks cannot silently disappear there.
+# The private symmetric point-estimate MVP wrapper (quaidsdirectmvp.src,
+# design section 12 D2) adds quaidsdirectmvp_test.e, which reproduces
+# stored SYMMETRY_PROTOCOL.md v1 results bit for bit (read-only against
+# dev/prototypes/aids_direct_lm/symmetry/; no optmt needed), and four
+# directlm_mvp_*.e refusal guards; both always run with the prototype.
 
 param(
     [string]$RepoRoot = (Resolve-Path (Join-Path $PSScriptRoot "..")).Path,
@@ -167,6 +172,7 @@ $isGitCheckout = Test-Path -LiteralPath (Join-Path $RepoRoot ".git")
 $directLMMissing = $false
 if ($hasDirectLM) {
     $gaussTests += "..\dev\prototypes\aids_direct_lm\quaidsdirect_test.e"
+    $gaussTests += "..\dev\prototypes\aids_direct_lm\quaidsdirectmvp_test.e"
     if (-not $SkipDirectEvidence) {
         $gaussTests += "..\dev\prototypes\aids_direct_lm\quaidsdirect_evidence_test.e"
     } else {
@@ -176,7 +182,7 @@ if ($hasDirectLM) {
     Write-Host "FAIL  private direct-LM prototype missing from a git checkout: $directLMDir"
     $directLMMissing = $true
 } else {
-    Write-Host "SKIP  private direct-LM prototype tests (quaidsdirect_test.e, quaidsdirect_evidence_test.e, 5 directlm_*.e guards): $directLMDir not present (dev/ is not shipped in release artifacts)"
+    Write-Host "SKIP  private direct-LM prototype tests (quaidsdirect_test.e, quaidsdirectmvp_test.e, quaidsdirect_evidence_test.e, 5 directlm_*.e and 4 directlm_mvp_*.e guards): $directLMDir not present (dev/ is not shipped in release artifacts)"
 }
 
 if (-not $SkipPubtable) {
@@ -439,6 +445,22 @@ if ($hasDirectLM) {
     [pscustomobject]@{
         Script = "..\dev\prototypes\aids_direct_lm\guard_error_cases\directlm_missing_data.e"
         Expected = "_quaidsDirectFit: input data must not contain missing values."
+    },
+    [pscustomobject]@{
+        Script = "..\dev\prototypes\aids_direct_lm\guard_error_cases\directlm_mvp_weights.e"
+        Expected = "_quaidsSymMvpFit: sampling weights are not supported (unweighted estimation only; omit the weight argument)."
+    },
+    [pscustomobject]@{
+        Script = "..\dev\prototypes\aids_direct_lm\guard_error_cases\directlm_mvp_homogenous_zero.e"
+        Expected = "_quaidsSymMvpFit: aCtl.homogenous must be 1 (symmetry is imposed together with homogeneity)."
+    },
+    [pscustomobject]@{
+        Script = "..\dev\prototypes\aids_direct_lm\guard_error_cases\directlm_mvp_user_b0.e"
+        Expected = "_quaidsSymMvpFit: aCtl.b0 must be scalar 0 (user starting values are not supported)."
+    },
+    [pscustomobject]@{
+        Script = "..\dev\prototypes\aids_direct_lm\guard_error_cases\directlm_mvp_quaids_rejected.e"
+        Expected = "_quaidsSymMvpFit: aCtl.linear must be 1 (AIDS only; QUAIDS is not supported)."
     }
     )
 }

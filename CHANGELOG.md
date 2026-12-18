@@ -24,6 +24,22 @@ as internal milestone history and were never public compatibility promises.
   diagnostic to name its real caps. Relabelled the internal pubtable
   milestone heading so it no longer collides with public 0.5.0.
 
+### Maintainer notes (no user-facing change)
+
+- Private symmetric point-estimate MVP wrapper for the experimental AIDS
+  direct-LM prototype: `_quaidsSymMvpFit()` in
+  `dev/prototypes/aids_direct_lm/quaidsdirectmvp.src` (owner decisions
+  D1-D6 in `dev/AIDS_DIRECT_LM_DESIGN.md` section 12; implementation in
+  section 14). It runs the frozen in-objective symmetry procedure
+  unchanged and returns its own private struct with the symmetric
+  estimates, the homogeneity-only endpoint and selection diagnostics;
+  it refuses weights, `homogenous = 0`, a user `b0` and QUAIDS. Point
+  estimates only. It is outside `src/`, not in any release artifact, and
+  has no public API or documentation; the package version is unchanged.
+  `tests/run_source_tests.ps1` now also runs its test
+  (`quaidsdirectmvp_test.e`, which reproduces stored study results
+  exactly) and four refusal guards.
+
 ## 0.5.0 - 2026-10-23
 
 ### Added

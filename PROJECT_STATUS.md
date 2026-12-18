@@ -21,6 +21,22 @@ anchor passed its prespecified acceptance checks. Release URL:
 https://github.com/ec78/gauss-aids-model/releases/tag/v0.5.0.
 
 **Open items after 0.5.0:**
+- **AIDS direct-LM track resumed (2026-12-18): private symmetric MVP.**
+  Owner decisions D1-D6 (resolving symmetry-protocol U2-U5) are recorded
+  in `dev/AIDS_DIRECT_LM_DESIGN.md` section 12. Built on branch
+  `ec78/aids-sym-mvp`: `_quaidsSymMvpFit()` in
+  `dev/prototypes/aids_direct_lm/quaidsdirectmvp.src` (design section 14),
+  a private wrapper that runs the frozen arm-S procedure unchanged and
+  returns S estimates plus the H endpoint (no LR field, no standard
+  errors). `quaidsdirectmvp_test.e` reproduces stored stage C seeds
+  2001/2019/2051/2170 and the real-data run exactly; four
+  `directlm_mvp_*.e` guards. Nothing in `src/` or the public API changed.
+  The symmetry freeze manifest verifies on the committed blobs except
+  `src/quaids.sdf` and `tests/quaidsfixtures.src`, which later TVP commits
+  extended (additions only); see design section 14. Next, in order: the
+  prespecified covariance study (D4: sandwich primary, full-procedure
+  bootstrap check), the descriptive comparison with shipped `quaidsFit()`
+  (D6), then the QUAIDS no-result-seeds study (D5).
 - **Release date reconciled.** `CHANGELOG.md` (`## 0.5.0`) and
   `CITATION.cff` (`date-released`) now give 2026-10-23, matching the
   `v0.5.0` tag and GitHub release. The tag was not moved.
