@@ -3,6 +3,11 @@
 - **Status:** ACCEPTED as a **private experimental prototype**, and
   implemented as one (2026-10-09). Owner decisions Q1-Q5 are recorded in
   §12. Nothing here is public API.
+- **Update 2026-12-18:** the owner approved a **private symmetric
+  point-estimate MVP** (decisions D1-D6, resolving U2-U5, in §12). It is
+  implemented as the wrapper `_quaidsSymMvpFit()` in
+  `dev/prototypes/aids_direct_lm/quaidsdirectmvp.src` (§14). It is still
+  private: not in `src/`, no public API, no version bump.
 - **Date:** proposed and accepted 2026-10-09.
 - **Evidence base:** `dev/experiments/convergence-anderson/E2_RESULTS.md`
   (E2 run under `CORRECTNESS_VALIDATION_PROTOCOL.md`, FROZEN v4, freeze
@@ -309,6 +314,11 @@ found). The source header says so.
   It does **not** license public exposure, new returned fields, a change
   to shipped `quaidsFit()`, theta_P as a start (U2-U5), any covariance or
   inference (§8; protocol §11), QUAIDS, or a speed claim.
+- **Owner decisions after PROCEED (2026-12-18, §12):** U2-U5 are resolved
+  for a private MVP only. The H endpoint is returned next to S in a new
+  private struct (no shipped or public struct gains a field); the LR
+  statistic is not returned; theta_P is not a start; shipped `quaidsFit()`
+  is unchanged. The MVP is §14.
 
 ## 8. Covariance and inference boundary (Q5)
 
@@ -401,15 +411,33 @@ them all:
 | **Q4** | Starts | An isolated, fixed internal RNG stream for the starts, plus a test-only injected-start seam for E2 equivalence. |
 | **Q5** | Inference | No covariance, standard errors or inference. |
 
+### Owner decisions for the private symmetric MVP (accepted 2026-12-18)
+
+These resolve `SYMMETRY_PROTOCOL.md` §12 U2-U5. That protocol is covered
+by `symmetry/SYM_FREEZE_MANIFEST.json`, so its own §12 table is left as
+frozen ("Deferred") and the resolution is recorded here instead.
+
+| ID | Decision | Accepted |
+|---|---|---|
+| **D1** | Track | Resume the direct-LM track now, AIDS before QUAIDS. |
+| **D2** | Form | Option (b): a **private MVP wrapper in `dev/`** for symmetric point estimates only. Not in `src/`; no public API; no `docs/public-api.json` change; no version bump. (Resolves **U2**: no public exposure.) |
+| **D3** | Symmetry method | Option A, in-objective symmetry (arm S), validated PROCEED by `SYMMETRY_PROTOCOL.md` v1, is the estimator. Option B (the endpoint-weighted projection, arm P) stays a descriptive comparator only and is not returned. |
+| **U3** | Returned fields | Return the homogeneity-only H endpoint as well (in the MVP's own struct). Do **not** return the LR statistic as a field. |
+| **U4** | Shipped `quaidsFit()` | Unchanged and not an arm of the MVP; see D6. |
+| **U5** | theta_P start | No 17th theta_P start. S runs exactly the 16 studied starts. |
+| **D4** | Inference | No standard errors yet; point estimates only. A sandwich covariance (primary) plus a full-procedure bootstrap check will be prespecified later, before any inference is added. |
+| **D5** | QUAIDS | The QUAIDS no-result-seeds study comes last. |
+| **D6** | Comparison | A later, separate descriptive study against shipped `quaidsFit()`. |
+
 **Still open:**
 - any move to public API, which would need a new decision covering the
   printer, `docs/public-api.json`, command-reference pages, version bump,
   changelog and an installed-package test;
-- symmetry option A or B as a shipped or public feature (the private
-  evaluation protocol `dev/prototypes/aids_direct_lm/SYMMETRY_PROTOCOL.md`
-  v1 is complete with verdict PROCEED for a private, AIDS-only,
-  point-estimate MVP only; its U2-U5 stay open);
-- a covariance design.
+- symmetry option A as a shipped or public feature (D2 keeps it private);
+- the covariance design (D4: sandwich primary plus a full-procedure
+  bootstrap check, to be prespecified);
+- the descriptive comparison with shipped `quaidsFit()` (D6) and the
+  QUAIDS no-result-seeds study (D5).
 
 ## 13. Documentation
 
@@ -424,3 +452,94 @@ unchanged, because the prototype is not public. `CHANGELOG.md` has an
 `Unreleased` maintainer note (the repository records every change there)
 that names the prototype as private and unshipped and makes no release
 claim.
+
+## 14. Private symmetric point-estimate MVP (as implemented, 2026-12-18)
+
+Owner decisions D1-D6 (§12). Everything here is private and unshipped.
+
+**Entry point.** `dev/prototypes/aids_direct_lm/quaidsdirectmvp.src`:
+
+```gauss
+// working directory tests/; after quaids.sdf, quaids.src (and deps)
+#include ../dev/prototypes/aids_direct_lm/quaidsdirect.src;
+#include ../dev/prototypes/aids_direct_lm/quaidsdirectsym.src;
+#include ../dev/prototypes/aids_direct_lm/quaidsdirectmvp.src;
+struct _quaidsSymMvpOut mOut;
+mOut = _quaidsSymMvpFit(w, intcpt, prices, totexp, instr, aCtl);
+if mOut.ok; /* mOut.bFull: symmetric point estimates */ endif;
+```
+
+**What it runs.** Exactly the studied procedure, by calling the frozen
+procs unchanged in the harness order (`sym_harness.src` `_symRunData`):
+`_quaidsDirectFit()` (H), then `_quaidsDirectSymFit()` (S). The same
+first stage (`quaidsFit()` with `maxiter = 1`), the same 16 paired starts
+(internal seed 20261009), the same E2 LM constants and the same §5
+selection (strictly largest criterion, ties to the lower start, no
+tolerance, no fallback). The wrapper adds no constant, start or rule. It
+checks that the two first stages agree bitwise (protocol I5) and stops
+with an internal error otherwise. No file covered by
+`symmetry/SYM_FREEZE_MANIFEST.json` was edited.
+
+**Output.** A new private struct `_quaidsSymMvpOut` (not `quaidsOut`, not
+`_quaidsDirectOut`), so it cannot reach any downstream procedure:
+- metadata: `model`, `scope` (the evidence limitations, verbatim),
+  `experimental = 1`, `nobs`, `n`, `n1`, `ng`, `nIntFull`;
+- status: `ok`, `status` (0 = S selected; 1 = no eligible S start, with
+  the S estimate fields missing). Status describes S only;
+- S estimates: `bRaw` (gamma block bitwise symmetric), `bFull`, `crit`,
+  `gnorm`, `iterations`, `asym`, `addUpErr`, `homogErr`;
+- S selection diagnostics (descriptive, not a reliability signal):
+  `selStart`, `nStarts`, `nEligible`, `exactTies`, `marginOtherBasin`,
+  `nearTie`, `startTable`, `startRaw`;
+- the H endpoint (U3): `hOk`, `hStatus`, `hBRaw`, `hBFull`, `hCrit`,
+  `hGnorm`, `hIterations`, `hSelStart`, `hNEligible`, `hExactTies`,
+  `hMarginOtherBasin`, `hNearTie`, `hStartTable`, `hStartRaw`;
+- context: `bStone`, `intcptFull`, `u`, `scaleSym`, `hScaleVec`.
+
+There is no LR, N1, N2, P or condGN field, no covariance and no printer.
+
+**Refusals** (immediate `errorlog` and `end`, before any estimation, with
+the prefix `_quaidsSymMvpFit:`): any `weight` argument other than the
+default scalar 0 (the argument exists only to refuse weighted calls),
+`aCtl.linear ≠ 1`, `aCtl.homogenous ≠ 1`, and a user `aCtl.b0`. Shape and
+missing-value checks are the studied procedure's own
+(`_quaidsDirectCheckInputs`, prefix `_quaidsDirectFit:`).
+
+**Validation** (`tests/run_source_tests.ps1` runs both):
+- `quaidsdirectmvp_test.e`, read-only against the frozen artifacts:
+  - stage C seeds 2001 and 2170 (determinism seeds), 2019 (near tie in
+    both arms) and 2051 (S picks start 6 of two basins): every S and H
+    `cells.csv` row (13 `startTable` columns), every stored `raw.csv`
+    endpoint and the stored `seeds.csv` selection and structure fields
+    (ok, selStart, nEligible, crit, asym, addUpErr, homogErr, exactTies,
+    margin, nearTie, iterations) are reproduced **exactly** (tolerance 0;
+    the CSVs store `%.17g`, which round-trips every double);
+  - the Blanciforti86 real-data run (block `real`, G6), the same way;
+  - negative controls (a perturbed endpoint, cell and criterion, and H
+    compared with the stored S rows) are detected;
+  - contract: S symmetric bitwise, adding-up and homogeneity ≤ 1e-12,
+    `bRaw` is the selected endpoint, the caller's `rndseed` stream and
+    control struct are untouched, `scope` is filled.
+- `guard_error_cases/directlm_mvp_weights.e`, `..._homogenous_zero.e`,
+  `..._user_b0.e`, `..._quaids_rejected.e`: each refusal message.
+
+**Freeze manifest check (2026-12-18).** `python sym_analyze.py
+verify-manifest` on this repository's Windows checkout
+(`core.autocrlf=true`) fails on every text file because the working copy
+is CRLF; that is the known checkout effect, not a content change. Hashing
+the committed (LF) blobs at HEAD instead: the manifest itself matches its
+sidecar digest, and 22 of 25 files match. The three that do not:
+- `tests/fixtures/published/blanciforti86_food32.csv` matches its CRLF
+  working copy (the freeze hashed that file in CRLF form); content is
+  unchanged since the freeze;
+- `src/quaids.sdf` and `tests/quaidsfixtures.src` were changed after the
+  freeze (`d8b4318`) by later TVP commits (`ccd4066` .. `1f9701e`). Both
+  changes are additions only (new TVP structs and fixtures); at
+  `d8b4318` both hash to their manifest values. The exact reproduction
+  above shows the studied procedure is unaffected.
+
+This task changed none of the 25 files.
+
+**Not done (by decision):** standard errors or any inference (D4), a
+comparison with shipped `quaidsFit()` (D6), QUAIDS (D5), public exposure
+(D2), an installed-package test (the wrapper is not installed).
