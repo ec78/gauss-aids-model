@@ -1,0 +1,3 @@
+seeds_m*.csv: model,seed,converged,iterations,maxiter,finalErr,symValid,finiteB,bsErr,pfErr,critUser,homogCrit,critStone,critTrue,tailUp,tailRho,allUp,sameFirstStage,probeRun,probeCritL,probeCritC,probePfL,probePfC,probeDistL,probeDistC,tUser,tStone,tCrit,tArms,tProbeL,tProbeC
+arms_m*.csv: model,seed,arm,converged,iterations,symValid,finite,valid,crit,critGap,coefDist,shareDist,bsErr,pfErr,wall,share[1..n1],vec(homogB[1:ng-1,1:n1]) column-major
+probe_m*.csv: model,seed,method(2 cold LM, 3 continuation),start,retcode(cont: 0 ok/1 fail),eligible,crit,critGap,pfErr,coefDist,wall(missing for AIDS per-start: prototype times all 16 together)

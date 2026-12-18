@@ -5,7 +5,7 @@ status`) at the start of a new session instead of relying on prior chat
 history. See `CLAUDE.md` for durable project knowledge and
 `dev/GOLD_STANDARD_TODO.md` for the full historical decision log.
 
-_Last updated: 2026-12-18 (0.5.0 shipped; status brought up to date)_
+_Last updated: 2026-12-18 (PR-202 D1 complete)_
 
 ## Current Objective
 
@@ -21,6 +21,18 @@ anchor passed its prespecified acceptance checks. Release URL:
 https://github.com/ec78/gauss-aids-model/releases/tag/v0.5.0.
 
 **Open items after 0.5.0:**
+- **PR-202 stability diagnostic: D1 complete (2026-12-18), D2 next.**
+  Owner decisions Q1-Q9 are recorded in
+  `dev/PR202_STABILITY_DIAGNOSTIC_DESIGN.md` §12.0. The D1 private study
+  (`dev/experiments/pr202_stability_d1/`, dev seeds 1-30 only, no `src/`
+  change) found the following. Fixed-point restarts never separate wrong
+  from correct fits: all 9 wrong fits are single-cluster and undominated.
+  The direct-LM criterion probe separates every structurally wrong fit
+  (dev critTol window 0.0344-0.42). C5 (Stone) never fires. Two u-row-only
+  primary-label wrong fits (AIDS 22, QUAIDS 22) are not detectable
+  without large false alarms, so G1 under Q2/Q3 is at risk. See its
+  `RESULTS.md` "What D2 must decide". The 340 held-out A1 fits are
+  deferred to the start of D5.
 - **AIDS direct-LM track resumed (2026-12-18): private symmetric MVP.**
   Owner decisions D1-D6 (resolving symmetry-protocol U2-U5) are recorded
   in `dev/AIDS_DIRECT_LM_DESIGN.md` section 12. Built on branch
