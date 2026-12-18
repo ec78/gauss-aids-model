@@ -15,6 +15,15 @@ as internal milestone history and were never public compatibility promises.
   `sslib.pin.json` has no `verifiedFiles` entries instead of silently
   passing; without `-Strict` the check stays advisory (warning, exit 0).
 
+### Documentation
+
+- D5 evidence records (no package API change): recorded the D5 protocol
+  time-cap unit correction as an explicit amendment, added payload
+  provenance, and pinned the D5 payload to LF so its recorded hash
+  matches on Windows checkouts. Reworded "bounded" for the multi-start
+  diagnostic to name its real caps. Relabelled the internal pubtable
+  milestone heading so it no longer collides with public 0.5.0.
+
 ## 0.5.0 - 2026-10-23
 
 ### Added
@@ -22,9 +31,9 @@ as internal milestone history and were never public compatibility promises.
 - `quaidsTVPDiagnostics()` and `quaidsTVPDiagOut`: a cheap, no-refit
   post-estimation check for optimizer success, usable fitted/starting `Q`,
   and start-relative `Q` scale collapse.
-- `quaidsTVPMultiStartDiagnostics()` and `quaidsTVPMultiStartOut`: an opt-in,
-  bounded three-fit diagnostic over the fixed `0.1x`, `1x`, and `10x` `q0`
-  grid. It compares common-scale fixed-`Q` filter likelihoods at tolerance
+- `quaidsTVPMultiStartDiagnostics()` and `quaidsTVPMultiStartOut`: an opt-in
+  three-fit diagnostic over the fixed `0.1x`, `1x`, and `10x` `q0` grid. Each
+  fit is capped only by `tvpCtl.maxIters`/`maxTime`, so set finite caps. It compares common-scale fixed-`Q` filter likelihoods at tolerance
   `1e-6*nobs` and reports start-relative scale caution independently.
 - Public command-reference pages, usage guidance, example-14 coverage, API
   inventory entries, and installed optional-TVP smoke coverage for both
@@ -1545,7 +1554,7 @@ errors) worked through in order since Milestone 16.
   not unique to this implementation. Point estimates and the exact
   curvature property are unaffected.
 
-## 0.5.0 - 2026-07-20
+## Internal milestone 0.5.0 - 2026-07-20
 
 ### Added
 - `src/pubtable_quaids.src`: optional adapter onto the `pubtable` package

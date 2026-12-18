@@ -34,11 +34,21 @@ or general convergence across untested data and starts.
 ## Evidence
 
 - Frozen design and acceptance: `PROTOCOL.md`, `FREEZE.sha256`
+- Protocol amendments: `AMENDMENTS.md` (Amendment 1: post-measurement
+  time-cap unit correction in `cdabed7`, description only, no verdict change)
 - Exact tagged payload: `results/public_p6.txt`
-- Payload hash: `results/public_p6.sha256`
+- Payload provenance: `PROVENANCE.md`
+- Payload hash: `results/public_p6.sha256`. This is a raw SHA-256 of the
+  payload with LF line endings. `.gitattributes` keeps that file LF in every
+  checkout, so `Get-FileHash` or `sha256sum` should match it directly.
+- Independent review: `INDEPENDENT_REVIEW.md`. It is added separately and may
+  not be in this checkout yet.
 
 Reproduce from the repository root with:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\dev\experiments\tvp_diagnostics_public_d5\run_public_p6.ps1
 ```
+
+A rerun overwrites the tracked `results/` files in place. Compare them with
+`git diff` and restore them with `git checkout` afterwards.

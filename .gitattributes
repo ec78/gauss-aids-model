@@ -1,2 +1,7 @@
 # Auto detect text files and perform LF normalization
 * text=auto
+
+# D5 evidence payload: results/public_p6.sha256 records a raw-byte hash of
+# the LF form, so keep it LF in every checkout (core.autocrlf would
+# otherwise produce CRLF and a non-matching raw hash).
+dev/experiments/tvp_diagnostics_public_d5/results/public_p6.txt text eol=lf

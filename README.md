@@ -383,8 +383,9 @@ print dOut.statusLabel;
 ```
 
 For a stronger but materially more expensive check, opt in to
-`quaidsTVPMultiStartDiagnostics()`. It runs three bounded fits from fixed
-`0.1x`, `1x`, and `10x` starts and compares their common-scale likelihoods.
+`quaidsTVPMultiStartDiagnostics()`. It runs three fits from fixed `0.1x`,
+`1x`, and `10x` starts, each capped by `tvpCtl.maxIters`/`maxTime` (set
+finite caps), and compares their common-scale likelihoods.
 Observed likelihood agreement is not a global-optimum or identification
 claim, and a `SCALE-CAUTION` result can coexist with `startStable == 1`.
 See [quaidsTVPDiagnostics](docs/command-reference/quaidsTVPDiagnostics.md)
