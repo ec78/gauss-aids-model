@@ -1,0 +1,53 @@
+{
+ "study": "PR-202 D1 private calibration study (dev seeds 1-30 only)",
+ "sourceBaseCommit": "63c702a478718481a031e0df9d173cebbf4c7607",
+ "srcChangedSinceBase": false,
+ "gaussVersion": "GAUSS 26.1.4 (Aug 17 2026, 5565) 64-bit",
+ "python": "3.12.0",
+ "numpy": "2.5.1",
+ "scipy": "1.18.0",
+ "hashRule": "sha256 of file bytes after CRLF -> LF normalization",
+ "seeds": "1-30 (both models); held-out 31-200 and reserved 3001-3050 not run",
+ "inputs": {
+  "src/quaids.sdf": "5ff826a6cc747510b383d3ceea4adc6e9940723c348ee3a721e23ad0a59be7dd",
+  "src/quaidsutil.src": "c52995bb10d8b1ffbb0646efb89ca6432a3a59dacbd4a49325da99f70c360983",
+  "src/quaidsiv.src": "a2116024212210e54232ab7771b2861fbd18044a348442b987670261f074d735",
+  "src/quaidselas.src": "f957c56103653800f6bdc347fb24aa5854bd2e62cd4ca3b4cec505dc69493862",
+  "src/quaidsslutzky.src": "8a0599390f7baddd69c75b13acf08cf15640f2a25ce4a1dcdd55f298ff1f15b6",
+  "src/quaids.src": "25144c2cd19a552e896d390a59bbcd28ed11ba0fe7517c24bb93cc81f773d1af",
+  "tests/quaidsfixtures.src": "3954a764cc15fa652c6c3e91d0dffb31512c770a6bd5f666562de01a37e76372",
+  "dev/experiments/convergence-anderson/direct_objective.src": "5d0b761f81a50d69f9631455ca8cd099e27eeb60fd71b7030860e53df24f3b8e",
+  "dev/experiments/convergence-anderson/pilot_lib.src": "55361d219e663f12cfd3cf8b9a839cbd7079c969388886a1e0ffc2112450e498",
+  "dev/experiments/convergence-anderson/anderson_sweep_output.txt": "51ff70ca9fb523fb266b9b5aa8be8c1a38ce8879e5b171e4dead7808b7f03682",
+  "dev/prototypes/aids_direct_lm/quaidsdirect.src": "add3eb1b5be6bc2f8cc750b46cae3cd15167fe20450c0e0b339af2f0d5a55f19"
+ },
+ "study_files": {
+  "README.md": "b914910eb8b9e2531bd591e15a2b3836ce2998b48da5dbe4560565cca7589c09",
+  "d1_includes.inc": "4e945e6bff41b4910728c0666acd4f34fe810e8e8bb201589352aaa3c6ca64e3",
+  "d1_lib.src": "1127c226e63680b248f1395811dbc5cdcb0513d0ea19d8cd92c25c5f83dbc79f",
+  "d1_core.inc": "19113e58c23fe5d48399d9f45b544a9271dc8a2e89769fca510a5817f5741e25",
+  "d1_run_m0.e": "731a2e71782d9bde9cbc81422e9e8e2c7d2dd5cf15cc9ba4fafaaf48f0d6fd6b",
+  "d1_run_m1.e": "ea49c080d95f92bcb50d7d329a732bea45e65efc9ac3710c20947dcb0d7935bd",
+  "d1_a1_integrity.e": "9b1ed1cb35c88fe649caa7721644ab92531d43e65a395997f96e3467ff6743fe",
+  "d1_a1_check.py": "65ba3878a4c1cc743609b4d1906af7457b0dd70a8dd8f5ad42930cb52d1ff539",
+  "d1_analyze.py": "bf929c58f55c66c2cd47a9586c3842dea8ef52ca07c4abb092062beb4ebb5399",
+  "make_manifest.py": "b95b34975a207ced34d7a18e4320d623113bf35cbae14f054dd465c671417864",
+  "RESULTS.md": "85ee67f6e73d86bc9dbcf61049e9d15a49a7e392b8b72efc6394ffbb28034c69"
+ },
+ "outputs": {
+  "out/a1_check.txt": "d734fdf726efba0023aa547b7f2119cf6f1af95e9d0fcf344debfa3271e43f4b",
+  "out/a1_console.txt": "12a6753f8efada4e4243c013cfcb5ed20c6a2ef1c222d92015e0b85d48098bd5",
+  "out/analyze_console.txt": "ac20efbfc39b1a5261c7a2eaeb5fc973af9271bdb98486cd9c67db2b3850af4c",
+  "out/arms_m0.csv": "664a2bc9370f58914dcb42ee1e5dfeba0139dbb539dbca57c38821d72fbf5c05",
+  "out/arms_m1.csv": "2bd3a353fbe6d93d24068a35dab78792ee02bdbf4824cd746b6f7d9247ac1e6e",
+  "out/columns.txt": "b4971603567d5e9ac9c88a1f7e10d5ff3c69dc6c1dd875a905233f28f8f35c93",
+  "out/d1_summary.json": "dd58da50596e3419b3719654d13b5a15fd96c1028c10b72d188dd5d638eccca2",
+  "out/d1_tables.md": "ac20efbfc39b1a5261c7a2eaeb5fc973af9271bdb98486cd9c67db2b3850af4c",
+  "out/probe_m0.csv": "60619d0967792f0431ac8b4db11c9d2e93c7c28b9ba3f43ca2964293deb95176",
+  "out/probe_m1.csv": "2fa2ae0d6cfda8a05a51f91a66cb8c41153d8358e9d6afb66c40f1ba3d1ea95e",
+  "out/run_m0_console.txt": "5c6e1ae65a3f7e215782c192366daabbb4d5bd161b9cad36fcad58cf0e2aac4e",
+  "out/run_m1_console.txt": "5b747f231d3cc81937df2eec0469cd5c844c31e46cd01d7a30876a3feb73542d",
+  "out/seeds_m0.csv": "b63c876a1ed725e394b432cb20d120a65237e595954148bd360990bcf0168058",
+  "out/seeds_m1.csv": "50a6e051afb366497612757421545d0e0afaa6c140630bcbc5a952404f45baeb"
+ }
+}

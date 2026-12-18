@@ -1,0 +1,12 @@
+library optmt;
+#include ../../../src/quaids.sdf;
+#include ../../../src/quaidsutil.src;
+#include ../../../src/quaidsiv.src;
+#include ../../../src/quaidselas.src;
+#include ../../../src/quaidsslutzky.src;
+#include ../../../src/quaids.src;
+#include ../../../tests/quaidsfixtures.src;
+#include ../convergence-anderson/direct_objective.src;
+#include ../convergence-anderson/pilot_lib.src;
+#include ../../prototypes/aids_direct_lm/quaidsdirect.src;
+#include d1_lib.src;

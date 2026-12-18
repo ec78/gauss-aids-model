@@ -1,6 +1,6 @@
 # PR-202 design: solution-stability diagnostic for iterated AIDS/QUAIDS
 
-Status: **D0 design draft (2026-12-18). Not approved. No code.**
+Status: **D0 design, owner-approved for D1 (2026-12-18); decisions in §12.0. No `src/` code.**
 Roadmap item: `dev/PUBLIC_RELEASE_ROADMAP.md`, PR-202 and the
 Production-Readiness Exit Criteria ("PR-202 is complete and detects the
 known wrong-fixed-point cases").
@@ -422,6 +422,29 @@ captured-not-gated sweep step gains the stability summary.
   normative for every doc page, and by the independent review.
 
 ## 12. Owner questions
+
+### 12.0 Owner decisions (recorded 2026-12-18, D1 approval)
+
+The owner approved D1 and answered the questions below. These answers
+are binding for D1 onward; the numeric tolerances are still set at the
+D2 freeze.
+
+| Q | Decision |
+|---|---|
+| Q1 | Measure **both** candidate generators in D1: (a) fixed-point restarts only, and (b) restarts plus a private direct-LM criterion probe used as a **reference criterion only**, never returned as an estimate. The final choice is made at D2. |
+| Q2 | G1 = **zero** undetected documented wrong cases. A failure is published as a result (§7.4), not tuned away. |
+| Q3 | Primary label = the sweep bucket, `max|bS - truth| > 1.0` **including the u row**. E0's structural error (excluding u) is reported per seed; seeds where the labels disagree are reported separately. |
+| Q4 | Workflow integration: **additive fields and labels only, no behavior change** (`postValid` keeps its meaning). |
+| Q5 | Unvalidated configurations (`homogenous=0`, weights, user `b0`) **run** and are flagged `outsideEvidence=1`; they are not rejected. |
+| Q6 | Cheap-tier inputs (struct-only vs data-taking C5): **decided from D1 evidence** at D2. |
+| Q7 | Naming is non-blocking. |
+| Q8 | The D5 independent review is done by a **separate agent session with no authoring role**. |
+| Q9 | G2 false-alarm ceiling = **10%** of correctly converged fits; the Clopper-Pearson upper bound is reported alongside. |
+
+D1 scope note: A1 (§7.1) was run on the 60 dev-seed fits only, because
+the owner's D1 instruction excludes held-out seeds. The 340 held-out
+A1 fits are to run at the start of D5, before any held-out diagnostic
+output exists. D1 results: `dev/experiments/pr202_stability_d1/RESULTS.md`.
 
 **Blocking D1**
 

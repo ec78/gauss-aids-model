@@ -1,0 +1,195 @@
+/*
+** d1_lib.src -- PR-202 stage D1 private study helpers.
+**
+** EXPERIMENT ONLY. Not shipped, not in package.json, not public API.
+** Design: dev/PR202_STABILITY_DIAGNOSTIC_DESIGN.md (sections 4, 7, 9).
+** Protocol for this study: README.md next to this file (prespecified
+** before any study output was produced).
+**
+** A caller must first #include quaids.sdf, quaidsutil/iv/elas/slutzky,
+** quaids.src, tests/quaidsfixtures.src, and (from
+** dev/experiments/convergence-anderson/, read-only, unchanged)
+** direct_objective.src and pilot_lib.src (library optmt), and
+** dev/prototypes/aids_direct_lm/quaidsdirect.src. This file only adds
+** procs; it never modifies any of them.
+*/
+
+/* ---- Start recipes. quaidsdirect.src's _quaidsDirectStart() (AIDS) plus
+   the QUAIDS branch of pilot_lib.src's _pilotBenchmarkStart() (quadratic
+   coreLast includes lambda; recipe 16 perturbs the lambda row), with every
+   draw from rndKMn() on an explicit state. For quadratic = 0 this is
+   draw-for-draw the prototype's recipe (checked in d1_run.e). ---- */
+proc (2) = _d1Start(bStone, startIdx, nIntFull, nReduced, quadratic, state);
+    local bStart, alphaRows, priceRows, betaRow, quadRow, coreLast, z, blk;
+
+    bStart = bStone;
+    alphaRows = seqa(1, 1, nIntFull);
+    priceRows = seqa(nIntFull+1, 1, nReduced);
+    betaRow = nIntFull+nReduced+1;
+    quadRow = betaRow+1;
+    coreLast = betaRow+quadratic;
+
+    if startIdx == 1;
+        bStart = bStone;
+    elseif startIdx == 2;
+        { z, state } = rndKMn(rows(bStone), cols(bStone), state);
+        bStart = bStone + .3*abs(bStone).*z;
+    elseif startIdx == 3;
+        { z, state } = rndKMn(rows(bStone), cols(bStone), state);
+        bStart = bStone + .8*abs(bStone).*z;
+    elseif startIdx == 4;
+        { bStart, state } = _quaidsDirectAddScaledNoise(bStone, .1, state);
+    elseif startIdx == 5;
+        { bStart, state } = _quaidsDirectAddScaledNoise(bStone, .3, state);
+    elseif startIdx == 6;
+        { bStart, state } = _quaidsDirectAddScaledNoise(bStone, .6, state);
+    elseif startIdx == 7;
+        { blk, state } = _quaidsDirectAddScaledNoise(bStone[alphaRows, .], .3, state);
+        bStart[alphaRows, .] = blk;
+    elseif startIdx == 8;
+        { blk, state } = _quaidsDirectAddScaledNoise(bStone[alphaRows, .], .8, state);
+        bStart[alphaRows, .] = blk;
+    elseif startIdx == 9;
+        { blk, state } = _quaidsDirectAddScaledNoise(bStone[priceRows, .], .3, state);
+        bStart[priceRows, .] = blk;
+    elseif startIdx == 10;
+        { blk, state } = _quaidsDirectAddScaledNoise(bStone[priceRows, .], .8, state);
+        bStart[priceRows, .] = blk;
+    elseif startIdx == 11;
+        bStart[priceRows, .] = -bStone[priceRows, .];
+    elseif startIdx == 12;
+        { blk, state } = _quaidsDirectAddScaledNoise(bStone[betaRow, .], .5, state);
+        bStart[betaRow, .] = blk;
+    elseif startIdx == 13;
+        bStart[betaRow, .] = -bStone[betaRow, .];
+    elseif startIdx == 14;
+        { blk, state } = _quaidsDirectAddScaledNoise(bStone[1:coreLast, .], .3, state);
+        bStart[1:coreLast, .] = blk;
+    elseif startIdx == 15;
+        { blk, state } = _quaidsDirectAddScaledNoise(bStone[1:coreLast, .], .8, state);
+        bStart[1:coreLast, .] = blk;
+    else;
+        if quadratic;
+            { blk, state } = _quaidsDirectAddScaledNoise(bStone[quadRow, .], .8, state);
+            bStart[quadRow, .] = blk;
+        else;
+            bStart[priceRows, .] = -bStone[priceRows, .];
+            bStart[betaRow, .] = -bStone[betaRow, .];
+        endif;
+    endif;
+    retp(bStart, state);
+endp;
+
+/* All 16 starts, stacked (16*ng) x n, fixed internal seed 20261009 (the
+   prototype's), so the caller's global RNG is never read or changed. */
+proc (1) = _d1AllStarts(bStone, nIntFull, nReduced, quadratic);
+    local starts, s, state, bStart;
+    state = 20261009;
+    starts = {};
+    s = 1;
+    do while s <= 16;
+        { bStart, state } = _d1Start(bStone, s, nIntFull, nReduced, quadratic, state);
+        starts = starts | bStart;
+        s = s+1;
+    endo;
+    retp(starts);
+endp;
+
+/* Common exact criterion critExact = -ln det(Sigma[1:n1,1:n1]) at a
+   reduced raw b (ng x >= n1, quaidsOut.homogB layout), plus the
+   sample-average fitted shares of goods 1..n1 (1 x n1) used for the
+   share-distance proxy. Missing when infeasible or nonfinite. */
+proc (2) = _d1Crit(b, w, intcptFull, prices, totexp, u, struct quaidsControl aCtl, ng, n1, scaleVec);
+    local f, feas, res, crit, shr;
+    if ismiss(b);
+        retp(miss(0, 0), miss(zeros(1, n1), 0));
+    endif;
+    if not (maxc(abs(vec(b[., 1:n1]))) < 1e308);
+        retp(miss(0, 0), miss(zeros(1, n1), 0));
+    endif;
+    { f, feas, res } = _directObjCoreHomotopy(_directObjPack(b, n1)./scaleVec,
+        w, intcptFull, prices, totexp, u, aCtl, ng, n1, scaleVec, 1);
+    if feas and not scalmiss(f);
+        crit = -f;
+        shr = meanc(w[., 1:n1] - res[., 1:n1])';
+    else;
+        crit = miss(0, 0);
+        shr = miss(zeros(1, n1), 0);
+    endif;
+    retp(crit, shr);
+endp;
+
+/* 1 if every element is non-missing and finite */
+proc (1) = _d1Finite(x);
+    if ismiss(x);
+        retp(0);
+    endif;
+    retp(maxc(abs(vec(x))) < 1e308);
+endp;
+
+/* Labels. bsErr = max |bS - truth| over all rows incl. u (the sweep
+   bucket, primary); pfErr = projection-free structural error excluding
+   the u row (E0, secondary). */
+proc (2) = _d1Labels(struct quaidsOut qOut, trueParams, nIntFull, n1);
+    local bsErr, pfErr, full;
+    if _d1Finite(qOut.bS);
+        bsErr = maxc(maxc(abs(qOut.bS - trueParams)));
+    else;
+        bsErr = miss(0, 0);
+    endif;
+    if _d1Finite(qOut.homogB);
+        full = _quaidsDirectFull(qOut.homogB[., 1:n1], nIntFull);
+        pfErr = maxc(maxc(abs(full[1:rows(full)-1, .] - trueParams[1:rows(full)-1, .])));
+    else;
+        pfErr = miss(0, 0);
+    endif;
+    retp(bsErr, pfErr);
+endp;
+
+/* pfErr of a bare reduced raw (probe endpoints) */
+proc (1) = _d1PfErr(raw, trueParams, nIntFull, n1);
+    local full;
+    if not _d1Finite(raw);
+        retp(miss(0, 0));
+    endif;
+    full = _quaidsDirectFull(raw[., 1:n1], nIntFull);
+    retp(maxc(maxc(abs(full[1:rows(full)-1, .] - trueParams[1:rows(full)-1, .]))));
+endp;
+
+/* C3 iteration-history features (prespecified in README.md):
+   tailUp   = number of increases of the convergence criterion among the
+              last min(10, K-1) steps
+   tailRho  = geometric-mean step ratio e_k/e_{k-1} over those steps
+   allUp    = number of increases over the whole history */
+proc (3) = _d1History(h);
+    local e, k, m, r, tailUp, tailRho, allUp;
+    if rows(h) < 3 or cols(h) /= 2;
+        retp(miss(0, 0), miss(0, 0), miss(0, 0));
+    endif;
+    e = h[., 2];
+    k = rows(e);
+    r = e[2:k] ./ e[1:k-1];
+    allUp = sumc(r .> 1);
+    m = minc(10|(k-1));
+    r = r[k-m:k-1];
+    tailUp = sumc(r .> 1);
+    if minc(r) > 0;
+        tailRho = exp(meanc(ln(r)));
+    else;
+        tailRho = miss(0, 0);
+    endif;
+    retp(tailUp, tailRho, allUp);
+endp;
+
+/* exact, missing-aware equality (as quaidsdirectmvp.src's _quaidsSymMvpSame) */
+proc (1) = _d1Same(a, b);
+    if rows(a) /= rows(b) or cols(a) /= cols(b);
+        retp(0);
+    endif;
+    retp(missrv(a, -1e300) == missrv(b, -1e300));
+endp;
+
+/* Append one numeric row to a CSV file ('.' for missing). */
+proc (0) = _d1Append(fname, x);
+    call _pilotAppendRow(fname, x);
+endp;
