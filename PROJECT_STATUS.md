@@ -5,11 +5,42 @@ status`) at the start of a new session instead of relying on prior chat
 history. See `CLAUDE.md` for durable project knowledge and
 `dev/GOLD_STANDARD_TODO.md` for the full historical decision log.
 
-_Last updated: 2026-10-22 (public TVP diagnostic D5 evidence complete)_
+_Last updated: 2026-12-18 (0.5.0 shipped; status brought up to date)_
 
 ## Current Objective
 
-**QUAIDS 0.4.0 was released 2026-10-19.** Annotated tag `v0.4.0` points
+**QUAIDS 0.5.0 is the current shipped release (2026-10-23).** Annotated tag
+`v0.5.0` (tagged 2026-10-23) points to `cdabed7`, which is also `master` and
+`origin/master`. The GitHub release "QUAIDS 0.5.0" was published
+2026-10-23T10:36Z with asset `quaids.0.5.0.zip` (GitHub digest SHA-256
+`8db7c7d20b1f8f2a06d1e8617dba92fda02fbcab6129566fe01f00f71e73dcc6`). The
+push-triggered CI run `39940231413` for `cdabed7` passed. 0.5.0 adds the
+public TVP diagnostics `quaidsTVPDiagnostics()` and
+`quaidsTVPMultiStartDiagnostics()` (Phases D3-D5 below); the D5 public P6
+anchor passed its prespecified acceptance checks. Release URL:
+https://github.com/ec78/gauss-aids-model/releases/tag/v0.5.0.
+
+**Open items after 0.5.0:**
+- **Release-date mismatch.** `CHANGELOG.md` (`## 0.5.0 - 2026-10-22`) and
+  `CITATION.cff` (`date-released: 2026-10-22`) give 2026-10-22, but the
+  `v0.5.0` tag and GitHub release are dated 2026-10-23. Not yet reconciled.
+- **No recorded D5 independent review.** D3 had an independent review; the
+  D5 public evidence (`dev/experiments/tvp_diagnostics_public_d5/`) has none
+  on record.
+- **Pending owner decisions:** (1) whether to pursue a material TVP speed
+  candidate (Phase S0 below); (2) whether to start boundary-aware Q
+  inference (Phase Q0 below; needs non-regular machinery); (3) whether to
+  take up any of the diagnostics deliberately excluded from 0.5.0 (custom
+  start grids, Hessian/rank/profile diagnostics, score thresholds,
+  fixed-point residuals, automatic retry, parallel fitting; see
+  `dev/TVP_DIAGNOSTIC_PUBLIC_API_DESIGN.md` section 1).
+- **In progress, unreleased and uncommitted (owner's main checkout):** a
+  tooling-only change making `tests/run_source_tests.ps1` run
+  `scripts/verify_sslib_pin.ps1 -Strict` before the sslib-dependent TVP
+  tests, and making `-Strict` fail on an empty `verifiedFiles` pin. It is
+  not on `master` and not part of 0.5.0; no package API change.
+
+**Prior release: QUAIDS 0.4.0 (2026-10-19).** Annotated tag `v0.4.0` points
 to clean, fully gated commit `78a3340`; `master`, the tag and the GitHub
 release are pushed. The published asset `quaids.0.4.0.zip` has SHA-256
 `CF4BD4DB33A85624134F8704E0093DDC81BB1238D3631341049C5C4AB995A4F4`,
@@ -218,7 +249,8 @@ checks passed before and after. Evidence:
 `dev/experiments/tvp_diagnostics_public_d5/RESULTS.md`. The exact final tracked
 commit must pass the clean-tree v0.5.0 release gate immediately before any tag;
 the generated release record and coordinator handoff carry that post-commit
-result. No 0.5.0 release claim has been made.
+result. (Superseded: 0.5.0 was subsequently tagged at `cdabed7` and released
+2026-10-23; see the top of this section.)
 
 **PRIORITY 1 (set 2026-10-15): promote TVP-AIDS out of
 Experimental. Done 2026-10-17 (P8): Supported (scoped).** Plan, evidence, decision gate and acceptance criteria:
