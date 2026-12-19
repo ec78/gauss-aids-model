@@ -5,7 +5,7 @@ status`) at the start of a new session instead of relying on prior chat
 history. See `CLAUDE.md` for durable project knowledge and
 `dev/GOLD_STANDARD_TODO.md` for the full historical decision log.
 
-_Last updated: 2026-12-18 (PR-202 D2 protocol frozen)_
+_Last updated: 2026-12-18 (PR-202 D3 implementation, PR open)_
 
 ## Current Objective
 
@@ -21,8 +21,21 @@ anchor passed its prespecified acceptance checks. Release URL:
 https://github.com/ec78/gauss-aids-model/releases/tag/v0.5.0.
 
 **Open items after 0.5.0:**
+- **PR-202 D3 implementation built (2026-12-18, branch
+  `ec78/pr202-d3-stability-impl`, PR open, not merged).** New
+  `src/quaidsstability.src`: `quaidsStabilityDiagnostics()`,
+  `quaidsStabilityMultiStart()` and their structs, per the frozen D2
+  protocol. The structs are in this file, not in `quaids.sdf`, which the
+  freeze manifest keeps unchanged. On dev seeds 1-30 it reproduces D1
+  exactly: `critUser`, arm criteria and `probeCrit` all have zero
+  difference, and the section 5 classification table matches
+  (`dev/experiments/pr202_stability_d3/README.md`). That README also lists
+  8 interpretations for the owner to confirm. Next is D4: docs,
+  `docs/public-api.json` (extend `verify_public_api.ps1` to the new
+  struct location), workflow integration and the 0.6.0 version bump. No
+  held-out seed has run.
 - **PR-202 stability diagnostic: D2 protocol FROZEN (owner-approved
-  2026-12-18, A1-A7 as drafted); D3 implementation next.**
+  2026-12-18, A1-A7 as drafted).**
   `dev/PR202_STABILITY_D2_PROTOCOL.md` plus freeze manifest
   `dev/experiments/pr202_stability_d2/FREEZE_MANIFEST.json`
   (`make_freeze_manifest.py --verify`). Owner decisions from D1 are in the

@@ -203,5 +203,35 @@ sampwt = ones(tobs, 1);
 wfSurvey = quaidsSurveyWorkflowFit(w, intcpt, prices, totexp, instr, aCtl, sampwt);
 call assert_true(wfSurvey.converged == 1, "quaidsSurveyWorkflowFit did not converge");
 
+/* --- PR-202 solution-stability diagnostic (src/quaidsstability.src) ---
+   Both procedures through `library quaids;` alone: the private LM probe
+   lives inside the package, so no optmt/sslib/pubtable is needed. Only the
+   result contract is asserted here; the classification itself is covered
+   by tests/quaids_stability_test.e. */
+
+stCheap = quaidsStabilityDiagnostics(qOut);
+call assert_true(stCheap.applicable == 1 and stCheap.status >= 0 and stCheap.status <= 6
+    and stCheap.status /= 4 and stCheap.status /= 5
+    and stCheap.statusLabel $/= "" and stCheap.outsideEvidence == 0,
+    "quaidsStabilityDiagnostics result contract invalid");
+
+stMulti = quaidsStabilityMultiStart(w, intcpt, prices, totexp, instr, aCtl);
+call assert_true(stMulti.applicable == 1 and stMulti.status >= 0 and stMulti.status <= 8
+    and stMulti.status /= 7 and stMulti.statusLabel $/= ""
+    and (stMulti.startStable == 0 or stMulti.startStable == 1)
+    and rows(stMulti.armConverged) == 8 and stMulti.critTol == .12 and stMulti.coefTol == .05
+    and stMulti.shareTol == .001 and stMulti.minValid == 2,
+    "quaidsStabilityMultiStart result contract invalid");
+call assert_true(stMulti.armConverged[1] == qOut.converged and stMulti.armIterations[1] == qOut.iterations,
+    "quaidsStabilityMultiStart arm 1 is not the caller's own fit");
+print "quaidsStabilityMultiStart status " $+ ftocv(stMulti.status, 1, 0) $+ " " $+ stMulti.statusLabel;
+
+struct quaidsControl aCtlLA;
+aCtlLA = aCtl;
+aCtlLA.maxiter = 1;
+stLA = quaidsStabilityMultiStart(w, intcpt, prices, totexp, instr, aCtlLA);
+call assert_true(stLA.status == 7 and stLA.statusLabel $== "NOT-ITERATED" and stLA.startStable == 0,
+    "quaidsStabilityMultiStart LA-AIDS is not NOT-ITERATED");
+
 print "";
 print "package_public_api_core_only.e: ALL CHECKS PASSED (optmt never loaded)";

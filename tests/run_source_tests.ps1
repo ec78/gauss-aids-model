@@ -114,6 +114,13 @@
 # stored SYMMETRY_PROTOCOL.md v1 results bit for bit (read-only against
 # dev/prototypes/aids_direct_lm/symmetry/; no optmt needed), and four
 # directlm_mvp_*.e refusal guards; both always run with the prototype.
+#
+# PR-202 D3 (solution-stability diagnostic, src/quaidsstability.src):
+# quaids_stability_test.e and six stability_*.e guards always run. The
+# exact-equivalence test against the frozen research procs,
+# dev/experiments/pr202_stability_d3/quaidsstability_equiv_test.e, needs
+# optmt and dev/, so it runs with the direct-LM evidence test (same
+# -SkipDirectEvidence flag, same artifact SKIP / git-checkout FAIL rule).
 
 param(
     [string]$RepoRoot = (Resolve-Path (Join-Path $PSScriptRoot "..")).Path,
@@ -160,6 +167,7 @@ $gaussTests = @(
     "quaids_replicate_test.e",
     "quaids_compatibility_test.e",
     "quaids_print_format_test.e",
+    "quaids_stability_test.e",
     "quaidstrend_test.e",
     "quaidstvp_test.e",
     "quaidstvp_elas_test.e"
@@ -175,14 +183,15 @@ if ($hasDirectLM) {
     $gaussTests += "..\dev\prototypes\aids_direct_lm\quaidsdirectmvp_test.e"
     if (-not $SkipDirectEvidence) {
         $gaussTests += "..\dev\prototypes\aids_direct_lm\quaidsdirect_evidence_test.e"
+        $gaussTests += "..\dev\experiments\pr202_stability_d3\quaidsstability_equiv_test.e"
     } else {
-        Write-Host "SKIP  quaidsdirect_evidence_test.e (-SkipDirectEvidence)"
+        Write-Host "SKIP  quaidsdirect_evidence_test.e and pr202_stability_d3\quaidsstability_equiv_test.e (-SkipDirectEvidence)"
     }
 } elseif ($isGitCheckout) {
     Write-Host "FAIL  private direct-LM prototype missing from a git checkout: $directLMDir"
     $directLMMissing = $true
 } else {
-    Write-Host "SKIP  private direct-LM prototype tests (quaidsdirect_test.e, quaidsdirectmvp_test.e, quaidsdirect_evidence_test.e, 5 directlm_*.e and 4 directlm_mvp_*.e guards): $directLMDir not present (dev/ is not shipped in release artifacts)"
+    Write-Host "SKIP  private direct-LM prototype tests (quaidsdirect_test.e, quaidsdirectmvp_test.e, quaidsdirect_evidence_test.e, pr202_stability_d3 quaidsstability_equiv_test.e, 5 directlm_*.e and 4 directlm_mvp_*.e guards): $directLMDir not present (dev/ is not shipped in release artifacts)"
 }
 
 if (-not $SkipPubtable) {
@@ -421,6 +430,30 @@ $guardTests = @(
     [pscustomobject]@{
         Script = "guard_error_cases\tvp_elas_bad_prices_length.e"
         Expected = "quaidsTVPElasFit: prices must be an n x 1 vector of ABSOLUTE log prices"
+    },
+    [pscustomobject]@{
+        Script = "guard_error_cases\stability_bad_shape.e"
+        Expected = "quaidsStabilityMultiStart: inputs must be conformable"
+    },
+    [pscustomobject]@{
+        Script = "guard_error_cases\stability_scalar_weight.e"
+        Expected = "quaidsStabilityMultiStart: inputs must be conformable"
+    },
+    [pscustomobject]@{
+        Script = "guard_error_cases\stability_missing_data.e"
+        Expected = "quaidsStabilityMultiStart: input data must not contain missing values."
+    },
+    [pscustomobject]@{
+        Script = "guard_error_cases\stability_bad_actl.e"
+        Expected = "quaidsStabilityMultiStart: aCtl must have scalar maxiter (a positive integer), linear and homogenous (0 or 1), err > 0 and relax in (0, 1]."
+    },
+    [pscustomobject]@{
+        Script = "guard_error_cases\stability_fractional_maxiter.e"
+        Expected = "quaidsStabilityMultiStart: aCtl must have scalar maxiter (a positive integer), linear and homogenous (0 or 1), err > 0 and relax in (0, 1]."
+    },
+    [pscustomobject]@{
+        Script = "guard_error_cases\stability_cheap_bad_qout.e"
+        Expected = "quaidsStabilityDiagnostics: qOut must be a quaidsOut returned by quaidsFit()"
     }
 )
 

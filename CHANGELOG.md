@@ -49,6 +49,20 @@ as internal milestone history and were never public compatibility promises.
   `tests/run_source_tests.ps1` now also runs its test
   (`quaidsdirectmvp_test.e`, which reproduces stored study results
   exactly) and four refusal guards.
+- PR-202 stage D3, solution-stability diagnostic implementation (not yet
+  documented public API; D4 does the docs, `docs/public-api.json`,
+  workflow integration and the version bump): new
+  `src/quaidsstability.src` (in `package.json`'s `src` array after
+  `quaids.src`) with `quaidsStabilityDiagnostics()` (cheap, struct-only)
+  and `quaidsStabilityMultiStart()` (8 fixed restarts plus a private
+  direct-LM criterion probe, a reference criterion only) and their result
+  structs, exactly as frozen in `dev/PR202_STABILITY_D2_PROTOCOL.md`.
+  `quaidsFit()`, `quaidsControl`, `quaidsOut` and `src/quaids.sdf` are
+  unchanged. New `tests/quaids_stability_test.e`, six
+  `guard_error_cases/stability_*.e` guards, an installed-package check in
+  `tests/package_public_api_core_only.e`, and a dev-only exact-equivalence
+  test plus dev-seed evidence under `dev/experiments/pr202_stability_d3/`.
+  No held-out seed was run.
 
 ## 0.5.0 - 2026-10-23
 
