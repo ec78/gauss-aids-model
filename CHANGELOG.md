@@ -4,9 +4,75 @@ All notable changes to this project are documented here. Public semantic
 versioning begins with `0.1.0`; the higher-numbered entries below are retained
 as internal milestone history and were never public compatibility promises.
 
-## [Unreleased]
+## 0.6.0 - Unreleased (release held for PR-202 stage D5)
+
+Not tagged or published. The release waits for PR-202 stage D5: the
+held-out confirmation on seeds 31-200 and 6001-6200 under the frozen
+protocol `dev/PR202_STABILITY_D2_PROTOCOL.md`, and an independent review on
+record. Until then the stability diagnostic carries development-seed
+evidence only, and iterated AIDS and QUAIDS stay **Experimental**.
+
+### Added
+
+- `quaidsStabilityDiagnostics()` and `quaidsStabilityDiagOut` (PR-202): a
+  cheap, struct-only check of one `quaidsFit()` result for visible signs
+  that an iterated AIDS/QUAIDS fit should not be trusted (not converged or
+  at the iteration cap, invalid coefficients or symmetry block, invalid
+  criterion, and for QUAIDS a slow iteration tail or a high iteration
+  fraction). `NO-CAUTION` is not evidence of correctness: stability is not
+  established by this tier, and on the development seeds it detected none
+  of the structurally wrong AIDS fits.
+- `quaidsStabilityMultiStart()` and `quaidsStabilityMultiStartOut`
+  (PR-202): an opt-in tier that refits the caller's configuration, runs 8
+  fixed fixed-point restarts and a private direct-LM criterion probe (a
+  reference criterion only, never returned as an estimate), and reports
+  `DOMINATED`, `MULTIPLE-SOLUTIONS`, `PROBE-FAILED`, `CAUTION` or
+  `START-STABLE-OBSERVED` with an always-0/1 `startStable`. Frozen
+  constants: `critTol = 0.12`, `coefTol = 0.05`, `shareTol = 1e-3`,
+  `minValid = 2`. Development-seed evidence only (seeds 1-30, one
+  synthetic DGP family, N = 5, T = 3000): all 6 structurally wrong
+  converged fits flagged, 1 of 3 u-row-only wrong fits flagged, 0 of 19
+  clean correct fits flagged. These are calibration results, not
+  detection rates; held-out validation is pending.
+  `startStable = 1` means only that no instability was observed on the
+  fixed grid. It is not proof of correctness, uniqueness or global
+  optimality. Known limitation: fits wrong only in the nuisance `u` row are
+  usually not flagged.
+- `quaidsWorkflowOut.stabilityStatus`, `stabilityLabel` and
+  `stabilityEstablished` (owner decision Q4: additive fields only).
+  `quaidsWorkflowFit()`, `quaidsWorkflowScenarioFit()` and
+  `quaidsSurveyWorkflowFit()` now run the cheap tier on their core fit and
+  echo its status and label (`NOT-ITERATED` for LA-AIDS).
+  `stabilityEstablished` is always `0` from these helpers, because the
+  cheap tier never establishes stability; the multi-start tier stays
+  opt-in and is not run by any workflow helper.
+- Command-reference pages for both procedures, a usage-guide section,
+  "what each flag proves" in `docs/FEATURE_SUPPORT_MATRIX.md`, a README
+  tier note, `docs/public-api.json` entries, and installed-package checks
+  of both procedures and the new workflow fields.
 
 ### Changed
+
+- `scripts/verify_public_api.ps1` now accepts
+  `public_structs.additional_sources`: a public struct may be defined in an
+  installed source file other than `src/quaids.sdf`. The two stability
+  structs are defined at the top of `src/quaidsstability.src`. Each such
+  file must be in `package.json`'s `src` array.
+- PR-202 D2 freeze manifest re-issued (owner-approved 2026-12-18): only
+  the hash of `src/quaids.sdf` changed, for the three appended
+  `quaidsWorkflowOut` fields. The protocol text, constants and every other
+  frozen file are unchanged; this is not a protocol revision.
+
+### Compatibility
+
+- Additive relative to 0.5.0. `quaidsFit()`, `quaidsControl`,
+  `quaidsOut`, `quaidsControlCreate()` defaults and every existing
+  `quaidsWorkflowOut` field are unchanged; `postValid` still means
+  exactly "the core fit converged". No new dependency.
+- `CITATION.cff` has no `date-released` until the release is tagged.
+
+
+### Changed (tooling)
 
 - Release assurance (tooling only, no package API change):
   `tests/run_source_tests.ps1` now runs `scripts/verify_sslib_pin.ps1`
@@ -49,8 +115,8 @@ as internal milestone history and were never public compatibility promises.
   `tests/run_source_tests.ps1` now also runs its test
   (`quaidsdirectmvp_test.e`, which reproduces stored study results
   exactly) and four refusal guards.
-- PR-202 stage D3, solution-stability diagnostic implementation (not yet
-  documented public API; D4 does the docs, `docs/public-api.json`,
+- PR-202 stage D3, solution-stability diagnostic implementation (documented
+  as public API by D4 in this release; D4 did the docs, `docs/public-api.json`,
   workflow integration and the version bump): new
   `src/quaidsstability.src` (in `package.json`'s `src` array after
   `quaids.src`) with `quaidsStabilityDiagnostics()` (cheap, struct-only)

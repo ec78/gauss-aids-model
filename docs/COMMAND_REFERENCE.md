@@ -30,6 +30,17 @@ sections.
 - [quaidsWorkflowScenarioFit](command-reference/quaidsWorkflowScenarioFit.md)
 - [quaidsSurveyWorkflowFit](command-reference/quaidsSurveyWorkflowFit.md)
 
+## Solution-Stability Diagnostics (iterated AIDS/QUAIDS)
+
+Checks whether an iterated `quaidsFit()` result should be trusted. The cheap
+tier reads the returned structure only and never establishes stability; the
+opt-in multi-start tier refits from a fixed grid plus a criterion probe.
+Development-seed evidence only: held-out validation (PR-202 stage D5) is
+pending. Neither tier proves correctness, uniqueness or global optimality.
+
+- [quaidsStabilityDiagnostics](command-reference/quaidsStabilityDiagnostics.md)
+- [quaidsStabilityMultiStart](command-reference/quaidsStabilityMultiStart.md)
+
 ## Hypothesis Tests
 
 - [quaidsHomogeneityTest](command-reference/quaidsHomogeneityTest.md)

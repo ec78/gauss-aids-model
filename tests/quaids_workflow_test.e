@@ -24,6 +24,7 @@ new;
 #include ../src/quaidswelfare.src
 #include ../src/quaidsrobust.src
 #include ../src/quaidsdiagnostics.src
+#include ../src/quaidsstability.src
 #include ../src/quaidsworkflow.src
 #include quaidsfixtures.src;
 
@@ -174,6 +175,56 @@ call check(maxc(maxc(abs(wfWeighted.robustSE - robustWfWeighted.se))) == 0,
     "workflow with an estimator weight matches a direct weighted quaidsRobustFit call exactly");
 call check(maxc(maxc(abs(wfWeighted.bestB - wfOut.bestB))) > 1e-6,
     "a genuinely unequal estimator weight changes the workflow's point estimate (non-vacuous)");
+
+/* 0.6.0 (PR-202 D4, owner decision Q4): the workflow echoes the cheap,
+   struct-only stability tier as additive fields only. Each echo must equal
+   a direct quaidsStabilityDiagnostics() call on the same quaidsFit()
+   result, stabilityEstablished is always 0 (the cheap tier never
+   establishes stability), and postValid keeps its pre-0.6.0 meaning. */
+sdDirect = quaidsStabilityDiagnostics(qOut);
+call check(wfOut.stabilityStatus == sdDirect.status and wfOut.stabilityLabel $== sdDirect.statusLabel,
+    "workflow stability echo matches a direct quaidsStabilityDiagnostics call (iterated AIDS)");
+call check(wfOut.stabilityEstablished == 0,
+    "workflow stabilityEstablished is 0: the cheap tier never establishes stability");
+call check(wfScenario.stabilityStatus == wfOut.stabilityStatus and wfScenario.stabilityLabel $== wfOut.stabilityLabel
+    and wfScenario.stabilityEstablished == 0,
+    "scenario workflow carries the same stability echo as the base workflow");
+
+qOutQ = quaidsFit(w, intcpt, prices, totexp, instr, aCtlQ);
+sdQ = quaidsStabilityDiagnostics(qOutQ);
+call check(wfQ.stabilityStatus == sdQ.status and wfQ.stabilityLabel $== sdQ.statusLabel and wfQ.stabilityEstablished == 0,
+    "workflow stability echo matches a direct call (QUAIDS, homogenous = 0)");
+
+sdW = quaidsStabilityDiagnostics(qOutWfWeighted);
+call check(wfWeighted.stabilityStatus == sdW.status and wfWeighted.stabilityLabel $== sdW.statusLabel,
+    "workflow stability echo matches a direct call (estimator weight)");
+
+aCtlLA = quaidsControlCreate();
+aCtlLA.linear = 1;
+aCtlLA.homogenous = 1;
+aCtlLA.err = .0001;
+aCtlLA.maxiter = 100;
+aCtlLA.maxiter = 1;
+wfLA = quaidsWorkflowFit(w, intcpt, prices, totexp, instr, aCtlLA, 0);
+call check(wfLA.stabilityStatus == 7 and wfLA.stabilityLabel $== "NOT-ITERATED" and wfLA.stabilityEstablished == 0,
+    "LA-AIDS workflow reports stability NOT-ITERATED without error");
+call check(wfLA.postValid == 1,
+    "LA-AIDS workflow postValid is unchanged by the stability echo");
+
+aCtlNC = quaidsControlCreate();
+aCtlNC.linear = 1;
+aCtlNC.homogenous = 1;
+aCtlNC.err = .0001;
+aCtlNC.maxiter = 100;
+aCtlNC.maxiter = 2;
+aCtlNC.err = 1e-12;
+qOutNC = quaidsFit(w, intcpt, prices, totexp, instr, aCtlNC);
+wfNC = quaidsWorkflowFit(w, intcpt, prices, totexp, instr, aCtlNC, 0);
+call check(wfNC.stabilityStatus == 1 and wfNC.stabilityLabel $== "NOT-CONVERGED",
+    "a fit stopped at its iteration cap reports stability NOT-CONVERGED");
+call check(wfNC.postValid == (qOutNC.converged == 1) and wfOut.postValid == (qOut.converged == 1)
+    and wfQ.postValid == (qOutQ.converged == 1),
+    "postValid still means exactly converged == 1 (no behavior change)");
 
 print;
 print "-----------------------------------------------------------";

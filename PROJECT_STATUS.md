@@ -5,7 +5,7 @@ status`) at the start of a new session instead of relying on prior chat
 history. See `CLAUDE.md` for durable project knowledge and
 `dev/GOLD_STANDARD_TODO.md` for the full historical decision log.
 
-_Last updated: 2026-12-18 (PR-202 D3 implementation, PR open)_
+_Last updated: 2026-12-18 (PR-202 D4 public integration, PR open)_
 
 ## Current Objective
 
@@ -21,6 +21,24 @@ anchor passed its prespecified acceptance checks. Release URL:
 https://github.com/ec78/gauss-aids-model/releases/tag/v0.5.0.
 
 **Open items after 0.5.0:**
+- **PR-202 D4 public integration built (2026-12-18, branch
+  `ec78/pr202-d4-stability-integration`, PR open, not merged).** The
+  package version is 0.6.0, but nothing is tagged or released: the release
+  waits for D5.
+  - Workflow helpers echo the cheap tier in three fields appended to
+    `quaidsWorkflowOut`: `stabilityStatus`, `stabilityLabel`, and
+    `stabilityEstablished` (always 0). `postValid` is unchanged.
+  - Docs: command-reference pages, a USAGE_GUIDE section, FEATURE_SUPPORT_MATRIX
+    "What each stability flag proves", and a README tier row.
+  - `docs/public-api.json` plus `verify_public_api.ps1`
+    `additional_sources`; CHANGELOG/CITATION/installed-API test updated.
+  - The owner approved (option A) a D2 freeze-manifest re-issue that changes
+    only the `src/quaids.sdf` hash. The protocol is unchanged and this is
+    not a revision.
+  - Record and 4 interpretations for the owner:
+    `dev/experiments/pr202_stability_d4/README.md`.
+  - Next is D5: held-out sweep, then the independent review, then the
+    0.6.0 release.
 - **PR-202 D3 implementation built (2026-12-18, branch
   `ec78/pr202-d3-stability-impl`, PR open, not merged).** New
   `src/quaidsstability.src`: `quaidsStabilityDiagnostics()`,

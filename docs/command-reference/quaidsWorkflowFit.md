@@ -89,6 +89,12 @@ wfOut = quaidsWorkflowFit(w, intcpt, prices, totexp, instr, aCtl, clusterId=hous
 - Flags: `postValid`, `robustValid`, and `postRobustValid`, equal to `1`
   only when the base `quaidsFit()` converged and the corresponding
   products were computed.
+- Stability (0.6.0, additive): `stabilityStatus` and `stabilityLabel` are
+  the status code and label of
+  [quaidsStabilityDiagnostics](quaidsStabilityDiagnostics.md) run on the
+  core fit (`7`/`NOT-ITERATED` for LA-AIDS). `stabilityEstablished` is
+  always `0`: the workflow runs only that cheap tier, which never
+  establishes stability.
 
 ## Remarks
 
@@ -113,6 +119,20 @@ If `qOut.converged /= 1`, the workflow returns the core fit fields but leaves
 post-estimation fields missing and sets `postValid = robustValid =
 postRobustValid = 0`.
 
+**Stability is not established by this workflow.** `postValid = 1` means
+only that the core fit converged. For iterated AIDS and QUAIDS a converged
+fit can still be a wrong fixed point. The workflow always runs the cheap,
+struct-only stability tier and echoes its result in `stabilityStatus` and
+`stabilityLabel`; a status other than `0` (`NO-CAUTION`) or `7`
+(`NOT-ITERATED`) is a visible sign the fit should not be used as is. Even
+`NO-CAUTION` is not evidence of correctness: treat the post-estimation
+blocks as **stability not established** unless you also run the opt-in
+[quaidsStabilityMultiStart](quaidsStabilityMultiStart.md) on the same data
+and control structure and it returns `startStable = 1` (itself only "no
+instability observed on a fixed grid", with held-out validation pending).
+The echo is additive: `postValid` and every other field behave exactly as
+in 0.5.0.
+
 For a one-call workflow that also computes CV/EV for a price-change scenario,
 use [quaidsWorkflowScenarioFit](quaidsWorkflowScenarioFit.md).
 
@@ -133,6 +153,11 @@ aCtl.maxiter = 100;
 aCtl.homogenous = 1;
 
 wfOut = quaidsWorkflowFit(w, intcpt, prices, totexp, instr, aCtl);
+
+print "Stability (cheap tier): " $+ wfOut.stabilityLabel;
+if wfOut.stabilityEstablished == 0;
+    print "STABILITY NOT ESTABLISHED by multi-start.";
+endif;
 
 if wfOut.postValid;
     print wfOut.shares;
@@ -160,6 +185,8 @@ print wfWeighted.weighted wfWeighted.weightSum wfWeighted.effN;
 
 [quaidsWorkflowScenarioFit](quaidsWorkflowScenarioFit.md),
 [quaidsSurveyWorkflowFit](quaidsSurveyWorkflowFit.md),
+[quaidsStabilityDiagnostics](quaidsStabilityDiagnostics.md),
+[quaidsStabilityMultiStart](quaidsStabilityMultiStart.md),
 [quaidsFit](quaidsFit.md), [quaidsSharesFit](quaidsSharesFit.md),
 [quaidsElasFit](quaidsElasFit.md), [quaidsRobustFit](quaidsRobustFit.md),
 [quaidsRobustCovariance](quaidsRobustCovariance.md),

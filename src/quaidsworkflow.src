@@ -49,6 +49,7 @@ proc (struct quaidsWorkflowOut) = quaidsWorkflowFit(w, intcpt, prices, totexp, i
     struct quaidsRobustOut robustOut;
     struct quaidsPreflightOut pOut;
     struct quaidsWorkflowOut wfOut;
+    struct quaidsStabilityDiagOut stOut;
 
     /* Milestone 26/28: optional keyword sampling-weight argument.
        Scalar 0 is the only unweighted sentinel; real sampling weights must
@@ -201,6 +202,16 @@ proc (struct quaidsWorkflowOut) = quaidsWorkflowFit(w, intcpt, prices, totexp, i
     wfOut.scenarioPrices0 = miss(0, 0);
     wfOut.scenarioPrices1 = miss(0, 0);
     wfOut.scenarioTotexp0 = miss(0, 0);
+
+    /* 0.6.0 (PR-202 D4, owner decision Q4): echo the cheap, struct-only
+       stability tier. Additive fields only -- postValid and every
+       post-estimation branch below are unchanged. The cheap tier never
+       establishes stability (only quaidsStabilityMultiStart()'s
+       startStable = 1 does), so stabilityEstablished is always 0 here. */
+    stOut = quaidsStabilityDiagnostics(qOut);
+    wfOut.stabilityStatus = stOut.status;
+    wfOut.stabilityLabel = stOut.statusLabel;
+    wfOut.stabilityEstablished = 0;
 
     if qOut.converged == 1;
         sharesOut = quaidsSharesFit(qOut.bestB, qOut.bestV, intcptPt, pricesPt, totexpPt, aCtl);
