@@ -44,6 +44,9 @@ src/                    # Installed package source (see package.json's
   quaidssurvey.src        quaidsSurveyWorkflowFit()
   quaidsreplicate.src     quaidsReplicateWeightFit()
   quaidstrend.src         quaidsTrendFit() -- TVP screening diagnostic
+  quaidsstability.src     quaidsStabilityDiagnostics()/quaidsStabilityMultiStart()
+                         #   -- PR-202 stability diagnostic; defines its own
+                         #   two structs (quaids.sdf is freeze-locked)
   quaidstvp.src           TVP-AIDS state-vector plumbing (private, WIP -- see PROJECT_STATUS.md)
   quaidstvpkalman.src     TVP-AIDS Kalman-filter wiring (private, WIP) --
                          #   OPTIONAL, requires sslib, deliberately NOT in

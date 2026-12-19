@@ -1,0 +1,1355 @@
+#include quaids.sdf
+
+/*
+** quaidsstability.src -- PR-202 solution-stability diagnostic for the
+** iterated AIDS/QUAIDS estimator (quaidsFit() with maxiter > 1).
+**
+** Frozen semantics: dev/PR202_STABILITY_D2_PROTOCOL.md (D2 v1, sections
+** 2-4). Design: dev/PR202_STABILITY_DIAGNOSTIC_DESIGN.md. This file is the
+** D3 implementation; it changes nothing in quaidsFit(), quaidsControl or
+** quaidsOut, and has no dependency beyond quaids.src.
+**
+**   quaidsStabilityDiagnostics(qOut)            cheap, struct-only tier
+**   quaidsStabilityMultiStart(w, intcpt, prices, totexp, instr, aCtl, weight=0)
+**                                               opt-in multi-start tier
+**
+** What a result means. Cheap success (NO-CAUTION) means only that no
+** visible sign of failure was found in the returned struct; stability is
+** not established by multi-start, and it is never evidence of correctness.
+** Multi-start success (START-STABLE-OBSERVED, startStable = 1) means: on
+** this fixed grid of 8 fixed-point restarts plus a direct-LM criterion
+** probe, every valid candidate agreed with the caller's fit and none
+** reached a materially higher exact criterion. It is not a claim of
+** uniqueness, global optimality, recovery of the true parameters or
+** validity outside the evidence envelope (one synthetic DGP family,
+** N = 5, T = 3000). outsideEvidence = 0 is not envelope membership.
+**
+** The probe result (probeCrit) is a reference criterion only. Its
+** endpoint is never returned, never used to build a quaidsOut, and never
+** substituted for the caller's fit.
+**
+** === Arithmetic provenance (private underscore procs below) ===
+**
+** The exact criterion, finite-difference Jacobian, Gauss-Newton
+** gradient/Hessian and LM solver are copies of the frozen research procs
+** in dev/experiments/convergence-anderson/direct_objective.src at
+** homotopy = 1 and faultMode = 0 (1*.5 == .5 and 1*x == x exactly):
+**     _directObjResidHomotopy         -> _quaidsStabResid
+**     _directObjCoreHomotopy          -> _quaidsStabCore
+**     _directObjScale                 -> _quaidsStabScale
+**     _directObjUnpack                -> _quaidsStabUnpack
+**     _directResidJacobianFDHomotopy  -> _quaidsStabJacobian
+**     _directGNGradient               -> _quaidsStabGNGradient
+**     _directGNHessian                -> _quaidsStabGNHessian
+**     _directLMHomotopyDiag           -> _quaidsStabLM
+** The AIDS branch is also the arithmetic of the frozen prototype
+** dev/prototypes/aids_direct_lm/quaidsdirect.src (_quaidsDirectFit, the E2
+** L16 method). The start recipes are dev/experiments/pr202_stability_d1/
+** d1_lib.src _d1Start/_d1AllStarts (for AIDS draw-for-draw the
+** prototype's _quaidsDirectStart), noise from rndKMn() on the fixed
+** internal state 20261009, so the caller's RNG is never read or changed.
+**
+** One generalization, inert in the evidence configuration: the residual
+** takes the number of price rows nPr of the reduced layout. With
+** homogenous = 1 (nPr = n-1) the operations are those of the frozen
+** procs exactly. With homogenous = 0 (nPr = n, quaidsFit's unrestricted
+** layout) the same model is evaluated with the n-th price row free, so
+** critExact is defined for that configuration as well; the probe is not
+** run there (protocol section 4.4), so the status is PROBE-FAILED.
+**
+** dev/experiments/pr202_stability_d3/quaidsstability_equiv_test.e checks
+** exact equality against the frozen procs; tests/quaids_stability_test.e
+** covers the contract.
+*/
+
+
+/*
+** Result structs of the PR-202 solution-stability
+** diagnostic (src/quaidsstability.src). Frozen semantics:
+** dev/PR202_STABILITY_D2_PROTOCOL.md section 2.3.
+**
+** These two structs are defined here, not in quaids.sdf, because
+** quaids.sdf is listed as "shipped_unchanged" in the PR-202 D2 freeze
+** manifest (dev/experiments/pr202_stability_d2/FREEZE_MANIFEST.json).
+** A separate .sdf cannot be #included from a src/ file in a source-tree
+** run (GAUSS resolves the bare name on its search path), so the
+** definitions sit at the top of this file; `library quaids;` resolves them
+** from the package catalog like every other struct.
+**
+** Both structs hold plain matrices and strings only. Fields that a tier
+** could not compute are missing (.), never 0. Neither struct carries
+** candidate coefficients.
+**
+** Shared status vocabulary (precedence 7, 1, 2, 3, 4, 5, 8, 6, 0):
+**   0 NO-CAUTION (cheap) / START-STABLE-OBSERVED (multi-start)
+**   1 NOT-CONVERGED      2 INVALID-RESULT     3 INVALID-CRITERION
+**   4 DOMINATED (multi)  5 MULTIPLE-SOLUTIONS (multi)
+**   6 CAUTION            7 NOT-ITERATED       8 PROBE-FAILED (multi)
+*/
+
+/* Cheap, struct-only tier: quaidsStabilityDiagnostics(qOut). */
+struct quaidsStabilityDiagOut {
+    matrix status;
+    string statusLabel;
+    matrix applicable;          // 0 for LA-AIDS (maxiter = 1)
+    matrix outsideEvidence;     // homogenous /= 1 or weighted; b0 is not visible here
+    matrix converged;
+    matrix atIterCap;           // iterations == maxiter
+    matrix resultValid;         // C2: finite homogB/bestB, symValid when homogenous
+    matrix critValid;           // C2: finite homogCrit
+    matrix historyCaution;      // C3b, QUAIDS only
+    matrix tailRatio;           // C3b statistic (reported for AIDS too)
+    matrix iterFracCaution;     // C4, QUAIDS only
+    matrix iterFrac;            // C4 statistic (reported for AIDS too)
+};
+
+/* Opt-in multi-start tier: quaidsStabilityMultiStart(...). Arm vectors
+   are 8 x 1 in the fixed arm order; arms not run are missing. */
+struct quaidsStabilityMultiStartOut {
+    matrix status;
+    string statusLabel;
+    matrix applicable;
+    matrix outsideEvidence;     // homogenous /= 1, nonzero weight, or user b0
+    matrix startStable;         // always 0 or 1
+    matrix nArms;               // arms actually run (0, 1 or 8)
+    matrix nConverged;
+    matrix nValid;
+    matrix nClusters;
+    matrix dominated;           // critGap > critTol (strict)
+    matrix armConverged;        // 8 x 1
+    matrix armValid;            // 8 x 1
+    matrix armIterations;       // 8 x 1
+    matrix armCrit;             // 8 x 1, critExact at the arm's homogB
+    matrix armCluster;          // 8 x 1, missing for invalid arms
+    matrix armCoefDist;         // 8 x 1, vs arm 1 (structural rows, u excluded)
+    matrix armShareDist;        // 8 x 1, vs arm 1 (sample-average fitted shares)
+    matrix critUser;            // critExact at the caller's (arm 1) homogB
+    matrix critBest;
+    matrix critGap;             // critBest - critUser
+    matrix bestSource;          // 1..8 = restart arm, 9 = probe
+    matrix probeRun;
+    matrix probeValid;
+    matrix probeNEligible;
+    matrix probeCrit;           // reference criterion only, never an estimate
+    matrix probeGap;            // probeCrit - critUser
+    matrix coefTol;
+    matrix shareTol;
+    matrix critTol;
+    matrix minValid;
+};
+
+
+/* ========================================================================== */
+/* Constants and small predicates                                             */
+/* ========================================================================== */
+
+/* Frozen tolerances (protocol section 4.5): critTol, coefTol, shareTol,
+   minValid. */
+proc (4) = _quaidsStabConstants();
+    retp(.12, .05, .001, 2);
+endp;
+
+
+/* 1 only for a nonempty numeric matrix whose elements are all finite. */
+proc (1) = _quaidsStabFinite(x);
+    if type(x) /= 6;
+        retp(0);
+    endif;
+    if rows(x) == 0 or cols(x) == 0;
+        retp(0);
+    endif;
+    if ismiss(x);
+        retp(0);
+    endif;
+    if sumc(vec(x .== x)) /= rows(x)*cols(x);
+        retp(0);
+    endif;
+    if maxc(abs(vec(x))) == __INFp;
+        retp(0);
+    endif;
+    retp(1);
+endp;
+
+
+/* 1 only for a finite numeric scalar. */
+proc (1) = _quaidsStabScalar(x);
+    if type(x) /= 6;
+        retp(0);
+    endif;
+    if rows(x) /= 1 or cols(x) /= 1;
+        retp(0);
+    endif;
+    retp(_quaidsStabFinite(x));
+endp;
+
+
+/* 1 only for a finite numeric scalar equal to v (missing never matches). */
+proc (1) = _quaidsStabIs(x, v);
+    if not _quaidsStabScalar(x);
+        retp(0);
+    endif;
+    retp(x == v);
+endp;
+
+
+/* Exact, missing-aware equality of two numeric matrices. */
+proc (1) = _quaidsStabSame(a, b);
+    if type(a) /= 6 or type(b) /= 6;
+        retp(0);
+    endif;
+    if rows(a) /= rows(b) or cols(a) /= cols(b);
+        retp(0);
+    endif;
+    retp(missrv(a, -1e300) == missrv(b, -1e300));
+endp;
+
+
+/* Status label. tier: 0 cheap, 1 multi-start. */
+proc (1) = _quaidsStabLabel(code, tier);
+    if code == 0;
+        if tier == 0;
+            retp("NO-CAUTION");
+        endif;
+        retp("START-STABLE-OBSERVED");
+    elseif code == 1;
+        retp("NOT-CONVERGED");
+    elseif code == 2;
+        retp("INVALID-RESULT");
+    elseif code == 3;
+        retp("INVALID-CRITERION");
+    elseif code == 4;
+        retp("DOMINATED");
+    elseif code == 5;
+        retp("MULTIPLE-SOLUTIONS");
+    elseif code == 6;
+        retp("CAUTION");
+    elseif code == 7;
+        retp("NOT-ITERATED");
+    elseif code == 8;
+        retp("PROBE-FAILED");
+    endif;
+    retp("UNKNOWN");
+endp;
+
+
+/* ========================================================================== */
+/* Cheap tier                                                                 */
+/* ========================================================================== */
+
+/* C3b statistic: geometric mean of e_k/e_{k-1} over the last
+   m = min(10, K-1) steps of iterHistory[., 2] (K rows). Missing when
+   K < 3, cols /= 2, or any tail ratio is <= 0 or not finite. This is
+   d1_lib.src _d1History's tailRho. */
+proc (1) = _quaidsStabTailRatio(h);
+    local e, k, m, r;
+    if type(h) /= 6;
+        retp(miss(0, 0));
+    endif;
+    if rows(h) < 3 or cols(h) /= 2;
+        retp(miss(0, 0));
+    endif;
+    if not _quaidsStabFinite(h[., 2]);
+        retp(miss(0, 0));
+    endif;
+    e = h[., 2];
+    k = rows(e);
+    r = e[2:k] ./ e[1:k-1];
+    m = minc(10|(k-1));
+    r = r[k-m:k-1];
+    if not _quaidsStabFinite(r);
+        retp(miss(0, 0));
+    endif;
+    if minc(r) <= 0;
+        retp(miss(0, 0));
+    endif;
+    retp(exp(meanc(ln(r))));
+endp;
+
+
+/* Cheap-tier status (precedence 7, 1, 2, 3, 6, 0). Arguments are 0/1. */
+proc (1) = _quaidsStabCheapStatus(notIterated, c1, resultValid, critValid, softCaution);
+    if notIterated;
+        retp(7);
+    elseif c1;
+        retp(1);
+    elseif not resultValid;
+        retp(2);
+    elseif not critValid;
+        retp(3);
+    elseif softCaution;
+        retp(6);
+    endif;
+    retp(0);
+endp;
+
+
+/*
+** quaidsStabilityDiagnostics -- cheap, struct-only tier (protocol
+** section 3). Reads only quaidsOut fields; no data, no refit.
+*/
+proc (struct quaidsStabilityDiagOut) = quaidsStabilityDiagnostics(struct quaidsOut qOut);
+    local quadratic, c1, resultValid, critValid, soft;
+    struct quaidsStabilityDiagOut d;
+
+    if not (_quaidsStabScalar(qOut.maxiter) and _quaidsStabScalar(qOut.linear)
+        and _quaidsStabScalar(qOut.converged) and _quaidsStabScalar(qOut.iterations));
+        errorlog "quaidsStabilityDiagnostics: qOut must be a quaidsOut returned by quaidsFit() (maxiter, linear, converged and iterations must be finite numeric scalars).";
+        end;
+    endif;
+    if qOut.maxiter < 1;
+        errorlog "quaidsStabilityDiagnostics: qOut must be a quaidsOut returned by quaidsFit() (maxiter, linear, converged and iterations must be finite numeric scalars).";
+        end;
+    endif;
+
+    d.outsideEvidence = (not _quaidsStabIs(qOut.homogenous, 1)) or _quaidsStabIs(qOut.weighted, 1);
+    d.converged = miss(0, 0);
+    d.atIterCap = miss(0, 0);
+    d.resultValid = miss(0, 0);
+    d.critValid = miss(0, 0);
+    d.historyCaution = miss(0, 0);
+    d.tailRatio = miss(0, 0);
+    d.iterFracCaution = miss(0, 0);
+    d.iterFrac = miss(0, 0);
+
+    if qOut.maxiter == 1;
+        d.applicable = 0;
+        d.status = 7;
+        d.statusLabel = _quaidsStabLabel(7, 0);
+        retp(d);
+    endif;
+    d.applicable = 1;
+    quadratic = qOut.linear == 0;
+
+    /* C1 */
+    d.converged = _quaidsStabIs(qOut.converged, 1);
+    d.atIterCap = qOut.iterations == qOut.maxiter;
+    c1 = (d.converged == 0) or d.atIterCap;
+
+    /* C2 */
+    resultValid = _quaidsStabFinite(qOut.homogB) and _quaidsStabFinite(qOut.bestB);
+    if _quaidsStabIs(qOut.homogenous, 1) and not _quaidsStabIs(qOut.symValid, 1);
+        resultValid = 0;
+    endif;
+    critValid = _quaidsStabScalar(qOut.homogCrit);
+    d.resultValid = resultValid;
+    d.critValid = critValid;
+
+    /* C3b and C4: computed for both models, acting for QUAIDS only */
+    d.tailRatio = _quaidsStabTailRatio(qOut.iterHistory);
+    d.iterFrac = qOut.iterations/qOut.maxiter;
+    if quadratic;
+        d.historyCaution = 0;
+        if not scalmiss(d.tailRatio);
+            d.historyCaution = d.tailRatio > .9;
+        endif;
+        d.iterFracCaution = d.iterFrac > .8;
+    else;
+        d.historyCaution = 0;
+        d.iterFracCaution = 0;
+    endif;
+    soft = d.historyCaution or d.iterFracCaution;
+
+    d.status = _quaidsStabCheapStatus(0, c1, resultValid, critValid, soft);
+    d.statusLabel = _quaidsStabLabel(d.status, 0);
+    retp(d);
+endp;
+
+
+/* ========================================================================== */
+/* Exact criterion and the private LM probe (copies, see header)              */
+/* ========================================================================== */
+
+/* Copy of _directObjResidHomotopy() at homotopy 1, with nPr price rows
+   (nPr = n-1 under homogeneity: the frozen operations exactly). */
+proc (1) = _quaidsStabResid(w, bRaw, intcptFull, prices, totexp, u, struct quaidsControl aCtl, nPr);
+    local nIntFull, nGoods, nReduced, alpha, priceCoef, expendCoef,
+        relativePrices, priceIndex, realExp, expArg, expHi, expLo, expMid,
+        expScale, realExp2, designMat, fitted;
+
+    nIntFull = cols(intcptFull);
+    nGoods = cols(prices);
+    nReduced = nGoods - 1;
+    relativePrices = (prices[., 1:nReduced] - prices[., nGoods])~prices[., nGoods];
+
+    alpha = intcptFull*bRaw[1:nIntFull, 1:nReduced];
+    if nPr == nReduced;
+        priceCoef = bRaw[nIntFull+1:nIntFull+nReduced, 1:nReduced]
+            |zeros(1, nReduced);
+    else;
+        priceCoef = bRaw[nIntFull+1:nIntFull+nGoods, 1:nReduced];
+    endif;
+    priceIndex = aCtl.alpha0 + prices[., nGoods]
+        + sumc((relativePrices[., 1:nReduced].*alpha)')
+        + .5*sumc(((relativePrices*priceCoef)
+        .*relativePrices[., 1:nReduced])');
+    realExp = totexp - priceIndex;
+
+    if aCtl.linear;
+        designMat = intcptFull~relativePrices[., 1:nPr]~realExp~u;
+    else;
+        expendCoef = bRaw[nIntFull+nPr+1, 1:nReduced];
+        expArg = relativePrices[., 1:nReduced]*expendCoef';
+        expHi = expArg .> 30;
+        expLo = expArg .< -30;
+        expMid = 1 - expHi - expLo;
+        expArg = expHi*30 + expLo*(-30) + expMid.*expArg;
+        expScale = exp(expArg);
+        realExp2 = (realExp^2)./expScale;
+        designMat = intcptFull~relativePrices[., 1:nPr]~realExp~realExp2~u;
+    endif;
+
+    fitted = designMat*bRaw;
+    retp(w - fitted);
+endp;
+
+
+/* Copy of _directObjScale(): per-element scale, floored at .05. */
+proc (1) = _quaidsStabScale(bRef, nEqn);
+    local v, floorVal;
+    floorVal = 0.05;
+    v = vec(bRef[., 1:nEqn]);
+    retp(maxc(abs(v)' | (floorVal*ones(1, rows(v)))));
+endp;
+
+
+/* Copy of _directObjUnpack(): inverse of vec(bRaw[., 1:nEqn]), padded with
+   a dummy zero n-th column. */
+proc (1) = _quaidsStabUnpack(bVec, ng, nEqn);
+    retp(reshape(bVec, nEqn, ng)' ~ zeros(ng, 1));
+endp;
+
+
+/* Copy of _directObjCoreHomotopy() at homotopy 1. Returns (fVal = ln det
+   Sigma to MINIMIZE, feasible, resid). */
+proc (3) = _quaidsStabCore(thetaScaled, w, intcptFull, prices, totexp, u, struct quaidsControl aCtl, ng, nEqn, nPr, scaleVec);
+    local bVec, bRaw, resid, residCov, critDet, fVal, feasible;
+
+    bVec = thetaScaled.*scaleVec;
+    bRaw = _quaidsStabUnpack(bVec, ng, nEqn);
+    resid = _quaidsStabResid(w, bRaw, intcptFull, prices, totexp, u, aCtl, nPr);
+    residCov = resid[., 1:nEqn]'resid[., 1:nEqn]/rows(w);
+    critDet = det(residCov);
+    if critDet <= 0;
+        feasible = 0;
+        fVal = miss(0, 0);
+    else;
+        feasible = 1;
+        fVal = ln(critDet);
+    endif;
+    retp(fVal, feasible, resid);
+endp;
+
+
+/*
+** critExact(b) = -ln det(Sigma[1:n-1, 1:n-1]) at a reduced raw b
+** (quaidsOut.homogB layout), evaluated as d1_lib.src _d1Crit does, plus
+** the sample-average fitted shares of goods 1..n-1 (1 x (n-1)) used by the
+** share-distance proxy. Both missing when b is not finite or has the
+** wrong shape, the point is infeasible, or the value is not finite.
+*/
+proc (2) = _quaidsStabCrit(b, w, intcptFull, prices, totexp, u, struct quaidsControl aCtl, ng, nEqn, nPr, scaleVec);
+    local f, feas, res, crit, shr;
+    if not _quaidsStabFinite(b);
+        retp(miss(0, 0), miss(zeros(1, nEqn), 0));
+    endif;
+    if rows(b) /= ng or cols(b) < nEqn;
+        retp(miss(0, 0), miss(zeros(1, nEqn), 0));
+    endif;
+    { f, feas, res } = _quaidsStabCore(vec(b[., 1:nEqn])./scaleVec,
+        w, intcptFull, prices, totexp, u, aCtl, ng, nEqn, nPr, scaleVec);
+    if feas and not scalmiss(f);
+        crit = -f;
+        shr = meanc(w[., 1:nEqn] - res[., 1:nEqn])';
+    else;
+        retp(miss(0, 0), miss(zeros(1, nEqn), 0));
+    endif;
+    if not (_quaidsStabFinite(crit) and _quaidsStabFinite(shr));
+        retp(miss(0, 0), miss(zeros(1, nEqn), 0));
+    endif;
+    retp(crit, shr);
+endp;
+
+
+/* Copy of _directResidJacobianFDHomotopy() at homotopy 1: central-FD
+   Jacobian of vec(resid[., 1:nEqn]) w.r.t. thetaScaled. */
+proc (1) = _quaidsStabJacobian(thetaScaled, h, w, intcptFull, prices, totexp, u, struct quaidsControl aCtl, ng, nEqn, nPr, scaleVec);
+    local k, nobs, Jac, i, thetaUp, thetaDn, fUp, fDn, feasUp, feasDn, residUp, residDn;
+
+    k = rows(thetaScaled);
+    nobs = rows(w);
+    Jac = zeros(nobs*nEqn, k);
+    i = 1;
+    do while i <= k;
+        thetaUp = thetaScaled;
+        thetaDn = thetaScaled;
+        thetaUp[i] = thetaUp[i] + h;
+        thetaDn[i] = thetaDn[i] - h;
+
+        { fUp, feasUp, residUp } = _quaidsStabCore(thetaUp, w, intcptFull, prices, totexp, u, aCtl, ng, nEqn, nPr, scaleVec);
+        { fDn, feasDn, residDn } = _quaidsStabCore(thetaDn, w, intcptFull, prices, totexp, u, aCtl, ng, nEqn, nPr, scaleVec);
+        Jac[., i] = vec(residUp[., 1:nEqn] - residDn[., 1:nEqn])/(2*h);
+        i = i+1;
+    endo;
+    retp(Jac);
+endp;
+
+
+/* Copy of _directGNGradient(): g_k = (2/nobs)*tr(Sinv*R'*J_k). The
+   Jacobian is `Jmat` because GAUSS identifiers are case-insensitive. */
+proc (1) = _quaidsStabGNGradient(resid, Jmat, Sinv, nobs, nEqn);
+    local g, i, j, Jj;
+
+    g = zeros(cols(Jmat), 1);
+    i = 1;
+    do while i <= nEqn;
+        j = 1;
+        do while j <= nEqn;
+            Jj = Jmat[(j-1)*nobs+1:j*nobs, .];
+            g = g + Sinv[i, j]*(Jj'resid[., i]);
+            j = j+1;
+        endo;
+        i = i+1;
+    endo;
+    retp(2*g/nobs);
+endp;
+
+
+/* Copy of _directGNHessian(): PSD Gauss-Newton approximation. */
+proc (1) = _quaidsStabGNHessian(Jmat, Sinv, nobs, nEqn);
+    local B, i, j, Ji, Jj, k;
+
+    k = cols(Jmat);
+    B = zeros(k, k);
+    i = 1;
+    do while i <= nEqn;
+        Ji = Jmat[(i-1)*nobs+1:i*nobs, .];
+        j = 1;
+        do while j <= nEqn;
+            Jj = Jmat[(j-1)*nobs+1:j*nobs, .];
+            B = B + Sinv[i, j]*(Ji'Jj);
+            j = j+1;
+        endo;
+        i = i+1;
+    endo;
+    retp(2*B/nobs);
+endp;
+
+
+/*
+** Copy of _directLMHomotopyDiag() at homotopy 1, faultMode 0, verbose 0.
+** retcode: 0 converged (feasible point, inf-norm GN gradient < gradTol),
+**          2 maxIter reached, 3 infeasible start, 4 stalled (damping
+**          reached 1e12), 5 covariance-inversion failure.
+** Returns (theta, fVal, retcode, gnorm, iterUsed, rejectedSteps, diagVec);
+** theta/fVal are always the last ACCEPTED point (or theta0).
+*/
+proc (7) = _quaidsStabLM(theta0, w, intcptFull, prices, totexp, u, struct quaidsControl aCtl, ng, nEqn, nPr, scaleVec, maxIter, gradTol, h);
+    local theta, nobs, fVal, feasible, resid, Jac, Sinv, residCov, g, B,
+        lambda, k, step, thetaTry, fTry, feasTry, residTry, predRed, rho,
+        accepted, iter, gnorm, retcode, done, rejectedSteps, oldtrp,
+        SinvOk, stepOk, nCovFail, nStepFail, nInfeasTrial, nRhoReject,
+        nAccepted, covIn, dampIn, invTry;
+
+    nobs = rows(w);
+    theta = theta0;
+    nCovFail = 0;
+    nStepFail = 0;
+    nInfeasTrial = 0;
+    nRhoReject = 0;
+    nAccepted = 0;
+    lambda = 1e-3;
+    { fVal, feasible, resid } = _quaidsStabCore(theta, w, intcptFull, prices, totexp, u, aCtl, ng, nEqn, nPr, scaleVec);
+    gnorm = -1;
+    rejectedSteps = 0;
+    if not feasible;
+        retp(theta, fVal, 3, gnorm, 0, 0, zeros(5,1)|lambda);
+    endif;
+
+    k = rows(theta);
+    iter = 1;
+    retcode = 2;
+    done = 0;
+    do while iter <= maxIter and not done;
+        Jac = _quaidsStabJacobian(theta, h, w, intcptFull, prices, totexp, u, aCtl, ng, nEqn, nPr, scaleVec);
+        residCov = resid[., 1:nEqn]'resid[., 1:nEqn]/nobs;
+
+        covIn = residCov;
+        Sinv = miss(0, 0);
+        invTry = miss(0, 0);
+        oldtrp = trapchk(1);
+        trap 1,1;
+        invTry = invpd(covIn);
+        trap oldtrp,1;
+        SinvOk = 0;
+        if rows(invTry) == nEqn and cols(invTry) == nEqn;
+            SinvOk = not ismiss(invTry);
+        endif;
+
+        if not SinvOk;
+            nCovFail = nCovFail+1;
+            gnorm = -1;
+            retcode = 5;
+            done = 1;
+        else;
+        Sinv = invTry;
+        g = _quaidsStabGNGradient(resid, Jac, Sinv, nobs, nEqn);
+        B = _quaidsStabGNHessian(Jac, Sinv, nobs, nEqn);
+        gnorm = maxc(abs(g));
+
+        if gnorm < gradTol;
+            retcode = 0;
+            done = 1;
+        else;
+            accepted = 0;
+            do while not accepted and lambda < 1e12;
+                dampIn = B + lambda*eye(k);
+                step = miss(0, 0);
+                invTry = miss(0, 0);
+                oldtrp = trapchk(1);
+                trap 1,1;
+                invTry = invpd(dampIn);
+                trap oldtrp,1;
+                stepOk = 0;
+                if rows(invTry) == k and cols(invTry) == k;
+                    stepOk = not ismiss(invTry);
+                endif;
+
+                if stepOk;
+                    step = -invTry*g;
+                    thetaTry = theta + step;
+                    { fTry, feasTry, residTry } = _quaidsStabCore(thetaTry, w, intcptFull, prices, totexp, u, aCtl, ng, nEqn, nPr, scaleVec);
+
+                    if feasTry and not scalmiss(fTry);
+                        predRed = -(g'step + .5*step'B*step);
+                        if predRed > 0;
+                            rho = (fVal-fTry)/predRed;
+                        else;
+                            rho = -1;
+                        endif;
+                    else;
+                        rho = -1;
+                        nInfeasTrial = nInfeasTrial+1;
+                    endif;
+
+                    if rho > .1;
+                        theta = thetaTry;
+                        fVal = fTry;
+                        resid = residTry;
+                        accepted = 1;
+                        nAccepted = nAccepted+1;
+                        if rho > .75;
+                            lambda = lambda*.5;
+                        endif;
+                    else;
+                        if feasTry and not scalmiss(fTry);
+                            nRhoReject = nRhoReject+1;
+                        endif;
+                        lambda = lambda*4;
+                        rejectedSteps = rejectedSteps+1;
+                    endif;
+                else;
+                    nStepFail = nStepFail+1;
+                    lambda = lambda*4;
+                    rejectedSteps = rejectedSteps+1;
+                endif;
+            endo;
+            if not accepted;
+                retcode = 4;
+                done = 1;
+            endif;
+        endif;
+        endif;
+        iter = iter+1;
+    endo;
+
+    retp(theta, fVal, retcode, gnorm, iter-1, rejectedSteps,
+        nCovFail|nStepFail|nInfeasTrial|nRhoReject|nAccepted|lambda);
+endp;
+
+
+/* ========================================================================== */
+/* Start recipes (d1_lib.src _d1Start/_d1AllStarts)                           */
+/* ========================================================================== */
+
+proc (2) = _quaidsStabAddScaledNoise(block, noiseScale, state);
+    local blockRms, scaleFloor, z;
+    blockRms = sqrt(meanc(vec(block^2)));
+    scaleFloor = maxc(blockRms|0.05);
+    { z, state } = rndKMn(rows(block), cols(block), state);
+    retp(block + noiseScale*(abs(block)+scaleFloor).*z, state);
+endp;
+
+
+/* Recipe startIdx (1..16) from bStone. nPr = number of price rows in the
+   reduced layout; quadratic = 1 for QUAIDS (coreLast includes the lambda
+   row; recipe 16 perturbs it). */
+proc (2) = _quaidsStabStart(bStone, startIdx, nIntFull, nPr, quadratic, state);
+    local bStart, alphaRows, priceRows, betaRow, quadRow, coreLast, z, blk;
+
+    bStart = bStone;
+    alphaRows = seqa(1, 1, nIntFull);
+    priceRows = seqa(nIntFull+1, 1, nPr);
+    betaRow = nIntFull+nPr+1;
+    quadRow = betaRow+1;
+    coreLast = betaRow+quadratic;
+
+    if startIdx == 1;
+        bStart = bStone;
+    elseif startIdx == 2;
+        { z, state } = rndKMn(rows(bStone), cols(bStone), state);
+        bStart = bStone + .3*abs(bStone).*z;
+    elseif startIdx == 3;
+        { z, state } = rndKMn(rows(bStone), cols(bStone), state);
+        bStart = bStone + .8*abs(bStone).*z;
+    elseif startIdx == 4;
+        { bStart, state } = _quaidsStabAddScaledNoise(bStone, .1, state);
+    elseif startIdx == 5;
+        { bStart, state } = _quaidsStabAddScaledNoise(bStone, .3, state);
+    elseif startIdx == 6;
+        { bStart, state } = _quaidsStabAddScaledNoise(bStone, .6, state);
+    elseif startIdx == 7;
+        { blk, state } = _quaidsStabAddScaledNoise(bStone[alphaRows, .], .3, state);
+        bStart[alphaRows, .] = blk;
+    elseif startIdx == 8;
+        { blk, state } = _quaidsStabAddScaledNoise(bStone[alphaRows, .], .8, state);
+        bStart[alphaRows, .] = blk;
+    elseif startIdx == 9;
+        { blk, state } = _quaidsStabAddScaledNoise(bStone[priceRows, .], .3, state);
+        bStart[priceRows, .] = blk;
+    elseif startIdx == 10;
+        { blk, state } = _quaidsStabAddScaledNoise(bStone[priceRows, .], .8, state);
+        bStart[priceRows, .] = blk;
+    elseif startIdx == 11;
+        bStart[priceRows, .] = -bStone[priceRows, .];
+    elseif startIdx == 12;
+        { blk, state } = _quaidsStabAddScaledNoise(bStone[betaRow, .], .5, state);
+        bStart[betaRow, .] = blk;
+    elseif startIdx == 13;
+        bStart[betaRow, .] = -bStone[betaRow, .];
+    elseif startIdx == 14;
+        { blk, state } = _quaidsStabAddScaledNoise(bStone[1:coreLast, .], .3, state);
+        bStart[1:coreLast, .] = blk;
+    elseif startIdx == 15;
+        { blk, state } = _quaidsStabAddScaledNoise(bStone[1:coreLast, .], .8, state);
+        bStart[1:coreLast, .] = blk;
+    else;
+        if quadratic;
+            { blk, state } = _quaidsStabAddScaledNoise(bStone[quadRow, .], .8, state);
+            bStart[quadRow, .] = blk;
+        else;
+            bStart[priceRows, .] = -bStone[priceRows, .];
+            bStart[betaRow, .] = -bStone[betaRow, .];
+        endif;
+    endif;
+    retp(bStart, state);
+endp;
+
+
+/* All 16 starts stacked (16*ng) x n, in recipe order, from the fixed
+   internal state 20261009. The caller's global RNG is never touched. */
+proc (1) = _quaidsStabAllStarts(bStone, nIntFull, nPr, quadratic);
+    local starts, s, state, bStart;
+    state = 20261009;
+    starts = {};
+    s = 1;
+    do while s <= 16;
+        { bStart, state } = _quaidsStabStart(bStone, s, nIntFull, nPr, quadratic, state);
+        starts = starts | bStart;
+        s = s+1;
+    endo;
+    retp(starts);
+endp;
+
+
+/* Recipe used by restart arm a (1..8); 0 = no b0 (arms 1 and 2). These are
+   D1's R8 arms 1, 2, 3, 6, 10, 12, 14, 15. */
+proc (1) = _quaidsStabArmRecipe(arm);
+    local r;
+    r = 0|0|2|5|9|11|13|14;
+    retp(r[arm]);
+endp;
+
+
+/*
+** Criterion probe (protocol section 4.4): cold LM from each of the 16
+** starts (maxIter 500, gradTol 1e-3, h 1e-6). Returns (probeCrit,
+** nEligible); probeCrit is the largest eligible criterion, ties to the
+** lowest start, missing when no start is eligible.
+**   AIDS:   the _quaidsDirectFitStarts() rule -- criterion re-evaluated at
+**           the returned theta; eligible when retcode 0, feasible, finite
+**           criterion and finite endpoint.
+**   QUAIDS: the d1_core.inc rule -- criterion = critExact(unpacked
+**           endpoint); eligible when retcode 0, finite criterion and
+**           finite endpoint.
+** The endpoints are discarded here: only the criterion leaves this proc.
+*/
+proc (2) = _quaidsStabProbe(w, intcptFull, prices, totexp, u, struct quaidsControl aCtl, ng, nEqn, nPr, scaleVec, starts);
+    local nStarts, s, bStart, theta0, thetaEnd, fEnd, rc, gn, it, rej, diagv,
+        bEnd, fE, feasE, resE, crit, shr, elig, nElig, best, bestCrit;
+
+    nStarts = rows(starts)/ng;
+    nElig = 0;
+    best = 0;
+    bestCrit = miss(0, 0);
+    s = 1;
+    do while s <= nStarts;
+        bStart = starts[(s-1)*ng+1:s*ng, .];
+        theta0 = vec(bStart[., 1:nEqn])./scaleVec;
+        { thetaEnd, fEnd, rc, gn, it, rej, diagv } = _quaidsStabLM(theta0,
+            w, intcptFull, prices, totexp, u, aCtl, ng, nEqn, nPr, scaleVec,
+            500, 1e-3, 1e-6);
+        bEnd = _quaidsStabUnpack(thetaEnd.*scaleVec, ng, nEqn);
+
+        if aCtl.linear;
+            { fE, feasE, resE } = _quaidsStabCore(thetaEnd, w, intcptFull,
+                prices, totexp, u, aCtl, ng, nEqn, nPr, scaleVec);
+            feasE = feasE and not scalmiss(fE);
+            if feasE;
+                crit = -fE;
+            else;
+                crit = miss(0, 0);
+            endif;
+            elig = (rc == 0) and feasE;
+            if elig;
+                elig = _quaidsStabFinite(crit) and _quaidsStabFinite(bEnd[., 1:nEqn]);
+            endif;
+        else;
+            { crit, shr } = _quaidsStabCrit(bEnd, w, intcptFull, prices, totexp,
+                u, aCtl, ng, nEqn, nPr, scaleVec);
+            elig = (rc == 0) and _quaidsStabFinite(crit) and _quaidsStabFinite(bEnd);
+        endif;
+
+        if elig;
+            nElig = nElig+1;
+            if best == 0;
+                best = s;
+                bestCrit = crit;
+            elseif crit > bestCrit;
+                best = s;
+                bestCrit = crit;
+            endif;
+        endif;
+        s = s+1;
+    endo;
+    retp(bestCrit, nElig);
+endp;
+
+
+/* ========================================================================== */
+/* Multi-start classification (pure; unit-tested directly)                    */
+/* ========================================================================== */
+
+/* 1 when two valid candidates are distinct (protocol section 4.5): max
+   |difference| over rows 1..ng-1 (u excluded) of homogB[., 1:nEqn] above
+   coefTol, or any sample-average fitted share differs by more than
+   shareTol. Both strict. */
+proc (1) = _quaidsStabDistinct(bA, bB, shrA, shrB, ng, nEqn, coefTol, shareTol);
+    local dCoef, dShr;
+    dCoef = maxc(maxc(abs(bA[1:ng-1, 1:nEqn] - bB[1:ng-1, 1:nEqn])));
+    dShr = maxc(abs(vec(shrA) - vec(shrB)));
+    retp((dCoef > coefTol) or (dShr > shareTol));
+endp;
+
+
+/*
+** Single-linkage clusters of "not distinct" among valid arms.
+** valid: K x 1 (0/1); distinct: K x K (only valid pairs are read).
+** Returns (armCluster K x 1, missing for invalid arms; clusters numbered
+** by their lowest arm; nClusters, missing when no arm is valid).
+*/
+proc (2) = _quaidsStabClusters(valid, distinct);
+    local k, lab, i, j, changed, nC, cl, newLab, a;
+
+    k = rows(valid);
+    lab = miss(zeros(k, 1), 0);
+    i = 1;
+    do while i <= k;
+        if valid[i] == 1;
+            lab[i] = i;
+        endif;
+        i = i+1;
+    endo;
+    /* propagate the minimum label along "not distinct" edges */
+    changed = 1;
+    do while changed;
+        changed = 0;
+        i = 1;
+        do while i <= k;
+            j = 1;
+            do while j <= k;
+                if i /= j and valid[i] == 1 and valid[j] == 1;
+                    if distinct[i, j] == 0 and lab[j] < lab[i];
+                        lab[i] = lab[j];
+                        changed = 1;
+                    endif;
+                endif;
+                j = j+1;
+            endo;
+            i = i+1;
+        endo;
+    endo;
+
+    /* renumber 1, 2, ... in order of each cluster's lowest arm */
+    cl = miss(zeros(k, 1), 0);
+    nC = 0;
+    i = 1;
+    do while i <= k;
+        if valid[i] == 1;
+            if lab[i] == i;
+                nC = nC+1;
+                newLab = nC;
+                a = 1;
+                do while a <= k;
+                    if valid[a] == 1;
+                        if lab[a] == i;
+                            cl[a] = newLab;
+                        endif;
+                    endif;
+                    a = a+1;
+                endo;
+            endif;
+        endif;
+        i = i+1;
+    endo;
+    if nC == 0;
+        retp(cl, miss(0, 0));
+    endif;
+    retp(cl, nC);
+endp;
+
+
+/*
+** Best criterion over valid arms (in arm order) then the probe (source
+** K+1 when probeValid == 1). Strict improvement only, so ties go to the
+** lowest source. Invalid arms are never read. Returns (critBest,
+** bestSource), both missing when no candidate exists.
+*/
+proc (2) = _quaidsStabBest(valid, crit, probeValid, probeCrit);
+    local k, best, src, i;
+    k = rows(valid);
+    best = miss(0, 0);
+    src = 0;
+    i = 1;
+    do while i <= k;
+        if valid[i] == 1;
+            if src == 0;
+                best = crit[i];
+                src = i;
+            elseif crit[i] > best;
+                best = crit[i];
+                src = i;
+            endif;
+        endif;
+        i = i+1;
+    endo;
+    if probeValid == 1;
+        if src == 0;
+            best = probeCrit;
+            src = k+1;
+        elseif probeCrit > best;
+            best = probeCrit;
+            src = k+1;
+        endif;
+    endif;
+    if src == 0;
+        retp(miss(0, 0), miss(0, 0));
+    endif;
+    retp(best, src);
+endp;
+
+
+/* Dominated iff critGap > critTol (strict). Missing when critGap is
+   missing. */
+proc (1) = _quaidsStabDominated(critGap, critTol);
+    if not _quaidsStabScalar(critGap);
+        retp(miss(0, 0));
+    endif;
+    retp(critGap > critTol);
+endp;
+
+
+/*
+** Multi-start status, precedence 7, 1, 2, 3, 4, 5, 8, 6, 0.
+** notIterated, c1, resultValid, critValid: 0/1 facts about arm 1.
+** dominated, nClusters may be missing (never match). probeValid 0/1.
+*/
+proc (1) = _quaidsStabMultiStatus(notIterated, c1, resultValid, critValid, dominated, nClusters, probeValid, nValid, nArms);
+    if notIterated;
+        retp(7);
+    elseif c1;
+        retp(1);
+    elseif not resultValid;
+        retp(2);
+    elseif not critValid;
+        retp(3);
+    elseif _quaidsStabIs(dominated, 1);
+        retp(4);
+    endif;
+    if _quaidsStabScalar(nClusters);
+        if nClusters >= 2;
+            retp(5);
+        endif;
+    endif;
+    if not _quaidsStabIs(probeValid, 1);
+        retp(8);
+    endif;
+    if nValid < nArms;
+        retp(6);
+    endif;
+    retp(0);
+endp;
+
+
+/* startStable = (status not in {1, 2, 3, 7}) and dominated == 0 and
+   nClusters == 1 and nValid >= minValid and probeValid == 1. Always 0/1. */
+proc (1) = _quaidsStabStartStable(status, dominated, nClusters, nValid, minValid, probeValid);
+    if status == 1 or status == 2 or status == 3 or status == 7;
+        retp(0);
+    endif;
+    if not _quaidsStabIs(dominated, 0);
+        retp(0);
+    endif;
+    if not _quaidsStabIs(nClusters, 1);
+        retp(0);
+    endif;
+    if not _quaidsStabScalar(nValid);
+        retp(0);
+    endif;
+    if nValid < minValid;
+        retp(0);
+    endif;
+    retp(_quaidsStabIs(probeValid, 1));
+endp;
+
+
+/* ========================================================================== */
+/* Multi-start tier                                                           */
+/* ========================================================================== */
+
+proc (0) = _quaidsStabCheckMultiInputs(w, intcpt, prices, totexp, instr, struct quaidsControl aCtl, weight);
+    local nobs, shapeOk, msgShape, msgCtl;
+
+    msgShape = "quaidsStabilityMultiStart: inputs must be conformable (w and prices T x n with n >= 3; totexp T x 1; instr T rows; intcpt scalar 0 or T rows; weight scalar 0 or T x 1).";
+    msgCtl = "quaidsStabilityMultiStart: aCtl must have scalar maxiter (a positive integer), linear and homogenous (0 or 1), err > 0 and relax in (0, 1].";
+
+    if type(w) /= 6 or type(prices) /= 6 or type(totexp) /= 6 or type(instr) /= 6
+        or type(intcpt) /= 6 or type(weight) /= 6;
+        errorlog msgShape;
+        end;
+    endif;
+    nobs = rows(w);
+    shapeOk = rows(prices) == nobs and cols(prices) == cols(w)
+        and rows(totexp) == nobs and cols(totexp) == 1
+        and rows(instr) == nobs and cols(w) >= 3;
+    if shapeOk;
+        if rows(intcpt)*cols(intcpt) == 1;
+            shapeOk = not ismiss(intcpt);
+            if shapeOk;
+                shapeOk = intcpt == 0;
+            endif;
+        else;
+            shapeOk = rows(intcpt) == nobs;
+        endif;
+    endif;
+    if shapeOk;
+        if rows(weight)*cols(weight) == 1;
+            shapeOk = not ismiss(weight);
+            if shapeOk;
+                shapeOk = weight == 0;
+            endif;
+        else;
+            shapeOk = rows(weight) == nobs and cols(weight) == 1;
+        endif;
+    endif;
+    if not shapeOk;
+        errorlog msgShape;
+        end;
+    endif;
+
+    if ismiss(w) or ismiss(prices) or ismiss(totexp) or ismiss(instr)
+        or ismiss(intcpt) or ismiss(weight);
+        errorlog "quaidsStabilityMultiStart: input data must not contain missing values.";
+        end;
+    endif;
+
+    if not (_quaidsStabScalar(aCtl.maxiter) and _quaidsStabScalar(aCtl.linear)
+        and _quaidsStabScalar(aCtl.homogenous) and _quaidsStabScalar(aCtl.err)
+        and _quaidsStabScalar(aCtl.relax));
+        errorlog msgCtl;
+        end;
+    endif;
+    if aCtl.maxiter < 1 or aCtl.maxiter /= floor(aCtl.maxiter)
+        or (aCtl.linear /= 0 and aCtl.linear /= 1)
+        or (aCtl.homogenous /= 0 and aCtl.homogenous /= 1)
+        or aCtl.err <= 0 or aCtl.relax <= 0 or aCtl.relax > 1;
+        errorlog msgCtl;
+        end;
+    endif;
+endp;
+
+
+/* A result with every computed field missing, the constants set, and
+   probeRun = probeValid = startStable = 0. */
+proc (struct quaidsStabilityMultiStartOut) = _quaidsStabMultiInit();
+    local critTol, coefTol, shareTol, minValid, m8;
+    struct quaidsStabilityMultiStartOut ms;
+
+    { critTol, coefTol, shareTol, minValid } = _quaidsStabConstants();
+    m8 = miss(zeros(8, 1), 0);
+    ms.status = miss(0, 0);
+    ms.statusLabel = "";
+    ms.applicable = miss(0, 0);
+    ms.outsideEvidence = miss(0, 0);
+    ms.startStable = 0;
+    ms.nArms = 0;
+    ms.nConverged = miss(0, 0);
+    ms.nValid = miss(0, 0);
+    ms.nClusters = miss(0, 0);
+    ms.dominated = miss(0, 0);
+    ms.armConverged = m8;
+    ms.armValid = m8;
+    ms.armIterations = m8;
+    ms.armCrit = m8;
+    ms.armCluster = m8;
+    ms.armCoefDist = m8;
+    ms.armShareDist = m8;
+    ms.critUser = miss(0, 0);
+    ms.critBest = miss(0, 0);
+    ms.critGap = miss(0, 0);
+    ms.bestSource = miss(0, 0);
+    ms.probeRun = 0;
+    ms.probeValid = 0;
+    ms.probeNEligible = miss(0, 0);
+    ms.probeCrit = miss(0, 0);
+    ms.probeGap = miss(0, 0);
+    ms.coefTol = coefTol;
+    ms.shareTol = shareTol;
+    ms.critTol = critTol;
+    ms.minValid = minValid;
+    retp(ms);
+endp;
+
+
+/*
+** quaidsStabilityMultiStart -- opt-in multi-start tier (protocol section
+** 4). Same data arguments as quaidsFit(). Arm 1 is the caller's own
+** configuration refitted; arms 2..8 are fixed documented starts through
+** aCtl.b0; the criterion probe is a reference criterion only. Neither
+** the caller's fit nor any candidate is returned.
+*/
+proc (struct quaidsStabilityMultiStartOut) = quaidsStabilityMultiStart(w, intcpt, prices, totexp, instr, struct quaidsControl aCtl, weight=0);
+    local critTol, coefTol, shareTol, minValid, weightZero, b0Zero, quadratic,
+        bStone, intcptFull, u, ng, nGoods, nEqn, nPr, nIntFull, scaleVec,
+        starts, nArmsMax, armB, armBFin, armShr, armShrFin, arm, recipe,
+        aConv, aFinite, aValid, aCrit, aShr, sameFirst, c1, resultValid1,
+        critValid1, dist, i, j, oldtrp, pCrit, pElig, clus, nClus, cBest, bSrc;
+    struct quaidsControl ctlStone;
+    struct quaidsControl ctlArm;
+    struct quaidsOut stone;
+    struct quaidsOut aOut;
+    struct quaidsStabilityMultiStartOut ms;
+
+    _quaidsStabCheckMultiInputs(w, intcpt, prices, totexp, instr, aCtl, weight);
+    { critTol, coefTol, shareTol, minValid } = _quaidsStabConstants();
+    ms = _quaidsStabMultiInit();
+    nArmsMax = 8;
+
+    weightZero = rows(weight)*cols(weight) == 1;
+    if weightZero;
+        weightZero = weight == 0;
+    endif;
+    b0Zero = 0;
+    if type(aCtl.b0) == 6;
+        if rows(aCtl.b0)*cols(aCtl.b0) == 1;
+            b0Zero = _quaidsStabIs(aCtl.b0, 0);
+        endif;
+    endif;
+    ms.outsideEvidence = (aCtl.homogenous /= 1) or (not weightZero) or (not b0Zero);
+
+    /* LA-AIDS: not applicable, nothing is run */
+    if aCtl.maxiter == 1;
+        ms.applicable = 0;
+        ms.status = 7;
+        ms.statusLabel = _quaidsStabLabel(7, 1);
+        retp(ms);
+    endif;
+    ms.applicable = 1;
+    quadratic = aCtl.linear == 0;
+
+    /* Stone reference (maxiter = 1, Stone start): first stage and starts */
+    ctlStone = aCtl;
+    ctlStone.maxiter = 1;
+    ctlStone.b0 = 0;
+    stone = quaidsFit(w, intcpt, prices, totexp, instr, ctlStone, weight);
+    bStone = stone.homogB;
+    intcptFull = stone.intcptFull;
+    u = stone.u;
+    ng = stone.ng;
+    nGoods = cols(prices);
+    nEqn = nGoods-1;
+    nPr = stone.n1;
+    nIntFull = cols(intcptFull);
+    if ng /= nIntFull+nPr+quadratic+2 or cols(u) /= 1;
+        errorlog "quaidsStabilityMultiStart: internal layout mismatch (expected ng = nIntFull + price rows + 2 + quadratic with one endogenous regressor).";
+        end;
+    endif;
+    scaleVec = _quaidsStabScale(bStone, nEqn);
+    starts = _quaidsStabAllStarts(bStone, nIntFull, nPr, quadratic);
+
+    armB = zeros(nArmsMax*ng, nEqn);
+    armBFin = zeros(nArmsMax, 1);
+    armShr = zeros(nArmsMax, nEqn);
+    armShrFin = zeros(nArmsMax, 1);
+
+    /* ---- arm 1: the caller's configuration as given ---- */
+    aOut = quaidsFit(w, intcpt, prices, totexp, instr, aCtl, weight);
+    sameFirst = _quaidsStabSame(aOut.u, u) and _quaidsStabSame(aOut.intcptFull, intcptFull);
+    aConv = _quaidsStabIs(aOut.converged, 1);
+    aFinite = _quaidsStabFinite(aOut.homogB) and _quaidsStabFinite(aOut.bestB);
+    resultValid1 = aFinite;
+    if aCtl.homogenous == 1 and not _quaidsStabIs(aOut.symValid, 1);
+        resultValid1 = 0;
+    endif;
+    if sameFirst;
+        { aCrit, aShr } = _quaidsStabCrit(aOut.homogB, w, intcptFull, prices, totexp, u, aCtl, ng, nEqn, nPr, scaleVec);
+    else;
+        /* first-stage integrity failure: INVALID-CRITERION, no fallback */
+        aCrit = miss(0, 0);
+        aShr = miss(zeros(1, nEqn), 0);
+    endif;
+    critValid1 = _quaidsStabScalar(aCrit);
+    c1 = (aConv == 0) or (aOut.iterations == aCtl.maxiter);
+
+    ms.nArms = 1;
+    ms.armConverged[1] = aConv;
+    ms.armIterations[1] = aOut.iterations;
+    ms.armCrit[1] = aCrit;
+    ms.armValid[1] = aConv and resultValid1 and critValid1;
+    ms.critUser = aCrit;
+    if aFinite;
+        armB[1:ng, .] = aOut.homogB[., 1:nEqn];
+        armBFin[1] = 1;
+        ms.armCoefDist[1] = 0;
+    endif;
+    if _quaidsStabFinite(aShr);
+        armShr[1, .] = aShr;
+        armShrFin[1] = 1;
+        ms.armShareDist[1] = 0;
+    endif;
+
+    if c1;
+        ms.nConverged = aConv;
+        ms.nValid = ms.armValid[1];
+        ms.status = 1;
+        ms.statusLabel = _quaidsStabLabel(1, 1);
+        ms.startStable = 0;
+        retp(ms);
+    endif;
+
+    /* ---- arms 2..8 ---- */
+    arm = 2;
+    do while arm <= nArmsMax;
+        ctlArm = aCtl;
+        if arm == 2;
+            ctlArm.relax = .75;
+            ctlArm.b0 = 0;
+        else;
+            recipe = _quaidsStabArmRecipe(arm);
+            ctlArm.b0 = starts[(recipe-1)*ng+1:recipe*ng, .];
+        endif;
+        oldtrp = trapchk(1);
+        trap 1,1;
+        aOut = quaidsFit(w, intcpt, prices, totexp, instr, ctlArm, weight);
+        trap oldtrp,1;
+
+        aConv = _quaidsStabIs(aOut.converged, 1);
+        aFinite = _quaidsStabFinite(aOut.homogB) and _quaidsStabFinite(aOut.bestB);
+        if aFinite;
+            aFinite = rows(aOut.homogB) == ng and cols(aOut.homogB) == nGoods;
+        endif;
+        aValid = aConv and aFinite;
+        if aCtl.homogenous == 1 and not _quaidsStabIs(aOut.symValid, 1);
+            aValid = 0;
+        endif;
+        if aFinite;
+            { aCrit, aShr } = _quaidsStabCrit(aOut.homogB, w, intcptFull, prices, totexp, u, aCtl, ng, nEqn, nPr, scaleVec);
+        else;
+            aCrit = miss(0, 0);
+            aShr = miss(zeros(1, nEqn), 0);
+        endif;
+        aValid = aValid and _quaidsStabScalar(aCrit);
+
+        ms.armConverged[arm] = aConv;
+        if _quaidsStabScalar(aOut.iterations);
+            ms.armIterations[arm] = aOut.iterations;
+        endif;
+        ms.armCrit[arm] = aCrit;
+        ms.armValid[arm] = aValid;
+        if aFinite;
+            armB[(arm-1)*ng+1:arm*ng, .] = aOut.homogB[., 1:nEqn];
+            armBFin[arm] = 1;
+            if armBFin[1];
+                ms.armCoefDist[arm] = maxc(maxc(abs(armB[(arm-1)*ng+1:arm*ng-1, .] - armB[1:ng-1, .])));
+            endif;
+        endif;
+        if _quaidsStabFinite(aShr);
+            armShr[arm, .] = aShr;
+            armShrFin[arm] = 1;
+            if armShrFin[1];
+                ms.armShareDist[arm] = maxc(abs(aShr' - armShr[1, .]'));
+            endif;
+        endif;
+        arm = arm+1;
+    endo;
+    ms.nArms = nArmsMax;
+    ms.nConverged = sumc(ms.armConverged);
+    ms.nValid = sumc(ms.armValid);
+
+    /* ---- criterion probe (evidence configuration, valid arm 1 only) ---- */
+    if ms.armValid[1] == 1 and aCtl.homogenous == 1 and weightZero;
+        ms.probeRun = 1;
+        { pCrit, pElig } = _quaidsStabProbe(w, intcptFull, prices, totexp, u, aCtl, ng, nEqn, nPr, scaleVec, starts);
+        ms.probeNEligible = pElig;
+        ms.probeValid = pElig >= 1;
+        if ms.probeValid;
+            ms.probeCrit = pCrit;
+            ms.probeGap = pCrit - ms.critUser;
+        endif;
+    endif;
+
+    /* ---- clusters among valid arms ---- */
+    dist = ones(nArmsMax, nArmsMax);
+    i = 1;
+    do while i <= nArmsMax;
+        dist[i, i] = 0;
+        j = i+1;
+        do while j <= nArmsMax;
+            if ms.armValid[i] == 1 and ms.armValid[j] == 1;
+                dist[i, j] = _quaidsStabDistinct(armB[(i-1)*ng+1:i*ng, .], armB[(j-1)*ng+1:j*ng, .],
+                    armShr[i, .], armShr[j, .], ng, nEqn, coefTol, shareTol);
+                dist[j, i] = dist[i, j];
+            endif;
+            j = j+1;
+        endo;
+        i = i+1;
+    endo;
+    { clus, nClus } = _quaidsStabClusters(ms.armValid, dist);
+    ms.armCluster = clus;
+    ms.nClusters = nClus;
+
+    /* ---- dominance ---- */
+    { cBest, bSrc } = _quaidsStabBest(ms.armValid, ms.armCrit, ms.probeValid, ms.probeCrit);
+    ms.critBest = cBest;
+    ms.bestSource = bSrc;
+    if _quaidsStabScalar(ms.critBest) and _quaidsStabScalar(ms.critUser);
+        ms.critGap = ms.critBest - ms.critUser;
+    endif;
+    ms.dominated = _quaidsStabDominated(ms.critGap, critTol);
+
+    ms.status = _quaidsStabMultiStatus(0, 0, resultValid1, critValid1, ms.dominated,
+        ms.nClusters, ms.probeValid, ms.nValid, nArmsMax);
+    ms.statusLabel = _quaidsStabLabel(ms.status, 1);
+    ms.startStable = _quaidsStabStartStable(ms.status, ms.dominated, ms.nClusters,
+        ms.nValid, minValid, ms.probeValid);
+    retp(ms);
+endp;
