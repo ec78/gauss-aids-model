@@ -5,7 +5,7 @@ status`) at the start of a new session instead of relying on prior chat
 history. See `CLAUDE.md` for durable project knowledge and
 `dev/GOLD_STANDARD_TODO.md` for the full historical decision log.
 
-_Last updated: 2026-12-18 (PR-202 D1 complete)_
+_Last updated: 2026-12-18 (PR-202 D2 protocol frozen)_
 
 ## Current Objective
 
@@ -21,7 +21,16 @@ anchor passed its prespecified acceptance checks. Release URL:
 https://github.com/ec78/gauss-aids-model/releases/tag/v0.5.0.
 
 **Open items after 0.5.0:**
-- **PR-202 stability diagnostic: D1 complete (2026-12-18), D2 next.**
+- **PR-202 stability diagnostic: D2 protocol FROZEN (owner-approved
+  2026-12-18, A1-A7 as drafted); D3 implementation next.**
+  `dev/PR202_STABILITY_D2_PROTOCOL.md` plus freeze manifest
+  `dev/experiments/pr202_stability_d2/FREEZE_MANIFEST.json`
+  (`make_freeze_manifest.py --verify`). Owner decisions from D1 are in the
+  design's §12.0a (G1 on structural error excl. u; probe required, QUAIDS
+  L16 only; cheap tier struct-only). critTol = 0.12 (geometric midpoint of
+  the dev window). Held-out sets H1 = 31-200 and H2 = 6001-6200 (fresh);
+  no held-out seed has run.
+- PR-202 D1 (complete 2026-12-18):
   Owner decisions Q1-Q9 are recorded in
   `dev/PR202_STABILITY_DIAGNOSTIC_DESIGN.md` §12.0. The D1 private study
   (`dev/experiments/pr202_stability_d1/`, dev seeds 1-30 only, no `src/`
