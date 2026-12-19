@@ -32,6 +32,7 @@ library pubtable;
 #include ../src/quaidswelfare.src
 #include ../src/quaidsrobust.src
 #include ../src/quaidsdiagnostics.src
+#include ../src/quaidsstability.src
 #include ../src/quaidsworkflow.src
 #include ../src/pubtable_quaids.src;
 #include quaidsfixtures.src;

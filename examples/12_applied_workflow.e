@@ -35,6 +35,16 @@ wfOut = quaidsWorkflowFit(w, intcpt, prices, totexp, instr, aCtl);
 
 print "Model:" wfOut.model;
 print "Converged:" wfOut.converged "in" wfOut.iterations "iterations";
+
+/* 0.6.0: the workflow echoes the cheap, struct-only stability tier.
+   Converged is not the same as correct for an iterated model, and the
+   cheap tier never establishes stability (stabilityEstablished is always
+   0 here). For the opt-in multi-start check, see quaidsStabilityMultiStart
+   in docs/USAGE_GUIDE.md ("Checking Solution Stability"). */
+print "Stability (cheap tier): " $+ wfOut.stabilityLabel;
+if wfOut.stabilityEstablished == 0;
+    print "STABILITY NOT ESTABLISHED: the results below are not routine output.";
+endif;
 print "";
 print "Preflight (echoed inside the workflow struct):";
 print "  ok:" wfOut.preflightOk "  warnings:" wfOut.preflightWarnings;

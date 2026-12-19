@@ -23,6 +23,7 @@ same table in a shorter form next to the quick start.
 | Curvature imposition (`quaidsCurvatureFit`, requires `optmt`) | Experimental | Delta-method standard errors are known-unreliable whenever the estimated Cholesky factor sits at the boundary of the negative-semidefinite cone, a common outcome in this library's own test fixtures -- prefer `quaidsCurvatureBootstrapFit`/`quaidsCurvatureBootstrapCI`. QUAIDS curvature additionally requires damping (`aCtl.relax=.25`-ish) to converge at all -- see Notes below. |
 | Bootstrap / replicate-weight procedures (`quaidsCurvatureBootstrapFit`, `quaidsRobustBootstrapFit`, `quaidsReplicateWeightFit`) | Inherits the base model's tier | Each resample or caller-supplied replicate is an independent refit of the base model above -- a replicate that itself fails to converge (or falls below a minimum effective sample size) is dropped, not retried. Check the returned struct's `nCompleted`/`nFailed` (or `nRequested`/`nAttempts`) before trusting the reported SE. |
 | Time-varying-parameter estimation (`quaidsTVPFit`, requires `sslib`) | **Supported (scoped)** | Release-gated (TVP promotion P8, 2026-10-17; pinned `sslib` v2.1.2, whose library source is identical to v2.1.1; adoption re-gate passed 2026-10-19) only for a fixed, **diagonal** `H`, finite `tvpCtl.maxIters`/`tvpCtl.maxTime`, and a **mandatory** `tvOut.mleRetcode == 0` check on every fit. No convergence guarantee: on example 14's data, `n1=3` was measured not to converge within its caps. No standard-error claim and no IV/endogeneity treatment of total expenditure. A non-diagonal `H` is validated for the fixed-`Q` log-likelihood only (against statsmodels) and is outside the supported estimation scope. Full scope and measurements: [quaidsTVPFit](command-reference/quaidsTVPFit.md). |
+| Solution-stability diagnostic (`quaidsStabilityDiagnostics`, `quaidsStabilityMultiStart`; 0.6.0) | Experimental (held-out validation pending) | Checks whether an iterated AIDS/QUAIDS fit should be trusted; it does not change the fit and never returns another estimate. The cheap tier is struct-only and never establishes stability. The opt-in multi-start tier runs 8 fixed restarts plus a direct-LM criterion probe. Calibrated on development seeds 1-30 only (one synthetic DGP, N = 5, T = 3000). There it flagged all 6 structurally wrong converged fits, 1 of 3 fits wrong only in the `u` row, and 0 of 19 clean correct fits; these are development results, not detection rates. The held-out confirmation and independent review (PR-202 stage D5) are pending. Known limitation: fits wrong only in the `u` row are usually not flagged. See [what each flag proves](#what-each-stability-flag-proves) below. |
 | TVP post-fit and multi-start diagnostics (`quaidsTVPDiagnostics`, `quaidsTVPMultiStartDiagnostics`; requires `sslib`) | **Supported (scoped)** | The post-fit tier is a cheap summary of convergence, `Q` validity, and start-relative scale. The opt-in tier runs the fixed `0.1x`/`1x`/`10x` start grid and compares observed filter likelihoods at `1e-6*nobs`. Neither is a global-optimum, identification, statistical-boundary, standard-error, or confidence-interval claim. `SCALE-CAUTION` can coexist with likelihood agreement. See [quaidsTVPDiagnostics](command-reference/quaidsTVPDiagnostics.md) and [quaidsTVPMultiStartDiagnostics](command-reference/quaidsTVPMultiStartDiagnostics.md). |
 
 **What `qOut.converged == 1` proves, and what it does not**: it means the
@@ -38,6 +39,31 @@ no amount of tolerance-tightening or damping changes which basin of
 attraction a given dataset's iteration falls into. For `aCtl.maxiter = 1`
 (LA-AIDS), `qOut.converged` is unconditionally `1` (there is no iteration
 to fail) and this caveat does not apply.
+
+### What each stability flag proves
+
+The 0.6.0 solution-stability diagnostic (PR-202) adds flags on top of
+`qOut.converged`. None of them is a correctness claim.
+
+| Flag | Proves | Does not prove |
+| --- | --- | --- |
+| `qOut.converged == 1` | the iteration met `aCtl.err` within `aCtl.maxiter` | that the fixed point is unique or the intended one |
+| `quaidsStabilityDiagnostics()` `NO-CAUTION` (status `0`) | no visible sign of failure in the returned `quaidsOut` (converged below the cap, finite coefficients and criterion, a valid symmetry block, and for QUAIDS no slow iteration tail or high iteration fraction) | stability or correctness: on the development seeds this tier detected none of the structurally wrong AIDS fits |
+| `quaidsStabilityDiagnostics()` status `1`, `2`, `3` or `6` | a visible sign the fit should not be used as is | which other answer is right |
+| `quaidsStabilityMultiStart()` `startStable == 1` | on the fixed grid (8 fixed-point restarts plus a 16-start direct-LM criterion probe), every valid candidate agreed with the caller's fit and none reached an exact criterion higher by more than `critTol = 0.12` | correctness, uniqueness, global optimality, recovery of the true parameters, valid standard errors, or validity outside the evidence envelope |
+| `quaidsStabilityMultiStart()` `startStable == 0` | stability is not established (`DOMINATED`, `MULTIPLE-SOLUTIONS`, `PROBE-FAILED`, or an earlier failure); `dominated == 1` means a candidate found a materially better exact criterion | that the caller's fit is wrong in every case: a correct fit can be flagged (development seeds: 0 of 19, held-out rate pending) |
+| `outsideEvidence == 0` | the call used the evidence configuration (`homogenous = 1`, unweighted, and in the multi-start tier a default `b0`) | that the data are inside the evidence envelope: every dataset other than the synthetic calibration family, including all real data, is outside it |
+| workflow `stabilityStatus`/`stabilityLabel` | the cheap-tier result for the workflow's core fit | anything more than the cheap tier above |
+| workflow `stabilityEstablished` | always `0` in 0.6.0: the workflow helpers run only the cheap tier | -- |
+| workflow `postValid == 1` | the core fit converged and post-estimation products were computed (unchanged from 0.5.0) | stability |
+
+Evidence status: development seeds 1-30 only. Held-out confirmation on
+seeds 31-200 and 6001-6200 under the frozen protocol
+`dev/PR202_STABILITY_D2_PROTOCOL.md`, with an independent review, is
+**pending** (PR-202 stage D5). Until it passes, iterated AIDS and QUAIDS
+stay Experimental. Known limitation: a fit wrong only in the nuisance `u`
+row is usually not flagged (development seeds: AIDS 22 and QUAIDS 22 not
+flagged; QUAIDS 8 flagged).
 
 | Feature | LA-AIDS | Iterated AIDS | QUAIDS |
 | --- | --- | --- | --- |

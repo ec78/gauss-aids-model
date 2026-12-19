@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "package": "quaids",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "maturity": "public-alpha",
   "compatibility_policy": {
     "starts_at": "0.1.0",
@@ -53,6 +53,8 @@
     "quaidsSetHomogeneity",
     "quaidsSharesFit",
     "quaidsSlutzky",
+    "quaidsStabilityDiagnostics",
+    "quaidsStabilityMultiStart",
     "quaidsSurveyWorkflowFit",
     "quaidsTrendFit",
     "quaidsTVPControlCreate",
@@ -150,7 +152,19 @@
       "quaidsTVPControl",
       "quaidsTVPOut",
       "quaidsTVPDiagOut",
-      "quaidsTVPMultiStartOut"
+      "quaidsTVPMultiStartOut",
+      "quaidsStabilityDiagOut",
+      "quaidsStabilityMultiStartOut"
+    ],
+    "additional_sources": [
+      {
+        "source": "src/quaidsstability.src",
+        "reason": "src/quaids.sdf is under the PR-202 D2 freeze manifest; these structs are defined at the top of quaidsstability.src (in package.json src array)",
+        "names": [
+          "quaidsStabilityDiagOut",
+          "quaidsStabilityMultiStartOut"
+        ]
+      }
     ]
   },
   "deprecated_fields": [

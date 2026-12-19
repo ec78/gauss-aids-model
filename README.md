@@ -13,7 +13,7 @@ Use cases: consumer demand estimation, welfare analysis, elasticity
 calculation, testing demand-theory restrictions (homogeneity, symmetry,
 overidentification).
 
-This library is a **public alpha** (package version `0.5.0`). Its public
+This library is a **public alpha** (package version `0.6.0`). Its public
 API is usable, documented, and tested, but has not yet reached the
 compatibility guarantees of a `1.0.0` release -- see
 [Compatibility Policy](#compatibility-policy) below. The full feature set
@@ -143,6 +143,7 @@ below.
 | Zero-share correction (`quaidsZeroFit`) | Experimental | Inherits the base model's convergence risk above, plus a simplified (non-sandwich) SE formula, approximate adding-up in corrected coefficients, and a known non-trappable `glm()` crash mode on some inputs. |
 | Curvature imposition (`quaidsCurvatureFit`, requires `optmt`) | Experimental | Delta-method SE are known-unreliable whenever the estimated Cholesky factor sits at the boundary of the constraint (a common outcome in testing) -- prefer `quaidsCurvatureBootstrapFit`/`quaidsCurvatureBootstrapCI`. QUAIDS curvature additionally needs damping (`aCtl.relax=.25`-ish) to converge at all. |
 | Bootstrap / replicate-weight procedures | Inherits base model's tier | A resampled or replicate refit that itself fails to converge is dropped, not retried -- check the returned struct's `nCompleted`/`nFailed`. |
+| Solution-stability diagnostic (`quaidsStabilityDiagnostics`, `quaidsStabilityMultiStart`; 0.6.0) | Experimental (held-out validation pending) | Flags iterated fits that should not be trusted, without changing them. Calibrated on development seeds only; held-out confirmation (PR-202 stage D5) is pending. `startStable = 1` means no instability observed on a fixed grid, not proof of correctness. Fits wrong only in the nuisance `u` row are usually not flagged. |
 | Time-varying-parameter estimation (`quaidsTVPFit`, requires `sslib`) | **Supported (scoped)** | Release-gated (TVP promotion P8, 2026-10-17; SSLib 2.1.2 adoption re-gate passed 2026-10-19) only within this scope: a fixed, **diagonal** `H`; finite `tvpCtl.maxIters`/`tvpCtl.maxTime` (the defaults are CMLMT's own and effectively unbounded); and a **mandatory** `tvOut.mleRetcode == 0` check on every fit. There is no convergence guarantee, no standard-error claim (point elasticities/coefficients only) and no IV/endogeneity treatment of total expenditure. `H` must be supplied fixed rather than estimated. A non-diagonal `H` is validated for the fixed-`Q` log-likelihood only and is outside the supported estimation scope. `Q`'s individual per-state-element diagonal entries are only loosely identified even at moderate sample sizes (the aggregate mean is much better identified). With the pinned `sslib` v2.1.2 the MLE is one CMLMT pass, so the caps bound the whole MLE. SSLib 2.1.2 has library source identical to 2.1.1; this repository pins 2.1.2 in `sslib.pin.json` and retains the full-sample fixed-`Q` log-likelihood cross-check against statsmodels with diagonal and non-diagonal `H`. Scale (measured on one dataset, example 14's data and setup, with caps `maxIters = 500`/`maxTime = 5`): `n1=2` converges in 23 iterations; `n1=4` (`k_states=18`) converges (`mleRetcode = 0`) deterministically in 93 iterations, about 3.5-3.9 min; `n1=3` (`k_states=12`) does not converge and stops at the time cap (`mleRetcode = 11`, timing-dependent endpoint), or at an iteration cap (`mleRetcode = 2`, deterministic). No convergence guarantee at any `n1` -- see [quaidsTVPFit](docs/command-reference/quaidsTVPFit.md)'s own Remarks. |
 
 **What `qOut.converged == 1` proves, and what it does not**: it means the
@@ -154,6 +155,17 @@ exact tolerance check while still being far from the true answer. Full
 detail, including the damping mitigation (`aCtl.relax`): [Feature Support
 Matrix](docs/FEATURE_SUPPORT_MATRIX.md#support-tier-summary) and [Usage
 Guide](docs/USAGE_GUIDE.md#choosing-a-model-la-aids-vs-iterated-aids-vs-quaids).
+
+**Stability check (0.6.0).** After an iterated fit, run
+`quaidsStabilityDiagnostics(qOut)` (cheap, struct-only) and, when the result
+matters, `quaidsStabilityMultiStart(...)` on the same inputs. The cheap tier
+never establishes stability. The workflow helpers echo it in
+`wfOut.stabilityStatus`/`stabilityLabel` and always set
+`wfOut.stabilityEstablished = 0`; `postValid` is unchanged. The diagnostic
+does not move iterated AIDS or QUAIDS out of Experimental: its evidence is
+development seeds only until the held-out confirmation (PR-202 stage D5)
+passes. See [what each stability flag
+proves](docs/FEATURE_SUPPORT_MATRIX.md#what-each-stability-flag-proves).
 
 ## Main Features
 
