@@ -1,8 +1,8 @@
 # PR-202 stage D2: frozen protocol for the solution-stability diagnostic
 
-Status: **D2 draft v1 (2026-12-18), awaiting owner approval of the
-freeze.** Nothing here is binding until the owner approves it. After
-approval, any change to §2-§10 is a new protocol version, recorded in this
+Status: **D2 v1 FROZEN. Owner-approved 2026-12-18; §13 items A1-A7
+approved as drafted.** Binding from the freeze commit (the merge of this
+document). Any change to §2-§10 is a new protocol version, recorded in this
 Status line, with a new freeze manifest.
 
 Design: `dev/PR202_STABILITY_DIAGNOSTIC_DESIGN.md` (D0; owner decisions in

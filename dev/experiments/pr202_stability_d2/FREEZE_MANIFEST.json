@@ -2,7 +2,7 @@
  "protocol": "PR202_STABILITY_D2_PROTOCOL.md v1 (dev/)",
  "hash_rule": "sha256 of file bytes after CRLF -> LF normalization (= git blob)",
  "repo_root_rel": "../../..",
- "git_head": "1c8e493d477a8a21525e99fd50c6716a1ead61c8",
+ "git_head": "1c7907496944b8fb42233c8ddc795573f6e102fa",
  "versions": {
   "gauss_d1": "GAUSS 26.1.4 (Aug 17 2026, 5565) 64-bit",
   "python": "3.12.0"
@@ -81,8 +81,8 @@
   ]
  },
  "files": {
-  "dev/PR202_STABILITY_D2_PROTOCOL.md": "25c5093bac822135cdec5be2590d692b308babbf4f4ca400b93a5de7ea69bbe2",
-  "dev/PR202_STABILITY_DIAGNOSTIC_DESIGN.md": "7880c62c863bbcb5723b0c61553c6057525d05f5a92bd184987c46a46ff90762",
+  "dev/PR202_STABILITY_D2_PROTOCOL.md": "9c1fee660523b2b1d3f931a6802d13f9312cdf6b33293d82595da3a42bc10d49",
+  "dev/PR202_STABILITY_DIAGNOSTIC_DESIGN.md": "786a740f26101b9a6e3e8dcacff5bbe7a87fee8f435a9e89f87d92f2fb648e0d",
   "dev/experiments/convergence-anderson/anderson_sweep_output.txt": "51ff70ca9fb523fb266b9b5aa8be8c1a38ce8879e5b171e4dead7808b7f03682",
   "dev/experiments/convergence-anderson/direct_objective.src": "5d0b761f81a50d69f9631455ca8cd099e27eeb60fd71b7030860e53df24f3b8e",
   "dev/experiments/convergence-anderson/pilot_lib.src": "55361d219e663f12cfd3cf8b9a839cbd7079c969388886a1e0ffc2112450e498",

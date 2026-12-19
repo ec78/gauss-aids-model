@@ -1,8 +1,8 @@
 # PR-202 design: solution-stability diagnostic for iterated AIDS/QUAIDS
 
 Status: **D0 design, owner-approved for D1 (2026-12-18); decisions in §12.0.
-D1 complete; owner decisions from D1 in §12.0a; D2 frozen-protocol draft:
-`dev/PR202_STABILITY_D2_PROTOCOL.md` (awaiting freeze approval). No `src/` code.**
+D1 complete; owner decisions from D1 in §12.0a; D2 protocol frozen
+(owner-approved 2026-12-18): `dev/PR202_STABILITY_D2_PROTOCOL.md`. No `src/` code.**
 Roadmap item: `dev/PUBLIC_RELEASE_ROADMAP.md`, PR-202 and the
 Production-Readiness Exit Criteria ("PR-202 is complete and detects the
 known wrong-fixed-point cases").
@@ -462,6 +462,7 @@ D2 and decided the following. Where these differ from §4, §7.3, §7.4 or
 | 3 | **Candidate generator (Q1).** The direct-LM **criterion probe is required** in the multi-start tier, as a reference criterion only, never returned as an estimate. Fixed-point restarts are kept for clustering (`MULTIPLE-SOLUTIONS`) and arm-failure caution. |
 | 4 | **QUAIDS probe** uses **L16 only**, no C16 continuation. |
 | 5 | **Cheap tier (Q6)** is **struct-only**: C5 dropped (never fired on dev) and C3a dropped as noise. |
+| 6 | **D2 freeze (2026-12-18).** The owner approved `dev/PR202_STABILITY_D2_PROTOCOL.md` v1 and its §13 items A1-A7 exactly as drafted (critTol = 0.12; H2 = 6001-6200 binding; `PROBE-FAILED` gives `startStable = 0`; G2 denominator = clean-correct; C3b/C4 QUAIDS-only; G2 per model over H1 ∪ H2; sample-average share proxy). Freeze manifest: `dev/experiments/pr202_stability_d2/FREEZE_MANIFEST.json`. |
 
 **Blocking D1**
 

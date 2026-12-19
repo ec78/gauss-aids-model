@@ -26,7 +26,7 @@ as internal milestone history and were never public compatibility promises.
   starts, critTol = 0.12, labels, gates G1-G6, held-out seed sets, stop
   rules, D5 independent review) and its SHA-256 freeze manifest under
   `dev/experiments/pr202_stability_d2/`; recorded the owner's D1 decisions
-  in the design's §12.0a. Awaiting owner approval of the freeze.
+  in the design's §12.0a. Owner-approved and frozen 2026-12-18.
 - D5 evidence records (no package API change): recorded the D5 protocol
   time-cap unit correction as an explicit amendment, added payload
   provenance, and pinned the D5 payload to LF so its recorded hash
