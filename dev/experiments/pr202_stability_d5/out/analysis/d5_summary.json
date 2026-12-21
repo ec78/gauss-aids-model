@@ -1,0 +1,2685 @@
+{
+ "integrity_problems": [],
+ "label_missing": [],
+ "critTol": 0.12,
+ "gates": {
+  "G1": {
+   "pass": true,
+   "blocks": {
+    "H1 AIDS": {
+     "pass": true,
+     "SW_detected": {
+      "x": 16,
+      "n": 16,
+      "rate": 1.0,
+      "cp95": [
+       0.7940927857921772,
+       1.0
+      ]
+     },
+     "SW_undetected_seeds": [],
+     "SW_signal_counts": {
+      "dominance-probe": 16,
+      "dominance-arm": 2,
+      "clustering": 2
+     },
+     "SW_seeds": [
+      {
+       "seed": 41,
+       "startStable": 0,
+       "status": 4,
+       "label": "DOMINATED",
+       "signals": [
+        "dominance-probe"
+       ],
+       "probeGap": 1.4073549420067648,
+       "pfErr": 8.583905758942663,
+       "bsErr": 8.66990914196926
+      },
+      {
+       "seed": 49,
+       "startStable": 0,
+       "status": 4,
+       "label": "DOMINATED",
+       "signals": [
+        "dominance-probe"
+       ],
+       "probeGap": 2.348690114013869,
+       "pfErr": 6.485362134328605,
+       "bsErr": 5.458210787079756
+      },
+      {
+       "seed": 70,
+       "startStable": 0,
+       "status": 4,
+       "label": "DOMINATED",
+       "signals": [
+        "dominance-probe"
+       ],
+       "probeGap": 2.9036990521754387,
+       "pfErr": 5.499717563692228,
+       "bsErr": 5.8475853202395385
+      },
+      {
+       "seed": 86,
+       "startStable": 0,
+       "status": 4,
+       "label": "DOMINATED",
+       "signals": [
+        "dominance-probe"
+       ],
+       "probeGap": 2.461630108511865,
+       "pfErr": 7.62513549309816,
+       "bsErr": 8.586989396903764
+      },
+      {
+       "seed": 89,
+       "startStable": 0,
+       "status": 4,
+       "label": "DOMINATED",
+       "signals": [
+        "dominance-probe",
+        "dominance-arm",
+        "clustering"
+       ],
+       "probeGap": 1.6735508631738236,
+       "pfErr": 5.201900483968775,
+       "bsErr": 6.0019135115200655
+      },
+      {
+       "seed": 97,
+       "startStable": 0,
+       "status": 4,
+       "label": "DOMINATED",
+       "signals": [
+        "dominance-probe",
+        "dominance-arm",
+        "clustering"
+       ],
+       "probeGap": 0.7662134809026835,
+       "pfErr": 4.720916741700328,
+       "bsErr": 3.938036973453701
+      },
+      {
+       "seed": 100,
+       "startStable": 0,
+       "status": 4,
+       "label": "DOMINATED",
+       "signals": [
+        "dominance-probe"
+       ],
+       "probeGap": 1.9854411704924395,
+       "pfErr": 5.698570691675471,
+       "bsErr": 3.5893124517253243
+      },
+      {
+       "seed": 102,
+       "startStable": 0,
+       "status": 4,
+       "label": "DOMINATED",
+       "signals": [
+        "dominance-probe"
+       ],
+       "probeGap": 0.873014259273523,
+       "pfErr": 3.4187947309128393,
+       "bsErr": 3.022638480463188
+      },
+      {
+       "seed": 103,
+       "startStable": 0,
+       "status": 4,
+       "label": "DOMINATED",
+       "signals": [
+        "dominance-probe"
+       ],
+       "probeGap": 1.8706075430915812,
+       "pfErr": 9.163892487957657,
+       "bsErr": 9.604992047831182
+      },
+      {
+       "seed": 112,
+       "startStable": 0,
+       "status": 4,
+       "label": "DOMINATED",
+       "signals": [
+        "dominance-probe"
+       ],
+       "probeGap": 1.8089302034678134,
+       "pfErr": 9.335018558290015,
+       "bsErr": 9.624421274394816
+      },
+      {
+       "seed": 132,
+       "startStable": 0,
+       "status": 4,
+       "label": "DOMINATED",
+       "signals": [
+        "dominance-probe"
+       ],
+       "probeGap": 1.6165544158928782,
+       "pfErr": 6.145679091019629,
+       "bsErr": 5.163105821168536
+      },
+      {
+       "seed": 143,
+       "startStable": 0,
+       "status": 4,
+       "label": "DOMINATED",
+       "signals": [
+        "dominance-probe"
+       ],
+       "probeGap": 1.5902725023032307,
+       "pfErr": 5.702591628585787,
+       "bsErr": 5.898739686482518
+      },
+      {
+       "seed": 145,
+       "startStable": 0,
+       "status": 4,
+       "label": "DOMINATED",
+       "signals": [
+        "dominance-probe"
+       ],
+       "probeGap": 1.0590035824161026,
+       "pfErr": 2.3786145325233687,
+       "bsErr": 1.8787325144176727
+      },
+      {
+       "seed": 151,
+       "startStable": 0,
+       "status": 4,
+       "label": "DOMINATED",
+       "signals": [
+        "dominance-probe"
+       ],
+       "probeGap": 2.798816972395005,
+       "pfErr": 10.057742620688366,
+       "bsErr": 9.924821963094473
+      },
+      {
+       "seed": 160,
+       "startStable": 0,
+       "status": 4,
+       "label": "DOMINATED",
+       "signals": [
+        "dominance-probe"
+       ],
+       "probeGap": 2.7178752467558933,
+       "pfErr": 13.824074465294352,
+       "bsErr": 14.07931518037589
+      },
+      {
+       "seed": 176,
+       "startStable": 0,
+       "status": 4,
+       "label": "DOMINATED",
+       "signals": [
+        "dominance-probe"
+       ],
+       "probeGap": 2.9320531402574916,
+       "pfErr": 9.363321510235147,
+       "bsErr": 8.762160737925873
+      }
+     ],
+     "UO_detected": {
+      "x": 0,
+      "n": 19,
+      "rate": 0.0,
+      "cp95": [
+       0.0,
+       0.17646691180696533
+      ]
+     },
+     "UO_seeds": [
+      {
+       "seed": 32,
+       "startStable": 1,
+       "label": "START-STABLE-OBSERVED",
+       "probeGap": 0.00039507978582697945,
+       "bsErr": 1.8369593394418127,
+       "pfErr": 0.11458670750526423
+      },
+      {
+       "seed": 48,
+       "startStable": 1,
+       "label": "START-STABLE-OBSERVED",
+       "probeGap": 0.00574393127336581,
+       "bsErr": 1.021078379747649,
+       "pfErr": 0.16843735640901203
+      },
+      {
+       "seed": 61,
+       "startStable": 1,
+       "label": "START-STABLE-OBSERVED",
+       "probeGap": 0.01605020090849507,
+       "bsErr": 1.4523104077876294,
+       "pfErr": 0.280380676267717
+      },
+      {
+       "seed": 74,
+       "startStable": 1,
+       "label": "START-STABLE-OBSERVED",
+       "probeGap": 0.0005409788708279351,
+       "bsErr": 1.021508968018793,
+       "pfErr": 0.13653852682301082
+      },
+      {
+       "seed": 75,
+       "startStable": 1,
+       "label": "START-STABLE-OBSERVED",
+       "probeGap": 0.004464213439379527,
+       "bsErr": 1.0376181881213988,
+       "pfErr": 0.15585518885546568
+      },
+      {
+       "seed": 83,
+       "startStable": 1,
+       "label": "START-STABLE-OBSERVED",
+       "probeGap": 0.0036794563396540525,
+       "bsErr": 1.1574386690231413,
+       "pfErr": 0.10876273958743132
+      },
+      {
+       "seed": 88,
+       "startStable": 1,
+       "label": "START-STABLE-OBSERVED",
+       "probeGap": 0.0010263370236049951,
+       "bsErr": 1.0391092789895509,
+       "pfErr": 0.2538537258015756
+      },
+      {
+       "seed": 90,
+       "startStable": 1,
+       "label": "START-STABLE-OBSERVED",
+       "probeGap": 0.0011550493120680017,
+       "bsErr": 1.2559768929968838,
+       "pfErr": 0.12224124787829993
+      },
+      {
+       "seed": 91,
+       "startStable": 1,
+       "label": "START-STABLE-OBSERVED",
+       "probeGap": 0.013388135672260049,
+       "bsErr": 1.124403598555122,
+       "pfErr": 0.2020048745578391
+      },
+      {
+       "seed": 114,
+       "startStable": 1,
+       "label": "START-STABLE-OBSERVED",
+       "probeGap": 0.000272163468009623,
+       "bsErr": 1.0058084677708383,
+       "pfErr": 0.1678433202221432
+      },
+      {
+       "seed": 118,
+       "startStable": 1,
+       "label": "START-STABLE-OBSERVED",
+       "probeGap": 0.01715219446750016,
+       "bsErr": 1.247051944336266,
+       "pfErr": 0.1511395071175945
+      },
+      {
+       "seed": 128,
+       "startStable": 1,
+       "label": "START-STABLE-OBSERVED",
+       "probeGap": 0.0002789069210304973,
+       "bsErr": 1.4456111880875109,
+       "pfErr": 0.21244186031583845
+      },
+      {
+       "seed": 133,
+       "startStable": 1,
+       "label": "START-STABLE-OBSERVED",
+       "probeGap": 0.0036546977047997586,
+       "bsErr": 1.1480029937026661,
+       "pfErr": 0.11210678916065131
+      },
+      {
+       "seed": 142,
+       "startStable": 1,
+       "label": "START-STABLE-OBSERVED",
+       "probeGap": 0.011315771352614412,
+       "bsErr": 1.2279113409686684,
+       "pfErr": 0.11023044344106059
+      },
+      {
+       "seed": 146,
+       "startStable": 1,
+       "label": "START-STABLE-OBSERVED",
+       "probeGap": 0.003940798578940807,
+       "bsErr": 1.0056836695390763,
+       "pfErr": 0.1585158325506013
+      },
+      {
+       "seed": 158,
+       "startStable": 1,
+       "label": "START-STABLE-OBSERVED",
+       "probeGap": 0.0028637659652233083,
+       "bsErr": 1.1156489345113094,
+       "pfErr": 0.19018492283990152
+      },
+      {
+       "seed": 168,
+       "startStable": 1,
+       "label": "START-STABLE-OBSERVED",
+       "probeGap": 0.003705636069304852,
+       "bsErr": 1.7287513777692363,
+       "pfErr": 0.1367637452703585
+      },
+      {
+       "seed": 173,
+       "startStable": 1,
+       "label": "START-STABLE-OBSERVED",
+       "probeGap": 0.003390843421399836,
+       "bsErr": 1.1133382035852382,
+       "pfErr": 0.15843010977762306
+      },
+      {
+       "seed": 179,
+       "startStable": 1,
+       "label": "START-STABLE-OBSERVED",
+       "probeGap": 0.002446137638554724,
+       "bsErr": 1.1272487990550861,
+       "pfErr": 0.13582622543143763
+      }
+     ],
+     "bucket_wrong_flagged": {
+      "x": 16,
+      "n": 35,
+      "rate": 0.45714285714285713,
+      "cp95": [
+       0.288271443790757,
+       0.6335419828785478
+      ]
+     },
+     "bucket_correct_flagged": {
+      "x": 0,
+      "n": 71,
+      "rate": 0.0,
+      "cp95": [
+       0.0,
+       0.050629407954403696
+      ]
+     }
+    },
+    "H1 QUAIDS": {
+     "pass": true,
+     "SW_detected": {
+      "x": 29,
+      "n": 29,
+      "rate": 1.0,
+      "cp95": [
+       0.8805551309304973,
+       1.0
+      ]
+     },
+     "SW_undetected_seeds": [],
+     "SW_signal_counts": {
+      "dominance-probe": 25,
+      "clustering": 3,
+      "probe-failed": 1
+     },
+     "SW_seeds": [
+      {
+       "seed": 36,
+       "startStable": 0,
+       "status": 4,
+       "label": "DOMINATED",
+       "signals": [
+        "dominance-probe"
+       ],
+       "probeGap": 11.776703305044858,
+       "pfErr": 32.45129612075979,
+       "bsErr": 170.2711396888707
+      },
+      {
+       "seed": 44,
+       "startStable": 0,
+       "status": 4,
+       "label": "DOMINATED",
+       "signals": [
+        "dominance-probe"
+       ],
+       "probeGap": 10.85681051124029,
+       "pfErr": 24.330483390070523,
+       "bsErr": 72.9401825434667
+      },
+      {
+       "seed": 54,
+       "startStable": 0,
+       "status": 5,
+       "label": "MULTIPLE-SOLUTIONS",
+       "signals": [
+        "clustering"
+       ],
+       "probeGap": null,
+       "pfErr": 152.90941047690634,
+       "bsErr": 89.11691530510421
+      },
+      {
+       "seed": 58,
+       "startStable": 0,
+       "status": 4,
+       "label": "DOMINATED",
+       "signals": [
+        "dominance-probe"
+       ],
+       "probeGap": 15.204994245924464,
+       "pfErr": 60.66945255669688,
+       "bsErr": 254.1297665813523
+      },
+      {
+       "seed": 60,
+       "startStable": 0,
+       "status": 4,
+       "label": "DOMINATED",
+       "signals": [
+        "dominance-probe"
+       ],
+       "probeGap": 8.12302280771387,
+       "pfErr": 20.893826832902718,
+       "bsErr": 68.40903122026255
+      },
+      {
+       "seed": 68,
+       "startStable": 0,
+       "status": 4,
+       "label": "DOMINATED",
+       "signals": [
+        "dominance-probe"
+       ],
+       "probeGap": 7.065242704291978,
+       "pfErr": 5.538515723958657,
+       "bsErr": 12.872802610667296
+      },
+      {
+       "seed": 69,
+       "startStable": 0,
+       "status": 4,
+       "label": "DOMINATED",
+       "signals": [
+        "dominance-probe"
+       ],
+       "probeGap": 5.196330182939477,
+       "pfErr": 2.8515099134510766,
+       "bsErr": 10.00030093548133
+      },
+      {
+       "seed": 75,
+       "startStable": 0,
+       "status": 4,
+       "label": "DOMINATED",
+       "signals": [
+        "dominance-probe"
+       ],
+       "probeGap": 4.047223109084172,
+       "pfErr": 3.5947539556118966,
+       "bsErr": 8.585493855319411
+      },
+      {
+       "seed": 100,
+       "startStable": 0,
+       "status": 4,
+       "label": "DOMINATED",
+       "signals": [
+        "dominance-probe"
+       ],
+       "probeGap": 8.367713634599308,
+       "pfErr": 13.247145981641022,
+       "bsErr": 17.26885325778049
+      },
+      {
+       "seed": 101,
+       "startStable": 0,
+       "status": 5,
+       "label": "MULTIPLE-SOLUTIONS",
+       "signals": [
+        "clustering"
+       ],
+       "probeGap": null,
+       "pfErr": 186.90588667136848,
+       "bsErr": 921.6404269751575
+      },
+      {
+       "seed": 108,
+       "startStable": 0,
+       "status": 4,
+       "label": "DOMINATED",
+       "signals": [
+        "dominance-probe"
+       ],
+       "probeGap": 6.160297010482149,
+       "pfErr": 5.261937381401913,
+       "bsErr": 10.914002283932689
+      },
+      {
+       "seed": 111,
+       "startStable": 0,
+       "status": 4,
+       "label": "DOMINATED",
+       "signals": [
+        "dominance-probe"
+       ],
+       "probeGap": 8.171272204456436,
+       "pfErr": 6.081740461602084,
+       "bsErr": 10.660915082113448
+      },
+      {
+       "seed": 113,
+       "startStable": 0,
+       "status": 4,
+       "label": "DOMINATED",
+       "signals": [
+        "dominance-probe"
+       ],
+       "probeGap": 4.065517736565182,
+       "pfErr": 3.8358976717406197,
+       "bsErr": 5.632300886710602
+      },
+      {
+       "seed": 117,
+       "startStable": 0,
+       "status": 4,
+       "label": "DOMINATED",
+       "signals": [
+        "dominance-probe"
+       ],
+       "probeGap": 15.350871578096918,
+       "pfErr": 71.49065156874883,
+       "bsErr": 497.99291403066036
+      },
+      {
+       "seed": 118,
+       "startStable": 0,
+       "status": 4,
+       "label": "DOMINATED",
+       "signals": [
+        "dominance-probe"
+       ],
+       "probeGap": 2.3292561813490478,
+       "pfErr": 1.2522216945469067,
+       "bsErr": 2.481705132428144
+      },
+      {
+       "seed": 122,
+       "startStable": 0,
+       "status": 4,
+       "label": "DOMINATED",
+       "signals": [
+        "dominance-probe"
+       ],
+       "probeGap": 7.827199347248003,
+       "pfErr": 12.268744499750351,
+       "bsErr": 19.275238654151007
+      },
+      {
+       "seed": 130,
+       "startStable": 0,
+       "status": 4,
+       "label": "DOMINATED",
+       "signals": [
+        "dominance-probe"
+       ],
+       "probeGap": 5.918218502755739,
+       "pfErr": 5.650421439654161,
+       "bsErr": 20.668904838376722
+      },
+      {
+       "seed": 132,
+       "startStable": 0,
+       "status": 4,
+       "label": "DOMINATED",
+       "signals": [
+        "dominance-probe"
+       ],
+       "probeGap": 4.783445011004955,
+       "pfErr": 6.026873551832996,
+       "bsErr": 5.899255428986645
+      },
+      {
+       "seed": 137,
+       "startStable": 0,
+       "status": 8,
+       "label": "PROBE-FAILED",
+       "signals": [
+        "probe-failed"
+       ],
+       "probeGap": null,
+       "pfErr": 51.251405850218894,
+       "bsErr": 244.34815429467113
+      },
+      {
+       "seed": 141,
+       "startStable": 0,
+       "status": 4,
+       "label": "DOMINATED",
+       "signals": [
+        "dominance-probe"
+       ],
+       "probeGap": 8.926093160665252,
+       "pfErr": 59.7111294165446,
+       "bsErr": 66.21275665955474
+      },
+      {
+       "seed": 147,
+       "startStable": 0,
+       "status": 4,
+       "label": "DOMINATED",
+       "signals": [
+        "dominance-probe"
+       ],
+       "probeGap": 8.197260959758365,
+       "pfErr": 14.980008037854425,
+       "bsErr": 34.045513260291685
+      },
+      {
+       "seed": 150,
+       "startStable": 0,
+       "status": 4,
+       "label": "DOMINATED",
+       "signals": [
+        "dominance-probe"
+       ],
+       "probeGap": 15.605902658189345,
+       "pfErr": 77.2098071964891,
+       "bsErr": 1030.258526288952
+      },
+      {
+       "seed": 157,
+       "startStable": 0,
+       "status": 4,
+       "label": "DOMINATED",
+       "signals": [
+        "dominance-probe"
+       ],
+       "probeGap": 2.4477324575503134,
+       "pfErr": 2.189731443436195,
+       "bsErr": 5.36607492006711
+      },
+      {
+       "seed": 159,
+       "startStable": 0,
+       "status": 4,
+       "label": "DOMINATED",
+       "signals": [
+        "dominance-probe"
+       ],
+       "probeGap": 12.479176883043923,
+       "pfErr": 21.13013839289701,
+       "bsErr": 34.43418473785705
+      },
+      {
+       "seed": 162,
+       "startStable": 0,
+       "status": 4,
+       "label": "DOMINATED",
+       "signals": [
+        "dominance-probe"
+       ],
+       "probeGap": 10.6569551718877,
+       "pfErr": 33.091606460705464,
+       "bsErr": 133.74302848635486
+      },
+      {
+       "seed": 184,
+       "startStable": 0,
+       "status": 4,
+       "label": "DOMINATED",
+       "signals": [
+        "dominance-probe"
+       ],
+       "probeGap": 11.118956621549064,
+       "pfErr": 64.57326575806836,
+       "bsErr": 133.561284040823
+      },
+      {
+       "seed": 190,
+       "startStable": 0,
+       "status": 5,
+       "label": "MULTIPLE-SOLUTIONS",
+       "signals": [
+        "clustering"
+       ],
+       "probeGap": null,
+       "pfErr": 3854.617635130717,
+       "bsErr": 15922.77954384047
+      },
+      {
+       "seed": 193,
+       "startStable": 0,
+       "status": 4,
+       "label": "DOMINATED",
+       "signals": [
+        "dominance-probe"
+       ],
+       "probeGap": 9.579090070938836,
+       "pfErr": 16.840422271577726,
+       "bsErr": 25.86333299081945
+      },
+      {
+       "seed": 200,
+       "startStable": 0,
+       "status": 4,
+       "label": "DOMINATED",
+       "signals": [
+        "dominance-probe"
+       ],
+       "probeGap": 10.201618930379427,
+       "pfErr": 17.808415946372396,
+       "bsErr": 70.03066929403381
+      }
+     ],
+     "UO_detected": {
+      "x": 0,
+      "n": 8,
+      "rate": 0.0,
+      "cp95": [
+       0.0,
+       0.36941664755281917
+      ]
+     },
+     "UO_seeds": [
+      {
+       "seed": 32,
+       "startStable": 1,
+       "label": "START-STABLE-OBSERVED",
+       "probeGap": 0.0023829533752124377,
+       "bsErr": 1.8297206772461267,
+       "pfErr": 0.11327955770389764
+      },
+      {
+       "seed": 48,
+       "startStable": 1,
+       "label": "START-STABLE-OBSERVED",
+       "probeGap": 0.009924015957002652,
+       "bsErr": 1.0147051441613426,
+       "pfErr": 0.1631779262047841
+      },
+      {
+       "seed": 61,
+       "startStable": 1,
+       "label": "START-STABLE-OBSERVED",
+       "probeGap": 0.033410344642544665,
+       "bsErr": 1.4633657238074624,
+       "pfErr": 0.31358934094233804
+      },
+      {
+       "seed": 90,
+       "startStable": 1,
+       "label": "START-STABLE-OBSERVED",
+       "probeGap": 0.0021318252644642044,
+       "bsErr": 1.260749986781817,
+       "pfErr": 0.16139014019839526
+      },
+      {
+       "seed": 91,
+       "startStable": 1,
+       "label": "START-STABLE-OBSERVED",
+       "probeGap": 0.03524656944842963,
+       "bsErr": 1.1303018013157602,
+       "pfErr": 0.17586385194611998
+      },
+      {
+       "seed": 114,
+       "startStable": 1,
+       "label": "START-STABLE-OBSERVED",
+       "probeGap": 0.0037423766668194247,
+       "bsErr": 1.008774623225825,
+       "pfErr": 0.18490229489528054
+      },
+      {
+       "seed": 128,
+       "startStable": 1,
+       "label": "START-STABLE-OBSERVED",
+       "probeGap": 0.009516592495595333,
+       "bsErr": 1.4491601268803955,
+       "pfErr": 0.30978250950696573
+      },
+      {
+       "seed": 168,
+       "startStable": 1,
+       "label": "START-STABLE-OBSERVED",
+       "probeGap": 0.03429394018594589,
+       "bsErr": 1.7340506359812278,
+       "pfErr": 0.10456360812107102
+      }
+     ],
+     "bucket_wrong_flagged": {
+      "x": 29,
+      "n": 37,
+      "rate": 0.7837837837837838,
+      "cp95": [
+       0.6178635082284505,
+       0.9017343641645508
+      ]
+     },
+     "bucket_correct_flagged": {
+      "x": 9,
+      "n": 42,
+      "rate": 0.21428571428571427,
+      "cp95": [
+       0.10295964989721891,
+       0.3681156339319763
+      ]
+     }
+    },
+    "H2 AIDS": {
+     "pass": true,
+     "SW_detected": {
+      "x": 11,
+      "n": 11,
+      "rate": 1.0,
+      "cp95": [
+       0.7150858470818455,
+       1.0
+      ]
+     },
+     "SW_undetected_seeds": [],
+     "SW_signal_counts": {
+      "dominance-probe": 11,
+      "clustering": 1
+     },
+     "SW_seeds": [
+      {
+       "seed": 6018,
+       "startStable": 0,
+       "status": 4,
+       "label": "DOMINATED",
+       "signals": [
+        "dominance-probe"
+       ],
+       "probeGap": 2.2689579425605064,
+       "pfErr": 11.436552655043878,
+       "bsErr": 10.703489454842705
+      },
+      {
+       "seed": 6052,
+       "startStable": 0,
+       "status": 4,
+       "label": "DOMINATED",
+       "signals": [
+        "dominance-probe"
+       ],
+       "probeGap": 2.9125742439759215,
+       "pfErr": 6.31528947760448,
+       "bsErr": 8.168242180758376
+      },
+      {
+       "seed": 6063,
+       "startStable": 0,
+       "status": 4,
+       "label": "DOMINATED",
+       "signals": [
+        "dominance-probe"
+       ],
+       "probeGap": 1.333315486908763,
+       "pfErr": 6.168829767619319,
+       "bsErr": 6.290321229197862
+      },
+      {
+       "seed": 6066,
+       "startStable": 0,
+       "status": 4,
+       "label": "DOMINATED",
+       "signals": [
+        "dominance-probe"
+       ],
+       "probeGap": 2.062149747948456,
+       "pfErr": 12.174525339015617,
+       "bsErr": 11.252501399570791
+      },
+      {
+       "seed": 6094,
+       "startStable": 0,
+       "status": 4,
+       "label": "DOMINATED",
+       "signals": [
+        "dominance-probe",
+        "clustering"
+       ],
+       "probeGap": 1.6218159565990504,
+       "pfErr": 7.393095466854661,
+       "bsErr": 7.314955147371946
+      },
+      {
+       "seed": 6099,
+       "startStable": 0,
+       "status": 4,
+       "label": "DOMINATED",
+       "signals": [
+        "dominance-probe"
+       ],
+       "probeGap": 2.4084721816082206,
+       "pfErr": 11.595015089210712,
+       "bsErr": 12.12527658551236
+      },
+      {
+       "seed": 6117,
+       "startStable": 0,
+       "status": 4,
+       "label": "DOMINATED",
+       "signals": [
+        "dominance-probe"
+       ],
+       "probeGap": 1.1319509303738418,
+       "pfErr": 7.107971510282756,
+       "bsErr": 5.622614843404424
+      },
+      {
+       "seed": 6147,
+       "startStable": 0,
+       "status": 4,
+       "label": "DOMINATED",
+       "signals": [
+        "dominance-probe"
+       ],
+       "probeGap": 1.6087410087976082,
+       "pfErr": 3.7722002809040367,
+       "bsErr": 4.236248075999821
+      },
+      {
+       "seed": 6150,
+       "startStable": 0,
+       "status": 4,
+       "label": "DOMINATED",
+       "signals": [
+        "dominance-probe"
+       ],
+       "probeGap": 1.3265786304266856,
+       "pfErr": 4.368432293367136,
+       "bsErr": 4.69669179180122
+      },
+      {
+       "seed": 6152,
+       "startStable": 0,
+       "status": 4,
+       "label": "DOMINATED",
+       "signals": [
+        "dominance-probe"
+       ],
+       "probeGap": 2.0726314678116227,
+       "pfErr": 4.71523095365923,
+       "bsErr": 5.489881831768008
+      },
+      {
+       "seed": 6184,
+       "startStable": 0,
+       "status": 4,
+       "label": "DOMINATED",
+       "signals": [
+        "dominance-probe"
+       ],
+       "probeGap": 2.1078655481329953,
+       "pfErr": 6.466102943620569,
+       "bsErr": 6.351066150734077
+      }
+     ],
+     "UO_detected": {
+      "x": 0,
+      "n": 24,
+      "rate": 0.0,
+      "cp95": [
+       0.0,
+       0.14247359772252563
+      ]
+     },
+     "UO_seeds": [
+      {
+       "seed": 6005,
+       "startStable": 1,
+       "label": "START-STABLE-OBSERVED",
+       "probeGap": 0.0018645904711744876,
+       "bsErr": 1.0096776545114095,
+       "pfErr": 0.08059575478132389
+      },
+      {
+       "seed": 6008,
+       "startStable": 1,
+       "label": "START-STABLE-OBSERVED",
+       "probeGap": 0.004800934107093369,
+       "bsErr": 1.0161426624224525,
+       "pfErr": 0.09600686616834331
+      },
+      {
+       "seed": 6010,
+       "startStable": 1,
+       "label": "START-STABLE-OBSERVED",
+       "probeGap": 0.009947131679432175,
+       "bsErr": 1.3051772422750627,
+       "pfErr": 0.14117362749402743
+      },
+      {
+       "seed": 6017,
+       "startStable": 1,
+       "label": "START-STABLE-OBSERVED",
+       "probeGap": 0.004976284445088908,
+       "bsErr": 1.3942076216375965,
+       "pfErr": 0.21069024099610534
+      },
+      {
+       "seed": 6019,
+       "startStable": 1,
+       "label": "START-STABLE-OBSERVED",
+       "probeGap": 0.005316237408187874,
+       "bsErr": 1.2823863372068067,
+       "pfErr": 0.1382194452347451
+      },
+      {
+       "seed": 6027,
+       "startStable": 1,
+       "label": "START-STABLE-OBSERVED",
+       "probeGap": 0.0036975921199653428,
+       "bsErr": 1.1028787576620618,
+       "pfErr": 0.10882719183613276
+      },
+      {
+       "seed": 6045,
+       "startStable": 1,
+       "label": "START-STABLE-OBSERVED",
+       "probeGap": 0.047052440719993704,
+       "bsErr": 1.2698693351323733,
+       "pfErr": 0.780191358107535
+      },
+      {
+       "seed": 6056,
+       "startStable": 1,
+       "label": "START-STABLE-OBSERVED",
+       "probeGap": 0.004026332816918554,
+       "bsErr": 1.137993422225513,
+       "pfErr": 0.11908017360244738
+      },
+      {
+       "seed": 6068,
+       "startStable": 1,
+       "label": "START-STABLE-OBSERVED",
+       "probeGap": 0.039571471548395465,
+       "bsErr": 1.123136778243867,
+       "pfErr": 0.2478394492699526
+      },
+      {
+       "seed": 6072,
+       "startStable": 1,
+       "label": "START-STABLE-OBSERVED",
+       "probeGap": 0.023375702857607372,
+       "bsErr": 2.118189478823885,
+       "pfErr": 0.19672566892520355
+      },
+      {
+       "seed": 6073,
+       "startStable": 1,
+       "label": "START-STABLE-OBSERVED",
+       "probeGap": 0.0026651104850063945,
+       "bsErr": 1.456988888960652,
+       "pfErr": 0.14927834676954904
+      },
+      {
+       "seed": 6075,
+       "startStable": 1,
+       "label": "START-STABLE-OBSERVED",
+       "probeGap": 0.002069228469245843,
+       "bsErr": 1.2465982415518435,
+       "pfErr": 0.07886816407133046
+      },
+      {
+       "seed": 6091,
+       "startStable": 1,
+       "label": "START-STABLE-OBSERVED",
+       "probeGap": 0.0018030655997653966,
+       "bsErr": 1.388128360646809,
+       "pfErr": 0.12846846471088647
+      },
+      {
+       "seed": 6105,
+       "startStable": 1,
+       "label": "START-STABLE-OBSERVED",
+       "probeGap": 0.005728904145708924,
+       "bsErr": 1.0424389105901075,
+       "pfErr": 0.15698427276877525
+      },
+      {
+       "seed": 6112,
+       "startStable": 1,
+       "label": "START-STABLE-OBSERVED",
+       "probeGap": 0.003617264693172473,
+       "bsErr": 1.3331878383683744,
+       "pfErr": 0.08014968728978733
+      },
+      {
+       "seed": 6116,
+       "startStable": 1,
+       "label": "START-STABLE-OBSERVED",
+       "probeGap": 0.003916646390077716,
+       "bsErr": 1.171157400877894,
+       "pfErr": 0.10387522604356247
+      },
+      {
+       "seed": 6131,
+       "startStable": 1,
+       "label": "START-STABLE-OBSERVED",
+       "probeGap": 0.004846563743476473,
+       "bsErr": 1.0858652023780428,
+       "pfErr": 0.11232456583109007
+      },
+      {
+       "seed": 6133,
+       "startStable": 1,
+       "label": "START-STABLE-OBSERVED",
+       "probeGap": 0.007503847165583721,
+       "bsErr": 1.6738369106455484,
+       "pfErr": 0.16101248912033483
+      },
+      {
+       "seed": 6134,
+       "startStable": 1,
+       "label": "START-STABLE-OBSERVED",
+       "probeGap": 0.0061746002651021925,
+       "bsErr": 1.594688801190435,
+       "pfErr": 0.1386245987712884
+      },
+      {
+       "seed": 6139,
+       "startStable": 1,
+       "label": "START-STABLE-OBSERVED",
+       "probeGap": 0.002721192786057536,
+       "bsErr": 1.9717091593239364,
+       "pfErr": 0.12118684661053325
+      },
+      {
+       "seed": 6154,
+       "startStable": 1,
+       "label": "START-STABLE-OBSERVED",
+       "probeGap": 0.0021986291487285925,
+       "bsErr": 1.077168162281586,
+       "pfErr": 0.09285662708929698
+      },
+      {
+       "seed": 6164,
+       "startStable": 1,
+       "label": "START-STABLE-OBSERVED",
+       "probeGap": 0.0044955552827072864,
+       "bsErr": 1.122102683356959,
+       "pfErr": 0.09403208628613757
+      },
+      {
+       "seed": 6191,
+       "startStable": 1,
+       "label": "START-STABLE-OBSERVED",
+       "probeGap": 0.0038565234628400447,
+       "bsErr": 1.2509428347932159,
+       "pfErr": 0.09819169708364162
+      },
+      {
+       "seed": 6200,
+       "startStable": 1,
+       "label": "START-STABLE-OBSERVED",
+       "probeGap": 0.0020369024962052507,
+       "bsErr": 1.0808205968692821,
+       "pfErr": 0.10971280475950673
+      }
+     ],
+     "bucket_wrong_flagged": {
+      "x": 11,
+      "n": 35,
+      "rate": 0.3142857142857143,
+      "cp95": [
+       0.1685171507470025,
+       0.49288000031517487
+      ]
+     },
+     "bucket_correct_flagged": {
+      "x": 2,
+      "n": 88,
+      "rate": 0.022727272727272728,
+      "cp95": [
+       0.002764327076169788,
+       0.0796973089713215
+      ]
+     }
+    },
+    "H2 QUAIDS": {
+     "pass": true,
+     "SW_detected": {
+      "x": 22,
+      "n": 22,
+      "rate": 1.0,
+      "cp95": [
+       0.8456274871844254,
+       1.0
+      ]
+     },
+     "SW_undetected_seeds": [],
+     "SW_signal_counts": {
+      "dominance-probe": 20,
+      "probe-failed": 1,
+      "clustering": 1
+     },
+     "SW_seeds": [
+      {
+       "seed": 6001,
+       "startStable": 0,
+       "status": 4,
+       "label": "DOMINATED",
+       "signals": [
+        "dominance-probe"
+       ],
+       "probeGap": 3.1087492690159717,
+       "pfErr": 1.6494096731579728,
+       "bsErr": 2.440721565694155
+      },
+      {
+       "seed": 6014,
+       "startStable": 0,
+       "status": 4,
+       "label": "DOMINATED",
+       "signals": [
+        "dominance-probe"
+       ],
+       "probeGap": 4.653307403004294,
+       "pfErr": 4.260140145271333,
+       "bsErr": 4.391685690510038
+      },
+      {
+       "seed": 6021,
+       "startStable": 0,
+       "status": 4,
+       "label": "DOMINATED",
+       "signals": [
+        "dominance-probe"
+       ],
+       "probeGap": 12.395010804045775,
+       "pfErr": 151.0753033966862,
+       "bsErr": 152.43946590989026
+      },
+      {
+       "seed": 6042,
+       "startStable": 0,
+       "status": 4,
+       "label": "DOMINATED",
+       "signals": [
+        "dominance-probe"
+       ],
+       "probeGap": 11.093584043288502,
+       "pfErr": 11.6317926087435,
+       "bsErr": 49.20702615957722
+      },
+      {
+       "seed": 6048,
+       "startStable": 0,
+       "status": 4,
+       "label": "DOMINATED",
+       "signals": [
+        "dominance-probe"
+       ],
+       "probeGap": 10.314006910859018,
+       "pfErr": 19.090239847826822,
+       "bsErr": 118.32171895805551
+      },
+      {
+       "seed": 6051,
+       "startStable": 0,
+       "status": 4,
+       "label": "DOMINATED",
+       "signals": [
+        "dominance-probe"
+       ],
+       "probeGap": 4.29696765066116,
+       "pfErr": 2.684937040201409,
+       "bsErr": 4.049907629036358
+      },
+      {
+       "seed": 6063,
+       "startStable": 0,
+       "status": 4,
+       "label": "DOMINATED",
+       "signals": [
+        "dominance-probe"
+       ],
+       "probeGap": 12.28814105046153,
+       "pfErr": 41.73581131657854,
+       "bsErr": 230.92817078803785
+      },
+      {
+       "seed": 6071,
+       "startStable": 0,
+       "status": 4,
+       "label": "DOMINATED",
+       "signals": [
+        "dominance-probe"
+       ],
+       "probeGap": 10.452661271156606,
+       "pfErr": 9.532747579169042,
+       "bsErr": 26.44730656518136
+      },
+      {
+       "seed": 6073,
+       "startStable": 0,
+       "status": 4,
+       "label": "DOMINATED",
+       "signals": [
+        "dominance-probe"
+       ],
+       "probeGap": 4.945083268337935,
+       "pfErr": 8.65075173780454,
+       "bsErr": 8.168077964295016
+      },
+      {
+       "seed": 6085,
+       "startStable": 0,
+       "status": 8,
+       "label": "PROBE-FAILED",
+       "signals": [
+        "probe-failed"
+       ],
+       "probeGap": null,
+       "pfErr": 74.42613799811505,
+       "bsErr": 841.8079941717647
+      },
+      {
+       "seed": 6102,
+       "startStable": 0,
+       "status": 4,
+       "label": "DOMINATED",
+       "signals": [
+        "dominance-probe"
+       ],
+       "probeGap": 7.554460599351687,
+       "pfErr": 9.000248631324215,
+       "bsErr": 26.124788869176836
+      },
+      {
+       "seed": 6105,
+       "startStable": 0,
+       "status": 4,
+       "label": "DOMINATED",
+       "signals": [
+        "dominance-probe"
+       ],
+       "probeGap": 2.3524502304373653,
+       "pfErr": 1.5156261266607358,
+       "bsErr": 4.4533545854211285
+      },
+      {
+       "seed": 6109,
+       "startStable": 0,
+       "status": 4,
+       "label": "DOMINATED",
+       "signals": [
+        "dominance-probe"
+       ],
+       "probeGap": 13.836556785143166,
+       "pfErr": 60.43518198911333,
+       "bsErr": 225.82898866950163
+      },
+      {
+       "seed": 6111,
+       "startStable": 0,
+       "status": 4,
+       "label": "DOMINATED",
+       "signals": [
+        "dominance-probe"
+       ],
+       "probeGap": 3.369995831500244,
+       "pfErr": 197.1969265176675,
+       "bsErr": 1771.5219051662734
+      },
+      {
+       "seed": 6116,
+       "startStable": 0,
+       "status": 4,
+       "label": "DOMINATED",
+       "signals": [
+        "dominance-probe"
+       ],
+       "probeGap": 3.096225321008413,
+       "pfErr": 1.7753933410897629,
+       "bsErr": 3.415570185141185
+      },
+      {
+       "seed": 6127,
+       "startStable": 0,
+       "status": 4,
+       "label": "DOMINATED",
+       "signals": [
+        "dominance-probe"
+       ],
+       "probeGap": 8.149160121332015,
+       "pfErr": 9.36903041507249,
+       "bsErr": 18.536873997484303
+      },
+      {
+       "seed": 6131,
+       "startStable": 0,
+       "status": 4,
+       "label": "DOMINATED",
+       "signals": [
+        "dominance-probe"
+       ],
+       "probeGap": 6.899925414140373,
+       "pfErr": 10.036584349003494,
+       "bsErr": 22.56879976949299
+      },
+      {
+       "seed": 6140,
+       "startStable": 0,
+       "status": 4,
+       "label": "DOMINATED",
+       "signals": [
+        "dominance-probe"
+       ],
+       "probeGap": 10.200870351987117,
+       "pfErr": 13.771156720745221,
+       "bsErr": 91.65293130969351
+      },
+      {
+       "seed": 6159,
+       "startStable": 0,
+       "status": 4,
+       "label": "DOMINATED",
+       "signals": [
+        "dominance-probe"
+       ],
+       "probeGap": 5.783130859794669,
+       "pfErr": 3.9389224997313024,
+       "bsErr": 4.98057981266085
+      },
+      {
+       "seed": 6170,
+       "startStable": 0,
+       "status": 5,
+       "label": "MULTIPLE-SOLUTIONS",
+       "signals": [
+        "clustering"
+       ],
+       "probeGap": null,
+       "pfErr": 132.68894402950224,
+       "bsErr": 483.4948607703824
+      },
+      {
+       "seed": 6173,
+       "startStable": 0,
+       "status": 4,
+       "label": "DOMINATED",
+       "signals": [
+        "dominance-probe"
+       ],
+       "probeGap": 3.733231673538004,
+       "pfErr": 5.514437116914518,
+       "bsErr": 3.7182766107938696
+      },
+      {
+       "seed": 6186,
+       "startStable": 0,
+       "status": 4,
+       "label": "DOMINATED",
+       "signals": [
+        "dominance-probe"
+       ],
+       "probeGap": 3.7236156332220816,
+       "pfErr": 2.8116338448339597,
+       "bsErr": 3.5013342191920866
+      }
+     ],
+     "UO_detected": {
+      "x": 0,
+      "n": 6,
+      "rate": 0.0,
+      "cp95": [
+       0.0,
+       0.45925812643990044
+      ]
+     },
+     "UO_seeds": [
+      {
+       "seed": 6008,
+       "startStable": 1,
+       "label": "CAUTION",
+       "probeGap": 0.01327578826807585,
+       "bsErr": 1.0179629249312572,
+       "pfErr": 0.09645331781050914
+      },
+      {
+       "seed": 6027,
+       "startStable": 1,
+       "label": "START-STABLE-OBSERVED",
+       "probeGap": 0.0154601087234294,
+       "bsErr": 1.1258194387249862,
+       "pfErr": 0.10414054318452548
+      },
+      {
+       "seed": 6075,
+       "startStable": 1,
+       "label": "CAUTION",
+       "probeGap": 0.05150950315348801,
+       "bsErr": 1.1918540045106578,
+       "pfErr": 0.08721480425549584
+      },
+      {
+       "seed": 6091,
+       "startStable": 1,
+       "label": "START-STABLE-OBSERVED",
+       "probeGap": 0.005712841378681333,
+       "bsErr": 1.3938206521564536,
+       "pfErr": 0.13139401994976696
+      },
+      {
+       "seed": 6191,
+       "startStable": 1,
+       "label": "START-STABLE-OBSERVED",
+       "probeGap": 0.02455817837721863,
+       "bsErr": 1.2643630561677197,
+       "pfErr": 0.12663711691930946
+      },
+      {
+       "seed": 6200,
+       "startStable": 1,
+       "label": "START-STABLE-OBSERVED",
+       "probeGap": 0.003363829441716426,
+       "bsErr": 1.0879200337259196,
+       "pfErr": 0.08443872798783048
+      }
+     ],
+     "bucket_wrong_flagged": {
+      "x": 22,
+      "n": 28,
+      "rate": 0.7857142857142857,
+      "cp95": [
+       0.5904689734941717,
+       0.9170393876123615
+      ]
+     },
+     "bucket_correct_flagged": {
+      "x": 4,
+      "n": 53,
+      "rate": 0.07547169811320754,
+      "cp95": [
+       0.020946031439044985,
+       0.18210783638486017
+      ]
+     }
+    }
+   }
+  },
+  "G2": {
+   "pass": false,
+   "ceiling": 0.1,
+   "models": {
+    "AIDS": {
+     "pass": true,
+     "pooled": {
+      "x": 2,
+      "n": 159,
+      "rate": 0.012578616352201259,
+      "cp95": [
+       0.0015269754517533954,
+       0.0446978343480261
+      ]
+     },
+     "per_set": {
+      "H1": {
+       "x": 0,
+       "n": 71,
+       "rate": 0.0,
+       "cp95": [
+        0.0,
+        0.050629407954403696
+       ]
+      },
+      "H2": {
+       "x": 2,
+       "n": 88,
+       "rate": 0.022727272727272728,
+       "cp95": [
+        0.002764327076169788,
+        0.0796973089713215
+       ]
+      }
+     },
+     "flagged_seeds": [
+      {
+       "set": "H2",
+       "seed": 6048,
+       "status": 1,
+       "label": "NOT-CONVERGED",
+       "signals": [
+        "status-1",
+        "nValid<minValid"
+       ],
+       "probeGap": null
+      },
+      {
+       "set": "H2",
+       "seed": 6110,
+       "status": 1,
+       "label": "NOT-CONVERGED",
+       "signals": [
+        "status-1",
+        "nValid<minValid"
+       ],
+       "probeGap": null
+      }
+     ]
+    },
+    "QUAIDS": {
+     "pass": false,
+     "pooled": {
+      "x": 13,
+      "n": 95,
+      "rate": 0.1368421052631579,
+      "cp95": [
+       0.07492246533367616,
+       0.2226312492173607
+      ]
+     },
+     "per_set": {
+      "H1": {
+       "x": 9,
+       "n": 42,
+       "rate": 0.21428571428571427,
+       "cp95": [
+        0.10295964989721891,
+        0.3681156339319763
+       ]
+      },
+      "H2": {
+       "x": 4,
+       "n": 53,
+       "rate": 0.07547169811320754,
+       "cp95": [
+        0.020946031439044985,
+        0.18210783638486017
+       ]
+      }
+     },
+     "flagged_seeds": [
+      {
+       "set": "H1",
+       "seed": 45,
+       "status": 4,
+       "label": "DOMINATED",
+       "signals": [
+        "dominance-probe"
+       ],
+       "probeGap": 0.2750590346887005
+      },
+      {
+       "set": "H1",
+       "seed": 97,
+       "status": 4,
+       "label": "DOMINATED",
+       "signals": [
+        "dominance-probe"
+       ],
+       "probeGap": 0.30184023860928555
+      },
+      {
+       "set": "H1",
+       "seed": 126,
+       "status": 4,
+       "label": "DOMINATED",
+       "signals": [
+        "dominance-probe"
+       ],
+       "probeGap": 0.16164696586514982
+      },
+      {
+       "set": "H1",
+       "seed": 146,
+       "status": 4,
+       "label": "DOMINATED",
+       "signals": [
+        "dominance-probe"
+       ],
+       "probeGap": 0.20670943852269197
+      },
+      {
+       "set": "H1",
+       "seed": 148,
+       "status": 4,
+       "label": "DOMINATED",
+       "signals": [
+        "dominance-probe",
+        "clustering"
+       ],
+       "probeGap": 0.23890153828421656
+      },
+      {
+       "set": "H1",
+       "seed": 166,
+       "status": 4,
+       "label": "DOMINATED",
+       "signals": [
+        "dominance-probe"
+       ],
+       "probeGap": 0.161855305724945
+      },
+      {
+       "set": "H1",
+       "seed": 177,
+       "status": 4,
+       "label": "DOMINATED",
+       "signals": [
+        "dominance-probe"
+       ],
+       "probeGap": 0.16582042027155097
+      },
+      {
+       "set": "H1",
+       "seed": 188,
+       "status": 5,
+       "label": "MULTIPLE-SOLUTIONS",
+       "signals": [
+        "clustering"
+       ],
+       "probeGap": 0.08097575912258215
+      },
+      {
+       "set": "H1",
+       "seed": 198,
+       "status": 4,
+       "label": "DOMINATED",
+       "signals": [
+        "dominance-probe"
+       ],
+       "probeGap": 0.1615910830103795
+      },
+      {
+       "set": "H2",
+       "seed": 6092,
+       "status": 4,
+       "label": "DOMINATED",
+       "signals": [
+        "dominance-probe"
+       ],
+       "probeGap": 0.23771253187794272
+      },
+      {
+       "set": "H2",
+       "seed": 6124,
+       "status": 4,
+       "label": "DOMINATED",
+       "signals": [
+        "dominance-probe"
+       ],
+       "probeGap": 0.485132975326235
+      },
+      {
+       "set": "H2",
+       "seed": 6132,
+       "status": 4,
+       "label": "DOMINATED",
+       "signals": [
+        "dominance-probe"
+       ],
+       "probeGap": 1.42426820711131
+      },
+      {
+       "set": "H2",
+       "seed": 6151,
+       "status": 4,
+       "label": "DOMINATED",
+       "signals": [
+        "dominance-probe"
+       ],
+       "probeGap": 0.1251732510254886
+      }
+     ]
+    }
+   }
+  },
+  "G3": {
+   "pass": true,
+   "models": {
+    "AIDS": {
+     "n": 141,
+     "failures": []
+    },
+    "QUAIDS": {
+     "n": 210,
+     "failures": []
+    }
+   }
+  },
+  "G4": {
+   "pass": true,
+   "reruns": [
+    {
+     "model": "AIDS",
+     "seed": 31,
+     "identical": true,
+     "diffs": [],
+     "rngUnchanged": true
+    },
+    {
+     "model": "AIDS",
+     "seed": 115,
+     "identical": true,
+     "diffs": [],
+     "rngUnchanged": true
+    },
+    {
+     "model": "AIDS",
+     "seed": 200,
+     "identical": true,
+     "diffs": [],
+     "rngUnchanged": true
+    },
+    {
+     "model": "AIDS",
+     "seed": 6001,
+     "identical": true,
+     "diffs": [],
+     "rngUnchanged": true
+    },
+    {
+     "model": "AIDS",
+     "seed": 6100,
+     "identical": true,
+     "diffs": [],
+     "rngUnchanged": true
+    },
+    {
+     "model": "AIDS",
+     "seed": 6200,
+     "identical": true,
+     "diffs": [],
+     "rngUnchanged": true
+    },
+    {
+     "model": "QUAIDS",
+     "seed": 31,
+     "identical": true,
+     "diffs": [],
+     "rngUnchanged": true
+    },
+    {
+     "model": "QUAIDS",
+     "seed": 115,
+     "identical": true,
+     "diffs": [],
+     "rngUnchanged": true
+    },
+    {
+     "model": "QUAIDS",
+     "seed": 200,
+     "identical": true,
+     "diffs": [],
+     "rngUnchanged": true
+    },
+    {
+     "model": "QUAIDS",
+     "seed": 6001,
+     "identical": true,
+     "diffs": [],
+     "rngUnchanged": true
+    },
+    {
+     "model": "QUAIDS",
+     "seed": 6100,
+     "identical": true,
+     "diffs": [],
+     "rngUnchanged": true
+    },
+    {
+     "model": "QUAIDS",
+     "seed": 6200,
+     "identical": true,
+     "diffs": [],
+     "rngUnchanged": true
+    }
+   ],
+   "rng_all_calls_unchanged": true
+  },
+  "G6": {
+   "binding": false,
+   "models": {
+    "AIDS": {
+     "converged": 1.0,
+     "iterations": 7.0,
+     "finalErr": 2.6388544395093236e-05,
+     "status": 0.0,
+     "startStable": 1.0,
+     "nConverged": 8.0,
+     "nValid": 8.0,
+     "nClusters": 1.0,
+     "dominated": 0.0,
+     "critUser": 33.00207678711204,
+     "critBest": 33.00293360879223,
+     "critGap": 0.0008568216801947415,
+     "bestSource": 9.0,
+     "probeRun": 1.0,
+     "probeValid": 1.0,
+     "probeNEligible": 16.0,
+     "probeCrit": 33.00293360879223,
+     "probeGap": 0.0008568216801947415,
+     "outsideEvidence": 0.0,
+     "cStatus": 0.0,
+     "cTailRatio": 0.07233454611736692,
+     "cIterFrac": 0.07,
+     "cHistoryCaution": 0.0,
+     "cIterFracCaution": 0.0,
+     "tFit": 0.0010000000055879355,
+     "tCheap": 0.0,
+     "tMulti": 0.05200000000186265,
+     "rngCd": 1.0,
+     "rngMs": 1.0,
+     "msLabel": "START-STABLE-OBSERVED",
+     "cdLabel": "NO-CAUTION",
+     "arms": [
+      {
+       "model": 0.0,
+       "seed": 0.0,
+       "arm": 1.0,
+       "converged": 1.0,
+       "valid": 1.0,
+       "iterations": 7.0,
+       "crit": 33.00207678711204,
+       "cluster": 1.0,
+       "coefDist": 0.0,
+       "shareDist": 0.0
+      },
+      {
+       "model": 0.0,
+       "seed": 0.0,
+       "arm": 2.0,
+       "converged": 1.0,
+       "valid": 1.0,
+       "iterations": 10.0,
+       "crit": 33.00207667885319,
+       "cluster": 1.0,
+       "coefDist": 5.963817444887276e-07,
+       "shareDist": 3.135463327863519e-08
+      },
+      {
+       "model": 0.0,
+       "seed": 0.0,
+       "arm": 3.0,
+       "converged": 1.0,
+       "valid": 1.0,
+       "iterations": 7.0,
+       "crit": 33.00207678667646,
+       "cluster": 1.0,
+       "coefDist": 8.156576114526359e-08,
+       "shareDist": 1.263057380906929e-09
+      },
+      {
+       "model": 0.0,
+       "seed": 0.0,
+       "arm": 4.0,
+       "converged": 1.0,
+       "valid": 1.0,
+       "iterations": 8.0,
+       "crit": 33.002076821084835,
+       "cluster": 1.0,
+       "coefDist": 1.7881158431709565e-07,
+       "shareDist": 8.525411931969984e-09
+      },
+      {
+       "model": 0.0,
+       "seed": 0.0,
+       "arm": 5.0,
+       "converged": 1.0,
+       "valid": 1.0,
+       "iterations": 7.0,
+       "crit": 33.00207679668468,
+       "cluster": 1.0,
+       "coefDist": 5.030439992337321e-08,
+       "shareDist": 2.389628217525086e-09
+      },
+      {
+       "model": 0.0,
+       "seed": 0.0,
+       "arm": 6.0,
+       "converged": 1.0,
+       "valid": 1.0,
+       "iterations": 7.0,
+       "crit": 33.00207681426196,
+       "cluster": 1.0,
+       "coefDist": 1.4186142710537197e-07,
+       "shareDist": 6.602899449426047e-09
+      },
+      {
+       "model": 0.0,
+       "seed": 0.0,
+       "arm": 7.0,
+       "converged": 1.0,
+       "valid": 1.0,
+       "iterations": 7.0,
+       "crit": 33.00207678711204,
+       "cluster": 1.0,
+       "coefDist": 0.0,
+       "shareDist": 0.0
+      },
+      {
+       "model": 0.0,
+       "seed": 0.0,
+       "arm": 8.0,
+       "converged": 1.0,
+       "valid": 1.0,
+       "iterations": 8.0,
+       "crit": 33.002076628374034,
+       "cluster": 1.0,
+       "coefDist": 8.240802513437284e-07,
+       "shareDist": 3.7940605379649384e-08
+      }
+     ]
+    },
+    "QUAIDS": {
+     "converged": 0.0,
+     "iterations": 100.0,
+     "finalErr": 842.4072969641575,
+     "status": 1.0,
+     "startStable": 0.0,
+     "nConverged": 0.0,
+     "nValid": 0.0,
+     "nClusters": null,
+     "dominated": null,
+     "critUser": 13.276591496401885,
+     "critBest": null,
+     "critGap": null,
+     "bestSource": null,
+     "probeRun": 0.0,
+     "probeValid": 0.0,
+     "probeNEligible": null,
+     "probeCrit": null,
+     "probeGap": null,
+     "outsideEvidence": 0.0,
+     "cStatus": 1.0,
+     "cTailRatio": 0.7782622958660795,
+     "cIterFrac": 1.0,
+     "cHistoryCaution": 0.0,
+     "cIterFracCaution": 1.0,
+     "tFit": 0.0010000000055879355,
+     "tCheap": 0.0,
+     "tMulti": 0.002000000001862645,
+     "rngCd": 1.0,
+     "rngMs": 1.0,
+     "msLabel": "NOT-CONVERGED",
+     "cdLabel": "NOT-CONVERGED",
+     "arms": [
+      {
+       "model": 1.0,
+       "seed": 0.0,
+       "arm": 1.0,
+       "converged": 0.0,
+       "valid": 0.0,
+       "iterations": 100.0,
+       "crit": 13.276591496401885,
+       "cluster": null,
+       "coefDist": 0.0,
+       "shareDist": 0.0
+      },
+      {
+       "model": 1.0,
+       "seed": 0.0,
+       "arm": 2.0,
+       "converged": null,
+       "valid": null,
+       "iterations": null,
+       "crit": null,
+       "cluster": null,
+       "coefDist": null,
+       "shareDist": null
+      },
+      {
+       "model": 1.0,
+       "seed": 0.0,
+       "arm": 3.0,
+       "converged": null,
+       "valid": null,
+       "iterations": null,
+       "crit": null,
+       "cluster": null,
+       "coefDist": null,
+       "shareDist": null
+      },
+      {
+       "model": 1.0,
+       "seed": 0.0,
+       "arm": 4.0,
+       "converged": null,
+       "valid": null,
+       "iterations": null,
+       "crit": null,
+       "cluster": null,
+       "coefDist": null,
+       "shareDist": null
+      },
+      {
+       "model": 1.0,
+       "seed": 0.0,
+       "arm": 5.0,
+       "converged": null,
+       "valid": null,
+       "iterations": null,
+       "crit": null,
+       "cluster": null,
+       "coefDist": null,
+       "shareDist": null
+      },
+      {
+       "model": 1.0,
+       "seed": 0.0,
+       "arm": 6.0,
+       "converged": null,
+       "valid": null,
+       "iterations": null,
+       "crit": null,
+       "cluster": null,
+       "coefDist": null,
+       "shareDist": null
+      },
+      {
+       "model": 1.0,
+       "seed": 0.0,
+       "arm": 7.0,
+       "converged": null,
+       "valid": null,
+       "iterations": null,
+       "crit": null,
+       "cluster": null,
+       "coefDist": null,
+       "shareDist": null
+      },
+      {
+       "model": 1.0,
+       "seed": 0.0,
+       "arm": 8.0,
+       "converged": null,
+       "valid": null,
+       "iterations": null,
+       "crit": null,
+       "cluster": null,
+       "coefDist": null,
+       "shareDist": null
+      }
+     ]
+    }
+   }
+  }
+ },
+ "reported": {
+  "populations": {
+   "AIDS": {
+    "NC": {
+     "n": 141,
+     "per_set": {
+      "H1": 64,
+      "H2": 77
+     },
+     "cheap_status": {
+      "1 NOT-CONVERGED": 141
+     },
+     "multi_status": {
+      "1 NOT-CONVERGED": 141
+     },
+     "cheap_caution": 141,
+     "probeGap": null,
+     "probe_failed": 0,
+     "probe_run": 0,
+     "tMulti": {
+      "n": 141,
+      "min": 0.018999999994412063,
+      "p05": 0.02,
+      "p25": 0.025,
+      "median": 0.03,
+      "p75": 0.035,
+      "p95": 0.037999999999883585,
+      "max": 0.07099999999627471
+     }
+    },
+    "SW": {
+     "n": 27,
+     "per_set": {
+      "H1": 16,
+      "H2": 11
+     },
+     "cheap_status": {
+      "0 ok": 27
+     },
+     "multi_status": {
+      "4 DOMINATED": 27
+     },
+     "cheap_caution": 0,
+     "probeGap": {
+      "n": 27,
+      "min": 0.7662134809026835,
+      "p05": 0.928811056216297,
+      "p25": 1.4988137221549978,
+      "median": 1.8706075430915812,
+      "p75": 2.378581147811045,
+      "p95": 2.909911686435777,
+      "max": 2.9320531402574916
+     },
+     "probe_failed": 0,
+     "probe_run": 27,
+     "tMulti": {
+      "n": 27,
+      "min": 2.312999999998137,
+      "p05": 2.3352000000039115,
+      "p25": 2.6970000000018626,
+      "median": 3.3029999999981374,
+      "p75": 3.4345000000001162,
+      "p95": 4.46839999999982,
+      "max": 4.98
+     }
+    },
+    "UO": {
+     "n": 43,
+     "per_set": {
+      "H1": 19,
+      "H2": 24
+     },
+     "cheap_status": {
+      "0 ok": 43
+     },
+     "multi_status": {
+      "0 ok": 43
+     },
+     "cheap_caution": 0,
+     "probeGap": {
+      "n": 43,
+      "min": 0.000272163468009623,
+      "p05": 0.000409669694327075,
+      "p25": 0.0023223833936416582,
+      "median": 0.0038565234628400447,
+      "p75": 0.005736417709537367,
+      "p95": 0.02275335201859665,
+      "max": 0.047052440719993704
+     },
+     "probe_failed": 0,
+     "probe_run": 43,
+     "tMulti": {
+      "n": 43,
+      "min": 1.825,
+      "p05": 1.9247999999951575,
+      "p25": 2.265500000002794,
+      "median": 2.5260000000055878,
+      "p75": 3.0445000000001166,
+      "p95": 3.38679999999993,
+      "max": 3.5539999999996508
+     }
+    },
+    "CC": {
+     "n": 159,
+     "per_set": {
+      "H1": 71,
+      "H2": 88
+     },
+     "cheap_status": {
+      "0 ok": 157,
+      "1 NOT-CONVERGED": 2
+     },
+     "multi_status": {
+      "0 ok": 155,
+      "6 CAUTION": 2,
+      "1 NOT-CONVERGED": 2
+     },
+     "cheap_caution": 2,
+     "probeGap": {
+      "n": 157,
+      "min": 0.00021163721435879523,
+      "p05": 0.0006331501184279276,
+      "p25": 0.00176446734572977,
+      "median": 0.003073220398642995,
+      "p75": 0.006575332176160131,
+      "p95": 0.019062397697967092,
+      "max": 0.08803244031120538
+     },
+     "probe_failed": 0,
+     "probe_run": 157,
+     "tMulti": {
+      "n": 159,
+      "min": 0.03,
+      "p05": 1.9140999999996275,
+      "p25": 2.239499999997206,
+      "median": 2.6829999999981373,
+      "p75": 3.101000000000204,
+      "p95": 3.741799999999814,
+      "max": 5.573999999994412
+     },
+     "in_margin_0.0344_0.12": [
+      [
+       "H1",
+       39,
+       0.03701245787159824
+      ],
+      [
+       "H2",
+       6165,
+       0.08803244031120538
+      ]
+     ]
+    },
+    "LM": {
+     "n": 0,
+     "per_set": {
+      "H1": 0,
+      "H2": 0
+     },
+     "cheap_status": {},
+     "multi_status": {},
+     "cheap_caution": 0,
+     "probeGap": null,
+     "probe_failed": 0,
+     "probe_run": 0,
+     "tMulti": null
+    }
+   },
+   "QUAIDS": {
+    "NC": {
+     "n": 210,
+     "per_set": {
+      "H1": 91,
+      "H2": 119
+     },
+     "cheap_status": {
+      "1 NOT-CONVERGED": 210
+     },
+     "multi_status": {
+      "1 NOT-CONVERGED": 210
+     },
+     "cheap_caution": 210,
+     "probeGap": null,
+     "probe_failed": 0,
+     "probe_run": 0,
+     "tMulti": {
+      "n": 210,
+      "min": 0.03,
+      "p05": 0.035,
+      "p25": 0.03799999999871943,
+      "median": 0.045,
+      "p75": 0.051750000001047736,
+      "p95": 0.057000000000116416,
+      "max": 0.1279999999998836
+     }
+    },
+    "SW": {
+     "n": 51,
+     "per_set": {
+      "H1": 29,
+      "H2": 22
+     },
+     "cheap_status": {
+      "0 ok": 46,
+      "6 CAUTION": 5
+     },
+     "multi_status": {
+      "4 DOMINATED": 45,
+      "5 MULTIPLE-SOLUTIONS": 4,
+      "8 PROBE-FAILED": 2
+     },
+     "cheap_caution": 5,
+     "probeGap": {
+      "n": 45,
+      "min": 2.3292561813490478,
+      "p05": 2.577431030241933,
+      "p25": 4.653307403004294,
+      "median": 8.12302280771387,
+      "p75": 10.6569551718877,
+      "p95": 14.931306753768206,
+      "max": 15.605902658189345
+     },
+     "probe_failed": 6,
+     "probe_run": 51,
+     "tMulti": {
+      "n": 51,
+      "min": 0.5789999999944121,
+      "p05": 0.6590000000002328,
+      "p25": 5.926000000000931,
+      "median": 9.106000000005588,
+      "p75": 12.918999999999944,
+      "p95": 21.2625,
+      "max": 26.870999999996275
+     }
+    },
+    "UO": {
+     "n": 14,
+     "per_set": {
+      "H1": 8,
+      "H2": 6
+     },
+     "cheap_status": {
+      "0 ok": 12,
+      "6 CAUTION": 2
+     },
+     "multi_status": {
+      "0 ok": 12,
+      "6 CAUTION": 2
+     },
+     "cheap_caution": 2,
+     "probeGap": {
+      "n": 14,
+      "min": 0.0021318252644642044,
+      "p05": 0.002295058536450556,
+      "p25": 0.004234992844784902,
+      "median": 0.011599902112539251,
+      "p75": 0.031197303076213156,
+      "p95": 0.04093859624520006,
+      "max": 0.05150950315348801
+     },
+     "probe_failed": 0,
+     "probe_run": 14,
+     "tMulti": {
+      "n": 14,
+      "min": 4.700999999996275,
+      "p05": 4.812149999993854,
+      "p25": 5.18375,
+      "median": 5.934500000000116,
+      "p75": 6.64199999999997,
+      "p95": 8.232899999999876,
+      "max": 9.26899999999965
+     }
+    },
+    "CC": {
+     "n": 95,
+     "per_set": {
+      "H1": 42,
+      "H2": 53
+     },
+     "cheap_status": {
+      "0 ok": 86,
+      "6 CAUTION": 9
+     },
+     "multi_status": {
+      "0 ok": 80,
+      "6 CAUTION": 2,
+      "4 DOMINATED": 12,
+      "5 MULTIPLE-SOLUTIONS": 1
+     },
+     "cheap_caution": 9,
+     "probeGap": {
+      "n": 95,
+      "min": 0.0007735247824740554,
+      "p05": 0.002928904543302657,
+      "p25": 0.007571168804286099,
+      "median": 0.014750463452252838,
+      "p75": 0.03473418324313782,
+      "p95": 0.23806923379982486,
+      "max": 1.42426820711131
+     },
+     "probe_failed": 0,
+     "probe_run": 95,
+     "tMulti": {
+      "n": 95,
+      "min": 3.8379999999981376,
+      "p05": 4.3760000000027945,
+      "p25": 5.106499999999069,
+      "median": 6.012999999998137,
+      "p75": 7.062999999999883,
+      "p95": 8.596000000000117,
+      "max": 12.850999999999766
+     },
+     "in_margin_0.0344_0.12": [
+      [
+       "H1",
+       74,
+       0.052118782093422134
+      ],
+      [
+       "H1",
+       77,
+       0.03972902363737685
+      ],
+      [
+       "H1",
+       105,
+       0.043327724031596127
+      ],
+      [
+       "H1",
+       109,
+       0.03518835859287073
+      ],
+      [
+       "H1",
+       172,
+       0.11242250131312659
+      ],
+      [
+       "H1",
+       188,
+       0.08097575912258215
+      ],
+      [
+       "H2",
+       6004,
+       0.03831263726252043
+      ],
+      [
+       "H2",
+       6041,
+       0.06039050039072169
+      ],
+      [
+       "H2",
+       6049,
+       0.06768153849075897
+      ],
+      [
+       "H2",
+       6083,
+       0.04825458659212334
+      ],
+      [
+       "H2",
+       6104,
+       0.038007682118179176
+      ],
+      [
+       "H2",
+       6196,
+       0.05933694267502254
+      ]
+     ]
+    },
+    "LM": {
+     "n": 0,
+     "per_set": {
+      "H1": 0,
+      "H2": 0
+     },
+     "cheap_status": {},
+     "multi_status": {},
+     "cheap_caution": 0,
+     "probeGap": null,
+     "probe_failed": 0,
+     "probe_run": 0,
+     "tMulti": null
+    }
+   }
+  },
+  "cost": {
+   "H1 AIDS": {
+    "jobs": 170,
+    "wall_s": 478.0,
+    "median_s": 3.59,
+    "max_s": 6.04
+   },
+   "H1 QUAIDS": {
+    "jobs": 170,
+    "wall_s": 825.9,
+    "median_s": 1.02,
+    "max_s": 25.4
+   },
+   "H2 AIDS": {
+    "jobs": 200,
+    "wall_s": 419.4,
+    "median_s": 2.69,
+    "max_s": 6.44
+   },
+   "H2 QUAIDS": {
+    "jobs": 200,
+    "wall_s": 609.0,
+    "median_s": 0.71,
+    "max_s": 27.46
+   },
+   "det AIDS": {
+    "jobs": 6,
+    "wall_s": 8.4,
+    "median_s": 0.67,
+    "max_s": 3.02
+   },
+   "det QUAIDS": {
+    "jobs": 6,
+    "wall_s": 29.1,
+    "median_s": 3.13,
+    "max_s": 11.64
+   },
+   "dev AIDS": {
+    "jobs": 30,
+    "wall_s": 76.6,
+    "median_s": 3.43,
+    "max_s": 5.19
+   },
+   "dev QUAIDS": {
+    "jobs": 30,
+    "wall_s": 140.2,
+    "median_s": 1.21,
+    "max_s": 16.18
+   },
+   "tMulti AIDS converged=0": {
+    "n": 141,
+    "min": 0.018999999994412063,
+    "p05": 0.02,
+    "p25": 0.025,
+    "median": 0.03,
+    "p75": 0.035,
+    "p95": 0.037999999999883585,
+    "max": 0.07099999999627471
+   },
+   "tMulti AIDS converged=1": {
+    "n": 229,
+    "min": 0.03,
+    "p05": 1.922,
+    "p25": 2.2940000000037255,
+    "median": 2.7229999999981374,
+    "p75": 3.221000000000349,
+    "p95": 3.7285999999998602,
+    "max": 5.573999999994412
+   },
+   "tMulti QUAIDS converged=0": {
+    "n": 210,
+    "min": 0.03,
+    "p05": 0.035,
+    "p25": 0.03799999999871943,
+    "median": 0.045,
+    "p75": 0.051750000001047736,
+    "p95": 0.057000000000116416,
+    "max": 0.1279999999998836
+   },
+   "tMulti QUAIDS converged=1": {
+    "n": 160,
+    "min": 0.5789999999944121,
+    "p05": 3.7667999999984167,
+    "p25": 5.1730000000004654,
+    "median": 6.415999999998021,
+    "p75": 7.947250000000058,
+    "p95": 13.938350000000122,
+    "max": 26.870999999996275
+   },
+   "held_out_plus_det_wall_h": 0.658,
+   "seeds_over_900s": []
+  }
+ }
+}
