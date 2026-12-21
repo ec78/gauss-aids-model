@@ -1,0 +1,4 @@
+A1: 340 reference fits (H1 seeds 31-200, both models), 340 re-run fits
+  AIDS: never-converged 64, bucket-wrong 35, bucket-correct 71
+  QUAIDS: never-converged 91, bucket-wrong 37, bucket-correct 42
+A1 PASS: every BASE converged flag, iteration count and bucket reproduced
