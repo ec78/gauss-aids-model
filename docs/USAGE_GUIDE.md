@@ -216,7 +216,90 @@ zero-share correction, and every bootstrap/replicate-weight procedure
 Summary](FEATURE_SUPPORT_MATRIX.md#support-tier-summary) for the complete,
 component-by-component tier list (LA-AIDS, iterated AIDS, QUAIDS,
 zero-share correction, curvature imposition, and bootstrap/replicate
-procedures).
+procedures). For checking an individual iterated fit, see
+[Checking Solution Stability](#checking-solution-stability-iterated-aidsquaids)
+below.
+
+## Checking Solution Stability (Iterated AIDS/QUAIDS)
+
+Because a converged iterated fit can still be a wrong fixed point, 0.6.0
+adds a two-tier stability diagnostic (PR-202). Neither tier changes the fit
+or returns other estimates.
+
+**Cheap tier, after every iterated fit.**
+[quaidsStabilityDiagnostics](command-reference/quaidsStabilityDiagnostics.md)
+reads the returned structure only: no data, no refit.
+
+```gauss
+qOut = quaidsFit(w, intcpt, prices, totexp, instr, aCtl);
+sdOut = quaidsStabilityDiagnostics(qOut);
+print sdOut.statusLabel;
+```
+
+A status other than `NO-CAUTION` (`0`) or `NOT-ITERATED` (`7`, LA-AIDS) is a
+visible sign that the fit should not be used as is. `NO-CAUTION` is **not**
+evidence of correctness. Stability is not established by this tier, and on
+the development seeds it detected none of the structurally wrong AIDS fits.
+
+**Multi-start tier, when the result matters.**
+[quaidsStabilityMultiStart](command-reference/quaidsStabilityMultiStart.md)
+takes the same data and control structure. It refits your configuration,
+runs 8 fixed restarts and a direct-LM criterion probe, and compares
+candidates by an exact criterion. The probe is a reference criterion only;
+no candidate is ever returned as an estimate.
+
+```gauss
+msOut = quaidsStabilityMultiStart(w, intcpt, prices, totexp, instr, aCtl);
+print msOut.statusLabel;
+print msOut.startStable;
+```
+
+`startStable = 0` (`DOMINATED`, `MULTIPLE-SOLUTIONS`, `PROBE-FAILED`, or an
+earlier failure) means stability is not established: do not treat the
+post-estimation output as routine. `startStable = 1` means only that no
+instability was observed on this fixed grid. It is **not** proof of
+correctness, uniqueness or global optimality. The cost is up to 8 complete
+fits plus the probe; on the development seeds that was a few seconds per
+call.
+
+**What each flag proves:**
+
+| Flag | Proves | Does not prove |
+| --- | --- | --- |
+| `qOut.converged == 1` | the iteration met `aCtl.err` within `aCtl.maxiter` | that the fixed point is the intended one |
+| cheap `NO-CAUTION` | no visible sign of failure in the returned structure | stability, or correctness |
+| `startStable == 1` | no instability observed on the fixed 8-restart grid plus probe | correctness, uniqueness, global optimality, valid standard errors |
+| `outsideEvidence == 0` | the call used the evidence configuration (`homogenous = 1`, unweighted, default `b0`) | that your data are inside the evidence envelope |
+
+**Workflow helpers.** `quaidsWorkflowFit()`, `quaidsWorkflowScenarioFit()`
+and `quaidsSurveyWorkflowFit()` always run the cheap tier and echo it in
+`wfOut.stabilityStatus` and `wfOut.stabilityLabel`. `wfOut.stabilityEstablished`
+is always `0`, because these helpers never run the multi-start tier. This is
+additive: `wfOut.postValid` still means only that the core fit converged.
+Label workflow output "stability not established" unless you run
+`quaidsStabilityMultiStart()` yourself and it returns `startStable = 1`.
+
+**Known limitations.**
+- A fit that is wrong only in the nuisance `u` row (with its structural
+  coefficients close to the truth) is usually not flagged.
+- Weights and `homogenous = 0` are run, not rejected. The multi-start tier
+  then does not run the probe, so it always returns `startStable = 0`
+  (`PROBE-FAILED` unless an earlier status applies), and both tiers set
+  `outsideEvidence = 1`. A user `b0` sets
+  `outsideEvidence = 1` in the multi-start tier; the cheap tier cannot see
+  it.
+
+**Evidence status.** The tolerances were calibrated on development seeds
+1-30 of one synthetic DGP family (N = 5, T = 3000). On those seeds,
+labelled as development evidence and not as a detection rate, the
+multi-start tier flagged:
+- all 6 structurally wrong converged fits;
+- 1 of 3 fits wrong only in the `u` row;
+- none of the 19 clean correct fits.
+
+The held-out confirmation and independent review (PR-202 stage D5) are
+**pending**, so iterated AIDS and QUAIDS stay Experimental. All real data
+are outside the evidence envelope.
 
 ## Instrumental Variables Are Always Required
 

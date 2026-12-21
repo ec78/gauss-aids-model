@@ -516,6 +516,17 @@ struct quaidsWorkflowOut {
     matrix scenarioPrices0;
     matrix scenarioPrices1;
     matrix scenarioTotexp0;
+    matrix stabilityStatus;       // 0.6.0 (PR-202 D4): cheap-tier
+                                   //   quaidsStabilityDiagnostics() status
+                                   //   code of the core fit (7 = NOT-ITERATED
+                                   //   for LA-AIDS). Additive only: postValid
+                                   //   and every other field keep their meaning.
+    string stabilityLabel;        // 0.6.0: its status label
+    matrix stabilityEstablished;  // 0.6.0: always 0 -- the workflow helpers
+                                   //   run only the cheap tier, which never
+                                   //   establishes stability; only
+                                   //   quaidsStabilityMultiStart()'s
+                                   //   startStable = 1 does that.
 };
 
 /*

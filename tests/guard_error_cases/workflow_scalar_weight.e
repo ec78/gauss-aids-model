@@ -15,6 +15,7 @@ new;
 #include ../src/quaidsrobust.src
 #include ../src/quaidsdiagnostics.src
 #include ../src/quaidswelfare.src
+#include ../src/quaidsstability.src
 #include ../src/quaidsworkflow.src
 #include quaidsfixtures.src;
 

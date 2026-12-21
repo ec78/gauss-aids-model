@@ -52,6 +52,12 @@ Returns the same `quaidsWorkflowOut` structure as
 - Survey metadata fields are filled: `surveyWeighted`,
   `surveyWeightValid`, `surveyWeightSum`, `surveyWeightNPositive`,
   `surveyWeightMin`, and `surveyWeightMax`.
+- Stability fields (`stabilityStatus`, `stabilityLabel`,
+  `stabilityEstablished`, always `0`) are the cheap-tier echo of
+  [quaidsWorkflowFit](quaidsWorkflowFit.md), computed on the weighted fit.
+  A weighted fit is outside the stability diagnostic's evidence; the
+  opt-in [quaidsStabilityMultiStart](quaidsStabilityMultiStart.md) reports
+  `PROBE-FAILED` (`startStable = 0`) for any weighted call.
 
 ## Remarks
 
@@ -93,5 +99,6 @@ endif;
 
 [quaidsWorkflowFit](quaidsWorkflowFit.md),
 [quaidsWorkflowScenarioFit](quaidsWorkflowScenarioFit.md),
+[quaidsStabilityDiagnostics](quaidsStabilityDiagnostics.md),
 [quaidsSharesFit](quaidsSharesFit.md), [quaidsElasFit](quaidsElasFit.md),
 [quaidsRobustCovariance](quaidsRobustCovariance.md)

@@ -67,6 +67,8 @@ wfSurvey = quaidsSurveyWorkflowFit(w, intcpt, prices, totexp, instr, aCtl, sampw
 print "";
 print "=== quaidsSurveyWorkflowFit() ===";
 print "weighted:" wfSurvey.weighted "  weightSum:" wfSurvey.weightSum "  effN:" wfSurvey.effN;
+print "Stability (cheap tier): " $+ wfSurvey.stabilityLabel;
+print "STABILITY NOT ESTABLISHED (weighted fits are outside the stability evidence).";
 print "Weighted evaluation point (total expenditure):" wfSurvey.evalTotexp;
 print "Predicted shares at the weighted representative point:";
 print wfSurvey.shares';

@@ -54,6 +54,15 @@ If the base fit does not converge, the workflow returns the core fit fields but
 leaves `postValid`, `robustValid`, `postRobustValid`, `welfareValid`, and
 `welfareRobustValid` equal to `0`.
 
+The stability fields `stabilityStatus`, `stabilityLabel` and
+`stabilityEstablished` (always `0`) are those of
+[quaidsWorkflowFit](quaidsWorkflowFit.md): an additive echo of
+[quaidsStabilityDiagnostics](quaidsStabilityDiagnostics.md) on the core fit.
+Welfare results from an iterated model carry the same caveat: stability is
+not established unless
+[quaidsStabilityMultiStart](quaidsStabilityMultiStart.md) returns
+`startStable = 1`.
+
 ## Remarks
 
 This proc preserves `quaidsWorkflowFit()`'s shorter signature and makes the
@@ -102,4 +111,5 @@ endif;
 
 [quaidsWorkflowFit](quaidsWorkflowFit.md),
 [quaidsWelfareFit](quaidsWelfareFit.md),
+[quaidsStabilityDiagnostics](quaidsStabilityDiagnostics.md),
 [quaidsRobustCovariance](quaidsRobustCovariance.md)

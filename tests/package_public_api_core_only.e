@@ -224,6 +224,17 @@ call assert_true(stMulti.applicable == 1 and stMulti.status >= 0 and stMulti.sta
     "quaidsStabilityMultiStart result contract invalid");
 call assert_true(stMulti.armConverged[1] == qOut.converged and stMulti.armIterations[1] == qOut.iterations,
     "quaidsStabilityMultiStart arm 1 is not the caller's own fit");
+/* 0.6.0 (PR-202 D4): additive workflow stability echo through the
+   installed package -- the three new quaidsWorkflowOut fields exist, equal
+   the cheap tier on the core fit, and stabilityEstablished is always 0. */
+call assert_true(wfOut.stabilityStatus == stCheap.status and wfOut.stabilityLabel $== stCheap.statusLabel
+    and wfOut.stabilityEstablished == 0 and wfOut.postValid == (wfOut.converged == 1),
+    "quaidsWorkflowFit stability echo does not match quaidsStabilityDiagnostics");
+call assert_true(wfScenario.stabilityStatus == wfOut.stabilityStatus and wfScenario.stabilityEstablished == 0,
+    "quaidsWorkflowScenarioFit stability echo invalid");
+call assert_true(wfSurvey.stabilityStatus >= 0 and wfSurvey.stabilityStatus <= 7 and wfSurvey.stabilityLabel $/= ""
+    and wfSurvey.stabilityEstablished == 0,
+    "quaidsSurveyWorkflowFit stability echo invalid");
 print "quaidsStabilityMultiStart status " $+ ftocv(stMulti.status, 1, 0) $+ " " $+ stMulti.statusLabel;
 
 struct quaidsControl aCtlLA;

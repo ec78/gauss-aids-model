@@ -13,7 +13,8 @@
 #    the optional pubtable_quaids.src adapter for optional_adapter_procedures)
 #    and must have a linked docs/command-reference/*.md page; every struct
 #    listed in public_structs.names must actually be defined in
-#    src/quaids.sdf.
+#    src/quaids.sdf, or in the file public_structs.additional_sources
+#    assigns it to (0.6.0: src/quaidsstability.src).
 #
 # This intentionally does not require the reverse (every proc in src/ must
 # appear in public-api.json) -- this codebase has many private `_quaids*`
@@ -157,22 +158,58 @@ foreach ($module in @($publicApi.optional_modules)) {
 Write-Host "verify_public_api.ps1: $($allInventoryProcs.Count) inventoried procedures all exist in src/ and are documented"
 
 # --- 3. Public struct inventory ---
+#
+# Structs default to src/quaids.sdf. 0.6.0 (PR-202 D4): a struct may
+# instead be assigned to another installed source file through
+# public_structs.additional_sources ({source, names}) -- the two PR-202
+# stability structs live at the top of src/quaidsstability.src because
+# src/quaids.sdf is under the PR-202 D2 freeze manifest. Each additional
+# source must be in package.json's src array (so the struct is installed
+# and cataloged), each of its names must also be in public_structs.names,
+# and each struct must be defined in exactly the file it is assigned to.
 
 $sdfPath = Join-Path $srcDir "quaids.sdf"
 if (-not (Test-Path -LiteralPath $sdfPath)) {
     throw "src/quaids.sdf not found"
 }
-$sdfText = Get-Content -LiteralPath $sdfPath -Raw
 $structNames = @($publicApi.public_structs.names)
+$structSource = @{}
+foreach ($structName in $structNames) {
+    $structSource[$structName] = "src/quaids.sdf"
+}
+foreach ($extra in @($publicApi.public_structs.additional_sources)) {
+    if ($null -eq $extra) { continue }
+    $extraRel = [string]$extra.source
+    $extraFile = [System.IO.Path]::GetFileName($extraRel)
+    if ($srcEntries -notcontains $extraFile) {
+        throw "docs/public-api.json public_structs.additional_sources '$extraRel' is not in package.json's src array"
+    }
+    foreach ($extraName in @($extra.names)) {
+        if ($structNames -notcontains $extraName) {
+            throw "docs/public-api.json public_structs.additional_sources '$extraRel' lists '$extraName', which is not in public_structs.names"
+        }
+        $structSource[$extraName] = $extraRel
+    }
+}
+$sourceTextCache = @{}
 $missingStructs = @()
 foreach ($structName in $structNames) {
-    if ($sdfText -notmatch "(?m)^\s*struct\s+$([regex]::Escape($structName))\s*\{") {
-        $missingStructs += $structName
+    $rel = $structSource[$structName]
+    if (-not $sourceTextCache.ContainsKey($rel)) {
+        $full = Join-Path $RepoRoot $rel
+        if (-not (Test-Path -LiteralPath $full)) {
+            throw "struct source not found: $rel"
+        }
+        $sourceTextCache[$rel] = Get-Content -LiteralPath $full -Raw
+    }
+    if ($sourceTextCache[$rel] -notmatch "(?m)^\s*struct\s+$([regex]::Escape($structName))\s*\{") {
+        $missingStructs += "$structName (expected in $rel)"
     }
 }
 if ($missingStructs.Count -gt 0) {
-    throw "docs/public-api.json lists structs not found in src/quaids.sdf: $($missingStructs -join ', ')"
+    throw "docs/public-api.json lists structs not found in their source file: $($missingStructs -join ', ')"
 }
 
-Write-Host "verify_public_api.ps1: $($structNames.Count) inventoried structs all exist in src/quaids.sdf"
+$bySource = $structSource.GetEnumerator() | Group-Object -Property Value | Sort-Object Name | ForEach-Object { "$($_.Count) in $($_.Name)" }
+Write-Host "verify_public_api.ps1: $($structNames.Count) inventoried structs all exist in their source file ($($bySource -join ', '))"
 Write-Host "verify_public_api.ps1: PASS"

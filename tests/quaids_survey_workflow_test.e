@@ -25,6 +25,7 @@ new;
 #include ../src/quaidswelfare.src
 #include ../src/quaidsrobust.src
 #include ../src/quaidsdiagnostics.src
+#include ../src/quaidsstability.src
 #include ../src/quaidsworkflow.src
 #include ../src/quaidssurvey.src
 #include quaidsfixtures.src;
@@ -117,6 +118,15 @@ call check(maxc(abs(wfOnes.evalPrices - wfBase.evalPrices)) < 1e-12 and abs(wfOn
     "constant weights reproduce the default workflow evaluation point");
 call check(maxc(abs(wfOnes.shares - wfBase.shares)) < 1e-10 and maxc(abs(wfOnes.incomeElas - wfBase.incomeElas)) < 1e-10,
     "constant weights reproduce default workflow post-estimation point estimates");
+
+/* 0.6.0 (PR-202 D4): additive cheap-tier stability echo, computed on the
+   weighted estimator's own quaidsFit() result. */
+sdW = quaidsStabilityDiagnostics(qOutW);
+call check(wfSurvey.stabilityStatus == sdW.status and wfSurvey.stabilityLabel $== sdW.statusLabel
+    and wfSurvey.stabilityEstablished == 0,
+    "survey workflow stability echo matches a direct quaidsStabilityDiagnostics call on the weighted fit");
+call check(wfSurvey.postValid == (qOutW.converged == 1),
+    "survey workflow postValid still means exactly converged == 1 (no behavior change)");
 
 print;
 print "-----------------------------------------------------------";
