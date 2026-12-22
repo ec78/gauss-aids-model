@@ -94,8 +94,8 @@ estimate against a 10% ceiling.
 | QUAIDS | 13/95 = 13.7% (CP95 7.5-22.3%) | 22.3% | 9/42 = 21.4% (10.3-36.8%) | 4/53 = 7.5% (2.1-18.2%) | **FAIL** |
 
 **Flagged CC seeds, AIDS:** H2 6048 and H2 6110.
-- Both are `NOT-CONVERGED` in the multi-start tier only (nValid < minValid),
-  because the caller's own fit converged.
+- Both are `NOT-CONVERGED` in the multi-start tier only (nValid = 1 <
+  minValid = 2); the caller's own fit converged.
 
 **Flagged CC seeds, QUAIDS** (gap is probeGap):
 
@@ -116,8 +116,8 @@ estimate against a 10% ceiling.
 | H2 | 6151 | `DOMINATED` | probe | 0.125 |
 
 **Pattern in the QUAIDS false alarms.**
-- In 12 of the 13, the probe found a criterion lower than the caller's by
-  more than critTol, while the caller's fit is still within the label
+- In 12 of the 13, the probe found a criterion higher (better) than the
+  caller's by more than critTol, while the caller's fit is still within the label
   threshold of the truth.
 - This is a description of the failures. It is not a reinterpretation of
   the gate.
@@ -188,12 +188,18 @@ integrity failure 2.
   Blanciforti86 fits only.
 - The rerun exited with code 0 and wrote both output files.
 - No file in `PRERUN_MANIFEST.json` was edited.
+- Rerun record (time, command, exit code): `out/G6_RERUN.txt`. The
+  `done G6` / `D5 RESUME COMPLETE` lines in `out/resume_console.txt` came
+  from a wrapper that did not check G6's exit code; that log is annotated
+  accordingly (review finding F5).
 
 ## Integrity failures and reruns (section 9)
 
 **Integrity failure 1 of 2.** The agent tool's 2 h background-command limit
 killed the first H2 attempt while it was running H2 QUAIDS seed 6173
-(`out/INTEGRITY_FAILURE_1.md`, `STOP_NOTE.md`).
+(`out/INTEGRITY_FAILURE_1.md`, `STOP_NOTE.md`). Seed 6173 in that attempt:
+stalled; cause unknown; not reproduced (it took 7.59 s in the rerun and gave identical output in
+the independent review's re-run).
 - **Owner decision, 2026-12-21:** option (b).
 - **Rerun:** all of H2 6001-6200 was rerun for both models, detached, with
   no per-seed limit (`run_d5_resume.ps1`, `out/resume_console.txt`).
@@ -205,7 +211,10 @@ killed the first H2 attempt while it was running H2 QUAIDS seed 6173
 as not an integrity failure (see above). The analysis found 0 integrity
 problems and no seeds with a missing label.
 
-**Seeds over 900 s:** none. The slowest job was 27.46 s (H2 QUAIDS).
+**Seeds over 900 s:** none in the analysed runs (the slowest job was
+27.46 s, H2 QUAIDS). In the failed first H2 attempt, H2 QUAIDS 6173 ran
+about 4,740 s without finishing before it was killed; it took 7.59 s in the
+rerun.
 
 ## Separately reported (not gated)
 
@@ -281,8 +290,8 @@ release tooling and is outside D5's stated deliverables.
 **Runtime against the 8 h cap:**
 - Held-out plus determinism wall time was 0.658 h.
 - D5 execution wall time counted against the 8 h cap was about 2.4 h:
-  - 7,497 s up to the integrity-failure kill, which includes the 79 min
-    hung job;
+  - 7,497 s up to the integrity-failure kill, which includes the 79 min on
+    seed 6173 (stalled; cause unknown; not reproduced);
   - 1,071 s for the detached rerun of H2, det and the first G6 attempt;
   - about 1 s for the G6 rerun.
 - The cap was not reached.
@@ -291,3 +300,16 @@ release tooling and is outside D5's stated deliverables.
 
 See `MANIFEST.json`, whose own SHA-256 is in `MANIFEST.sha256`, for
 every D5 file and its hash.
+
+**Manifest reissue (2026-12-22, review finding F4).** The first final
+manifest (`85fe3a46…344b`, written by `make_manifest.py --final`) omitted
+`run_d5_resume.ps1`, `STOP_NOTE.md` and `.gitignore`. `MANIFEST.json` was
+reissued by `reissue_manifest.py`, which uses the same hash rule and file
+groups and adds a `post_run_records` group: those three files, the
+independent review `INDEPENDENT_REVIEW.md` and `reissue_manifest.py`
+itself. The reissue also covers the review-response edits to this file,
+`STOP_NOTE.md`, `out/INTEGRITY_FAILURE_1.md`, `out/resume_console.txt` and
+the new `out/G6_RERUN.txt`. No raw per-seed output changed.
+`make_manifest.py` itself is in `PRERUN_MANIFEST.json` and was not edited.
+`python -I reissue_manifest.py --verify` checks every entry and the
+sidecar digest.

@@ -5,7 +5,7 @@ status`) at the start of a new session instead of relying on prior chat
 history. See `CLAUDE.md` for durable project knowledge and
 `dev/GOLD_STANDARD_TODO.md` for the full historical decision log.
 
-_Last updated: 2026-12-18 (PR-202 D4 public integration, PR open)_
+_Last updated: 2026-12-22 (PR-202 D5 held-out evaluation complete, PR #13 open; G2 failed for QUAIDS)_
 
 ## Current Objective
 
@@ -21,6 +21,23 @@ anchor passed its prespecified acceptance checks. Release URL:
 https://github.com/ec78/gauss-aids-model/releases/tag/v0.5.0.
 
 **Open items after 0.5.0:**
+- **PR-202 D5 held-out evaluation complete (2026-12-21/22, branch
+  `ec78/pr202-d5`, PR #13 open, not merged).** Record:
+  `dev/experiments/pr202_stability_d5/RESULTS.md`; independent review with
+  author responses: `INDEPENDENT_REVIEW.md` there (findings F1-F8 applied).
+  - **G2 false alarm FAILED for QUAIDS:** 13/95 = 13.7% (CP95 7.5-22.3%)
+    against the 10% ceiling. AIDS passes at 2/159 = 1.3% (CP95 0.2-4.5%).
+    G1, G3, G4 and G5 pass; G6 descriptive. UO (u-row-only) wrong fits:
+    0/57 detected (not gated).
+  - Under the protocol's fail rule, iterated AIDS/QUAIDS stay
+    Experimental, and the diagnostic ships only with the failure stated.
+  - Integrity failure 1 of 2 (H2 seed 6173 stalled under the agent tool
+    limit; H2 rerun in full); the G6 G0122 harness error was ruled not an
+    integrity failure by the owner. Seeds 6201-6400 untouched.
+  - **0.6.0 release still blocked (review F9):** the public docs
+    (FEATURE_SUPPORT_MATRIX, the two stability command-reference pages,
+    README) still say held-out validation is pending and must state the D5
+    result; a `run_release_gate.ps1` run is also owed. Separate task.
 - **PR-202 D4 public integration built (2026-12-18, branch
   `ec78/pr202-d4-stability-integration`, PR open, not merged).** The
   package version is 0.6.0, but nothing is tagged or released: the release
@@ -37,8 +54,8 @@ https://github.com/ec78/gauss-aids-model/releases/tag/v0.5.0.
     not a revision.
   - Record and 4 interpretations for the owner:
     `dev/experiments/pr202_stability_d4/README.md`.
-  - Next is D5: held-out sweep, then the independent review, then the
-    0.6.0 release.
+  - D5 is now done (see the item above); the 0.6.0 release waits for the
+    docs update and release-gate evidence.
 - **PR-202 D3 implementation built (2026-12-18, branch
   `ec78/pr202-d3-stability-impl`, PR open, not merged).** New
   `src/quaidsstability.src`: `quaidsStabilityDiagnostics()`,

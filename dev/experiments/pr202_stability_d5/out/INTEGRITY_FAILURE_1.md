@@ -4,8 +4,9 @@
 
 **Written reason:** The agent tool's 2 h background-command limit killed the
 chain running tgauss on H2 QUAIDS seed 6173. It had run about 79 min (started
-2026-12-21 01:24:49, killed about 02:43:54) with no output. The GAUSS run
-itself did not fail, and the 8 h D5 runtime cap had not been reached.
+2026-12-21 01:24:49, killed about 02:43:54) with no output: stalled; cause
+unknown; not reproduced. GAUSS reported no error, and the 8 h D5 runtime cap
+had not been reached.
 Classified as a harness integrity failure on owner decision 2026-12-21
 (option b; see STOP_NOTE.md).
 

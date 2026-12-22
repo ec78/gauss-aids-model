@@ -28,7 +28,8 @@ unfinished fit to a status. Section 8.3: 8 h cap for all of D5, "Seeds over
 900 s are listed. Timing is never a decision input". Section 9: crash and
 harness error are integrity failures, and the fix is to rerun **all** seeds of the
 affected set. Section 9 also says any change to sections 2-7 is a revision, after which H2 is
-replaced by 6201-6400. Whether seed 6173 hung or was only slow is unknown,
-because the kill came from the worker's tool limit, not from the protocol.
+replaced by 6201-6400. Seed 6173: stalled; cause unknown; not reproduced (the kill came from the
+worker's tool limit, not from the protocol; the seed took 7.59 s in the
+later rerun).
 Choosing among "let it run with no cap", "rerun H2 under section 9" or
 "revise" is an owner decision.

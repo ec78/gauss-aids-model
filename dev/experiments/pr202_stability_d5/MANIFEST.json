@@ -1,8 +1,9 @@
 {
  "stage": "PR-202 D5 held-out evaluation: final manifest (design section 7.5 versioned artifact)",
+ "reissue": "2026-12-22, independent review finding F4: adds post_run_records; previous digest 85fe3a46917cf1cece985f638ba3ab4482ea5ef03b82aa7fcc5b4009169d344b",
  "hash_rule": "sha256 of file bytes after CRLF -> LF normalization (= git blob)",
- "source_commit": "15cec291adba2397975cbbf78a89716cd4c33de9",
- "source_commit_note": "HEAD when this manifest was written; src/ is byte-identical to origin/master e9dea8f",
+ "source_commit": "e181cff4b4c3ada7dcc1eaff2da0a56bf6c69fdf",
+ "source_commit_note": "HEAD when this manifest was reissued; src/ is byte-identical to origin/master e9dea8f",
  "src_diff_vs_e9dea8f": "",
  "versions": {
   "gauss": "GAUSS 26.1.4 (Aug 17 2026, 5565) 64-bit",
@@ -60,6 +61,7 @@
   ],
   "outputs": [
    "dev/experiments/pr202_stability_d5/out/G6_HARNESS_ERROR.md",
+   "dev/experiments/pr202_stability_d5/out/G6_RERUN.txt",
    "dev/experiments/pr202_stability_d5/out/H1/logs/m0_s100.log",
    "dev/experiments/pr202_stability_d5/out/H1/logs/m0_s100.log.err",
    "dev/experiments/pr202_stability_d5/out/H1/logs/m0_s101.log",
@@ -3645,6 +3647,13 @@
    "dev/experiments/pr202_stability_d5/out/interim.txt",
    "dev/experiments/pr202_stability_d5/out/main_run_console.txt",
    "dev/experiments/pr202_stability_d5/out/resume_console.txt"
+  ],
+  "post_run_records": [
+   "dev/experiments/pr202_stability_d5/run_d5_resume.ps1",
+   "dev/experiments/pr202_stability_d5/STOP_NOTE.md",
+   "dev/experiments/pr202_stability_d5/.gitignore",
+   "dev/experiments/pr202_stability_d5/INDEPENDENT_REVIEW.md",
+   "dev/experiments/pr202_stability_d5/reissue_manifest.py"
   ]
  },
  "files": {
@@ -3678,9 +3687,10 @@
   "dev/experiments/pr202_stability_d5/test_d5_analyze.py": "86b3cfa92998ee3498ea0586a3040208669108ae11189acecd21f6e34bd9e924",
   "dev/experiments/pr202_stability_d2/FREEZE_MANIFEST.json": "6ca9796fa234d4e2f159045979e66a58253e11fb9404cde6e60c552c91ab5be2",
   "dev/experiments/pr202_stability_d2/FREEZE_MANIFEST.sha256": "805c5183992016dcd43ff169380d2aa6df1df8299ba918039e7f98bc80e042f5",
-  "dev/experiments/pr202_stability_d5/RESULTS.md": "7eb08326b0fb37b122d5a78d7820c1b2513c99373a9f69dafd11bd182b884029",
+  "dev/experiments/pr202_stability_d5/RESULTS.md": "3e686480e602fd1e6abdaea8efd8b9428b866d3765119fcee80963f9e82f5cac",
   "dev/experiments/pr202_stability_d5/PRERUN_MANIFEST.json": "106ea616317d1cfcf541d1d9dafd2f49ec6251b6a14f056d74ace202ad75c8f1",
   "dev/experiments/pr202_stability_d5/out/G6_HARNESS_ERROR.md": "7bbf4407cc52bb7186c721affe04b6557141573e0e71b9b1102c41c8e47eb1a1",
+  "dev/experiments/pr202_stability_d5/out/G6_RERUN.txt": "547bfcd5fd9dd63d0f6fc5bff8c5fe32090194b515d70a2720c34a5dfb6c41fe",
   "dev/experiments/pr202_stability_d5/out/H1/logs/m0_s100.log": "8a205eae96f95247b8eda73079052a5be30e70d2f9f8afc296b08fbb5fe06d08",
   "dev/experiments/pr202_stability_d5/out/H1/logs/m0_s100.log.err": "476ce82a7715bef1a8e690401ae233f67e008a19289b47a4c340ca317bdff19d",
   "dev/experiments/pr202_stability_d5/out/H1/logs/m0_s101.log": "6ccaa970899e3b1b3585a4b3f79b33be304cd332554780e6134c124212bb2039",
@@ -7025,7 +7035,7 @@
   "dev/experiments/pr202_stability_d5/out/H2_attempt1_failed/m1_s6172.txt": "cfc5ba2adc252265529f4432ca9078eb833f3ecb6029ce5f0cbad0d85d959e83",
   "dev/experiments/pr202_stability_d5/out/H2_attempt1_failed/runlog_m0.csv": "e0f68982ceaa4b7909c64c06cdeb76a6ecdc24a5349c78b747975e631c1f0277",
   "dev/experiments/pr202_stability_d5/out/H2_attempt1_failed/runlog_m1.csv": "727590ef3c24edccf4545e9975d1a13676e5eb4bb3fbcc88c35ff5bf119b8c6c",
-  "dev/experiments/pr202_stability_d5/out/INTEGRITY_FAILURE_1.md": "285684a5f054247cbd80733e335ad86c25322841c414058acf34213b40abb19f",
+  "dev/experiments/pr202_stability_d5/out/INTEGRITY_FAILURE_1.md": "2aea0c44c232c2fa49c7209c8dce450525067711ba3cd4bd9e01dc2bac943d45",
   "dev/experiments/pr202_stability_d5/out/a1_check.txt": "2ad2d3f013b37d9dcadb83e5cff55a24d7b369a507e892929f5d468165362b1c",
   "dev/experiments/pr202_stability_d5/out/a1_console.txt": "f8a85308e3c109719902c65dc8158819b61de4209477b83dc177ba05f343103d",
   "dev/experiments/pr202_stability_d5/out/analysis/d5_summary.json": "0c8a5eca4fad99e0bef0e550c92c85dc8bb83867d9e392e8bda29e800ae417c8",
@@ -7265,6 +7275,11 @@
   "dev/experiments/pr202_stability_d5/out/g6_console.txt": "ffe2774fad51ceac31d7745b9c37a1b1b86f5ae81d6adc4a65e7618b33fc91ed",
   "dev/experiments/pr202_stability_d5/out/interim.txt": "ebfb0353186c8ef84631cae3513671cd5b4e50bfdab28e7b734e34fe6e25b31d",
   "dev/experiments/pr202_stability_d5/out/main_run_console.txt": "f36968f96faf5ae76f6b7caf2743930db70813fbff79323dd9b5c9213cf2cdde",
-  "dev/experiments/pr202_stability_d5/out/resume_console.txt": "ecd229edd4fdfaf3b74912f3208edc2cd118630eff862b2df0357e52d9fe61b7"
+  "dev/experiments/pr202_stability_d5/out/resume_console.txt": "81a325d96652f5c63315570a204175740bebdcaeb50f161486e10f895b4554c9",
+  "dev/experiments/pr202_stability_d5/run_d5_resume.ps1": "4cea225fcdbdaaf63efbf7c21280a0db9f7f7379e3c9f5808f3961cfdcaa4de4",
+  "dev/experiments/pr202_stability_d5/STOP_NOTE.md": "7f2e7266cfef8cef51e0cfa49465f364d0e33b3b719611c6f364a59380eb4773",
+  "dev/experiments/pr202_stability_d5/.gitignore": "af552a4c181d648506e6f293b14116ac8399a95ac642ef8424f7bba8f3648ccb",
+  "dev/experiments/pr202_stability_d5/INDEPENDENT_REVIEW.md": "b973ae79ba2f06ec71813d073126e8b59a07ee9d1871ed2a057fb8a455e8e4ba",
+  "dev/experiments/pr202_stability_d5/reissue_manifest.py": "a9eb487b87b9b80af4672ef489d2850f35443405b56625db410b1b3b56f0161f"
  }
 }
