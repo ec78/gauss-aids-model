@@ -1,0 +1,214 @@
+"""Re-issue of the AIDS direct-LM symmetry freeze manifest (roadmap stage A0,
+owner decision O1, 2026-12-23).
+
+sym_analyze.py (itself a frozen file) writes the manifest once and refuses to
+overwrite it. This separate tool performs the one owner-approved re-issue: it
+replaces the digests of files whose later changes are pure additions, and
+nothing else. It never touches a frozen file.
+
+Usage (from this directory; needs git on PATH):
+  python -B sym_reissue_manifest.py check   [--rev REV]
+  python -B sym_reissue_manifest.py reissue --decision O1 --date 2026-12-23
+  python -B sym_reissue_manifest.py verify  [--rev REV]
+
+Hash form. The manifest hashes raw bytes. At the freeze (2026-10) every
+entry was hashed as its committed blob (LF for the `text=auto` files; the
+`-text` file dev/experiments/convergence-anderson/confirm_analyze.py is
+committed, and was hashed, with CRLF) except
+tests/fixtures/published/blanciforti86_food32.csv, a `text=auto` file hashed
+in its CRLF working-copy form. So sym_analyze.py verify-manifest passes only
+in a checkout with that exact mix of line endings. `check` and `verify` are
+checkout-independent: they hash each entry's committed blob at REV (default
+HEAD) as is, or CRLF-converted for the entries in CRLF_ENTRIES.
+
+`check` (read only) proves the re-issue preconditions and exits 1 if any
+fails:
+  * the manifest matches its sidecar (LF form);
+  * every entry outside ALLOWED_DRIFT hashes, at REV, to its frozen digest;
+  * every entry in ALLOWED_DRIFT hashes, at the manifest's git_head, to its
+    frozen digest, and `git diff git_head REV` for it has zero deleted lines
+    (the frozen file is kept line for line; the change is additions only).
+
+`reissue` runs `check` against HEAD, refuses if the manifest was already
+re-issued, keeps the original manifest byte for byte as
+SYM_FREEZE_MANIFEST.v1.json (its digest is the old sidecar digest), replaces
+only the ALLOWED_DRIFT digests with the digests of their committed blobs at
+HEAD (LF, the form frozen for both), appends a
+`reissues` record, and rewrites the sidecar.
+
+`verify` checks the (re-issued) manifest against the committed blobs at REV,
+the sidecar against the manifest, and the kept v1 copy against the digest
+recorded in the re-issue record.
+"""
+import argparse
+import hashlib
+import json
+import os
+import subprocess
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+SYMDIR = os.path.join(HERE, "symmetry")
+MANIFEST = os.path.join(SYMDIR, "SYM_FREEZE_MANIFEST.json")
+SIDECAR = os.path.join(SYMDIR, "SYM_FREEZE_MANIFEST.sha256")
+V1_COPY = os.path.join(SYMDIR, "SYM_FREEZE_MANIFEST.v1.json")
+MANIFEST_REL_DIR = "dev/prototypes/aids_direct_lm/symmetry"
+
+ALLOWED_DRIFT = ("src/quaids.sdf", "tests/quaidsfixtures.src")
+CRLF_ENTRIES = ("tests/fixtures/published/blanciforti86_food32.csv",)
+
+
+def sha(b):
+    return hashlib.sha256(b).hexdigest()
+
+
+def lf(b):
+    return b.replace(b"\r\n", b"\n")
+
+
+def crlf(b):
+    return lf(b).replace(b"\n", b"\r\n")
+
+
+def git(*args, binary=False):
+    root = repo_root()
+    out = subprocess.run(["git", *args], cwd=root, capture_output=True, check=True)
+    return out.stdout if binary else out.stdout.decode("utf-8")
+
+
+def repo_root():
+    return os.path.normpath(os.path.join(SYMDIR, "..", "..", "..", ".."))
+
+
+def blob(rev, rel):
+    return git("show", f"{rev}:{rel}", binary=True)
+
+
+def frozen_form(rel, b):
+    return crlf(b) if rel in CRLF_ENTRIES else b
+
+
+def read_lf(path):
+    with open(path, "rb") as fh:
+        return lf(fh.read())
+
+
+def check(rev="HEAD", verbose=True):
+    problems = []
+    man_bytes = read_lf(MANIFEST)
+    with open(SIDECAR, "rb") as fh:
+        side = fh.read().split()[0].decode()
+    if sha(man_bytes) != side:
+        problems.append("manifest (LF form) does not match its sidecar")
+    man = json.loads(man_bytes)
+    if man.get("reissues"):
+        problems.append("manifest already re-issued; check applies to the original v1 manifest")
+    head = man["git_head"]
+    rev_sha = git("rev-parse", rev).strip()
+    if verbose:
+        print(f"manifest sidecar digest: {side}")
+        print(f"frozen git_head: {head}")
+        print(f"compared revision: {rev} = {rev_sha}")
+    for rel, digest in sorted(man["files"].items()):
+        now = sha(frozen_form(rel, blob(rev, rel)))
+        form = "CRLF" if rel in CRLF_ENTRIES else "blob"
+        if rel in ALLOWED_DRIFT:
+            then = sha(frozen_form(rel, blob(head, rel)))
+            num = git("diff", "--numstat", head, rev, "--", rel).split()
+            adds, dels = (int(num[0]), int(num[1])) if num else (0, 0)
+            ok = then == digest and dels == 0
+            if verbose:
+                print(f"{'OK  ' if ok else 'FAIL'} {rel}: frozen blob@git_head {form} {then[:12]} "
+                      f"{'==' if then == digest else '!='} manifest; {rev} {now[:12]}; "
+                      f"git diff git_head..{rev}: +{adds} -{dels}")
+            if not ok:
+                problems.append(f"{rel}: not an additions-only change from the frozen blob")
+        else:
+            ok = now == digest
+            if verbose:
+                print(f"{'OK  ' if ok else 'FAIL'} {rel}: {form} {now[:12]} "
+                      f"{'unchanged' if ok else 'CHANGED'}")
+            if not ok:
+                problems.append(f"{rel}: changed since the freeze")
+    return problems, man, man_bytes, side
+
+
+def reissue(decision, date):
+    if os.path.exists(V1_COPY):
+        sys.exit(f"REFUSED: {V1_COPY} exists; the manifest was already re-issued")
+    problems, man, man_bytes, side = check("HEAD")
+    if problems:
+        for p in problems:
+            print(p)
+        sys.exit("REFUSED: re-issue preconditions fail")
+    head = git("rev-parse", "HEAD").strip()
+    entries = {}
+    for rel in ALLOWED_DRIFT:
+        new = sha(frozen_form(rel, blob("HEAD", rel)))
+        num = git("diff", "--numstat", man["git_head"], "HEAD", "--", rel).split()
+        entries[rel] = dict(old=man["files"][rel], new=new, linesAdded=int(num[0]), linesDeleted=int(num[1]))
+        man["files"][rel] = new
+    man["reissues"] = [dict(
+        date=date, decision=decision,
+        reason="additions-only changes to the listed files after the freeze; frozen procedure unchanged",
+        previousManifestSha256=side,
+        previousManifestCopy=f"{MANIFEST_REL_DIR}/SYM_FREEZE_MANIFEST.v1.json",
+        gitHead=head, entries=entries,
+        hashForm="committed blob bytes for every entry except tests/fixtures/published/blanciforti86_food32.csv (CRLF working-copy form), as at the freeze",
+        tool="dev/prototypes/aids_direct_lm/sym_reissue_manifest.py")]
+    with open(V1_COPY, "wb") as fh:
+        fh.write(man_bytes)
+    with open(MANIFEST, "w", encoding="utf-8", newline="\n") as fh:
+        json.dump(man, fh, indent=1, sort_keys=True)
+        fh.write("\n")
+    with open(SIDECAR, "w", encoding="utf-8", newline="\n") as fh:
+        fh.write(f"{sha(read_lf(MANIFEST))}  SYM_FREEZE_MANIFEST.json\n")
+    print(f"re-issued; new manifest digest {sha(read_lf(MANIFEST))}; v1 kept ({side})")
+
+
+def verify(rev="HEAD"):
+    bad = []
+    man_bytes = read_lf(MANIFEST)
+    with open(SIDECAR, "rb") as fh:
+        side = fh.read().split()[0].decode()
+    if sha(man_bytes) != side:
+        bad.append("manifest does not match its sidecar")
+    man = json.loads(man_bytes)
+    for r in man.get("reissues", []):
+        if sha(read_lf(os.path.join(repo_root(), r["previousManifestCopy"]))) != r["previousManifestSha256"]:
+            bad.append(f"kept copy {r['previousManifestCopy']} does not match {r['previousManifestSha256']}")
+    for rel, digest in sorted(man["files"].items()):
+        if sha(frozen_form(rel, blob(rev, rel))) != digest:
+            bad.append(f"hash mismatch {rel} at {rev}")
+    for b in bad:
+        print(b)
+    print(f"manifest {'OK' if not bad else 'FAILED'} against committed blobs at {rev} "
+          f"({len(man['files'])} files; sidecar {side})")
+    return bad
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    c = sub.add_parser("check")
+    c.add_argument("--rev", default="HEAD")
+    r = sub.add_parser("reissue")
+    r.add_argument("--decision", required=True)
+    r.add_argument("--date", required=True)
+    v = sub.add_parser("verify")
+    v.add_argument("--rev", default="HEAD")
+    a = ap.parse_args()
+    if a.cmd == "check":
+        problems = check(a.rev)[0]
+        for p in problems:
+            print(p)
+        print("check " + ("FAILED" if problems else "OK: re-issue preconditions hold"))
+        return 1 if problems else 0
+    if a.cmd == "reissue":
+        reissue(a.decision, a.date)
+        return 0
+    return 1 if verify(a.rev) else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
