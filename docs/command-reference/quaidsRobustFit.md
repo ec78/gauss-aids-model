@@ -66,26 +66,36 @@ cluster-robust are the same formula -- `clusterId=0` is the literal
 identity regression test (`tests/quaids_robust_test.e`) rather than
 assumed.
 
-**Simplified bread, real consequence**: this proc uses `inv(gg)` as its
-bread rather than replicating [quaidsFit](quaidsFit.md)'s own intricate
-nonlinear-price-index-feedback Jacobian correction -- the same class of
-honestly-documented simplification [quaidsCurvatureFit](quaidsCurvatureFit.md)/
-[quaidsZeroFit](quaidsZeroFit.md) already ship. **Found empirically, not
-assumed**: this makes `rOut.se` dramatically more *conservative* (larger)
-than `qOut.homogSE`/`qOut.symcSE` -- often by more than an order of
-magnitude, especially for the IV-residual coefficient, since
-`qOut`'s own SE benefits from the full cross-equation FGLS system's
-efficiency gain that this proc's equation-by-equation sandwich does not
-share. This is **not** a bug: an independent hand-derivation confirmed
-`rOut.se` (with `clusterId=0`) lands in the same order of magnitude as a
-classical `S.*.gg`-style formula built from the *same* `X`/`U` this proc
-itself uses, under genuine homoskedasticity -- the large gap is entirely
-against `qOut`'s different, more efficient estimator, not a defect in
-this proc's own formula. [quaidsRobustBootstrapFit](quaidsRobustBootstrapFit.md)'s
-own bootstrap SE, which resamples and refits the *actual* efficient
-estimator, is typically much closer to `qOut`'s own SE than this proc's
-closed-form sandwich is -- prefer the bootstrap when this gap matters for
-your use case.
+**Scale (fixed in 0.6.1)**: in 0.6.0 and earlier this proc divided both
+the bread `gg` and the meat by `nobs`, so `rOut.v` was `nobs` times
+`Var(b)` and every `rOut.se` was about `sqrt(nobs)` too large (robust
+Wald tests about `nobs` times too small). The earlier documentation
+called the resulting gap against `qOut`'s classical SE an expected
+property of the simplified bread; it was this bug. Since 0.6.1 `gg =
+X'X` and `rOut.v` is `Var(b)` directly. The small-sample factor uses the
+per-equation regressor count `k`: `c = nobs/(nobs-k)` for HC1 and
+`c = (G/(G-1))((nobs-1)/(nobs-k))` for CR1. On published data
+(Blanciforti86, LA-AIDS and QUAIDS with `aCtl.maxiter = 1`,
+`aCtl.homogenous = 0`) `rOut.se` matches R's `sandwich::vcovHC` and
+`sandwich::vcovCL` (type `"HC1"`) equation by equation
+(`tests/quaids_robust_test.e`). 0.6.1 also builds the residual from the
+regressors actually estimated: the fitted shares include the
+control-function term `u*rho`, LA-AIDS uses the Stone index instead of
+the translog `a(p)`, and with `aCtl.homogenous = 0` the price regressors
+are absolute log prices, so `rOut.v` is in `rOut.b`'s own basis.
+
+**Simplified bread**: the bread is `inv(X'X)` per equation, conditional
+on the first-stage residual `u` and on `lx` evaluated at the converged
+estimate. That is the exact OLS sandwich for LA-AIDS/QUAIDS with
+`aCtl.maxiter = 1` and `aCtl.homogenous = 0`. It does not replicate
+[quaidsFit](quaidsFit.md)'s nonlinear-price-index Jacobian (iterated
+models), the minimum-distance homogeneity/symmetry stage, or the
+first-stage (generated-regressor) variance of `u` -- the same class of
+documented simplification [quaidsCurvatureFit](quaidsCurvatureFit.md)/
+[quaidsZeroFit](quaidsZeroFit.md) ship. Under homoskedasticity `rOut.se`
+agrees with `qOut`'s classical SE up to those terms.
+[quaidsRobustBootstrapFit](quaidsRobustBootstrapFit.md) resamples and
+refits the full estimator and so includes them.
 
 **Post-estimation propagation**: this proc reports covariance in its own
 reduced coefficient basis, so do not pass `rOut.v` directly to
@@ -142,5 +152,6 @@ elasR = quaidsElasFit(bR, vR, intcptPt, pricesPt, totexpPt, aCtl);
 [printQuaidsRobust](printQuaidsRobust.md), [quaidsFit](quaidsFit.md),
 [quaidsRobustCovariance](quaidsRobustCovariance.md),
 [quaidsRobustBootstrapFit](quaidsRobustBootstrapFit.md) (a bootstrap
-alternative that does not share this proc's conservative-bread property),
+alternative that refits the full estimator, including the terms this
+proc's simplified bread omits),
 [Troubleshooting Guide](../TROUBLESHOOTING_GUIDE.md#robust-sandwich-vs-bootstrap-which-should-i-use)

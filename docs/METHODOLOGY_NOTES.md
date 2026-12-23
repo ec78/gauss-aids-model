@@ -447,17 +447,35 @@ the same conclusion this project reached about `gmmFitIV`.
    (the same formula `quaidsElas_()`/`quaidsSharesFit()` already
    duplicate independently, vectorized across the whole sample). Residuals
    `U = w[.,1:n1] - fittedW[.,1:n1]` (only the `n1` independently-
-   estimated equations).
+   estimated equations). The fitted shares include the control-function
+   term `u*rho`, and `lx` is the deflated expenditure `quaidsFit()` used
+   (Stone index for LA-AIDS, translog `a(p)` for iterated models).
 2. Rebuild the shared regressor block `X` at the converged point (one
    evaluation, not a re-iteration) -- the same reduced-form regressor set
-   `quaidsFit()`'s own STARTING VALUE block uses (`intcptFull~pricesHybrid[.,1:n1]~endog~u`).
+   `quaidsFit()`'s own STARTING VALUE block uses (`intcptFull~prices~endog~u`,
+   with prices relative to good `n` when `aCtl.homogenous = 1` and
+   absolute when `aCtl.homogenous = 0`).
 3. `Infl[.,(i-1)*k+1:i*k] = X.*U[.,i]` for each of the `n1` equations --
    the standard "per-observation score contribution."
 4. Aggregate `Infl`'s rows by cluster label (or leave ungrouped for the
-   robust case): `Meat = c*(InflG'InflG)/nobs`, with a CR1 finite-sample
-   correction `c = (G/(G-1))*((nobs-1)/(nobs-K))` unifying the robust
-   (`G=nobs`) and cluster (`G<nobs`) cases through the same formula.
-5. `bread = eye(n1).*.inv(gg)`; `v = bread*Meat*bread`.
+   robust case): `Meat = c*(InflG'InflG)`, with a CR1 finite-sample
+   correction `c = (G/(G-1))*((nobs-1)/(nobs-k))`, `k = cols(X)` the
+   per-equation regressor count, unifying the robust (`G=nobs`, HC1) and
+   cluster (`G<nobs`, CR1) cases through the same formula.
+5. `gg = X'X`; `bread = eye(n1).*.inv(gg)`; `v = bread*Meat*bread`,
+   which is `Var(b)` directly.
+
+**Scale bug fixed in 0.6.1**: in 0.6.0 and earlier `gg` and the meat
+were both divided by `nobs`, so `v` was `nobs*Var(b)` -- the variance of
+`sqrt(nobs)(b - beta)` -- and was reported as `Var(b)`. Every robust and
+cluster-robust SE was about `sqrt(nobs)` too large, and every robust Wald
+statistic about `nobs` times too small. The small-sample factor also
+used `K = n1*k` instead of the per-equation `k`. The test suite's
+"independent" hand check re-typed the same formula, so it did not catch
+this. Since 0.6.1 `tests/quaids_robust_test.e` checks `rOut.se` against
+R's `sandwich::vcovHC`/`vcovCL` (type `"HC1"`) per equation on
+Blanciforti86 (LA-AIDS and QUAIDS, `aCtl.maxiter = 1`,
+`aCtl.homogenous = 0`), to `1e-7` relative.
 
 Robust is the literal `G=nobs` (every row its own cluster) special case
 of cluster-robust -- confirmed by an exact-identity regression test
@@ -465,22 +483,20 @@ of cluster-robust -- confirmed by an exact-identity regression test
 `seqa(1,1,nobs)` per-row label give byte-identical output), not just
 argued algebraically.
 
-**A real, empirically-confirmed finding, not a theoretical worry**: this
-sandwich's `bread` is `inv(gg)` -- it does *not* replicate
-`quaidsFit()`'s own nonlinear-translog-price-index-feedback Jacobian
-correction (its `Ji`/`J` construction). Testing found that this makes
-`quaidsRobustFit()`'s `se` dramatically more
-*conservative* (often more than an order of magnitude larger) than
-`qOut.homogSE`/`symcSE` -- confirmed, via an independent hand-derivation
-in `tests/quaids_robust_test.e`, to be entirely attributable to comparing
-a simple equation-by-equation sandwich against the full cross-equation-
-efficient FGLS system (the same hand-derived formula, applied to the
-*same* regressors/residuals this proc itself uses, lands in the same
-order of magnitude under genuine homoskedasticity) -- not a defect in the
-sandwich formula itself.
+**Simplified bread**: the bread is `inv(X'X)` per equation, conditional
+on the first-stage residual `u` and on `lx` at the converged estimate.
+It does *not* replicate `quaidsFit()`'s nonlinear-translog-price-index
+Jacobian (its `Ji`/`J` construction), the minimum-distance homogeneity/
+symmetry stage, or the first-stage (generated-regressor) variance of
+`u`. For LA-AIDS/QUAIDS with `aCtl.maxiter = 1` and
+`aCtl.homogenous = 0` it is exactly the per-equation OLS sandwich. Under
+homoskedasticity its SE agree with `qOut`'s classical SE up to those
+omitted terms. Earlier documentation reported robust SE "often more than
+an order of magnitude larger" than `qOut`'s and attributed it to this
+bread; that gap was the `sqrt(nobs)` scale bug above.
 [quaidsRobustBootstrapFit](command-reference/quaidsRobustBootstrapFit.md)'s
-bootstrap SE, which resamples and refits the actual efficient estimator,
-does not share this gap and is typically much closer to `qOut`'s own SE.
+bootstrap SE resamples and refits the actual estimator, so it includes
+the omitted terms.
 
 **Scope, deliberately limited** (the same "new sibling, not a
 modification of already-shipped code" choice as curvature/welfare/

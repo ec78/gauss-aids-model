@@ -142,6 +142,8 @@ betaHat = qOutW.bestB[nint1+n+1, .];
 a_pHat = aCtl.alpha0 + sumc((prices.*alphaHat)') + .5*sumc(((prices*gamaHat).*prices)');
 lxHat = totexp - a_pHat;
 fittedW = alphaHat + prices*gamaHat + lxHat*betaHat;
+/* 0.6.1: the control-function term u*rho is part of the fitted share. */
+fittedW = fittedW + qOutW.u*qOutW.bestB[rows(qOutW.bestB)-cols(qOutW.u)+1:rows(qOutW.bestB), .];
 
 uResidHand = w[., 1:n1] - fittedW[., 1:n1];
 pricesHybridHand = prices;
@@ -149,9 +151,12 @@ pricesHybridHand[., 1:n-1] = prices[., 1:n-1] - prices[., n];
 Xhand = intcptFull~pricesHybridHand[., 1:n1]~lxHat~qOutW.u;
 khand = cols(Xhand);
 rootWtHand = sqrt(wgtUneq);
-Kdofhand = n1*khand;
+/* 0.6.1: per-equation k in the HC1 factor, and no /tobs in bread or
+   meat (pre-0.6.1 both were divided by tobs, giving tobs*Var(b); the
+   scale itself is checked against R sandwich in quaids_robust_test.e). */
+Kdofhand = khand;
 chand = (tobs/(tobs-1))*((tobs-1)/(tobs-Kdofhand));
-breadHand = eye(n1).*.invpd(moment(rootWtHand.*Xhand, 0)/tobs);
+breadHand = eye(n1).*.invpd(moment(rootWtHand.*Xhand, 0));
 
 /* Correct convention: meat's score contribution scaled by PLAIN weight. */
 InflCorrect = zeros(tobs, n1*khand);
@@ -160,7 +165,7 @@ do while i <= n1;
     InflCorrect[., (i-1)*khand+1:i*khand] = wgtUneq.*(Xhand.*uResidHand[., i]);
     i = i + 1;
 endo;
-vCorrect = breadHand*(chand*(InflCorrect'InflCorrect)/tobs)*breadHand;
+vCorrect = breadHand*(chand*(InflCorrect'InflCorrect))*breadHand;
 seCorrect = reshape(sqrt(diag(vCorrect)), n1, khand)';
 
 /* Deliberately WRONG convention: meat's score contribution scaled by
@@ -172,7 +177,7 @@ do while i <= n1;
     InflWrong[., (i-1)*khand+1:i*khand] = rootWtHand.*(Xhand.*uResidHand[., i]);
     i = i + 1;
 endo;
-vWrong = breadHand*(chand*(InflWrong'InflWrong)/tobs)*breadHand;
+vWrong = breadHand*(chand*(InflWrong'InflWrong))*breadHand;
 seWrong = reshape(sqrt(diag(vWrong)), n1, khand)';
 
 call check(maxc(maxc(abs(rOutW.se - seCorrect))) < 1e-8,

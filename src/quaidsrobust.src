@@ -54,7 +54,7 @@
 ** e.g., Stata's vce(robust) + pweight behavior). The bread (gg, step 3)
 ** keeps the sqrt(weight) convention, since it must reflect the same
 ** weighted design as quaidsFit()'s own point estimate:
-** gg = moment(sqrt(weight).*X, 0)/nobs. Both conventions collapse to the
+** gg = moment(sqrt(weight).*X, 0) (X'WX). Both conventions collapse to the
 ** existing unweighted formulas exactly when weight is all ones.
 **
 ** THE MATH, given a converged qOut (from quaidsFit(), any aCtl.homogenous)
@@ -68,7 +68,11 @@
 **    tests/quaidsfixtures.src's own DGP construction and quaidsFit()'s/
 **    quaidsZeroFit()'s own iteration loops already use for whole-sample
 **    evaluation), rather than looping quaidsSharesFit()'s single-point
-**    formula T times. Residuals U = w[.,1:n1] - fittedW[.,1:n1] (only the
+**    formula T times. The fitted shares include the control-function term
+**    qOut.u*rho, and lx is the deflated expenditure quaidsFit() itself
+**    used (Stone index for LA-AIDS, translog a(p) for the iterated
+**    models) -- both since 0.6.1, so U is the estimation residual.
+**    Residuals U = w[.,1:n1] - fittedW[.,1:n1] (only the
 **    n1 independently-estimated equations -- equation n is recovered via
 **    adding-up, never separately estimated, and gets no independent SE
 **    here either, matching every other diagnostic in this library).
@@ -79,14 +83,15 @@
 **    pricesHybrid mirrors _quaidsIVFirstStage()'s own mutation (columns
 **    1:n-1 relative to the reference good n, column n left absolute) --
 **    when n1=n-1 (aCtl.homogenous=1) this drops the reference column
-**    entirely; when n1=n (aCtl.homogenous=0) it keeps all n hybrid
-**    columns, exactly mirroring quaidsFit()'s own STARTING VALUE block's
-**    `prices[.,1:n1]` regressor construction (quaids.src:240) for either
-**    case -- a real, honestly-documented simplification: this sandwich is
+**    entirely; when n1=n (aCtl.homogenous=0) it uses the n ABSOLUTE log
+**    prices instead (same column space as quaidsFit()'s hybrid columns,
+**    but coefficients equal to bestB's absolute gamma, so rOut.v is in
+**    rOut.b's own basis -- 0.6.1) -- a real, honestly-documented
+**    simplification: this sandwich is
 **    built over the model's REDUCED-FORM moment-condition regressor set,
 **    not the exact post-minimum-distance-restriction regressor set
 **    quaidsFit()'s own homogeneity/symmetry stages additionally refine.
-** 3. gg = moment(X,0)/nobs.
+** 3. gg = moment(X,0) = X'X (NOT divided by nobs -- 0.6.1; see step 7).
 ** 4. Infl (nobs x (n1*k), k=cols(X)): for i=1..n1, Infl[.,(i-1)*k+1:i*k]
 **    = X.*U[.,i] -- the standard "per-observation score contribution"
 **    construction, built without a per-observation loop via GAUSS's
@@ -97,18 +102,26 @@
 **    verifiable example that `un = unique(clusterId,1); D = clusterId
 **    .== un'; InflG = D'Infl;` correctly sums each group's rows, not
 **    assumed from GAUSS's docs alone) into InflG (G x (n1*k)).
-** 6. Meat = c*(InflG'InflG)/nobs, c = (G/(G-1))*((nobs-1)/(nobs-K)),
-**    K=n1*k -- the standard CR1 finite-sample correction, unifying the
-**    robust (G=nobs) and cluster (G<nobs) cases through the same formula.
-** 7. bread = eye(n1).*.inv(gg); v = bread*Meat*bread.
+** 6. Meat = c*(InflG'InflG), c = (G/(G-1))*((nobs-1)/(nobs-K)),
+**    K=k, the PER-EQUATION regressor count -- the standard HC1/CR1
+**    finite-sample correction (R sandwich vcovHC/vcovCL type "HC1",
+**    Stata regress/suest vce(robust)/vce(cluster)), unifying the robust (G=nobs, where
+**    c = nobs/(nobs-k)) and cluster (G<nobs) cases through one formula.
+** 7. bread = eye(n1).*.inv(gg); v = bread*Meat*bread = Var(b-hat).
+**    0.6.1 FIX: up to 0.6.0 both gg and Meat were divided by nobs, which
+**    makes v = nobs*Var(b-hat) (the variance of sqrt(nobs)*(b-hat - b));
+**    it was reported as Var(b-hat), so every robust/cluster SE was about
+**    sqrt(nobs) too large. Checked against R sandwich per equation in
+**    tests/quaids_robust_test.e.
 ** 8. se = reshape(sqrt(diag(v)), n1, k)' -- the exact reshape/transpose
 **    idiom Milestone 18 found broken twice already (Milestone 10/15).
 **    This file writes the cell-position regression guard in
 **    tests/quaids_robust_test.e from day one, not after finding the bug a
 **    third time.
 **
-** This collapses exactly to the existing S.*.inv(gg) formula under the
-** degenerate case Meat=S.*.gg, c=1 -- confirmed by hand before trusting
+** This collapses exactly to the existing S.*.inv(gg) formula (gg = X'X,
+** S = sse/nobs, as in quaidsFit()) under the degenerate case
+** Meat=S.*.gg, c=1 -- confirmed by hand before trusting
 ** the implementation, the same "verify before trusting a derived
 ** formula" discipline as every prior milestone.
 **
@@ -130,27 +143,50 @@
 ** lx2=0 scalar for linear/AIDS) for reuse in the caller's own regressor
 ** construction. Internal helper, no #ifDef guard needed.
 */
-proc (3) = _quaidsRobustFittedW(b, intcptFull, prices, totexp, struct quaidsControl aCtl);
-    local nint1, n, alpha, gama, _beta, lambda, a_p, lx, lx2, b_p, W;
+proc (3) = _quaidsRobustFittedW(b, intcptFull, prices, totexp, u, wMean, struct quaidsControl aCtl);
+    local nint1, n, nu, alpha, gama, _beta, lambda, rho, a_p, lx, lx2, b_p, W;
 
     nint1 = cols(intcptFull);
     n = cols(prices);
+    nu = cols(u);
 
     alpha = intcptFull*b[1:nint1, .];
     gama = b[nint1+1:nint1+n, .];
     _beta = b[nint1+n+1, .];
 
-    a_p = aCtl.alpha0 + sumc((prices.*alpha)') + .5*sumc(((prices*gama).*prices)');
-    lx = totexp - a_p;
+    /* 0.6.1: lx must be the SAME deflated expenditure quaidsFit() used.
+       LA-AIDS (aCtl.maxiter == 1) deflates by the Stone index built from
+       absolute log prices and UNWEIGHTED sample-mean shares
+       (quaids.src's starting-value block), and its quadratic regressor
+       is plain lx^2 (no b(p)). Only the iterated estimators use the
+       translog a(p) and lx^2/b(p). Pre-0.6.1 used the translog form for
+       every model, so the LA-AIDS sandwich was built on regressors and
+       residuals that were not the ones actually estimated. */
+    if aCtl.maxiter == 1;
+        lx = totexp - prices*wMean;
+    else;
+        a_p = aCtl.alpha0 + sumc((prices.*alpha)') + .5*sumc(((prices*gama).*prices)');
+        lx = totexp - a_p;
+    endif;
     W = alpha + prices*gama + lx*_beta;
     if not aCtl.linear;
-        b_p = exp(prices*_beta');
         lambda = b[nint1+n+2, .];
-        lx2 = (lx^2)./b_p;
+        if aCtl.maxiter == 1;
+            lx2 = lx^2;
+        else;
+            b_p = exp(prices*_beta');
+            lx2 = (lx^2)./b_p;
+        endif;
         W = W + lx2*lambda;
     else;
         lx2 = 0;
     endif;
+
+    /* 0.6.1: include the control-function term u*rho -- u is a regressor
+       in every equation, so the residual whose outer product forms the
+       meat must net it out. Pre-0.6.1 left it in the residual. */
+    rho = b[rows(b)-nu+1:rows(b), .];
+    W = W + u*rho;
 
     retp(W, lx, lx2);
 endp;
@@ -461,11 +497,21 @@ proc (struct quaidsRobustOut) = quaidsRobustFit(struct quaidsOut qOut, w, prices
         _quaidsNormalizeWeight(weight, nobs, "quaidsRobustFit");
     rootWt = sqrt(weight);
 
-    { fittedW, lx, lx2 } = _quaidsRobustFittedW(qOut.bestB, intcptFull, prices, totexp, aCtl);
+    { fittedW, lx, lx2 } = _quaidsRobustFittedW(qOut.bestB, intcptFull, prices, totexp, qOut.u, meanc(w), aCtl);
     U = w[., 1:n1] - fittedW[., 1:n1];
 
+    /* Price regressors, in the basis rOut.b reports. Homogeneous fits
+       (n1 = n-1): relative prices p_j - p_n, j < n, whose coefficients
+       are bestB's gamma rows 1..n-1. Unrestricted fits (n1 = n): the n
+       ABSOLUTE log prices, whose coefficients are bestB's absolute gamma
+       rows 1..n. (0.6.1: pre-0.6.1 used the hybrid relative/absolute
+       columns here too, which span the same space but whose last
+       coefficient is sum_j gamma_ij, not bestB's gamma_in -- so rOut.v's
+       n-th gamma row did not belong to rOut.b's n-th gamma row.) */
     pricesHybrid = prices;
-    pricesHybrid[., 1:n-1] = prices[., 1:n-1] - prices[., n];
+    if n1 < n;
+        pricesHybrid[., 1:n-1] = prices[., 1:n-1] - prices[., n];
+    endif;
 
     if aCtl.linear;
         endog = lx;
@@ -477,7 +523,11 @@ proc (struct quaidsRobustOut) = quaidsRobustFit(struct quaidsOut qOut, w, prices
 
     X = intcptFull~pricesHybrid[., 1:n1]~endog~qOut.u;
     k = cols(X);
-    Kdof = n1*k;
+    /* 0.6.1: the small-sample correction uses the PER-EQUATION regressor
+       count k, as in single-equation HC1/CR1 (Stata regress vce(robust)/
+       vce(cluster), R sandwich vcovHC/vcovCL type "HC1"): each equation
+       has its own k coefficients on the shared X. Pre-0.6.1 used n1*k. */
+    Kdof = k;
 
     if nobs <= Kdof;
         errorlog "quaidsRobustFit: not enough observations for the CR1 small-sample correction.";
@@ -489,7 +539,12 @@ proc (struct quaidsRobustOut) = quaidsRobustFit(struct quaidsOut qOut, w, prices
        contribution, the Horvitz-Thompson pweight-robust convention -- see
        this file's header for why this is a deliberately different
        scaling than the bread. */
-    gg = moment(rootWt.*X, 0)/nobs;
+    /* 0.6.1: gg is X'WX itself, NOT X'WX/nobs, and the meat below is the
+       plain score sum, so v = inv(X'WX) [c*sum s s'] inv(X'WX) is
+       Var(b-hat) directly. Pre-0.6.1 divided both by nobs, which gives
+       nobs*Var(b-hat) (the asymptotic variance of sqrt(T)(b-hat - b)) and
+       reported it as Var(b-hat): every robust SE was sqrt(nobs) too large. */
+    gg = moment(rootWt.*X, 0);
 
     Infl = zeros(nobs, n1*k);
     i = 1;
@@ -522,7 +577,7 @@ proc (struct quaidsRobustOut) = quaidsRobustFit(struct quaidsOut qOut, w, prices
     endif;
 
     c = (G/(G-1))*((nobs-1)/(nobs-Kdof));
-    Meat = c*(InflG'InflG)/nobs;
+    Meat = c*(InflG'InflG);
 
     oldtrp = trapchk(1);
     trap 1,1;

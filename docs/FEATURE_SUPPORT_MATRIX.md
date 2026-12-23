@@ -264,15 +264,18 @@ every AIDS structurally wrong fit, 27/27).
   nor the `tsmt` package's single-equation `robustSE`/`clusterSE`
   generalize to this library's stacked multi-equation system. Robust is
   the literal `G=nobs` special case of cluster-robust, unified through one
-  `clusterId` argument. Uses a **simplified bread** (`inv(gg)`-based, not
-  `quaidsFit()`'s own nonlinear-feedback-corrected Jacobian), which makes
-  its `se` dramatically more conservative than `qOut`'s own classical SE
-  -- an expected consequence of comparing a simple sandwich against the
-  full cross-equation-efficient FGLS system, not a bug.
+  `clusterId` argument. Uses a **simplified bread** (per-equation
+  `inv(X'X)`, conditional on the first-stage residual; it omits
+  `quaidsFit()`'s price-index Jacobian for iterated models, the
+  restriction stage, and first-stage variance). It is the exact OLS
+  HC1/CR1 sandwich for LA-AIDS/QUAIDS with `aCtl.maxiter = 1` and
+  `aCtl.homogenous = 0`, checked against R `sandwich` on published data.
+  **In 0.6.0 and earlier every robust/cluster SE was about `sqrt(nobs)`
+  too large** (fixed in 0.6.1; see `CHANGELOG.md`).
   `quaidsRobustBootstrapFit` offers a cluster-aware nonparametric
   bootstrap alternative that resamples whole clusters and refits
-  `quaidsFit()` itself, typically landing much closer to `qOut`'s own SE
-  than the closed-form sandwich does. The reduced robust coefficient table
+  `quaidsFit()` itself, so it includes the terms the simplified bread
+  omits. The reduced robust coefficient table
   covers only the `n1` independently-estimated equations;
   `quaidsRobustCovariance`/`quaidsRobustBootstrapCovariance` expand the
   robust or bootstrap covariance into `qOut.bestB`'s full basis for

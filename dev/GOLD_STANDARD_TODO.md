@@ -149,6 +149,8 @@ symmetry-restriction draft, caught only by direct empirical testing
 against a known-symmetric synthetic DGP -- see that section below for
 both derivations).
 
+> **Superseded (0.6.1):** the Milestone 20 claim in this paragraph, that the closed-form sandwich's simplified bread makes it dramatically more conservative than classical SE, was a bug: `gg = X'X/nobs` and `Meat/nobs` made `rOut.v` = nobs*Var(b), so robust SE were about sqrt(nobs) too large. See CHANGELOG 0.6.1.
+
 The post-20 roadmap shifted from individual post-estimation procs to full
 applied workflow support. `quaidsWorkflowFit()` is the first seed of that
 layer, bundling `quaidsFit()`, mean-point shares, elasticities, and
@@ -2592,6 +2594,8 @@ bumping on real new public API surface. No new package dependency --
 
 ### Milestone 20 — Robust and Cluster-Robust Standard Errors — COMPLETE (2026-07-28)
 
+> **Erratum (0.6.1):** the closed-form robust/cluster SE shipped by this milestone were about sqrt(nobs) too large (bread and meat both divided by nobs), and the residual omitted `u*rho`; the "dramatically more conservative than classical SE" finding recorded below was that bug, and the hand check re-typed the same formula. Fixed and checked against R `sandwich` in 0.6.1 (see CHANGELOG 0.6.1).
+
 **Context**: fifth and final item of the full-demand-system-workflow
 outline being worked through in order (after Milestone 16's
 `quaidsSharesFit`, Milestone 17's `quaidsQuadraticTest`, Milestone 18's
@@ -2660,6 +2664,8 @@ use -- confirmed by direct algebraic derivation (under homogeneity,
 `gamaFull[.,i]'*prices` collapses exactly to
 `pricesRel[.,1:n1]*gama[1:n1,i]`) before writing the slicing code.
 
+> **Superseded (0.6.1):** the `/nobs` in `gg` and `Meat` above was the 0.6.0 scale bug (rOut.v = nobs*Var(b)), and K is now the per-equation k, not n1*k. Since 0.6.1: `gg = X'X`, `Meat = c*(InflG'InflG)`, `K = k`. See CHANGELOG 0.6.1.
+
 **Real bugs found and fixed while building this, all via direct
 empirical testing**:
 
@@ -2723,6 +2729,8 @@ the actual efficient estimator, confirmed this: it landed much closer to
 Documented prominently in `CLAUDE.md`, `docs/USAGE_GUIDE.md`,
 `docs/METHODOLOGY_NOTES.md`, and `quaidsRobustFit()`'s own command-
 reference page.
+
+> **Superseded (0.6.1):** this robust-vs-classical gap was not a property of the simplified bread. It was a bug: `gg = X'X/nobs` and `Meat/nobs` made `rOut.v` = nobs*Var(b), so robust SE were about sqrt(nobs) too large. See CHANGELOG 0.6.1.
 
 **Testing**: `tests/quaids_robust_test.e` (26 checks after Milestone 22)
 -- point-estimate
@@ -3369,6 +3377,8 @@ new numbered example following the same pattern.
   notes, feature support matrix, `CLAUDE.md`) exists and is synchronized with
   the code.
 
+> **Superseded (0.6.1):** this robust-vs-classical gap was not a property of the simplified bread. It was a bug: `gg = X'X/nobs` and `Meat/nobs` made `rOut.v` = nobs*Var(b), so robust SE were about sqrt(nobs) too large. See CHANGELOG 0.6.1.
+
 ## Release Status
 
 The original ten-milestone gold-standard roadmap is complete, and
@@ -3423,6 +3433,8 @@ Building it found that the closed-form sandwich's simplified bread makes
 its SE dramatically more conservative than `qOut`'s own classical SE, an
 empirically-confirmed, expected property, not a bug. **This completes the
 originally-outlined five-item full-demand-system-workflow.**
+
+> **Superseded (0.6.1):** this robust-vs-classical gap was not a property of the simplified bread. It was a bug: `gg = X'X/nobs` and `Meat/nobs` made `rOut.v` = nobs*Var(b), so robust SE were about sqrt(nobs) too large. See CHANGELOG 0.6.1.
 
 With that outline complete, Milestones 21-25 opened a second phase --
 applied workflow support -- handed off between sessions and consolidated

@@ -550,7 +550,8 @@ section walks every output struct's own validity fields (`qOut.converged`/
 "Robust Sandwich vs. Bootstrap" section explains the tradeoff plainly
 (the sandwich's simplified bread makes it far more conservative; the
 bootstrap resamples the real estimator but costs real runtime) without
-requiring the reader to reconstruct it from the methodology notes.
+requiring the reader to reconstruct it from the methodology notes. **Superseded (0.6.1):** the "far more conservative" sandwich was a
+sqrt(nobs) scale bug, not a property of the bread; see CHANGELOG 0.6.1.
 Linked from README.md, `docs/COMMAND_REFERENCE.md`, `docs/USAGE_GUIDE.md`
 (intro and Limitations section), and the two robust-inference
 command-reference pages. Verified with
