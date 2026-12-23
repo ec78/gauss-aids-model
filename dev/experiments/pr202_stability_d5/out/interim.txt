@@ -1,0 +1,4 @@
+Interim look, H1 AIDS seeds 31-50: 20 files without integrity problems
+Wall per seed (process incl. startup): mean 2.7 s, median 3.6 s, max 4.9 s, total 54 s
+Projected D5 wall (AIDS mean, QUAIDS x5/3): 0.75 h (cap 8 h)
+INTERIM OK

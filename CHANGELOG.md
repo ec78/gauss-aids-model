@@ -4,13 +4,16 @@ All notable changes to this project are documented here. Public semantic
 versioning begins with `0.1.0`; the higher-numbered entries below are retained
 as internal milestone history and were never public compatibility promises.
 
-## 0.6.0 - Unreleased (release held for PR-202 stage D5)
+## 0.6.0 - Unreleased (PR-202 D5 complete: G2 failed for QUAIDS; release held for the docs update)
 
-Not tagged or published. The release waits for PR-202 stage D5: the
-held-out confirmation on seeds 31-200 and 6001-6200 under the frozen
-protocol `dev/PR202_STABILITY_D2_PROTOCOL.md`, and an independent review on
-record. Until then the stability diagnostic carries development-seed
-evidence only, and iterated AIDS and QUAIDS stay **Experimental**.
+Not tagged or published. PR-202 stage D5, the held-out evaluation on seeds
+31-200 and 6001-6200 under the frozen protocol
+`dev/PR202_STABILITY_D2_PROTOCOL.md`, is complete and its independent review
+is on record. The binding false-alarm gate G2 failed for QUAIDS, so under
+the protocol's fail rule iterated AIDS and QUAIDS stay **Experimental** and
+the stability diagnostic may ship only with that failure stated. The release
+is held until the public docs state the D5 result and release-gate evidence
+is recorded.
 
 ### Added
 
@@ -99,6 +102,15 @@ evidence only, and iterated AIDS and QUAIDS stay **Experimental**.
   matches on Windows checkouts. Reworded "bounded" for the multi-start
   diagnostic to name its real caps. Relabelled the internal pubtable
   milestone heading so it no longer collides with public 0.5.0.
+- PR-202 D5 evidence records (no package API change): added the held-out
+  evaluation under `dev/experiments/pr202_stability_d5/` (`RESULTS.md`,
+  raw per-seed outputs, analysis, SHA-256 manifest, independent review
+  with author responses). G2 false alarm **FAILS for QUAIDS**: 13/95 =
+  13.7% (CP95 7.5-22.3%) of correctly converged fits flagged, against the
+  10% ceiling; AIDS passes at 2/159 = 1.3% (CP95 0.2-4.5%). Fits wrong
+  only in the u row (UO, known limitation, not gated) were never flagged:
+  0/57. G1 detection, G3 non-convergence, G4 determinism and G5
+  compatibility pass.
 
 ### Maintainer notes (no user-facing change)
 

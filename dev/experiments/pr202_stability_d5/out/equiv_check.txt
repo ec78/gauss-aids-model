@@ -1,0 +1,5 @@
+Dev classification at critTol = 0.12 (startStable = 0 means flagged)
+  AIDS: SW detected 2/2 [15, 18]; UO detected 0/1 [22]; CC flagged 0/13 (max probeGap 0.0091); NC 14
+  QUAIDS: SW detected 4/4 [3, 5, 10, 23]; UO detected 1/2 [8, 22]; CC flagged 0/6 (max probeGap 0.0344); NC 18
+max |D5 - D1|: critUser 0.000e+00, armCrit 0.000e+00, probeCrit 0.000e+00, labels 0.000e+00
+EQUIVALENCE OK

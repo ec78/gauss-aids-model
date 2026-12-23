@@ -1,0 +1,2 @@
+SEED: model,seed,converged,iterations,maxiter,finalErr,symValid,homogCrit,bsErr,pfErr,bucket,status,startStable,applicable,outsideEvidence,nArms,nConverged,nValid,nClusters,dominated,critUser,critBest,critGap,bestSource,probeRun,probeValid,probeNEligible,probeCrit,probeGap,coefTol,shareTol,critTol,minValid,cStatus,cApplicable,cOutsideEvidence,cConverged,cAtIterCap,cResultValid,cCritValid,cHistoryCaution,cTailRatio,cIterFracCaution,cIterFrac,rngCd,rngMs,tData,tFit,tLabels,tCheap,tMulti
+ARM: model,seed,arm,converged,valid,iterations,crit,cluster,coefDist,shareDist

@@ -1,0 +1,12 @@
+
+GAUSS 26.1.4 (Aug 17 2026, 5565) 64-bit
+(C)Copyright 1984-2026 Aptech Systems, Inc.
+All Rights Reserved Worldwide.
+
+
+Job: d5_g6.e ( C:\Users\Owner\orca\workspaces\gauss-aids-model\driftfish\dev\experiments\pr202_stability_d5 )
+Mon Dec 21 12:38:08 2026
+
+
+error G0122 : Bad file handle
+	C:\Users\Owner\orca\workspaces\gauss-aids-model\driftfish\dev\experiments\pr202_stability_d5\d5_g6.e, line 86
