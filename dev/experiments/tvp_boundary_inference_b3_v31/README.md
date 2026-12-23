@@ -28,7 +28,20 @@ Each later B3 freeze verifier pins the exact git-tracked file set of the
 previous protocol directory (`V1_EVIDENCE.sha256`, `V2_EVIDENCE.sha256`,
 `V3_EVIDENCE.sha256`). Adding a README there makes `verify_b3_freeze.py` in
 v2, v3 and v3.1 fail, so this README covers those three directories too.
-At the T0 merge: B2, B3 v2 and B3 v3 verifiers print `*_FREEZE_OK`. The v3.1
+At the T0 merge: the B2, B3 (v1), B3 v2 and B3 v3 verifiers print
+`*_FREEZE_OK`. The v3.1
 verifier prints `B3V31_FREEZE_FAIL unexpected content in results/`, the
 allowlist gap already recorded (not fixed) in `RESULTS_S4.md`, "Verifier
 finding"; this README does not change that result.
+
+## The v3.1 verifier's fail list is misleading
+
+The frozen `verify_b3_freeze.py` (line 364) prints
+`sorted(set(listdir) - RESULTS_ALLOWED)[:5]` without also removing
+`STUDY_TABLES`, so its message
+(`boundary.csv, design.csv, estimands.csv, fitq.csv, fits.csv`) mixes
+legitimate study tables with the gap. The check itself (line 362) subtracts
+correctly. The files it really concerns are exactly the five S4-only
+analyzer outputs named in `RESULTS_S4.md`: `boundary.csv`, `estimands.csv`,
+`law.csv`, `per_design.csv` and `verdict.json`. The verifier is frozen and
+is left unchanged; fixing it is a separate owner decision.

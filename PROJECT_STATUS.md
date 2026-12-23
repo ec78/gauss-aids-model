@@ -5,7 +5,7 @@ status`) at the start of a new session instead of relying on prior chat
 history. See `CLAUDE.md` for durable project knowledge and
 `dev/GOLD_STANDARD_TODO.md` for the full historical decision log.
 
-_Last updated: 2026-12-23 (0.6.0 released; roadmap `dev/ROADMAP.md` merged; stage T0 merges the TVP boundary-inference branch as dev-only evidence on `ec78/tvp-boundary-t0`)_
+_Last updated: 2026-12-23 (0.6.0 released; roadmap `dev/ROADMAP.md` merged; stage T0, PR #19: TVP boundary-inference branch merged as dev-only evidence, independently reviewed and owner-approved)_
 
 ## Current Objective
 

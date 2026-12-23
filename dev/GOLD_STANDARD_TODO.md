@@ -3966,3 +3966,24 @@ hand-rolling a Kalman filter, missing only a period-varying smoother.
   - Committed as `4129201` and pushed to `origin/master`; the self-hosted
     push-triggered CI run completed `success` (confirmed via
     `gh run list`, run id `35878499421`, 1m28s).
+
+## TVP boundary-aware Q inference (B0-B3, dev-only)
+
+Pointer entry only, with no public inference claim. Phases B0-B3 ran on
+branch `ec78/tvp-boundary-inference-b0` (tip `62a24e7`, 2026-10-23 to
+2026-10-29). They were merged into `master` as dev-only evidence by roadmap
+stage T0 (PR #19; owner decision O2, 2026-12-23).
+
+- Evidence: `dev/experiments/tvp_boundary_inference_{b0,b1,b2,b3,b3_v2,b3_v3,b3_v31}/`
+  (`PROTOCOL.md`, `DECISION.md`, `AUTHORIZATION.txt`, `RESULTS*.md`). The
+  READMEs in b0 and b3_v31 explain the layout.
+- Stage-by-stage log: the branch's `PROJECT_STATUS.md` at `62a24e7`
+  (`git show 62a24e7:PROJECT_STATUS.md`, about lines 19-487). The T0 merge
+  replaced that file with master's version.
+- Outcome:
+  - B2 calibration failed (REDESIGN).
+  - B3 v1 and v2 stopped at S1, and their tracks were locked.
+  - B3 v3 locked after an S0 driver error.
+  - B3 v3.1 completed S0-S4 with verdict `NOMINAL`, on its frozen designs
+    only.
+- Public `Q` inference remains out of scope (`dev/ROADMAP.md` T4).
