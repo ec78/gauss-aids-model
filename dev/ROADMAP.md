@@ -200,7 +200,11 @@ drafted:
 2026-12-23 (core edits land before the A1 freeze). D-C2.3 (implementation) done on branch
 `ec78/exogenous-expenditure-mode-dc2`, PR open, not merged. Record:
 `dev/experiments/dc2_exogenous/README.md`. Next: D-C2.4 (size/power run), then
-D-C2.5 (public integration, 0.7.0). Effort per item is
+D-C2.5 (public integration, 0.7.0). D-C4.1 design:
+[distributional scenario engine design](SCENARIO_ENGINE_DESIGN.md)
+(2026-12-23); its owner questions Q1-Q9 were decided as recommended on
+2026-12-23 (including Q7: R `survey` installed for reference generation
+only, during D-C4.3). Next: D-C4.3 (implementation). Effort per item is
 in the ranking table; each item's stages and gates follow the template
 below.
 
