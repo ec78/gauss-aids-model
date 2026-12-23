@@ -1,0 +1,29 @@
+﻿{
+    "session_head":  "04ada3a490b031d69d91064c3d7247bc54c49971",
+    "restarts":  0,
+    "stopped":  true,
+    "sessions":  [
+                     {
+                         "stage":  "S0",
+                         "started":  "2026-10-26T15:17:13.3465902-05:00",
+                         "head":  "04a51fc44038f83f67b2d9e758a37ccd1db69a46",
+                         "restarts":  0,
+                         "session_min":  2.9028795416666666,
+                         "end_reason":  "stage_done"
+                     },
+                     {
+                         "stage":  "S1",
+                         "started":  "2026-10-26T20:03:43.6127378-05:00",
+                         "head":  "04ada3a490b031d69d91064c3d7247bc54c49971",
+                         "restarts":  0,
+                         "session_min":  3.0291371766666666,
+                         "end_reason":  "stop"
+                     }
+                 ],
+    "elapsed_min":  5.9320167183333332,
+    "stages_done":  [
+                        "S0"
+                    ],
+    "s0_passed":  true,
+    "stop_reason":  "coordinator stop of S1: frozen run_b3.ps1 skips every study moracle job (needs = null from an empty if/else array; line 145), so the oracle family is never run; coordinator terminated the driver and its tgauss child during mwarp-s1-r8 (truncated, unrecorded; not a host kill)"
+}

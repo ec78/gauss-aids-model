@@ -1,0 +1,5 @@
+__pycache__/
+results/work/
+results/_job_*
+results/_seeds_regen.csv
+*.fmt

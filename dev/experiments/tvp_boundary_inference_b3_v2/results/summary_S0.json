@@ -1,0 +1,96 @@
+{
+  "stage": "S0",
+  "stop_reason": "",
+  "fit_ceiling": 14625,
+  "fits_attempted": 105,
+  "fits_completed": 105,
+  "job_walls_s": {
+    "inve": {
+      "n": 1,
+      "sum": 2.52,
+      "mean": 2.52,
+      "max": 2.52
+    },
+    "geq-mout": {
+      "n": 5,
+      "sum": 65.00999999999999,
+      "mean": 13.001999999999999,
+      "max": 16.33
+    },
+    "geq-mwarp": {
+      "n": 5,
+      "sum": 47.97,
+      "mean": 9.594,
+      "max": 11.91
+    },
+    "geq-moracle": {
+      "n": 5,
+      "sum": 48.05,
+      "mean": 9.61,
+      "max": 11.03
+    }
+  },
+  "jobs": 16,
+  "skipped_jobs": 0,
+  "peak_ws_mb_max": 46.0,
+  "min_free_gb_at_start": 1.96,
+  "inv_e_lite": {
+    "n_rows": 240,
+    "expected_rows": 240,
+    "max_abs_dll": 4.092726157978177e-12,
+    "n_fail": 0,
+    "n_datasets": 10,
+    "sim_compared": 0,
+    "sim_match": 0,
+    "pass": true,
+    "detail": ""
+  },
+  "geq": {
+    "comparisons": 45,
+    "equal": 45,
+    "b3_vs_b2_equal": 30,
+    "b3_vs_b2_n": 30,
+    "oracle_thetahat_equal": 15,
+    "oracle_thetahat_n": 15,
+    "geq_fits_attempted": 105,
+    "geq_fits_completed": 105,
+    "crn_pairs": 5,
+    "unit_statuses": {
+      "outer": {
+        "COMPLETE": 5,
+        "INVALID": 0,
+        "CAPPED": 0,
+        "TIMEOUT": 0,
+        "LR_VIOLATION": 0,
+        "REPLAY_MISMATCH": 0,
+        "NOT_RUN": 0,
+        "SKIPPED": 0
+      },
+      "warp": {
+        "COMPLETE": 5,
+        "INVALID": 0,
+        "CAPPED": 0,
+        "TIMEOUT": 0,
+        "LR_VIOLATION": 0,
+        "REPLAY_MISMATCH": 0,
+        "NOT_RUN": 0,
+        "SKIPPED": 0
+      },
+      "oracle": {
+        "COMPLETE": 5,
+        "INVALID": 0,
+        "CAPPED": 0,
+        "TIMEOUT": 0,
+        "LR_VIOLATION": 0,
+        "REPLAY_MISMATCH": 0,
+        "NOT_RUN": 0,
+        "SKIPPED": 0
+      }
+    }
+  },
+  "replay": {
+    "simulated": 0,
+    "replayed": 0,
+    "exact": 0
+  }
+}

@@ -1,0 +1,1205 @@
+2026-10-28T22:06:03 [S1] preflight start
+2026-10-28T22:09:28 [S1] preflight PASS (HEAD 22a630052371ec8bee9ae9d84f8195b017eb3060, host layer: supervised console-less launch + recorded host gate, frozen hashes, B3 freeze + copy fidelity + B2 freeze, reused Q0/Phase C files, seeds regenerated identical, protected paths unchanged since 0613c3f, clean tree, no other GAUSS, pin strict, analyzer fixtures, B3 design checks, driver guards, Stage6 30/30, P5 12/12)
+2026-10-28T22:09:28 [S1] measurement start: 600 jobs, accumulated 2.464883735 of 795 min, session 0 of 240 min
+2026-10-28T22:09:40 [S1] mout-s1-r1 wall=11.72s peak=46MB free@start=6.81GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=2.66min session=0.2min
+2026-10-28T22:09:40 [S1] analyzer mout-s1-r1: B3_CONTINUE fits=114 skipped=0
+2026-10-28T22:09:53 [S1] mwarp-s1-r1 wall=12.43s peak=46MB free@start=6.81GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=2.87min session=0.41min
+2026-10-28T22:09:53 [S1] analyzer mwarp-s1-r1: B3_CONTINUE fits=120 skipped=0
+2026-10-28T22:10:04 [S1] moracle-s1-r1 wall=11.21s peak=46MB free@start=6.77GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=3.07min session=0.6min
+2026-10-28T22:10:05 [S1] analyzer moracle-s1-r1: B3_CONTINUE fits=126 skipped=0
+2026-10-28T22:10:17 [S1] mout-s1-r2 wall=11.83s peak=46MB free@start=6.81GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=3.27min session=0.8min
+2026-10-28T22:10:17 [S1] analyzer mout-s1-r2: B3_CONTINUE fits=135 skipped=0
+2026-10-28T22:10:26 [S1] mwarp-s1-r2 wall=8.96s peak=46MB free@start=6.8GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=3.42min session=0.95min
+2026-10-28T22:10:26 [S1] analyzer mwarp-s1-r2: B3_CONTINUE fits=141 skipped=0
+2026-10-28T22:10:33 [S1] moracle-s1-r2 wall=7.25s peak=46MB free@start=6.81GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=3.54min session=1.08min
+2026-10-28T22:10:33 [S1] analyzer moracle-s1-r2: B3_CONTINUE fits=147 skipped=0
+2026-10-28T22:10:44 [S1] mout-s1-r3 wall=10.63s peak=46MB free@start=6.8GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=3.73min session=1.26min
+2026-10-28T22:10:44 [S1] analyzer mout-s1-r3: B3_CONTINUE fits=156 skipped=0
+2026-10-28T22:10:53 [S1] mwarp-s1-r3 wall=8.38s peak=46MB free@start=6.8GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=3.87min session=1.4min
+2026-10-28T22:10:53 [S1] analyzer mwarp-s1-r3: B3_CONTINUE fits=162 skipped=0
+2026-10-28T22:11:01 [S1] moracle-s1-r3 wall=8.39s peak=45MB free@start=6.8GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=4.01min session=1.55min
+2026-10-28T22:11:01 [S1] analyzer moracle-s1-r3: B3_CONTINUE fits=168 skipped=0
+2026-10-28T22:11:13 [S1] mout-s1-r4 wall=11.18s peak=46MB free@start=6.81GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=4.2min session=1.74min
+2026-10-28T22:11:13 [S1] analyzer mout-s1-r4: B3_CONTINUE fits=177 skipped=0
+2026-10-28T22:11:22 [S1] mwarp-s1-r4 wall=8.92s peak=46MB free@start=6.8GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=4.36min session=1.89min
+2026-10-28T22:11:22 [S1] analyzer mwarp-s1-r4: B3_CONTINUE fits=183 skipped=0
+2026-10-28T22:11:30 [S1] moracle-s1-r4 wall=7.83s peak=46MB free@start=6.81GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=4.49min session=2.03min
+2026-10-28T22:11:30 [S1] analyzer moracle-s1-r4: B3_CONTINUE fits=189 skipped=0
+2026-10-28T22:11:41 [S1] mout-s1-r5 wall=11.25s peak=46MB free@start=6.8GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=4.68min session=2.22min
+2026-10-28T22:11:42 [S1] analyzer mout-s1-r5: B3_CONTINUE fits=198 skipped=0
+2026-10-28T22:11:50 [S1] mwarp-s1-r5 wall=7.9s peak=46MB free@start=6.8GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=4.82min session=2.35min
+2026-10-28T22:11:50 [S1] analyzer mwarp-s1-r5: B3_CONTINUE fits=204 skipped=0
+2026-10-28T22:11:58 [S1] moracle-s1-r5 wall=8.44s peak=46MB free@start=6.8GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=4.96min session=2.5min
+2026-10-28T22:11:58 [S1] analyzer moracle-s1-r5: B3_CONTINUE fits=210 skipped=0
+2026-10-28T22:12:12 [S1] mout-s1-r6 wall=13.49s peak=46MB free@start=6.81GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=5.19min session=2.73min
+2026-10-28T22:12:12 [S1] analyzer mout-s1-r6: B3_CONTINUE fits=219 skipped=0
+2026-10-28T22:12:21 [S1] mwarp-s1-r6 wall=8.52s peak=45MB free@start=6.8GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=5.34min session=2.87min
+2026-10-28T22:12:21 [S1] analyzer mwarp-s1-r6: B3_CONTINUE fits=225 skipped=0
+2026-10-28T22:12:28 [S1] moracle-s1-r6 wall=7.26s peak=45MB free@start=6.81GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=5.46min session=3min
+2026-10-28T22:12:28 [S1] analyzer moracle-s1-r6: B3_CONTINUE fits=231 skipped=0
+2026-10-28T22:12:41 [S1] mout-s1-r7 wall=12.94s peak=46MB free@start=6.8GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=5.68min session=3.22min
+2026-10-28T22:12:41 [S1] analyzer mout-s1-r7: B3_CONTINUE fits=240 skipped=0
+2026-10-28T22:12:51 [S1] mwarp-s1-r7 wall=9.56s peak=46MB free@start=6.79GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=5.84min session=3.38min
+2026-10-28T22:12:51 [S1] analyzer mwarp-s1-r7: B3_CONTINUE fits=246 skipped=0
+2026-10-28T22:12:59 [S1] moracle-s1-r7 wall=7.86s peak=46MB free@start=6.81GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=5.98min session=3.51min
+2026-10-28T22:12:59 [S1] analyzer moracle-s1-r7: B3_CONTINUE fits=252 skipped=0
+2026-10-28T22:13:11 [S1] mout-s1-r8 wall=11.67s peak=46MB free@start=6.78GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=6.18min session=3.71min
+2026-10-28T22:13:11 [S1] analyzer mout-s1-r8: B3_CONTINUE fits=261 skipped=0
+2026-10-28T22:13:21 [S1] mwarp-s1-r8 wall=9.48s peak=46MB free@start=6.79GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=6.34min session=3.88min
+2026-10-28T22:13:21 [S1] analyzer mwarp-s1-r8: B3_CONTINUE fits=267 skipped=0
+2026-10-28T22:13:32 [S1] moracle-s1-r8 wall=10.64s peak=46MB free@start=6.79GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=6.52min session=4.06min
+2026-10-28T22:13:32 [S1] analyzer moracle-s1-r8: B3_CONTINUE fits=273 skipped=0
+2026-10-28T22:13:42 [S1] mout-s1-r9 wall=9.53s peak=46MB free@start=6.79GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=6.68min session=4.22min
+2026-10-28T22:13:42 [S1] analyzer mout-s1-r9: B3_CONTINUE fits=282 skipped=0
+2026-10-28T22:13:49 [S1] mwarp-s1-r9 wall=7.35s peak=45MB free@start=6.84GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=6.81min session=4.35min
+2026-10-28T22:13:49 [S1] analyzer mwarp-s1-r9: B3_CONTINUE fits=288 skipped=0
+2026-10-28T22:13:59 [S1] moracle-s1-r9 wall=9.47s peak=46MB free@start=6.82GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=6.97min session=4.51min
+2026-10-28T22:13:59 [S1] analyzer moracle-s1-r9: B3_CONTINUE fits=294 skipped=0
+2026-10-28T22:14:09 [S1] mout-s1-r10 wall=10.12s peak=46MB free@start=6.85GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=7.15min session=4.68min
+2026-10-28T22:14:09 [S1] analyzer mout-s1-r10: B3_CONTINUE fits=303 skipped=0
+2026-10-28T22:14:19 [S1] mwarp-s1-r10 wall=9.03s peak=45MB free@start=6.85GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=7.3min session=4.84min
+2026-10-28T22:14:19 [S1] analyzer mwarp-s1-r10: B3_CONTINUE fits=309 skipped=0
+2026-10-28T22:14:28 [S1] moracle-s1-r10 wall=9.49s peak=46MB free@start=6.84GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=7.46min session=5min
+2026-10-28T22:14:28 [S1] analyzer moracle-s1-r10: B3_CONTINUE fits=315 skipped=0
+2026-10-28T22:14:36 [S1] mout-s1-r11 wall=7.79s peak=45MB free@start=6.84GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=7.6min session=5.13min
+2026-10-28T22:14:36 [S1] analyzer mout-s1-r11: B3_CONTINUE fits=321 skipped=0
+2026-10-28T22:14:45 [S1] mwarp-s1-r11 wall=8.37s peak=46MB free@start=6.84GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=7.74min session=5.27min
+2026-10-28T22:14:45 [S1] analyzer mwarp-s1-r11: B3_CONTINUE fits=327 skipped=0
+2026-10-28T22:14:54 [S1] moracle-s1-r11 wall=8.94s peak=45MB free@start=6.82GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=7.89min session=5.43min
+2026-10-28T22:14:54 [S1] analyzer moracle-s1-r11: B3_CONTINUE fits=333 skipped=0
+2026-10-28T22:15:02 [S1] mout-s1-r12 wall=7.31s peak=46MB free@start=6.91GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=8.02min session=5.55min
+2026-10-28T22:15:02 [S1] analyzer mout-s1-r12: B3_CONTINUE fits=339 skipped=0
+2026-10-28T22:15:11 [S1] mwarp-s1-r12 wall=8.97s peak=45MB free@start=6.91GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=8.17min session=5.71min
+2026-10-28T22:15:11 [S1] analyzer mwarp-s1-r12: B3_CONTINUE fits=345 skipped=0
+2026-10-28T22:15:21 [S1] moracle-s1-r12 wall=10.1s peak=45MB free@start=6.92GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=8.34min session=5.88min
+2026-10-28T22:15:21 [S1] analyzer moracle-s1-r12: B3_CONTINUE fits=351 skipped=0
+2026-10-28T22:15:31 [S1] mout-s1-r13 wall=9.6s peak=45MB free@start=6.93GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=8.51min session=6.04min
+2026-10-28T22:15:31 [S1] analyzer mout-s1-r13: B3_CONTINUE fits=357 skipped=0
+2026-10-28T22:15:40 [S1] mwarp-s1-r13 wall=8.35s peak=46MB free@start=6.93GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=8.65min session=6.19min
+2026-10-28T22:15:40 [S1] analyzer mwarp-s1-r13: B3_CONTINUE fits=363 skipped=0
+2026-10-28T22:15:47 [S1] moracle-s1-r13 wall=7.27s peak=46MB free@start=6.91GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=8.78min session=6.31min
+2026-10-28T22:15:47 [S1] analyzer moracle-s1-r13: B3_CONTINUE fits=369 skipped=0
+2026-10-28T22:15:56 [S1] mout-s1-r14 wall=9.04s peak=46MB free@start=6.92GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=8.93min session=6.47min
+2026-10-28T22:15:57 [S1] analyzer mout-s1-r14: B3_CONTINUE fits=375 skipped=0
+2026-10-28T22:16:05 [S1] mwarp-s1-r14 wall=8.4s peak=46MB free@start=6.91GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=9.08min session=6.61min
+2026-10-28T22:16:05 [S1] analyzer mwarp-s1-r14: B3_CONTINUE fits=381 skipped=0
+2026-10-28T22:16:14 [S1] moracle-s1-r14 wall=8.89s peak=45MB free@start=6.9GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=9.23min session=6.76min
+2026-10-28T22:16:14 [S1] analyzer moracle-s1-r14: B3_CONTINUE fits=387 skipped=0
+2026-10-28T22:16:22 [S1] mout-s1-r15 wall=7.87s peak=45MB free@start=6.9GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=9.36min session=6.9min
+2026-10-28T22:16:22 [S1] analyzer mout-s1-r15: B3_CONTINUE fits=393 skipped=0
+2026-10-28T22:16:30 [S1] mwarp-s1-r15 wall=7.23s peak=45MB free@start=6.9GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=9.49min session=7.02min
+2026-10-28T22:16:30 [S1] analyzer mwarp-s1-r15: B3_CONTINUE fits=399 skipped=0
+2026-10-28T22:16:38 [S1] moracle-s1-r15 wall=7.91s peak=45MB free@start=6.89GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=9.62min session=7.16min
+2026-10-28T22:16:38 [S1] analyzer moracle-s1-r15: B3_CONTINUE fits=405 skipped=0
+2026-10-28T22:16:46 [S1] mout-s1-r16 wall=7.86s peak=46MB free@start=6.91GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=9.76min session=7.29min
+2026-10-28T22:16:46 [S1] analyzer mout-s1-r16: B3_CONTINUE fits=411 skipped=0
+2026-10-28T22:16:55 [S1] mwarp-s1-r16 wall=8.39s peak=45MB free@start=6.9GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=9.9min session=7.44min
+2026-10-28T22:16:55 [S1] analyzer mwarp-s1-r16: B3_CONTINUE fits=417 skipped=0
+2026-10-28T22:17:03 [S1] moracle-s1-r16 wall=8.47s peak=46MB free@start=6.85GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=10.05min session=7.58min
+2026-10-28T22:17:03 [S1] analyzer moracle-s1-r16: B3_CONTINUE fits=423 skipped=0
+2026-10-28T22:17:13 [S1] mout-s1-r17 wall=9.42s peak=45MB free@start=6.84GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=10.21min session=7.74min
+2026-10-28T22:17:13 [S1] analyzer mout-s1-r17: B3_CONTINUE fits=429 skipped=0
+2026-10-28T22:17:22 [S1] mwarp-s1-r17 wall=9.02s peak=46MB free@start=6.85GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=10.36min session=7.9min
+2026-10-28T22:17:22 [S1] analyzer mwarp-s1-r17: B3_CONTINUE fits=435 skipped=0
+2026-10-28T22:17:30 [S1] moracle-s1-r17 wall=7.92s peak=46MB free@start=6.85GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=10.5min session=8.03min
+2026-10-28T22:17:31 [S1] analyzer moracle-s1-r17: B3_CONTINUE fits=441 skipped=0
+2026-10-28T22:17:40 [S1] mout-s1-r18 wall=9.04s peak=46MB free@start=6.84GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=10.65min session=8.19min
+2026-10-28T22:17:40 [S1] analyzer mout-s1-r18: B3_CONTINUE fits=447 skipped=0
+2026-10-28T22:17:50 [S1] mwarp-s1-r18 wall=9.55s peak=46MB free@start=6.83GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=10.82min session=8.35min
+2026-10-28T22:17:50 [S1] analyzer mwarp-s1-r18: B3_CONTINUE fits=453 skipped=0
+2026-10-28T22:17:59 [S1] moracle-s1-r18 wall=9.18s peak=46MB free@start=6.84GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=10.97min session=8.51min
+2026-10-28T22:17:59 [S1] analyzer moracle-s1-r18: B3_CONTINUE fits=459 skipped=0
+2026-10-28T22:18:07 [S1] mout-s1-r19 wall=7.78s peak=46MB free@start=6.83GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=11.11min session=8.64min
+2026-10-28T22:18:07 [S1] analyzer mout-s1-r19: B3_CONTINUE fits=465 skipped=0
+2026-10-28T22:18:16 [S1] mwarp-s1-r19 wall=8.33s peak=45MB free@start=6.83GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=11.25min session=8.79min
+2026-10-28T22:18:16 [S1] analyzer mwarp-s1-r19: B3_CONTINUE fits=471 skipped=0
+2026-10-28T22:18:25 [S1] moracle-s1-r19 wall=9.57s peak=46MB free@start=6.83GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=11.41min session=8.95min
+2026-10-28T22:18:25 [S1] analyzer moracle-s1-r19: B3_CONTINUE fits=477 skipped=0
+2026-10-28T22:18:33 [S1] mout-s1-r20 wall=7.24s peak=45MB free@start=6.83GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=11.54min session=9.07min
+2026-10-28T22:18:33 [S1] analyzer mout-s1-r20: B3_CONTINUE fits=483 skipped=0
+2026-10-28T22:18:42 [S1] mwarp-s1-r20 wall=8.95s peak=46MB free@start=6.83GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=11.69min session=9.23min
+2026-10-28T22:18:42 [S1] analyzer mwarp-s1-r20: B3_CONTINUE fits=489 skipped=0
+2026-10-28T22:18:51 [S1] moracle-s1-r20 wall=8.92s peak=46MB free@start=6.81GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=11.85min session=9.38min
+2026-10-28T22:18:51 [S1] analyzer moracle-s1-r20: B3_CONTINUE fits=495 skipped=0
+2026-10-28T22:18:59 [S1] mout-s1-r21 wall=7.31s peak=46MB free@start=6.83GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=11.97min session=9.51min
+2026-10-28T22:18:59 [S1] analyzer mout-s1-r21: B3_CONTINUE fits=501 skipped=0
+2026-10-28T22:19:07 [S1] mwarp-s1-r21 wall=7.81s peak=46MB free@start=6.83GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=12.11min session=9.64min
+2026-10-28T22:19:07 [S1] analyzer mwarp-s1-r21: B3_CONTINUE fits=507 skipped=0
+2026-10-28T22:19:15 [S1] moracle-s1-r21 wall=8.36s peak=46MB free@start=6.84GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=12.25min session=9.78min
+2026-10-28T22:19:16 [S1] analyzer moracle-s1-r21: B3_CONTINUE fits=513 skipped=0
+2026-10-28T22:19:28 [S1] mout-s1-r22 wall=12.34s peak=46MB free@start=6.84GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=12.46min session=9.99min
+2026-10-28T22:19:28 [S1] analyzer mout-s1-r22: B3_CONTINUE fits=519 skipped=0
+2026-10-28T22:19:36 [S1] mwarp-s1-r22 wall=7.25s peak=45MB free@start=6.83GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=12.58min session=10.12min
+2026-10-28T22:19:36 [S1] analyzer mwarp-s1-r22: B3_CONTINUE fits=525 skipped=0
+2026-10-28T22:19:44 [S1] moracle-s1-r22 wall=8.44s peak=45MB free@start=6.83GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=12.73min session=10.26min
+2026-10-28T22:19:44 [S1] analyzer moracle-s1-r22: B3_CONTINUE fits=531 skipped=0
+2026-10-28T22:19:53 [S1] mout-s1-r23 wall=8.91s peak=46MB free@start=6.83GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=12.88min session=10.42min
+2026-10-28T22:19:53 [S1] analyzer mout-s1-r23: B3_CONTINUE fits=537 skipped=0
+2026-10-28T22:20:02 [S1] mwarp-s1-r23 wall=8.43s peak=46MB free@start=6.83GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=13.03min session=10.56min
+2026-10-28T22:20:02 [S1] analyzer mwarp-s1-r23: B3_CONTINUE fits=543 skipped=0
+2026-10-28T22:20:11 [S1] moracle-s1-r23 wall=8.42s peak=46MB free@start=6.8GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=13.17min session=10.71min
+2026-10-28T22:20:11 [S1] analyzer moracle-s1-r23: B3_CONTINUE fits=549 skipped=0
+2026-10-28T22:20:20 [S1] mout-s1-r24 wall=9.5s peak=46MB free@start=6.84GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=13.33min session=10.87min
+2026-10-28T22:20:21 [S1] analyzer mout-s1-r24: B3_CONTINUE fits=555 skipped=0
+2026-10-28T22:20:30 [S1] mwarp-s1-r24 wall=9.49s peak=46MB free@start=6.84GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=13.5min session=11.03min
+2026-10-28T22:20:30 [S1] analyzer mwarp-s1-r24: B3_CONTINUE fits=561 skipped=0
+2026-10-28T22:20:38 [S1] moracle-s1-r24 wall=7.86s peak=46MB free@start=6.83GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=13.63min session=11.17min
+2026-10-28T22:20:38 [S1] analyzer moracle-s1-r24: B3_CONTINUE fits=567 skipped=0
+2026-10-28T22:20:50 [S1] mout-s1-r25 wall=11.18s peak=46MB free@start=6.83GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=13.82min session=11.36min
+2026-10-28T22:20:50 [S1] analyzer mout-s1-r25: B3_CONTINUE fits=573 skipped=0
+2026-10-28T22:20:59 [S1] mwarp-s1-r25 wall=9.46s peak=46MB free@start=6.83GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=13.98min session=11.52min
+2026-10-28T22:21:00 [S1] analyzer mwarp-s1-r25: B3_CONTINUE fits=579 skipped=0
+2026-10-28T22:21:09 [S1] moracle-s1-r25 wall=8.94s peak=46MB free@start=6.81GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=14.14min session=11.67min
+2026-10-28T22:21:09 [S1] analyzer moracle-s1-r25: B3_CONTINUE fits=585 skipped=0
+2026-10-28T22:21:18 [S1] mout-s1-r26 wall=8.93s peak=45MB free@start=6.82GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=14.29min session=11.82min
+2026-10-28T22:21:18 [S1] analyzer mout-s1-r26: B3_CONTINUE fits=591 skipped=0
+2026-10-28T22:21:28 [S1] mwarp-s1-r26 wall=10.12s peak=46MB free@start=6.82GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=14.46min session=12min
+2026-10-28T22:21:28 [S1] analyzer mwarp-s1-r26: B3_CONTINUE fits=597 skipped=0
+2026-10-28T22:21:39 [S1] moracle-s1-r26 wall=10.63s peak=45MB free@start=6.82GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=14.64min session=12.18min
+2026-10-28T22:21:39 [S1] analyzer moracle-s1-r26: B3_CONTINUE fits=603 skipped=0
+2026-10-28T22:21:48 [S1] mout-s1-r27 wall=8.42s peak=46MB free@start=6.82GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=14.79min session=12.32min
+2026-10-28T22:21:48 [S1] analyzer mout-s1-r27: B3_CONTINUE fits=609 skipped=0
+2026-10-28T22:21:59 [S1] mwarp-s1-r27 wall=10.61s peak=45MB free@start=6.82GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=14.97min session=12.5min
+2026-10-28T22:21:59 [S1] analyzer mwarp-s1-r27: B3_CONTINUE fits=615 skipped=0
+2026-10-28T22:22:08 [S1] moracle-s1-r27 wall=9.43s peak=45MB free@start=6.82GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=15.13min session=12.66min
+2026-10-28T22:22:08 [S1] analyzer moracle-s1-r27: B3_CONTINUE fits=621 skipped=0
+2026-10-28T22:22:19 [S1] mout-s1-r28 wall=10.69s peak=46MB free@start=6.83GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=15.31min session=12.85min
+2026-10-28T22:22:19 [S1] analyzer mout-s1-r28: B3_CONTINUE fits=627 skipped=0
+2026-10-28T22:22:31 [S1] mwarp-s1-r28 wall=11.76s peak=46MB free@start=6.82GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=15.51min session=13.05min
+2026-10-28T22:22:31 [S1] analyzer mwarp-s1-r28: B3_CONTINUE fits=633 skipped=0
+2026-10-28T22:22:42 [S1] moracle-s1-r28 wall=10.02s peak=45MB free@start=6.83GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=15.68min session=13.22min
+2026-10-28T22:22:42 [S1] analyzer moracle-s1-r28: B3_CONTINUE fits=639 skipped=0
+2026-10-28T22:22:51 [S1] mout-s1-r29 wall=8.98s peak=46MB free@start=6.84GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=15.84min session=13.37min
+2026-10-28T22:22:51 [S1] analyzer mout-s1-r29: B3_CONTINUE fits=645 skipped=0
+2026-10-28T22:22:59 [S1] mwarp-s1-r29 wall=7.86s peak=46MB free@start=6.85GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=15.97min session=13.51min
+2026-10-28T22:22:59 [S1] analyzer mwarp-s1-r29: B3_CONTINUE fits=651 skipped=0
+2026-10-28T22:23:09 [S1] moracle-s1-r29 wall=9.59s peak=45MB free@start=6.83GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=16.14min session=13.67min
+2026-10-28T22:23:09 [S1] analyzer moracle-s1-r29: B3_CONTINUE fits=657 skipped=0
+2026-10-28T22:23:20 [S1] mout-s1-r30 wall=10.71s peak=46MB free@start=6.79GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=16.32min session=13.85min
+2026-10-28T22:23:20 [S1] analyzer mout-s1-r30: B3_CONTINUE fits=663 skipped=0
+2026-10-28T22:23:28 [S1] mwarp-s1-r30 wall=7.82s peak=46MB free@start=6.79GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=16.45min session=13.99min
+2026-10-28T22:23:28 [S1] analyzer mwarp-s1-r30: B3_CONTINUE fits=669 skipped=0
+2026-10-28T22:23:38 [S1] moracle-s1-r30 wall=9.52s peak=46MB free@start=6.79GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=16.62min session=14.15min
+2026-10-28T22:23:38 [S1] analyzer moracle-s1-r30: B3_CONTINUE fits=675 skipped=0
+2026-10-28T22:23:46 [S1] mout-s1-r31 wall=8.41s peak=46MB free@start=6.82GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=16.76min session=14.3min
+2026-10-28T22:23:46 [S1] analyzer mout-s1-r31: B3_CONTINUE fits=681 skipped=0
+2026-10-28T22:23:56 [S1] mwarp-s1-r31 wall=9.5s peak=46MB free@start=6.8GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=16.92min session=14.46min
+2026-10-28T22:23:56 [S1] analyzer mwarp-s1-r31: B3_CONTINUE fits=687 skipped=0
+2026-10-28T22:24:06 [S1] moracle-s1-r31 wall=9.46s peak=46MB free@start=6.8GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=17.09min session=14.62min
+2026-10-28T22:24:06 [S1] analyzer moracle-s1-r31: B3_CONTINUE fits=693 skipped=0
+2026-10-28T22:24:14 [S1] mout-s1-r32 wall=7.86s peak=46MB free@start=6.81GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=17.22min session=14.76min
+2026-10-28T22:24:14 [S1] analyzer mout-s1-r32: B3_CONTINUE fits=699 skipped=0
+2026-10-28T22:24:24 [S1] mwarp-s1-r32 wall=9.55s peak=46MB free@start=6.8GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=17.39min session=14.92min
+2026-10-28T22:24:24 [S1] analyzer mwarp-s1-r32: B3_CONTINUE fits=705 skipped=0
+2026-10-28T22:24:33 [S1] moracle-s1-r32 wall=9.53s peak=45MB free@start=6.82GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=17.55min session=15.08min
+2026-10-28T22:24:34 [S1] analyzer moracle-s1-r32: B3_CONTINUE fits=711 skipped=0
+2026-10-28T22:24:44 [S1] mout-s1-r33 wall=10.11s peak=46MB free@start=6.82GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=17.72min session=15.26min
+2026-10-28T22:24:44 [S1] analyzer mout-s1-r33: B3_CONTINUE fits=717 skipped=0
+2026-10-28T22:24:54 [S1] mwarp-s1-r33 wall=10.12s peak=46MB free@start=6.91GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=17.89min session=15.43min
+2026-10-28T22:24:54 [S1] analyzer mwarp-s1-r33: B3_CONTINUE fits=723 skipped=0
+2026-10-28T22:25:03 [S1] moracle-s1-r33 wall=8.35s peak=45MB free@start=6.93GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=18.04min session=15.57min
+2026-10-28T22:25:03 [S1] analyzer moracle-s1-r33: B3_CONTINUE fits=729 skipped=0
+2026-10-28T22:25:12 [S1] mout-s1-r34 wall=8.47s peak=46MB free@start=6.92GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=18.18min session=15.72min
+2026-10-28T22:25:12 [S1] analyzer mout-s1-r34: B3_CONTINUE fits=735 skipped=0
+2026-10-28T22:25:22 [S1] mwarp-s1-r34 wall=10.7s peak=46MB free@start=6.92GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=18.37min session=15.9min
+2026-10-28T22:25:23 [S1] analyzer mwarp-s1-r34: B3_CONTINUE fits=741 skipped=0
+2026-10-28T22:25:32 [S1] moracle-s1-r34 wall=8.95s peak=45MB free@start=6.88GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=18.52min session=16.05min
+2026-10-28T22:25:32 [S1] analyzer moracle-s1-r34: B3_CONTINUE fits=747 skipped=0
+2026-10-28T22:25:42 [S1] mout-s1-r35 wall=9.56s peak=46MB free@start=6.9GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=18.68min session=16.22min
+2026-10-28T22:25:42 [S1] analyzer mout-s1-r35: B3_CONTINUE fits=753 skipped=0
+2026-10-28T22:25:51 [S1] mwarp-s1-r35 wall=8.93s peak=46MB free@start=6.9GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=18.84min session=16.37min
+2026-10-28T22:25:51 [S1] analyzer mwarp-s1-r35: B3_CONTINUE fits=759 skipped=0
+2026-10-28T22:25:58 [S1] moracle-s1-r35 wall=7.29s peak=45MB free@start=6.9GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=18.96min session=16.5min
+2026-10-28T22:25:58 [S1] analyzer moracle-s1-r35: B3_CONTINUE fits=765 skipped=0
+2026-10-28T22:26:07 [S1] mout-s1-r36 wall=8.38s peak=46MB free@start=6.9GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=19.11min session=16.64min
+2026-10-28T22:26:07 [S1] analyzer mout-s1-r36: B3_CONTINUE fits=771 skipped=0
+2026-10-28T22:26:16 [S1] mwarp-s1-r36 wall=8.42s peak=46MB free@start=6.9GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=19.25min session=16.79min
+2026-10-28T22:26:16 [S1] analyzer mwarp-s1-r36: B3_CONTINUE fits=777 skipped=0
+2026-10-28T22:26:25 [S1] moracle-s1-r36 wall=9.02s peak=46MB free@start=6.9GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=19.41min session=16.94min
+2026-10-28T22:26:25 [S1] analyzer moracle-s1-r36: B3_CONTINUE fits=783 skipped=0
+2026-10-28T22:26:34 [S1] mout-s1-r37 wall=8.92s peak=46MB free@start=6.9GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=19.56min session=17.09min
+2026-10-28T22:26:34 [S1] analyzer mout-s1-r37: B3_CONTINUE fits=789 skipped=0
+2026-10-28T22:26:44 [S1] mwarp-s1-r37 wall=9.54s peak=45MB free@start=6.87GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=19.72min session=17.26min
+2026-10-28T22:26:44 [S1] analyzer mwarp-s1-r37: B3_CONTINUE fits=795 skipped=0
+2026-10-28T22:26:53 [S1] moracle-s1-r37 wall=8.4s peak=46MB free@start=6.87GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=19.87min session=17.4min
+2026-10-28T22:26:53 [S1] analyzer moracle-s1-r37: B3_CONTINUE fits=801 skipped=0
+2026-10-28T22:27:04 [S1] mout-s1-r38 wall=10.71s peak=46MB free@start=6.82GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=20.05min session=17.59min
+2026-10-28T22:27:04 [S1] analyzer mout-s1-r38: B3_CONTINUE fits=807 skipped=0
+2026-10-28T22:27:13 [S1] mwarp-s1-r38 wall=8.96s peak=46MB free@start=6.84GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=20.21min session=17.74min
+2026-10-28T22:27:13 [S1] analyzer mwarp-s1-r38: B3_CONTINUE fits=813 skipped=0
+2026-10-28T22:27:23 [S1] moracle-s1-r38 wall=9.5s peak=46MB free@start=6.83GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=20.37min session=17.9min
+2026-10-28T22:27:23 [S1] analyzer moracle-s1-r38: B3_CONTINUE fits=819 skipped=0
+2026-10-28T22:27:32 [S1] mout-s1-r39 wall=8.88s peak=45MB free@start=6.84GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=20.52min session=18.06min
+2026-10-28T22:27:32 [S1] analyzer mout-s1-r39: B3_CONTINUE fits=825 skipped=0
+2026-10-28T22:27:42 [S1] mwarp-s1-r39 wall=10.13s peak=46MB free@start=6.84GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=20.69min session=18.23min
+2026-10-28T22:27:42 [S1] analyzer mwarp-s1-r39: B3_CONTINUE fits=831 skipped=0
+2026-10-28T22:27:51 [S1] moracle-s1-r39 wall=8.96s peak=45MB free@start=6.86GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=20.85min session=18.38min
+2026-10-28T22:27:52 [S1] analyzer moracle-s1-r39: B3_CONTINUE fits=837 skipped=0
+2026-10-28T22:28:00 [S1] mout-s1-r40 wall=7.84s peak=46MB free@start=6.86GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=20.98min session=18.52min
+2026-10-28T22:28:00 [S1] analyzer mout-s1-r40: B3_CONTINUE fits=843 skipped=0
+2026-10-28T22:28:08 [S1] mwarp-s1-r40 wall=7.78s peak=46MB free@start=6.86GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=21.12min session=18.65min
+2026-10-28T22:28:08 [S1] analyzer mwarp-s1-r40: B3_CONTINUE fits=849 skipped=0
+2026-10-28T22:28:16 [S1] moracle-s1-r40 wall=8.46s peak=46MB free@start=6.85GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=21.26min session=18.8min
+2026-10-28T22:28:16 [S1] analyzer moracle-s1-r40: B3_CONTINUE fits=855 skipped=0
+2026-10-28T22:28:25 [S1] mout-s1-r41 wall=8.42s peak=45MB free@start=6.86GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=21.41min session=18.94min
+2026-10-28T22:28:25 [S1] analyzer mout-s1-r41: B3_CONTINUE fits=861 skipped=0
+2026-10-28T22:28:33 [S1] mwarp-s1-r41 wall=7.89s peak=46MB free@start=6.86GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=21.54min session=19.08min
+2026-10-28T22:28:33 [S1] analyzer mwarp-s1-r41: B3_CONTINUE fits=867 skipped=0
+2026-10-28T22:28:41 [S1] moracle-s1-r41 wall=7.88s peak=45MB free@start=6.85GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=21.68min session=19.22min
+2026-10-28T22:28:41 [S1] analyzer moracle-s1-r41: B3_CONTINUE fits=873 skipped=0
+2026-10-28T22:28:51 [S1] mout-s1-r42 wall=9.06s peak=45MB free@start=6.85GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=21.84min session=19.37min
+2026-10-28T22:28:51 [S1] analyzer mout-s1-r42: B3_CONTINUE fits=879 skipped=0
+2026-10-28T22:29:02 [S1] mwarp-s1-r42 wall=10.56s peak=46MB free@start=6.85GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=22.02min session=19.55min
+2026-10-28T22:29:02 [S1] analyzer mwarp-s1-r42: B3_CONTINUE fits=885 skipped=0
+2026-10-28T22:29:12 [S1] moracle-s1-r42 wall=10.66s peak=45MB free@start=6.87GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=22.2min session=19.73min
+2026-10-28T22:29:13 [S1] analyzer moracle-s1-r42: B3_CONTINUE fits=891 skipped=0
+2026-10-28T22:29:22 [S1] mout-s1-r43 wall=8.93s peak=46MB free@start=6.88GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=22.35min session=19.89min
+2026-10-28T22:29:22 [S1] analyzer mout-s1-r43: B3_CONTINUE fits=897 skipped=0
+2026-10-28T22:29:29 [S1] mwarp-s1-r43 wall=7.3s peak=46MB free@start=6.88GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=22.48min session=20.01min
+2026-10-28T22:29:29 [S1] analyzer mwarp-s1-r43: B3_CONTINUE fits=903 skipped=0
+2026-10-28T22:29:37 [S1] moracle-s1-r43 wall=7.85s peak=46MB free@start=6.87GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=22.61min session=20.15min
+2026-10-28T22:29:37 [S1] analyzer moracle-s1-r43: B3_CONTINUE fits=909 skipped=0
+2026-10-28T22:29:46 [S1] mout-s1-r44 wall=8.42s peak=46MB free@start=6.86GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=22.76min session=20.29min
+2026-10-28T22:29:46 [S1] analyzer mout-s1-r44: B3_CONTINUE fits=915 skipped=0
+2026-10-28T22:29:55 [S1] mwarp-s1-r44 wall=9s peak=45MB free@start=6.87GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=22.91min session=20.45min
+2026-10-28T22:29:55 [S1] analyzer mwarp-s1-r44: B3_CONTINUE fits=921 skipped=0
+2026-10-28T22:30:03 [S1] moracle-s1-r44 wall=7.85s peak=45MB free@start=6.86GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=23.05min session=20.58min
+2026-10-28T22:30:04 [S1] analyzer moracle-s1-r44: B3_CONTINUE fits=927 skipped=0
+2026-10-28T22:30:13 [S1] mout-s1-r45 wall=8.94s peak=45MB free@start=6.87GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=23.2min session=20.74min
+2026-10-28T22:30:13 [S1] analyzer mout-s1-r45: B3_CONTINUE fits=933 skipped=0
+2026-10-28T22:30:22 [S1] mwarp-s1-r45 wall=8.99s peak=45MB free@start=6.86GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=23.36min session=20.89min
+2026-10-28T22:30:22 [S1] analyzer mwarp-s1-r45: B3_CONTINUE fits=939 skipped=0
+2026-10-28T22:30:30 [S1] moracle-s1-r45 wall=7.93s peak=46MB free@start=6.88GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=23.49min session=21.03min
+2026-10-28T22:30:30 [S1] analyzer moracle-s1-r45: B3_CONTINUE fits=945 skipped=0
+2026-10-28T22:30:44 [S1] mout-s1-r46 wall=13.52s peak=46MB free@start=6.87GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=23.72min session=21.26min
+2026-10-28T22:30:44 [S1] analyzer mout-s1-r46: B3_CONTINUE fits=951 skipped=0
+2026-10-28T22:30:55 [S1] mwarp-s1-r46 wall=10.7s peak=46MB free@start=6.86GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=23.91min session=21.44min
+2026-10-28T22:30:55 [S1] analyzer mwarp-s1-r46: B3_CONTINUE fits=957 skipped=0
+2026-10-28T22:31:05 [S1] moracle-s1-r46 wall=10.12s peak=45MB free@start=6.85GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=24.08min session=21.61min
+2026-10-28T22:31:05 [S1] analyzer moracle-s1-r46: B3_CONTINUE fits=963 skipped=0
+2026-10-28T22:31:15 [S1] mout-s1-r47 wall=9.57s peak=46MB free@start=6.85GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=24.24min session=21.78min
+2026-10-28T22:31:15 [S1] analyzer mout-s1-r47: B3_CONTINUE fits=969 skipped=0
+2026-10-28T22:31:25 [S1] mwarp-s1-r47 wall=9.55s peak=45MB free@start=6.84GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=24.41min session=21.94min
+2026-10-28T22:31:25 [S1] analyzer mwarp-s1-r47: B3_CONTINUE fits=975 skipped=0
+2026-10-28T22:31:34 [S1] moracle-s1-r47 wall=8.95s peak=46MB free@start=6.84GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=24.56min session=22.09min
+2026-10-28T22:31:34 [S1] analyzer moracle-s1-r47: B3_CONTINUE fits=981 skipped=0
+2026-10-28T22:31:46 [S1] mout-s1-r48 wall=11.93s peak=46MB free@start=6.85GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=24.76min session=22.3min
+2026-10-28T22:31:46 [S1] analyzer mout-s1-r48: B3_CONTINUE fits=987 skipped=0
+2026-10-28T22:31:57 [S1] mwarp-s1-r48 wall=10.07s peak=46MB free@start=6.85GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=24.94min session=22.47min
+2026-10-28T22:31:57 [S1] analyzer mwarp-s1-r48: B3_CONTINUE fits=993 skipped=0
+2026-10-28T22:32:05 [S1] moracle-s1-r48 wall=8.37s peak=46MB free@start=6.84GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=25.08min session=22.62min
+2026-10-28T22:32:05 [S1] analyzer moracle-s1-r48: B3_CONTINUE fits=999 skipped=0
+2026-10-28T22:32:15 [S1] mout-s1-r49 wall=9.5s peak=46MB free@start=6.85GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=25.24min session=22.78min
+2026-10-28T22:32:15 [S1] analyzer mout-s1-r49: B3_CONTINUE fits=1005 skipped=0
+2026-10-28T22:32:25 [S1] mwarp-s1-r49 wall=10.02s peak=46MB free@start=6.85GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=25.42min session=22.95min
+2026-10-28T22:32:26 [S1] analyzer mwarp-s1-r49: B3_CONTINUE fits=1011 skipped=0
+2026-10-28T22:32:35 [S1] moracle-s1-r49 wall=9.61s peak=45MB free@start=6.85GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=25.58min session=23.11min
+2026-10-28T22:32:35 [S1] analyzer moracle-s1-r49: B3_CONTINUE fits=1017 skipped=0
+2026-10-28T22:32:43 [S1] mout-s1-r50 wall=7.29s peak=46MB free@start=6.85GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=25.71min session=23.24min
+2026-10-28T22:32:43 [S1] analyzer mout-s1-r50: B3_CONTINUE fits=1023 skipped=0
+2026-10-28T22:32:52 [S1] mwarp-s1-r50 wall=8.99s peak=46MB free@start=6.83GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=25.86min session=23.4min
+2026-10-28T22:32:52 [S1] analyzer mwarp-s1-r50: B3_CONTINUE fits=1029 skipped=0
+2026-10-28T22:33:01 [S1] moracle-s1-r50 wall=8.14s peak=45MB free@start=6.84GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=26min session=23.54min
+2026-10-28T22:33:01 [S1] analyzer moracle-s1-r50: B3_CONTINUE fits=1035 skipped=0
+2026-10-28T22:33:12 [S1] mout-s2-r1 wall=11.21s peak=46MB free@start=6.82GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=26.19min session=23.73min
+2026-10-28T22:33:12 [S1] analyzer mout-s2-r1: B3_CONTINUE fits=1044 skipped=0
+2026-10-28T22:33:21 [S1] mwarp-s2-r1 wall=8.41s peak=46MB free@start=6.83GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=26.34min session=23.87min
+2026-10-28T22:33:21 [S1] analyzer mwarp-s2-r1: B3_CONTINUE fits=1050 skipped=0
+2026-10-28T22:33:31 [S1] moracle-s2-r1 wall=9.55s peak=45MB free@start=6.83GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=26.5min session=24.04min
+2026-10-28T22:33:31 [S1] analyzer moracle-s2-r1: B3_CONTINUE fits=1056 skipped=0
+2026-10-28T22:33:43 [S1] mout-s2-r2 wall=12.39s peak=46MB free@start=6.83GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=26.71min session=24.25min
+2026-10-28T22:33:43 [S1] analyzer mout-s2-r2: B3_CONTINUE fits=1065 skipped=0
+2026-10-28T22:33:52 [S1] mwarp-s2-r2 wall=8.44s peak=46MB free@start=6.83GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=26.86min session=24.39min
+2026-10-28T22:33:52 [S1] analyzer mwarp-s2-r2: B3_CONTINUE fits=1071 skipped=0
+2026-10-28T22:34:01 [S1] moracle-s2-r2 wall=8.95s peak=46MB free@start=6.83GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=27.01min session=24.55min
+2026-10-28T22:34:01 [S1] analyzer moracle-s2-r2: B3_CONTINUE fits=1077 skipped=0
+2026-10-28T22:34:15 [S1] mout-s2-r3 wall=13.97s peak=46MB free@start=6.82GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=27.25min session=24.78min
+2026-10-28T22:34:16 [S1] analyzer mout-s2-r3: B3_CONTINUE fits=1086 skipped=0
+2026-10-28T22:34:24 [S1] mwarp-s2-r3 wall=7.84s peak=46MB free@start=6.84GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=27.38min session=24.92min
+2026-10-28T22:34:24 [S1] analyzer mwarp-s2-r3: B3_CONTINUE fits=1092 skipped=0
+2026-10-28T22:34:31 [S1] moracle-s2-r3 wall=7.28s peak=45MB free@start=6.83GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=27.51min session=25.04min
+2026-10-28T22:34:31 [S1] analyzer moracle-s2-r3: B3_CONTINUE fits=1098 skipped=0
+2026-10-28T22:34:43 [S1] mout-s2-r4 wall=11.79s peak=45MB free@start=6.83GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=27.71min session=25.25min
+2026-10-28T22:34:43 [S1] analyzer mout-s2-r4: B3_CONTINUE fits=1107 skipped=0
+2026-10-28T22:34:53 [S1] mwarp-s2-r4 wall=10.05s peak=45MB free@start=6.83GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=27.88min session=25.42min
+2026-10-28T22:34:54 [S1] analyzer mwarp-s2-r4: B3_CONTINUE fits=1113 skipped=0
+2026-10-28T22:35:01 [S1] moracle-s2-r4 wall=6.75s peak=45MB free@start=6.8GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=28min session=25.54min
+2026-10-28T22:35:01 [S1] analyzer moracle-s2-r4: B3_CONTINUE fits=1119 skipped=0
+2026-10-28T22:35:13 [S1] mout-s2-r5 wall=11.69s peak=46MB free@start=6.8GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=28.2min session=25.74min
+2026-10-28T22:35:13 [S1] analyzer mout-s2-r5: B3_CONTINUE fits=1128 skipped=0
+2026-10-28T22:35:20 [S1] mwarp-s2-r5 wall=7.29s peak=45MB free@start=6.81GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=28.33min session=25.86min
+2026-10-28T22:35:20 [S1] analyzer mwarp-s2-r5: B3_CONTINUE fits=1134 skipped=0
+2026-10-28T22:35:30 [S1] moracle-s2-r5 wall=9.57s peak=46MB free@start=6.79GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=28.49min session=26.03min
+2026-10-28T22:35:30 [S1] analyzer moracle-s2-r5: B3_CONTINUE fits=1140 skipped=0
+2026-10-28T22:35:40 [S1] mout-s2-r6 wall=10.1s peak=46MB free@start=6.87GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=28.66min session=26.2min
+2026-10-28T22:35:40 [S1] analyzer mout-s2-r6: B3_CONTINUE fits=1149 skipped=0
+2026-10-28T22:35:49 [S1] mwarp-s2-r6 wall=8.49s peak=46MB free@start=6.88GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=28.81min session=26.34min
+2026-10-28T22:35:49 [S1] analyzer mwarp-s2-r6: B3_CONTINUE fits=1155 skipped=0
+2026-10-28T22:35:58 [S1] moracle-s2-r6 wall=8.37s peak=46MB free@start=6.88GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=28.95min session=26.49min
+2026-10-28T22:35:58 [S1] analyzer moracle-s2-r6: B3_CONTINUE fits=1161 skipped=0
+2026-10-28T22:36:09 [S1] mout-s2-r7 wall=11.18s peak=46MB free@start=6.87GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=29.15min session=26.68min
+2026-10-28T22:36:09 [S1] analyzer mout-s2-r7: B3_CONTINUE fits=1170 skipped=0
+2026-10-28T22:36:18 [S1] mwarp-s2-r7 wall=8.43s peak=46MB free@start=6.83GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=29.29min session=26.83min
+2026-10-28T22:36:18 [S1] analyzer mwarp-s2-r7: B3_CONTINUE fits=1176 skipped=0
+2026-10-28T22:36:27 [S1] moracle-s2-r7 wall=8.45s peak=46MB free@start=6.85GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=29.44min session=26.97min
+2026-10-28T22:36:27 [S1] analyzer moracle-s2-r7: B3_CONTINUE fits=1182 skipped=0
+2026-10-28T22:36:37 [S1] mout-s2-r8 wall=10.09s peak=46MB free@start=6.84GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=29.61min session=27.14min
+2026-10-28T22:36:37 [S1] analyzer mout-s2-r8: B3_CONTINUE fits=1191 skipped=0
+2026-10-28T22:36:48 [S1] mwarp-s2-r8 wall=10.65s peak=46MB free@start=6.88GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=29.79min session=27.33min
+2026-10-28T22:36:48 [S1] analyzer mwarp-s2-r8: B3_CONTINUE fits=1197 skipped=0
+2026-10-28T22:36:58 [S1] moracle-s2-r8 wall=9.65s peak=45MB free@start=6.86GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=29.96min session=27.49min
+2026-10-28T22:36:58 [S1] analyzer moracle-s2-r8: B3_CONTINUE fits=1203 skipped=0
+2026-10-28T22:37:08 [S1] mout-s2-r9 wall=10.05s peak=46MB free@start=6.81GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=30.13min session=27.66min
+2026-10-28T22:37:08 [S1] analyzer mout-s2-r9: B3_CONTINUE fits=1212 skipped=0
+2026-10-28T22:37:16 [S1] mwarp-s2-r9 wall=7.35s peak=45MB free@start=6.79GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=30.26min session=27.79min
+2026-10-28T22:37:16 [S1] analyzer mwarp-s2-r9: B3_CONTINUE fits=1218 skipped=0
+2026-10-28T22:37:24 [S1] moracle-s2-r9 wall=7.33s peak=46MB free@start=6.8GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=30.38min session=27.92min
+2026-10-28T22:37:24 [S1] analyzer moracle-s2-r9: B3_CONTINUE fits=1224 skipped=0
+2026-10-28T22:37:35 [S1] mout-s2-r10 wall=10.69s peak=46MB free@start=6.78GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=30.57min session=28.1min
+2026-10-28T22:37:35 [S1] analyzer mout-s2-r10: B3_CONTINUE fits=1233 skipped=0
+2026-10-28T22:37:43 [S1] mwarp-s2-r10 wall=7.85s peak=46MB free@start=6.82GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=30.7min session=28.24min
+2026-10-28T22:37:43 [S1] analyzer mwarp-s2-r10: B3_CONTINUE fits=1239 skipped=0
+2026-10-28T22:37:51 [S1] moracle-s2-r10 wall=7.94s peak=45MB free@start=6.81GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=30.84min session=28.37min
+2026-10-28T22:37:51 [S1] analyzer moracle-s2-r10: B3_CONTINUE fits=1245 skipped=0
+2026-10-28T22:38:00 [S1] mout-s2-r11 wall=8.35s peak=46MB free@start=6.82GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=30.98min session=28.52min
+2026-10-28T22:38:00 [S1] analyzer mout-s2-r11: B3_CONTINUE fits=1251 skipped=0
+2026-10-28T22:38:10 [S1] mwarp-s2-r11 wall=10.08s peak=46MB free@start=6.82GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=31.16min session=28.69min
+2026-10-28T22:38:10 [S1] analyzer mwarp-s2-r11: B3_CONTINUE fits=1257 skipped=0
+2026-10-28T22:38:22 [S1] moracle-s2-r11 wall=11.87s peak=46MB free@start=6.81GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=31.36min session=28.89min
+2026-10-28T22:38:22 [S1] analyzer moracle-s2-r11: B3_CONTINUE fits=1263 skipped=0
+2026-10-28T22:38:32 [S1] mout-s2-r12 wall=9.6s peak=46MB free@start=6.82GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=31.52min session=29.06min
+2026-10-28T22:38:32 [S1] analyzer mout-s2-r12: B3_CONTINUE fits=1269 skipped=0
+2026-10-28T22:38:40 [S1] mwarp-s2-r12 wall=7.92s peak=46MB free@start=6.81GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=31.66min session=29.19min
+2026-10-28T22:38:40 [S1] analyzer mwarp-s2-r12: B3_CONTINUE fits=1275 skipped=0
+2026-10-28T22:38:48 [S1] moracle-s2-r12 wall=7.39s peak=46MB free@start=6.82GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=31.79min session=29.32min
+2026-10-28T22:38:48 [S1] analyzer moracle-s2-r12: B3_CONTINUE fits=1281 skipped=0
+2026-10-28T22:38:57 [S1] mout-s2-r13 wall=9.06s peak=46MB free@start=6.82GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=31.94min session=29.48min
+2026-10-28T22:38:57 [S1] analyzer mout-s2-r13: B3_CONTINUE fits=1287 skipped=0
+2026-10-28T22:39:07 [S1] mwarp-s2-r13 wall=9.54s peak=45MB free@start=6.81GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=32.11min session=29.64min
+2026-10-28T22:39:07 [S1] analyzer mwarp-s2-r13: B3_CONTINUE fits=1293 skipped=0
+2026-10-28T22:39:17 [S1] moracle-s2-r13 wall=9.58s peak=46MB free@start=6.82GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=32.27min session=29.81min
+2026-10-28T22:39:17 [S1] analyzer moracle-s2-r13: B3_CONTINUE fits=1299 skipped=0
+2026-10-28T22:39:26 [S1] mout-s2-r14 wall=9.03s peak=46MB free@start=6.82GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=32.43min session=29.96min
+2026-10-28T22:39:26 [S1] analyzer mout-s2-r14: B3_CONTINUE fits=1305 skipped=0
+2026-10-28T22:39:36 [S1] mwarp-s2-r14 wall=9.53s peak=46MB free@start=6.82GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=32.59min session=30.13min
+2026-10-28T22:39:36 [S1] analyzer mwarp-s2-r14: B3_CONTINUE fits=1311 skipped=0
+2026-10-28T22:39:46 [S1] moracle-s2-r14 wall=9.59s peak=45MB free@start=6.81GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=32.76min session=30.29min
+2026-10-28T22:39:46 [S1] analyzer moracle-s2-r14: B3_CONTINUE fits=1317 skipped=0
+2026-10-28T22:39:55 [S1] mout-s2-r15 wall=8.94s peak=46MB free@start=6.82GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=32.91min session=30.44min
+2026-10-28T22:39:55 [S1] analyzer mout-s2-r15: B3_CONTINUE fits=1323 skipped=0
+2026-10-28T22:40:04 [S1] mwarp-s2-r15 wall=9.04s peak=46MB free@start=6.81GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=33.06min session=30.6min
+2026-10-28T22:40:05 [S1] analyzer mwarp-s2-r15: B3_CONTINUE fits=1329 skipped=0
+2026-10-28T22:40:15 [S1] moracle-s2-r15 wall=10.1s peak=46MB free@start=6.82GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=33.24min session=30.77min
+2026-10-28T22:40:15 [S1] analyzer moracle-s2-r15: B3_CONTINUE fits=1335 skipped=0
+2026-10-28T22:40:24 [S1] mout-s2-r16 wall=8.43s peak=46MB free@start=6.82GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=33.38min session=30.92min
+2026-10-28T22:40:24 [S1] analyzer mout-s2-r16: B3_CONTINUE fits=1341 skipped=0
+2026-10-28T22:40:34 [S1] mwarp-s2-r16 wall=9.96s peak=46MB free@start=6.81GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=33.55min session=31.09min
+2026-10-28T22:40:34 [S1] analyzer mwarp-s2-r16: B3_CONTINUE fits=1347 skipped=0
+2026-10-28T22:40:43 [S1] moracle-s2-r16 wall=9.03s peak=45MB free@start=6.83GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=33.71min session=31.24min
+2026-10-28T22:40:43 [S1] analyzer moracle-s2-r16: B3_CONTINUE fits=1353 skipped=0
+2026-10-28T22:40:52 [S1] mout-s2-r17 wall=8.45s peak=46MB free@start=6.83GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=33.86min session=31.39min
+2026-10-28T22:40:52 [S1] analyzer mout-s2-r17: B3_CONTINUE fits=1359 skipped=0
+2026-10-28T22:41:01 [S1] mwarp-s2-r17 wall=8.93s peak=45MB free@start=6.81GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=34.01min session=31.54min
+2026-10-28T22:41:01 [S1] analyzer mwarp-s2-r17: B3_CONTINUE fits=1365 skipped=0
+2026-10-28T22:41:10 [S1] moracle-s2-r17 wall=8.93s peak=46MB free@start=6.82GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=34.16min session=31.7min
+2026-10-28T22:41:10 [S1] analyzer moracle-s2-r17: B3_CONTINUE fits=1371 skipped=0
+2026-10-28T22:41:20 [S1] mout-s2-r18 wall=9.57s peak=45MB free@start=6.8GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=34.33min session=31.86min
+2026-10-28T22:41:20 [S1] analyzer mout-s2-r18: B3_CONTINUE fits=1377 skipped=0
+2026-10-28T22:41:28 [S1] mwarp-s2-r18 wall=7.28s peak=46MB free@start=6.81GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=34.45min session=31.99min
+2026-10-28T22:41:28 [S1] analyzer mwarp-s2-r18: B3_CONTINUE fits=1383 skipped=0
+2026-10-28T22:41:35 [S1] moracle-s2-r18 wall=7.35s peak=45MB free@start=6.81GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=34.58min session=32.12min
+2026-10-28T22:41:35 [S1] analyzer moracle-s2-r18: B3_CONTINUE fits=1389 skipped=0
+2026-10-28T22:41:45 [S1] mout-s2-r19 wall=8.96s peak=46MB free@start=6.8GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=34.73min session=32.27min
+2026-10-28T22:41:45 [S1] analyzer mout-s2-r19: B3_CONTINUE fits=1395 skipped=0
+2026-10-28T22:41:54 [S1] mwarp-s2-r19 wall=9.59s peak=45MB free@start=6.8GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=34.9min session=32.43min
+2026-10-28T22:41:55 [S1] analyzer mwarp-s2-r19: B3_CONTINUE fits=1401 skipped=0
+2026-10-28T22:42:03 [S1] moracle-s2-r19 wall=7.85s peak=45MB free@start=6.81GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=35.04min session=32.57min
+2026-10-28T22:42:03 [S1] analyzer moracle-s2-r19: B3_CONTINUE fits=1407 skipped=0
+2026-10-28T22:42:12 [S1] mout-s2-r20 wall=8.9s peak=46MB free@start=6.79GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=35.19min session=32.72min
+2026-10-28T22:42:12 [S1] analyzer mout-s2-r20: B3_CONTINUE fits=1413 skipped=0
+2026-10-28T22:42:21 [S1] mwarp-s2-r20 wall=8.41s peak=45MB free@start=6.8GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=35.33min session=32.87min
+2026-10-28T22:42:21 [S1] analyzer mwarp-s2-r20: B3_CONTINUE fits=1419 skipped=0
+2026-10-28T22:42:29 [S1] moracle-s2-r20 wall=8.35s peak=46MB free@start=6.81GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=35.48min session=33.01min
+2026-10-28T22:42:29 [S1] analyzer moracle-s2-r20: B3_CONTINUE fits=1425 skipped=0
+2026-10-28T22:42:38 [S1] mout-s2-r21 wall=8.95s peak=45MB free@start=6.81GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=35.63min session=33.17min
+2026-10-28T22:42:39 [S1] analyzer mout-s2-r21: B3_CONTINUE fits=1431 skipped=0
+2026-10-28T22:42:48 [S1] mwarp-s2-r21 wall=9.47s peak=46MB free@start=6.81GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=35.79min session=33.33min
+2026-10-28T22:42:48 [S1] analyzer mwarp-s2-r21: B3_CONTINUE fits=1437 skipped=0
+2026-10-28T22:42:58 [S1] moracle-s2-r21 wall=9s peak=46MB free@start=6.79GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=35.95min session=33.49min
+2026-10-28T22:42:58 [S1] analyzer moracle-s2-r21: B3_CONTINUE fits=1443 skipped=0
+2026-10-28T22:43:07 [S1] mout-s2-r22 wall=9.49s peak=45MB free@start=6.81GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=36.11min session=33.65min
+2026-10-28T22:43:07 [S1] analyzer mout-s2-r22: B3_CONTINUE fits=1449 skipped=0
+2026-10-28T22:43:17 [S1] mwarp-s2-r22 wall=9.52s peak=46MB free@start=6.8GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=36.28min session=33.81min
+2026-10-28T22:43:17 [S1] analyzer mwarp-s2-r22: B3_CONTINUE fits=1455 skipped=0
+2026-10-28T22:43:26 [S1] moracle-s2-r22 wall=8.94s peak=46MB free@start=6.8GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=36.43min session=33.97min
+2026-10-28T22:43:26 [S1] analyzer moracle-s2-r22: B3_CONTINUE fits=1461 skipped=0
+2026-10-28T22:43:37 [S1] mout-s2-r23 wall=10.11s peak=46MB free@start=6.81GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=36.6min session=34.14min
+2026-10-28T22:43:37 [S1] analyzer mout-s2-r23: B3_CONTINUE fits=1467 skipped=0
+2026-10-28T22:43:47 [S1] mwarp-s2-r23 wall=9.51s peak=45MB free@start=6.8GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=36.77min session=34.3min
+2026-10-28T22:43:47 [S1] analyzer mwarp-s2-r23: B3_CONTINUE fits=1473 skipped=0
+2026-10-28T22:43:56 [S1] moracle-s2-r23 wall=9.54s peak=45MB free@start=6.8GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=36.93min session=34.47min
+2026-10-28T22:43:57 [S1] analyzer moracle-s2-r23: B3_CONTINUE fits=1479 skipped=0
+2026-10-28T22:44:05 [S1] mout-s2-r24 wall=8.37s peak=45MB free@start=6.82GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=37.08min session=34.61min
+2026-10-28T22:44:05 [S1] analyzer mout-s2-r24: B3_CONTINUE fits=1485 skipped=0
+2026-10-28T22:44:15 [S1] mwarp-s2-r24 wall=9.55s peak=46MB free@start=6.84GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=37.24min session=34.77min
+2026-10-28T22:44:15 [S1] analyzer mwarp-s2-r24: B3_CONTINUE fits=1491 skipped=0
+2026-10-28T22:44:24 [S1] moracle-s2-r24 wall=8.95s peak=45MB free@start=6.86GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=37.39min session=34.93min
+2026-10-28T22:44:24 [S1] analyzer moracle-s2-r24: B3_CONTINUE fits=1497 skipped=0
+2026-10-28T22:44:32 [S1] mout-s2-r25 wall=7.81s peak=45MB free@start=6.83GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=37.53min session=35.07min
+2026-10-28T22:44:32 [S1] analyzer mout-s2-r25: B3_CONTINUE fits=1503 skipped=0
+2026-10-28T22:44:40 [S1] mwarp-s2-r25 wall=7.84s peak=46MB free@start=6.83GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=37.67min session=35.2min
+2026-10-28T22:44:41 [S1] analyzer mwarp-s2-r25: B3_CONTINUE fits=1509 skipped=0
+2026-10-28T22:44:49 [S1] moracle-s2-r25 wall=8.39s peak=46MB free@start=6.84GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=37.81min session=35.35min
+2026-10-28T22:44:49 [S1] analyzer moracle-s2-r25: B3_CONTINUE fits=1515 skipped=0
+2026-10-28T22:44:58 [S1] mout-s2-r26 wall=8.47s peak=46MB free@start=6.84GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=37.96min session=35.49min
+2026-10-28T22:44:58 [S1] analyzer mout-s2-r26: B3_CONTINUE fits=1521 skipped=0
+2026-10-28T22:45:06 [S1] mwarp-s2-r26 wall=7.88s peak=45MB free@start=6.84GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=38.09min session=35.63min
+2026-10-28T22:45:06 [S1] analyzer mwarp-s2-r26: B3_CONTINUE fits=1527 skipped=0
+2026-10-28T22:45:14 [S1] moracle-s2-r26 wall=7.34s peak=45MB free@start=6.9GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=38.22min session=35.76min
+2026-10-28T22:45:14 [S1] analyzer moracle-s2-r26: B3_CONTINUE fits=1533 skipped=0
+2026-10-28T22:45:23 [S1] mout-s2-r27 wall=9.04s peak=45MB free@start=6.89GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=38.38min session=35.91min
+2026-10-28T22:45:23 [S1] analyzer mout-s2-r27: B3_CONTINUE fits=1539 skipped=0
+2026-10-28T22:45:33 [S1] mwarp-s2-r27 wall=9.59s peak=46MB free@start=6.87GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=38.54min session=36.08min
+2026-10-28T22:45:33 [S1] analyzer mwarp-s2-r27: B3_CONTINUE fits=1545 skipped=0
+2026-10-28T22:45:43 [S1] moracle-s2-r27 wall=10.14s peak=45MB free@start=6.84GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=38.72min session=36.25min
+2026-10-28T22:45:44 [S1] analyzer moracle-s2-r27: B3_CONTINUE fits=1551 skipped=0
+2026-10-28T22:45:53 [S1] mout-s2-r28 wall=9.7s peak=46MB free@start=6.83GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=38.88min session=36.42min
+2026-10-28T22:45:54 [S1] analyzer mout-s2-r28: B3_CONTINUE fits=1557 skipped=0
+2026-10-28T22:46:01 [S1] mwarp-s2-r28 wall=7.31s peak=46MB free@start=6.84GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=39.01min session=36.54min
+2026-10-28T22:46:01 [S1] analyzer mwarp-s2-r28: B3_CONTINUE fits=1563 skipped=0
+2026-10-28T22:46:11 [S1] moracle-s2-r28 wall=9.63s peak=46MB free@start=6.81GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=39.18min session=36.71min
+2026-10-28T22:46:11 [S1] analyzer moracle-s2-r28: B3_CONTINUE fits=1569 skipped=0
+2026-10-28T22:46:20 [S1] mout-s2-r29 wall=8.53s peak=45MB free@start=6.86GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=39.32min session=36.86min
+2026-10-28T22:46:20 [S1] analyzer mout-s2-r29: B3_CONTINUE fits=1575 skipped=0
+2026-10-28T22:46:30 [S1] mwarp-s2-r29 wall=10.22s peak=46MB free@start=6.81GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=39.5min session=37.03min
+2026-10-28T22:46:31 [S1] analyzer mwarp-s2-r29: B3_CONTINUE fits=1581 skipped=0
+2026-10-28T22:46:41 [S1] moracle-s2-r29 wall=10.15s peak=46MB free@start=6.82GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=39.67min session=37.21min
+2026-10-28T22:46:41 [S1] analyzer moracle-s2-r29: B3_CONTINUE fits=1587 skipped=0
+2026-10-28T22:46:50 [S1] mout-s2-r30 wall=9.02s peak=46MB free@start=6.74GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=39.83min session=37.36min
+2026-10-28T22:46:50 [S1] analyzer mout-s2-r30: B3_CONTINUE fits=1593 skipped=0
+2026-10-28T22:47:01 [S1] mwarp-s2-r30 wall=10.2s peak=45MB free@start=6.73GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=40min session=37.54min
+2026-10-28T22:47:01 [S1] analyzer mwarp-s2-r30: B3_CONTINUE fits=1599 skipped=0
+2026-10-28T22:47:14 [S1] moracle-s2-r30 wall=12.84s peak=46MB free@start=6.73GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=40.22min session=37.76min
+2026-10-28T22:47:14 [S1] analyzer moracle-s2-r30: B3_CONTINUE fits=1605 skipped=0
+2026-10-28T22:47:24 [S1] mout-s2-r31 wall=9.6s peak=46MB free@start=6.74GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=40.39min session=37.92min
+2026-10-28T22:47:24 [S1] analyzer mout-s2-r31: B3_CONTINUE fits=1611 skipped=0
+2026-10-28T22:47:37 [S1] mwarp-s2-r31 wall=13.06s peak=46MB free@start=6.74GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=40.61min session=38.15min
+2026-10-28T22:47:37 [S1] analyzer mwarp-s2-r31: B3_CONTINUE fits=1617 skipped=0
+2026-10-28T22:47:47 [S1] moracle-s2-r31 wall=9.56s peak=46MB free@start=6.76GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=40.78min session=38.31min
+2026-10-28T22:47:47 [S1] analyzer moracle-s2-r31: B3_CONTINUE fits=1623 skipped=0
+2026-10-28T22:47:59 [S1] mout-s2-r32 wall=11.53s peak=45MB free@start=6.75GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=40.97min session=38.51min
+2026-10-28T22:47:59 [S1] analyzer mout-s2-r32: B3_CONTINUE fits=1629 skipped=0
+2026-10-28T22:48:08 [S1] mwarp-s2-r32 wall=8.46s peak=46MB free@start=6.75GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=41.12min session=38.65min
+2026-10-28T22:48:08 [S1] analyzer mwarp-s2-r32: B3_CONTINUE fits=1635 skipped=0
+2026-10-28T22:48:17 [S1] moracle-s2-r32 wall=9.01s peak=45MB free@start=6.75GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=41.27min session=38.81min
+2026-10-28T22:48:17 [S1] analyzer moracle-s2-r32: B3_CONTINUE fits=1641 skipped=0
+2026-10-28T22:48:26 [S1] mout-s2-r33 wall=9s peak=46MB free@start=6.75GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=41.43min session=38.96min
+2026-10-28T22:48:26 [S1] analyzer mout-s2-r33: B3_CONTINUE fits=1647 skipped=0
+2026-10-28T22:48:37 [S1] mwarp-s2-r33 wall=10.19s peak=46MB free@start=6.74GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=41.6min session=39.14min
+2026-10-28T22:48:37 [S1] analyzer mwarp-s2-r33: B3_CONTINUE fits=1653 skipped=0
+2026-10-28T22:48:46 [S1] moracle-s2-r33 wall=9.08s peak=46MB free@start=6.75GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=41.76min session=39.3min
+2026-10-28T22:48:46 [S1] analyzer moracle-s2-r33: B3_CONTINUE fits=1659 skipped=0
+2026-10-28T22:48:54 [S1] mout-s2-r34 wall=7.42s peak=45MB free@start=6.74GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=41.89min session=39.43min
+2026-10-28T22:48:54 [S1] analyzer mout-s2-r34: B3_CONTINUE fits=1665 skipped=0
+2026-10-28T22:49:04 [S1] mwarp-s2-r34 wall=9.64s peak=45MB free@start=6.47GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=42.06min session=39.59min
+2026-10-28T22:49:04 [S1] analyzer mwarp-s2-r34: B3_CONTINUE fits=1671 skipped=0
+2026-10-28T22:49:14 [S1] moracle-s2-r34 wall=9.56s peak=45MB free@start=6.06GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=42.22min session=39.76min
+2026-10-28T22:49:14 [S1] analyzer moracle-s2-r34: B3_CONTINUE fits=1677 skipped=0
+2026-10-28T22:49:22 [S1] mout-s2-r35 wall=7.9s peak=45MB free@start=5.74GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=42.36min session=39.89min
+2026-10-28T22:49:22 [S1] analyzer mout-s2-r35: B3_CONTINUE fits=1683 skipped=0
+2026-10-28T22:49:31 [S1] mwarp-s2-r35 wall=8.5s peak=46MB free@start=5.21GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=42.51min session=40.04min
+2026-10-28T22:49:31 [S1] analyzer mwarp-s2-r35: B3_CONTINUE fits=1689 skipped=0
+2026-10-28T22:49:45 [S1] moracle-s2-r35 wall=13.53s peak=45MB free@start=4.47GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=42.74min session=40.27min
+2026-10-28T22:49:45 [S1] analyzer moracle-s2-r35: B3_CONTINUE fits=1695 skipped=0
+2026-10-28T22:49:55 [S1] mout-s2-r36 wall=9.59s peak=46MB free@start=3.17GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=42.9min session=40.44min
+2026-10-28T22:49:55 [S1] analyzer mout-s2-r36: B3_CONTINUE fits=1701 skipped=0
+2026-10-28T22:50:03 [S1] mwarp-s2-r36 wall=8.41s peak=46MB free@start=3.16GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=43.05min session=40.58min
+2026-10-28T22:50:04 [S1] analyzer mwarp-s2-r36: B3_CONTINUE fits=1707 skipped=0
+2026-10-28T22:50:13 [S1] moracle-s2-r36 wall=9.04s peak=45MB free@start=3.12GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=43.2min session=40.74min
+2026-10-28T22:50:13 [S1] analyzer moracle-s2-r36: B3_CONTINUE fits=1713 skipped=0
+2026-10-28T22:50:23 [S1] mout-s2-r37 wall=9.52s peak=45MB free@start=3.15GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=43.37min session=40.9min
+2026-10-28T22:50:23 [S1] analyzer mout-s2-r37: B3_CONTINUE fits=1719 skipped=0
+2026-10-28T22:50:32 [S1] mwarp-s2-r37 wall=8.96s peak=45MB free@start=3.15GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=43.52min session=41.06min
+2026-10-28T22:50:32 [S1] analyzer mwarp-s2-r37: B3_CONTINUE fits=1725 skipped=0
+2026-10-28T22:50:42 [S1] moracle-s2-r37 wall=10.09s peak=46MB free@start=3.15GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=43.7min session=41.23min
+2026-10-28T22:50:42 [S1] analyzer moracle-s2-r37: B3_CONTINUE fits=1731 skipped=0
+2026-10-28T22:50:51 [S1] mout-s2-r38 wall=8.47s peak=46MB free@start=3.19GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=43.84min session=41.38min
+2026-10-28T22:50:51 [S1] analyzer mout-s2-r38: B3_CONTINUE fits=1737 skipped=0
+2026-10-28T22:51:00 [S1] mwarp-s2-r38 wall=8.43s peak=45MB free@start=3.16GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=43.99min session=41.52min
+2026-10-28T22:51:00 [S1] analyzer mwarp-s2-r38: B3_CONTINUE fits=1743 skipped=0
+2026-10-28T22:51:10 [S1] moracle-s2-r38 wall=9.53s peak=45MB free@start=3.15GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=44.15min session=41.69min
+2026-10-28T22:51:10 [S1] analyzer moracle-s2-r38: B3_CONTINUE fits=1749 skipped=0
+2026-10-28T22:51:18 [S1] mout-s2-r39 wall=7.87s peak=45MB free@start=3.14GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=44.29min session=41.83min
+2026-10-28T22:51:18 [S1] analyzer mout-s2-r39: B3_CONTINUE fits=1755 skipped=0
+2026-10-28T22:51:28 [S1] mwarp-s2-r39 wall=9.46s peak=46MB free@start=3.16GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=44.45min session=41.99min
+2026-10-28T22:51:28 [S1] analyzer mwarp-s2-r39: B3_CONTINUE fits=1761 skipped=0
+2026-10-28T22:51:37 [S1] moracle-s2-r39 wall=8.94s peak=46MB free@start=3.17GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=44.61min session=42.14min
+2026-10-28T22:51:37 [S1] analyzer moracle-s2-r39: B3_CONTINUE fits=1767 skipped=0
+2026-10-28T22:51:50 [S1] mout-s2-r40 wall=12.93s peak=46MB free@start=3.16GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=44.83min session=42.36min
+2026-10-28T22:51:50 [S1] analyzer mout-s2-r40: B3_CONTINUE fits=1773 skipped=0
+2026-10-28T22:51:58 [S1] mwarp-s2-r40 wall=7.29s peak=46MB free@start=3.21GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=44.96min session=42.49min
+2026-10-28T22:51:58 [S1] analyzer mwarp-s2-r40: B3_CONTINUE fits=1779 skipped=0
+2026-10-28T22:52:05 [S1] moracle-s2-r40 wall=6.68s peak=45MB free@start=3.2GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=45.07min session=42.61min
+2026-10-28T22:52:05 [S1] analyzer moracle-s2-r40: B3_CONTINUE fits=1785 skipped=0
+2026-10-28T22:52:15 [S1] mout-s2-r41 wall=9.52s peak=46MB free@start=3.19GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=45.24min session=42.77min
+2026-10-28T22:52:15 [S1] analyzer mout-s2-r41: B3_CONTINUE fits=1791 skipped=0
+2026-10-28T22:52:27 [S1] mwarp-s2-r41 wall=11.75s peak=46MB free@start=3.19GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=45.44min session=42.97min
+2026-10-28T22:52:27 [S1] analyzer mwarp-s2-r41: B3_CONTINUE fits=1797 skipped=0
+2026-10-28T22:52:36 [S1] moracle-s2-r41 wall=8.92s peak=46MB free@start=3.18GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=45.59min session=43.13min
+2026-10-28T22:52:36 [S1] analyzer moracle-s2-r41: B3_CONTINUE fits=1803 skipped=0
+2026-10-28T22:52:46 [S1] mout-s2-r42 wall=9.48s peak=45MB free@start=3.19GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=45.75min session=43.29min
+2026-10-28T22:52:46 [S1] analyzer mout-s2-r42: B3_CONTINUE fits=1809 skipped=0
+2026-10-28T22:52:58 [S1] mwarp-s2-r42 wall=11.78s peak=46MB free@start=3.19GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=45.96min session=43.49min
+2026-10-28T22:52:58 [S1] analyzer mwarp-s2-r42: B3_CONTINUE fits=1815 skipped=0
+2026-10-28T22:53:08 [S1] moracle-s2-r42 wall=9.51s peak=45MB free@start=3.17GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=46.12min session=43.66min
+2026-10-28T22:53:08 [S1] analyzer moracle-s2-r42: B3_CONTINUE fits=1821 skipped=0
+2026-10-28T22:53:18 [S1] mout-s2-r43 wall=9.47s peak=46MB free@start=3.55GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=46.28min session=43.82min
+2026-10-28T22:53:18 [S1] analyzer mout-s2-r43: B3_CONTINUE fits=1827 skipped=0
+2026-10-28T22:53:27 [S1] mwarp-s2-r43 wall=9s peak=45MB free@start=4.05GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=46.44min session=43.97min
+2026-10-28T22:53:27 [S1] analyzer mwarp-s2-r43: B3_CONTINUE fits=1833 skipped=0
+2026-10-28T22:53:36 [S1] moracle-s2-r43 wall=8.96s peak=45MB free@start=4.53GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=46.59min session=44.13min
+2026-10-28T22:53:36 [S1] analyzer moracle-s2-r43: B3_CONTINUE fits=1839 skipped=0
+2026-10-28T22:53:44 [S1] mout-s2-r44 wall=7.31s peak=46MB free@start=5.02GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=46.72min session=44.26min
+2026-10-28T22:53:44 [S1] analyzer mout-s2-r44: B3_CONTINUE fits=1845 skipped=0
+2026-10-28T22:53:52 [S1] mwarp-s2-r44 wall=8.41s peak=45MB free@start=5.4GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=46.87min session=44.4min
+2026-10-28T22:53:53 [S1] analyzer mwarp-s2-r44: B3_CONTINUE fits=1851 skipped=0
+2026-10-28T22:54:02 [S1] moracle-s2-r44 wall=9.47s peak=45MB free@start=5.54GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=47.03min session=44.56min
+2026-10-28T22:54:02 [S1] analyzer moracle-s2-r44: B3_CONTINUE fits=1857 skipped=0
+2026-10-28T22:54:14 [S1] mout-s2-r45 wall=11.15s peak=46MB free@start=5.54GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=47.22min session=44.76min
+2026-10-28T22:54:14 [S1] analyzer mout-s2-r45: B3_CONTINUE fits=1863 skipped=0
+2026-10-28T22:54:28 [S1] mwarp-s2-r45 wall=13.97s peak=46MB free@start=5.52GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=47.46min session=44.99min
+2026-10-28T22:54:28 [S1] analyzer mwarp-s2-r45: B3_CONTINUE fits=1869 skipped=0
+2026-10-28T22:54:40 [S1] moracle-s2-r45 wall=11.85s peak=46MB free@start=5.53GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=47.66min session=45.2min
+2026-10-28T22:54:40 [S1] analyzer moracle-s2-r45: B3_CONTINUE fits=1875 skipped=0
+2026-10-28T22:54:47 [S1] mout-s2-r46 wall=6.8s peak=45MB free@start=5.32GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=47.78min session=45.32min
+2026-10-28T22:54:47 [S1] analyzer mout-s2-r46: B3_CONTINUE fits=1881 skipped=0
+2026-10-28T22:54:56 [S1] mwarp-s2-r46 wall=7.89s peak=45MB free@start=5.35GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=47.92min session=45.45min
+2026-10-28T22:54:56 [S1] analyzer mwarp-s2-r46: B3_CONTINUE fits=1887 skipped=0
+2026-10-28T22:55:03 [S1] moracle-s2-r46 wall=6.72s peak=45MB free@start=5.33GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=48.04min session=45.57min
+2026-10-28T22:55:03 [S1] analyzer moracle-s2-r46: B3_CONTINUE fits=1893 skipped=0
+2026-10-28T22:55:11 [S1] mout-s2-r47 wall=8.41s peak=46MB free@start=5.39GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=48.18min session=45.72min
+2026-10-28T22:55:12 [S1] analyzer mout-s2-r47: B3_CONTINUE fits=1899 skipped=0
+2026-10-28T22:55:19 [S1] mwarp-s2-r47 wall=7.34s peak=46MB free@start=5.38GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=48.31min session=45.84min
+2026-10-28T22:55:19 [S1] analyzer mwarp-s2-r47: B3_CONTINUE fits=1905 skipped=0
+2026-10-28T22:55:28 [S1] moracle-s2-r47 wall=8.46s peak=46MB free@start=5.37GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=48.46min session=45.99min
+2026-10-28T22:55:28 [S1] analyzer moracle-s2-r47: B3_CONTINUE fits=1911 skipped=0
+2026-10-28T22:55:39 [S1] mout-s2-r48 wall=11.29s peak=46MB free@start=5.36GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=48.65min session=46.18min
+2026-10-28T22:55:40 [S1] analyzer mout-s2-r48: B3_CONTINUE fits=1917 skipped=0
+2026-10-28T22:55:49 [S1] mwarp-s2-r48 wall=8.95s peak=46MB free@start=5.41GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=48.8min session=46.34min
+2026-10-28T22:55:49 [S1] analyzer mwarp-s2-r48: B3_CONTINUE fits=1923 skipped=0
+2026-10-28T22:55:56 [S1] moracle-s2-r48 wall=6.74s peak=46MB free@start=5.54GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=48.92min session=46.46min
+2026-10-28T22:55:56 [S1] analyzer moracle-s2-r48: B3_CONTINUE fits=1929 skipped=0
+2026-10-28T22:56:04 [S1] mout-s2-r49 wall=7.85s peak=45MB free@start=5.91GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=49.06min session=46.59min
+2026-10-28T22:56:04 [S1] analyzer mout-s2-r49: B3_CONTINUE fits=1935 skipped=0
+2026-10-28T22:56:12 [S1] mwarp-s2-r49 wall=7.86s peak=46MB free@start=6.33GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=49.19min session=46.73min
+2026-10-28T22:56:12 [S1] analyzer mwarp-s2-r49: B3_CONTINUE fits=1941 skipped=0
+2026-10-28T22:56:20 [S1] moracle-s2-r49 wall=7.8s peak=45MB free@start=6.77GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=49.33min session=46.87min
+2026-10-28T22:56:20 [S1] analyzer moracle-s2-r49: B3_CONTINUE fits=1947 skipped=0
+2026-10-28T22:56:30 [S1] mout-s2-r50 wall=8.98s peak=46MB free@start=6.97GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=49.49min session=47.02min
+2026-10-28T22:56:30 [S1] analyzer mout-s2-r50: B3_CONTINUE fits=1953 skipped=0
+2026-10-28T22:56:38 [S1] mwarp-s2-r50 wall=7.85s peak=45MB free@start=6.98GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=49.62min session=47.16min
+2026-10-28T22:56:38 [S1] analyzer mwarp-s2-r50: B3_CONTINUE fits=1959 skipped=0
+2026-10-28T22:56:47 [S1] moracle-s2-r50 wall=8.95s peak=45MB free@start=6.97GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=49.78min session=47.31min
+2026-10-28T22:56:47 [S1] analyzer moracle-s2-r50: B3_CONTINUE fits=1965 skipped=0
+2026-10-28T22:56:57 [S1] mout-s3-r1 wall=10.05s peak=46MB free@start=6.97GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=49.95min session=47.48min
+2026-10-28T22:56:58 [S1] analyzer mout-s3-r1: B3_CONTINUE fits=1974 skipped=0
+2026-10-28T22:57:07 [S1] mwarp-s3-r1 wall=9.02s peak=45MB free@start=6.95GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=50.1min session=47.64min
+2026-10-28T22:57:07 [S1] analyzer mwarp-s3-r1: B3_CONTINUE fits=1980 skipped=0
+2026-10-28T22:57:17 [S1] moracle-s3-r1 wall=10.1s peak=46MB free@start=6.93GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=50.28min session=47.81min
+2026-10-28T22:57:17 [S1] analyzer moracle-s3-r1: B3_CONTINUE fits=1986 skipped=0
+2026-10-28T22:57:29 [S1] mout-s3-r2 wall=11.75s peak=46MB free@start=6.94GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=50.48min session=48.01min
+2026-10-28T22:57:29 [S1] analyzer mout-s3-r2: B3_CONTINUE fits=1995 skipped=0
+2026-10-28T22:57:39 [S1] mwarp-s3-r2 wall=9.5s peak=46MB free@start=6.94GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=50.64min session=48.18min
+2026-10-28T22:57:39 [S1] analyzer mwarp-s3-r2: B3_CONTINUE fits=2001 skipped=0
+2026-10-28T22:57:49 [S1] moracle-s3-r2 wall=9.5s peak=45MB free@start=6.95GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=50.81min session=48.34min
+2026-10-28T22:57:49 [S1] analyzer moracle-s3-r2: B3_CONTINUE fits=2007 skipped=0
+2026-10-28T22:58:01 [S1] mout-s3-r3 wall=12.3s peak=46MB free@start=6.95GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=51.02min session=48.55min
+2026-10-28T22:58:02 [S1] analyzer mout-s3-r3: B3_CONTINUE fits=2016 skipped=0
+2026-10-28T22:58:11 [S1] mwarp-s3-r3 wall=9.52s peak=46MB free@start=6.94GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=51.18min session=48.72min
+2026-10-28T22:58:11 [S1] analyzer mwarp-s3-r3: B3_CONTINUE fits=2022 skipped=0
+2026-10-28T22:58:22 [S1] moracle-s3-r3 wall=10.11s peak=46MB free@start=6.93GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=51.35min session=48.89min
+2026-10-28T22:58:22 [S1] analyzer moracle-s3-r3: B3_CONTINUE fits=2028 skipped=0
+2026-10-28T22:58:33 [S1] mout-s3-r4 wall=10.6s peak=46MB free@start=6.94GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=51.54min session=49.07min
+2026-10-28T22:58:33 [S1] analyzer mout-s3-r4: B3_CONTINUE fits=2037 skipped=0
+2026-10-28T22:58:43 [S1] mwarp-s3-r4 wall=10.12s peak=46MB free@start=6.94GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=51.71min session=49.25min
+2026-10-28T22:58:43 [S1] analyzer mwarp-s3-r4: B3_CONTINUE fits=2043 skipped=0
+2026-10-28T22:58:53 [S1] moracle-s3-r4 wall=9.56s peak=45MB free@start=6.94GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=51.88min session=49.41min
+2026-10-28T22:58:53 [S1] analyzer moracle-s3-r4: B3_CONTINUE fits=2049 skipped=0
+2026-10-28T22:59:06 [S1] mout-s3-r5 wall=12.33s peak=46MB free@start=6.93GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=52.09min session=49.62min
+2026-10-28T22:59:06 [S1] analyzer mout-s3-r5: B3_CONTINUE fits=2058 skipped=0
+2026-10-28T22:59:14 [S1] mwarp-s3-r5 wall=7.79s peak=45MB free@start=7.01GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=52.22min session=49.76min
+2026-10-28T22:59:14 [S1] analyzer mwarp-s3-r5: B3_CONTINUE fits=2064 skipped=0
+2026-10-28T22:59:23 [S1] moracle-s3-r5 wall=9.03s peak=46MB free@start=6.97GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=52.38min session=49.91min
+2026-10-28T22:59:23 [S1] analyzer moracle-s3-r5: B3_CONTINUE fits=2070 skipped=0
+2026-10-28T22:59:34 [S1] mout-s3-r6 wall=10.63s peak=46MB free@start=6.97GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=52.56min session=50.1min
+2026-10-28T22:59:34 [S1] analyzer mout-s3-r6: B3_CONTINUE fits=2079 skipped=0
+2026-10-28T22:59:45 [S1] mwarp-s3-r6 wall=10.15s peak=46MB free@start=6.97GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=52.73min session=50.27min
+2026-10-28T22:59:45 [S1] analyzer mwarp-s3-r6: B3_CONTINUE fits=2085 skipped=0
+2026-10-28T22:59:54 [S1] moracle-s3-r6 wall=9.52s peak=46MB free@start=6.98GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=52.9min session=50.43min
+2026-10-28T22:59:55 [S1] analyzer moracle-s3-r6: B3_CONTINUE fits=2091 skipped=0
+2026-10-28T23:00:06 [S1] mout-s3-r7 wall=11.18s peak=45MB free@start=6.99GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=53.09min session=50.63min
+2026-10-28T23:00:06 [S1] analyzer mout-s3-r7: B3_CONTINUE fits=2100 skipped=0
+2026-10-28T23:00:17 [S1] mwarp-s3-r7 wall=10.67s peak=45MB free@start=6.97GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=53.27min session=50.81min
+2026-10-28T23:00:17 [S1] analyzer mwarp-s3-r7: B3_CONTINUE fits=2106 skipped=0
+2026-10-28T23:00:28 [S1] moracle-s3-r7 wall=10.66s peak=45MB free@start=6.95GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=53.46min session=50.99min
+2026-10-28T23:00:28 [S1] analyzer moracle-s3-r7: B3_CONTINUE fits=2112 skipped=0
+2026-10-28T23:00:40 [S1] mout-s3-r8 wall=11.83s peak=46MB free@start=6.94GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=53.66min session=51.2min
+2026-10-28T23:00:40 [S1] analyzer mout-s3-r8: B3_CONTINUE fits=2121 skipped=0
+2026-10-28T23:00:52 [S1] mwarp-s3-r8 wall=11.21s peak=46MB free@start=6.97GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=53.85min session=51.39min
+2026-10-28T23:00:52 [S1] analyzer mwarp-s3-r8: B3_CONTINUE fits=2127 skipped=0
+2026-10-28T23:01:01 [S1] moracle-s3-r8 wall=8.93s peak=46MB free@start=6.95GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=54.01min session=51.54min
+2026-10-28T23:01:01 [S1] analyzer moracle-s3-r8: B3_CONTINUE fits=2133 skipped=0
+2026-10-28T23:01:11 [S1] mout-s3-r9 wall=10.06s peak=46MB free@start=6.94GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=54.18min session=51.71min
+2026-10-28T23:01:11 [S1] analyzer mout-s3-r9: B3_CONTINUE fits=2142 skipped=0
+2026-10-28T23:01:21 [S1] mwarp-s3-r9 wall=9.02s peak=46MB free@start=6.95GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=54.34min session=51.87min
+2026-10-28T23:01:21 [S1] analyzer mwarp-s3-r9: B3_CONTINUE fits=2148 skipped=0
+2026-10-28T23:01:29 [S1] moracle-s3-r9 wall=8.42s peak=45MB free@start=6.95GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=54.48min session=52.02min
+2026-10-28T23:01:30 [S1] analyzer moracle-s3-r9: B3_CONTINUE fits=2154 skipped=0
+2026-10-28T23:01:42 [S1] mout-s3-r10 wall=12.36s peak=45MB free@start=6.96GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=54.69min session=52.23min
+2026-10-28T23:01:42 [S1] analyzer mout-s3-r10: B3_CONTINUE fits=2163 skipped=0
+2026-10-28T23:01:51 [S1] mwarp-s3-r10 wall=8.96s peak=46MB free@start=6.97GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=54.85min session=52.38min
+2026-10-28T23:01:52 [S1] analyzer mwarp-s3-r10: B3_CONTINUE fits=2169 skipped=0
+2026-10-28T23:02:00 [S1] moracle-s3-r10 wall=7.86s peak=46MB free@start=6.97GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=54.98min session=52.52min
+2026-10-28T23:02:00 [S1] analyzer moracle-s3-r10: B3_CONTINUE fits=2175 skipped=0
+2026-10-28T23:02:09 [S1] mout-s3-r11 wall=9.5s peak=46MB free@start=6.97GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=55.15min session=52.68min
+2026-10-28T23:02:10 [S1] analyzer mout-s3-r11: B3_CONTINUE fits=2181 skipped=0
+2026-10-28T23:02:19 [S1] mwarp-s3-r11 wall=9.52s peak=46MB free@start=6.98GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=55.31min session=52.85min
+2026-10-28T23:02:19 [S1] analyzer mwarp-s3-r11: B3_CONTINUE fits=2187 skipped=0
+2026-10-28T23:02:29 [S1] moracle-s3-r11 wall=9.55s peak=46MB free@start=6.97GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=55.48min session=53.01min
+2026-10-28T23:02:29 [S1] analyzer moracle-s3-r11: B3_CONTINUE fits=2193 skipped=0
+2026-10-28T23:02:39 [S1] mout-s3-r12 wall=9.51s peak=46MB free@start=6.97GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=55.64min session=53.18min
+2026-10-28T23:02:39 [S1] analyzer mout-s3-r12: B3_CONTINUE fits=2199 skipped=0
+2026-10-28T23:02:50 [S1] mwarp-s3-r12 wall=10.61s peak=46MB free@start=6.94GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=55.82min session=53.36min
+2026-10-28T23:02:50 [S1] analyzer mwarp-s3-r12: B3_CONTINUE fits=2205 skipped=0
+2026-10-28T23:03:01 [S1] moracle-s3-r12 wall=10.82s peak=46MB free@start=6.93GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=56.01min session=53.54min
+2026-10-28T23:03:01 [S1] analyzer moracle-s3-r12: B3_CONTINUE fits=2211 skipped=0
+2026-10-28T23:03:10 [S1] mout-s3-r13 wall=8.41s peak=46MB free@start=6.93GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=56.15min session=53.69min
+2026-10-28T23:03:10 [S1] analyzer mout-s3-r13: B3_CONTINUE fits=2217 skipped=0
+2026-10-28T23:03:20 [S1] mwarp-s3-r13 wall=9.49s peak=45MB free@start=6.93GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=56.32min session=53.85min
+2026-10-28T23:03:20 [S1] analyzer mwarp-s3-r13: B3_CONTINUE fits=2223 skipped=0
+2026-10-28T23:03:27 [S1] moracle-s3-r13 wall=7.26s peak=46MB free@start=6.93GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=56.45min session=53.98min
+2026-10-28T23:03:27 [S1] analyzer moracle-s3-r13: B3_CONTINUE fits=2229 skipped=0
+2026-10-28T23:03:38 [S1] mout-s3-r14 wall=10.63s peak=45MB free@start=6.93GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=56.63min session=54.16min
+2026-10-28T23:03:38 [S1] analyzer mout-s3-r14: B3_CONTINUE fits=2235 skipped=0
+2026-10-28T23:03:49 [S1] mwarp-s3-r14 wall=10.59s peak=45MB free@start=6.95GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=56.81min session=54.35min
+2026-10-28T23:03:49 [S1] analyzer mwarp-s3-r14: B3_CONTINUE fits=2241 skipped=0
+2026-10-28T23:03:58 [S1] moracle-s3-r14 wall=8.34s peak=45MB free@start=6.94GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=56.95min session=54.49min
+2026-10-28T23:03:58 [S1] analyzer moracle-s3-r14: B3_CONTINUE fits=2247 skipped=0
+2026-10-28T23:04:06 [S1] mout-s3-r15 wall=7.8s peak=46MB free@start=6.94GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=57.09min session=54.62min
+2026-10-28T23:04:06 [S1] analyzer mout-s3-r15: B3_CONTINUE fits=2253 skipped=0
+2026-10-28T23:04:19 [S1] mwarp-s3-r15 wall=12.3s peak=46MB free@start=6.97GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=57.3min session=54.84min
+2026-10-28T23:04:19 [S1] analyzer mwarp-s3-r15: B3_CONTINUE fits=2259 skipped=0
+2026-10-28T23:04:31 [S1] moracle-s3-r15 wall=11.69s peak=45MB free@start=6.96GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=57.5min session=55.04min
+2026-10-28T23:04:31 [S1] analyzer moracle-s3-r15: B3_CONTINUE fits=2265 skipped=0
+2026-10-28T23:04:39 [S1] mout-s3-r16 wall=8.4s peak=45MB free@start=6.93GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=57.65min session=55.18min
+2026-10-28T23:04:39 [S1] analyzer mout-s3-r16: B3_CONTINUE fits=2271 skipped=0
+2026-10-28T23:04:50 [S1] mwarp-s3-r16 wall=10.12s peak=46MB free@start=6.94GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=57.82min session=55.36min
+2026-10-28T23:04:50 [S1] analyzer mwarp-s3-r16: B3_CONTINUE fits=2277 skipped=0
+2026-10-28T23:04:59 [S1] moracle-s3-r16 wall=8.91s peak=45MB free@start=6.95GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=57.97min session=55.51min
+2026-10-28T23:04:59 [S1] analyzer moracle-s3-r16: B3_CONTINUE fits=2283 skipped=0
+2026-10-28T23:05:08 [S1] mout-s3-r17 wall=8.37s peak=45MB free@start=6.97GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=58.12min session=55.66min
+2026-10-28T23:05:08 [S1] analyzer mout-s3-r17: B3_CONTINUE fits=2289 skipped=0
+2026-10-28T23:05:17 [S1] mwarp-s3-r17 wall=8.93s peak=45MB free@start=6.96GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=58.27min session=55.81min
+2026-10-28T23:05:17 [S1] analyzer mwarp-s3-r17: B3_CONTINUE fits=2295 skipped=0
+2026-10-28T23:05:26 [S1] moracle-s3-r17 wall=8.45s peak=46MB free@start=6.94GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=58.42min session=55.96min
+2026-10-28T23:05:26 [S1] analyzer moracle-s3-r17: B3_CONTINUE fits=2301 skipped=0
+2026-10-28T23:05:36 [S1] mout-s3-r18 wall=9.57s peak=46MB free@start=6.93GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=58.59min session=56.12min
+2026-10-28T23:05:36 [S1] analyzer mout-s3-r18: B3_CONTINUE fits=2307 skipped=0
+2026-10-28T23:05:47 [S1] mwarp-s3-r18 wall=10.7s peak=46MB free@start=6.94GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=58.77min session=56.3min
+2026-10-28T23:05:47 [S1] analyzer mwarp-s3-r18: B3_CONTINUE fits=2313 skipped=0
+2026-10-28T23:05:58 [S1] moracle-s3-r18 wall=11.26s peak=46MB free@start=6.94GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=58.96min session=56.5min
+2026-10-28T23:05:58 [S1] analyzer moracle-s3-r18: B3_CONTINUE fits=2319 skipped=0
+2026-10-28T23:06:06 [S1] mout-s3-r19 wall=7.25s peak=46MB free@start=6.93GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=59.09min session=56.62min
+2026-10-28T23:06:06 [S1] analyzer mout-s3-r19: B3_CONTINUE fits=2325 skipped=0
+2026-10-28T23:06:16 [S1] mwarp-s3-r19 wall=9.48s peak=46MB free@start=6.92GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=59.25min session=56.79min
+2026-10-28T23:06:16 [S1] analyzer mwarp-s3-r19: B3_CONTINUE fits=2331 skipped=0
+2026-10-28T23:06:24 [S1] moracle-s3-r19 wall=8.42s peak=46MB free@start=6.91GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=59.4min session=56.93min
+2026-10-28T23:06:25 [S1] analyzer moracle-s3-r19: B3_CONTINUE fits=2337 skipped=0
+2026-10-28T23:06:33 [S1] mout-s3-r20 wall=8.43s peak=45MB free@start=6.91GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=59.55min session=57.08min
+2026-10-28T23:06:33 [S1] analyzer mout-s3-r20: B3_CONTINUE fits=2343 skipped=0
+2026-10-28T23:06:43 [S1] mwarp-s3-r20 wall=9.51s peak=45MB free@start=6.91GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=59.71min session=57.25min
+2026-10-28T23:06:43 [S1] analyzer mwarp-s3-r20: B3_CONTINUE fits=2349 skipped=0
+2026-10-28T23:06:52 [S1] moracle-s3-r20 wall=8.96s peak=46MB free@start=6.93GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=59.87min session=57.4min
+2026-10-28T23:06:53 [S1] analyzer moracle-s3-r20: B3_CONTINUE fits=2355 skipped=0
+2026-10-28T23:07:03 [S1] mout-s3-r21 wall=10.05s peak=46MB free@start=6.92GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=60.04min session=57.57min
+2026-10-28T23:07:03 [S1] analyzer mout-s3-r21: B3_CONTINUE fits=2361 skipped=0
+2026-10-28T23:07:13 [S1] mwarp-s3-r21 wall=10.03s peak=46MB free@start=6.94GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=60.21min session=57.75min
+2026-10-28T23:07:13 [S1] analyzer mwarp-s3-r21: B3_CONTINUE fits=2367 skipped=0
+2026-10-28T23:07:22 [S1] moracle-s3-r21 wall=8.39s peak=46MB free@start=6.94GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=60.36min session=57.89min
+2026-10-28T23:07:22 [S1] analyzer moracle-s3-r21: B3_CONTINUE fits=2373 skipped=0
+2026-10-28T23:07:30 [S1] mout-s3-r22 wall=7.79s peak=45MB free@start=6.94GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=60.49min session=58.03min
+2026-10-28T23:07:30 [S1] analyzer mout-s3-r22: B3_CONTINUE fits=2379 skipped=0
+2026-10-28T23:07:40 [S1] mwarp-s3-r22 wall=9.49s peak=45MB free@start=6.95GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=60.66min session=58.19min
+2026-10-28T23:07:40 [S1] analyzer mwarp-s3-r22: B3_CONTINUE fits=2385 skipped=0
+2026-10-28T23:07:49 [S1] moracle-s3-r22 wall=8.37s peak=46MB free@start=6.94GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=60.8min session=58.34min
+2026-10-28T23:07:49 [S1] analyzer moracle-s3-r22: B3_CONTINUE fits=2391 skipped=0
+2026-10-28T23:07:59 [S1] mout-s3-r23 wall=9.6s peak=45MB free@start=6.92GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=60.97min session=58.5min
+2026-10-28T23:07:59 [S1] analyzer mout-s3-r23: B3_CONTINUE fits=2397 skipped=0
+2026-10-28T23:08:08 [S1] mwarp-s3-r23 wall=8.97s peak=46MB free@start=6.93GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=61.12min session=58.66min
+2026-10-28T23:08:08 [S1] analyzer mwarp-s3-r23: B3_CONTINUE fits=2403 skipped=0
+2026-10-28T23:08:17 [S1] moracle-s3-r23 wall=9s peak=46MB free@start=6.92GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=61.28min session=58.81min
+2026-10-28T23:08:17 [S1] analyzer moracle-s3-r23: B3_CONTINUE fits=2409 skipped=0
+2026-10-28T23:08:28 [S1] mout-s3-r24 wall=10.03s peak=45MB free@start=6.93GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=61.45min session=58.99min
+2026-10-28T23:08:28 [S1] analyzer mout-s3-r24: B3_CONTINUE fits=2415 skipped=0
+2026-10-28T23:08:37 [S1] mwarp-s3-r24 wall=8.94s peak=46MB free@start=6.92GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=61.6min session=59.14min
+2026-10-28T23:08:37 [S1] analyzer mwarp-s3-r24: B3_CONTINUE fits=2421 skipped=0
+2026-10-28T23:08:49 [S1] moracle-s3-r24 wall=12.28s peak=46MB free@start=6.94GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=61.82min session=59.35min
+2026-10-28T23:08:50 [S1] analyzer moracle-s3-r24: B3_CONTINUE fits=2427 skipped=0
+2026-10-28T23:08:59 [S1] mout-s3-r25 wall=9.52s peak=45MB free@start=6.9GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=61.98min session=59.51min
+2026-10-28T23:08:59 [S1] analyzer mout-s3-r25: B3_CONTINUE fits=2433 skipped=0
+2026-10-28T23:09:09 [S1] mwarp-s3-r25 wall=9.5s peak=46MB free@start=6.89GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=62.14min session=59.68min
+2026-10-28T23:09:09 [S1] analyzer mwarp-s3-r25: B3_CONTINUE fits=2439 skipped=0
+2026-10-28T23:09:20 [S1] moracle-s3-r25 wall=10.73s peak=46MB free@start=6.9GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=62.33min session=59.86min
+2026-10-28T23:09:20 [S1] analyzer moracle-s3-r25: B3_CONTINUE fits=2445 skipped=0
+2026-10-28T23:09:29 [S1] mout-s3-r26 wall=8.38s peak=45MB free@start=6.89GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=62.47min session=60.01min
+2026-10-28T23:09:29 [S1] analyzer mout-s3-r26: B3_CONTINUE fits=2451 skipped=0
+2026-10-28T23:09:38 [S1] mwarp-s3-r26 wall=8.35s peak=45MB free@start=6.88GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=62.62min session=60.15min
+2026-10-28T23:09:38 [S1] analyzer mwarp-s3-r26: B3_CONTINUE fits=2457 skipped=0
+2026-10-28T23:09:49 [S1] moracle-s3-r26 wall=10.6s peak=45MB free@start=6.91GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=62.8min session=60.34min
+2026-10-28T23:09:49 [S1] analyzer moracle-s3-r26: B3_CONTINUE fits=2463 skipped=0
+2026-10-28T23:09:57 [S1] mout-s3-r27 wall=7.88s peak=45MB free@start=6.96GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=62.94min session=60.47min
+2026-10-28T23:09:57 [S1] analyzer mout-s3-r27: B3_CONTINUE fits=2469 skipped=0
+2026-10-28T23:10:05 [S1] mwarp-s3-r27 wall=7.82s peak=46MB free@start=6.92GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=63.07min session=60.61min
+2026-10-28T23:10:05 [S1] analyzer mwarp-s3-r27: B3_CONTINUE fits=2475 skipped=0
+2026-10-28T23:10:15 [S1] moracle-s3-r27 wall=9.52s peak=46MB free@start=6.92GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=63.24min session=60.77min
+2026-10-28T23:10:15 [S1] analyzer moracle-s3-r27: B3_CONTINUE fits=2481 skipped=0
+2026-10-28T23:10:22 [S1] mout-s3-r28 wall=7.3s peak=46MB free@start=6.95GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=63.37min session=60.9min
+2026-10-28T23:10:23 [S1] analyzer mout-s3-r28: B3_CONTINUE fits=2487 skipped=0
+2026-10-28T23:10:32 [S1] mwarp-s3-r28 wall=9.55s peak=45MB free@start=6.95GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=63.53min session=61.07min
+2026-10-28T23:10:33 [S1] analyzer mwarp-s3-r28: B3_CONTINUE fits=2493 skipped=0
+2026-10-28T23:10:42 [S1] moracle-s3-r28 wall=9.54s peak=46MB free@start=6.92GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=63.7min session=61.23min
+2026-10-28T23:10:42 [S1] analyzer moracle-s3-r28: B3_CONTINUE fits=2499 skipped=0
+2026-10-28T23:10:53 [S1] mout-s3-r29 wall=10.09s peak=46MB free@start=6.96GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=63.87min session=61.4min
+2026-10-28T23:10:53 [S1] analyzer mout-s3-r29: B3_CONTINUE fits=2505 skipped=0
+2026-10-28T23:11:02 [S1] mwarp-s3-r29 wall=8.9s peak=46MB free@start=6.94GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=64.02min session=61.56min
+2026-10-28T23:11:02 [S1] analyzer mwarp-s3-r29: B3_CONTINUE fits=2511 skipped=0
+2026-10-28T23:11:12 [S1] moracle-s3-r29 wall=9.56s peak=46MB free@start=6.93GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=64.19min session=61.72min
+2026-10-28T23:11:12 [S1] analyzer moracle-s3-r29: B3_CONTINUE fits=2517 skipped=0
+2026-10-28T23:11:20 [S1] mout-s3-r30 wall=7.32s peak=46MB free@start=6.92GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=64.32min session=61.85min
+2026-10-28T23:11:20 [S1] analyzer mout-s3-r30: B3_CONTINUE fits=2523 skipped=0
+2026-10-28T23:11:29 [S1] mwarp-s3-r30 wall=9.5s peak=45MB free@start=6.95GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=64.48min session=62.02min
+2026-10-28T23:11:30 [S1] analyzer mwarp-s3-r30: B3_CONTINUE fits=2529 skipped=0
+2026-10-28T23:11:38 [S1] moracle-s3-r30 wall=8.46s peak=46MB free@start=6.93GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=64.63min session=62.16min
+2026-10-28T23:11:38 [S1] analyzer moracle-s3-r30: B3_CONTINUE fits=2535 skipped=0
+2026-10-28T23:11:48 [S1] mout-s3-r31 wall=9.5s peak=46MB free@start=6.92GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=64.79min session=62.33min
+2026-10-28T23:11:48 [S1] analyzer mout-s3-r31: B3_CONTINUE fits=2541 skipped=0
+2026-10-28T23:11:57 [S1] mwarp-s3-r31 wall=8.44s peak=46MB free@start=6.94GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=64.94min session=62.47min
+2026-10-28T23:11:57 [S1] analyzer mwarp-s3-r31: B3_CONTINUE fits=2547 skipped=0
+2026-10-28T23:12:04 [S1] moracle-s3-r31 wall=6.74s peak=45MB free@start=6.91GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=65.06min session=62.59min
+2026-10-28T23:12:04 [S1] analyzer moracle-s3-r31: B3_CONTINUE fits=2553 skipped=0
+2026-10-28T23:12:12 [S1] mout-s3-r32 wall=7.36s peak=45MB free@start=6.93GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=65.19min session=62.72min
+2026-10-28T23:12:12 [S1] analyzer mout-s3-r32: B3_CONTINUE fits=2559 skipped=0
+2026-10-28T23:12:22 [S1] mwarp-s3-r32 wall=10.09s peak=46MB free@start=6.9GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=65.36min session=62.9min
+2026-10-28T23:12:22 [S1] analyzer mwarp-s3-r32: B3_CONTINUE fits=2565 skipped=0
+2026-10-28T23:12:32 [S1] moracle-s3-r32 wall=9.55s peak=46MB free@start=6.95GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=65.52min session=63.06min
+2026-10-28T23:12:32 [S1] analyzer moracle-s3-r32: B3_CONTINUE fits=2571 skipped=0
+2026-10-28T23:12:41 [S1] mout-s3-r33 wall=8.95s peak=45MB free@start=6.94GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=65.68min session=63.22min
+2026-10-28T23:12:41 [S1] analyzer mout-s3-r33: B3_CONTINUE fits=2577 skipped=0
+2026-10-28T23:12:51 [S1] mwarp-s3-r33 wall=9.52s peak=45MB free@start=6.92GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=65.84min session=63.38min
+2026-10-28T23:12:51 [S1] analyzer mwarp-s3-r33: B3_CONTINUE fits=2583 skipped=0
+2026-10-28T23:13:00 [S1] moracle-s3-r33 wall=8.41s peak=45MB free@start=6.92GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=65.99min session=63.53min
+2026-10-28T23:13:00 [S1] analyzer moracle-s3-r33: B3_CONTINUE fits=2589 skipped=0
+2026-10-28T23:13:09 [S1] mout-s3-r34 wall=8.41s peak=46MB free@start=6.93GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=66.14min session=63.67min
+2026-10-28T23:13:09 [S1] analyzer mout-s3-r34: B3_CONTINUE fits=2595 skipped=0
+2026-10-28T23:13:18 [S1] mwarp-s3-r34 wall=8.48s peak=46MB free@start=6.97GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=66.28min session=63.82min
+2026-10-28T23:13:18 [S1] analyzer mwarp-s3-r34: B3_CONTINUE fits=2601 skipped=0
+2026-10-28T23:13:27 [S1] moracle-s3-r34 wall=9s peak=45MB free@start=6.96GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=66.44min session=63.97min
+2026-10-28T23:13:27 [S1] analyzer moracle-s3-r34: B3_CONTINUE fits=2607 skipped=0
+2026-10-28T23:13:35 [S1] mout-s3-r35 wall=7.85s peak=46MB free@start=6.96GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=66.58min session=64.11min
+2026-10-28T23:13:35 [S1] analyzer mout-s3-r35: B3_CONTINUE fits=2613 skipped=0
+2026-10-28T23:13:42 [S1] mwarp-s3-r35 wall=6.73s peak=46MB free@start=6.96GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=66.69min session=64.23min
+2026-10-28T23:13:42 [S1] analyzer mwarp-s3-r35: B3_CONTINUE fits=2619 skipped=0
+2026-10-28T23:13:52 [S1] moracle-s3-r35 wall=8.99s peak=45MB free@start=6.96GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=66.85min session=64.39min
+2026-10-28T23:13:52 [S1] analyzer moracle-s3-r35: B3_CONTINUE fits=2625 skipped=0
+2026-10-28T23:14:00 [S1] mout-s3-r36 wall=8.39s peak=46MB free@start=6.96GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=67min session=64.53min
+2026-10-28T23:14:00 [S1] analyzer mout-s3-r36: B3_CONTINUE fits=2631 skipped=0
+2026-10-28T23:14:09 [S1] mwarp-s3-r36 wall=8.41s peak=45MB free@start=6.93GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=67.14min session=64.68min
+2026-10-28T23:14:09 [S1] analyzer mwarp-s3-r36: B3_CONTINUE fits=2637 skipped=0
+2026-10-28T23:14:16 [S1] moracle-s3-r36 wall=6.71s peak=45MB free@start=6.98GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=67.26min session=64.79min
+2026-10-28T23:14:16 [S1] analyzer moracle-s3-r36: B3_CONTINUE fits=2643 skipped=0
+2026-10-28T23:14:25 [S1] mout-s3-r37 wall=8.42s peak=46MB free@start=6.96GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=67.41min session=64.94min
+2026-10-28T23:14:25 [S1] analyzer mout-s3-r37: B3_CONTINUE fits=2649 skipped=0
+2026-10-28T23:14:33 [S1] mwarp-s3-r37 wall=7.82s peak=46MB free@start=6.95GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=67.54min session=65.08min
+2026-10-28T23:14:33 [S1] analyzer mwarp-s3-r37: B3_CONTINUE fits=2655 skipped=0
+2026-10-28T23:14:41 [S1] moracle-s3-r37 wall=7.89s peak=46MB free@start=6.93GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=67.68min session=65.21min
+2026-10-28T23:14:41 [S1] analyzer moracle-s3-r37: B3_CONTINUE fits=2661 skipped=0
+2026-10-28T23:14:51 [S1] mout-s3-r38 wall=9s peak=45MB free@start=6.94GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=67.84min session=65.37min
+2026-10-28T23:14:51 [S1] analyzer mout-s3-r38: B3_CONTINUE fits=2667 skipped=0
+2026-10-28T23:14:59 [S1] mwarp-s3-r38 wall=8.42s peak=45MB free@start=6.95GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=67.98min session=65.52min
+2026-10-28T23:15:00 [S1] analyzer mwarp-s3-r38: B3_CONTINUE fits=2673 skipped=0
+2026-10-28T23:15:08 [S1] moracle-s3-r38 wall=7.86s peak=46MB free@start=6.95GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=68.12min session=65.65min
+2026-10-28T23:15:08 [S1] analyzer moracle-s3-r38: B3_CONTINUE fits=2679 skipped=0
+2026-10-28T23:15:18 [S1] mout-s3-r39 wall=9.57s peak=46MB free@start=6.91GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=68.28min session=65.82min
+2026-10-28T23:15:18 [S1] analyzer mout-s3-r39: B3_CONTINUE fits=2685 skipped=0
+2026-10-28T23:15:27 [S1] mwarp-s3-r39 wall=8.99s peak=46MB free@start=6.92GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=68.44min session=65.98min
+2026-10-28T23:15:27 [S1] analyzer mwarp-s3-r39: B3_CONTINUE fits=2691 skipped=0
+2026-10-28T23:15:37 [S1] moracle-s3-r39 wall=10.06s peak=46MB free@start=6.92GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=68.61min session=66.15min
+2026-10-28T23:15:38 [S1] analyzer moracle-s3-r39: B3_CONTINUE fits=2697 skipped=0
+2026-10-28T23:15:47 [S1] mout-s3-r40 wall=9.54s peak=46MB free@start=6.9GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=68.78min session=66.31min
+2026-10-28T23:15:47 [S1] analyzer mout-s3-r40: B3_CONTINUE fits=2703 skipped=0
+2026-10-28T23:15:57 [S1] mwarp-s3-r40 wall=9.02s peak=45MB free@start=6.9GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=68.94min session=66.47min
+2026-10-28T23:15:57 [S1] analyzer mwarp-s3-r40: B3_CONTINUE fits=2709 skipped=0
+2026-10-28T23:16:05 [S1] moracle-s3-r40 wall=8.39s peak=45MB free@start=6.94GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=69.08min session=66.62min
+2026-10-28T23:16:06 [S1] analyzer moracle-s3-r40: B3_CONTINUE fits=2715 skipped=0
+2026-10-28T23:16:16 [S1] mout-s3-r41 wall=10.6s peak=45MB free@start=6.96GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=69.26min session=66.8min
+2026-10-28T23:16:16 [S1] analyzer mout-s3-r41: B3_CONTINUE fits=2721 skipped=0
+2026-10-28T23:16:23 [S1] mwarp-s3-r41 wall=6.72s peak=45MB free@start=6.94GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=69.38min session=66.92min
+2026-10-28T23:16:24 [S1] analyzer mwarp-s3-r41: B3_CONTINUE fits=2727 skipped=0
+2026-10-28T23:16:33 [S1] moracle-s3-r41 wall=9.53s peak=46MB free@start=6.91GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=69.55min session=67.08min
+2026-10-28T23:16:34 [S1] analyzer moracle-s3-r41: B3_CONTINUE fits=2733 skipped=0
+2026-10-28T23:16:43 [S1] mout-s3-r42 wall=9.09s peak=46MB free@start=6.92GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=69.71min session=67.24min
+2026-10-28T23:16:43 [S1] analyzer mout-s3-r42: B3_CONTINUE fits=2739 skipped=0
+2026-10-28T23:16:52 [S1] mwarp-s3-r42 wall=8.49s peak=45MB free@start=6.93GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=69.85min session=67.39min
+2026-10-28T23:16:52 [S1] analyzer mwarp-s3-r42: B3_CONTINUE fits=2745 skipped=0
+2026-10-28T23:17:03 [S1] moracle-s3-r42 wall=10.61s peak=46MB free@start=6.92GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=70.04min session=67.57min
+2026-10-28T23:17:03 [S1] analyzer moracle-s3-r42: B3_CONTINUE fits=2751 skipped=0
+2026-10-28T23:17:12 [S1] mout-s3-r43 wall=9.03s peak=46MB free@start=6.95GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=70.19min session=67.73min
+2026-10-28T23:17:12 [S1] analyzer mout-s3-r43: B3_CONTINUE fits=2757 skipped=0
+2026-10-28T23:17:21 [S1] mwarp-s3-r43 wall=8.48s peak=46MB free@start=6.93GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=70.34min session=67.88min
+2026-10-28T23:17:21 [S1] analyzer mwarp-s3-r43: B3_CONTINUE fits=2763 skipped=0
+2026-10-28T23:17:31 [S1] moracle-s3-r43 wall=9.65s peak=45MB free@start=6.95GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=70.51min session=68.04min
+2026-10-28T23:17:31 [S1] analyzer moracle-s3-r43: B3_CONTINUE fits=2769 skipped=0
+2026-10-28T23:17:41 [S1] mout-s3-r44 wall=9.58s peak=45MB free@start=6.9GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=70.67min session=68.21min
+2026-10-28T23:17:41 [S1] analyzer mout-s3-r44: B3_CONTINUE fits=2775 skipped=0
+2026-10-28T23:17:50 [S1] mwarp-s3-r44 wall=9.02s peak=46MB free@start=6.91GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=70.83min session=68.37min
+2026-10-28T23:17:50 [S1] analyzer mwarp-s3-r44: B3_CONTINUE fits=2781 skipped=0
+2026-10-28T23:18:00 [S1] moracle-s3-r44 wall=9.19s peak=46MB free@start=6.92GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=70.99min session=68.52min
+2026-10-28T23:18:00 [S1] analyzer moracle-s3-r44: B3_CONTINUE fits=2787 skipped=0
+2026-10-28T23:18:09 [S1] mout-s3-r45 wall=8.96s peak=46MB free@start=6.95GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=71.14min session=68.68min
+2026-10-28T23:18:09 [S1] analyzer mout-s3-r45: B3_CONTINUE fits=2793 skipped=0
+2026-10-28T23:18:20 [S1] mwarp-s3-r45 wall=10.24s peak=46MB free@start=6.93GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=71.32min session=68.86min
+2026-10-28T23:18:20 [S1] analyzer mwarp-s3-r45: B3_CONTINUE fits=2799 skipped=0
+2026-10-28T23:18:30 [S1] moracle-s3-r45 wall=9.56s peak=46MB free@start=6.89GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=71.49min session=69.02min
+2026-10-28T23:18:30 [S1] analyzer moracle-s3-r45: B3_CONTINUE fits=2805 skipped=0
+2026-10-28T23:18:38 [S1] mout-s3-r46 wall=7.92s peak=46MB free@start=6.93GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=71.63min session=69.16min
+2026-10-28T23:18:38 [S1] analyzer mout-s3-r46: B3_CONTINUE fits=2811 skipped=0
+2026-10-28T23:18:48 [S1] mwarp-s3-r46 wall=9.54s peak=45MB free@start=6.93GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=71.79min session=69.33min
+2026-10-28T23:18:48 [S1] analyzer mwarp-s3-r46: B3_CONTINUE fits=2817 skipped=0
+2026-10-28T23:18:58 [S1] moracle-s3-r46 wall=9.53s peak=45MB free@start=6.93GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=71.96min session=69.49min
+2026-10-28T23:18:58 [S1] analyzer moracle-s3-r46: B3_CONTINUE fits=2823 skipped=0
+2026-10-28T23:19:06 [S1] mout-s3-r47 wall=7.81s peak=46MB free@start=6.93GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=72.09min session=69.63min
+2026-10-28T23:19:06 [S1] analyzer mout-s3-r47: B3_CONTINUE fits=2829 skipped=0
+2026-10-28T23:19:17 [S1] mwarp-s3-r47 wall=10.06s peak=46MB free@start=6.92GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=72.27min session=69.8min
+2026-10-28T23:19:17 [S1] analyzer mwarp-s3-r47: B3_CONTINUE fits=2835 skipped=0
+2026-10-28T23:19:27 [S1] moracle-s3-r47 wall=10.21s peak=45MB free@start=6.93GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=72.44min session=69.98min
+2026-10-28T23:19:27 [S1] analyzer moracle-s3-r47: B3_CONTINUE fits=2841 skipped=0
+2026-10-28T23:19:38 [S1] mout-s3-r48 wall=10.63s peak=46MB free@start=6.9GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=72.63min session=70.16min
+2026-10-28T23:19:38 [S1] analyzer mout-s3-r48: B3_CONTINUE fits=2847 skipped=0
+2026-10-28T23:19:49 [S1] mwarp-s3-r48 wall=10.09s peak=45MB free@start=6.94GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=72.8min session=70.34min
+2026-10-28T23:19:49 [S1] analyzer mwarp-s3-r48: B3_CONTINUE fits=2853 skipped=0
+2026-10-28T23:19:59 [S1] moracle-s3-r48 wall=10.14s peak=46MB free@start=6.89GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=72.98min session=70.51min
+2026-10-28T23:19:59 [S1] analyzer moracle-s3-r48: B3_CONTINUE fits=2859 skipped=0
+2026-10-28T23:20:07 [S1] mout-s3-r49 wall=7.79s peak=45MB free@start=6.91GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=73.11min session=70.65min
+2026-10-28T23:20:08 [S1] analyzer mout-s3-r49: B3_CONTINUE fits=2865 skipped=0
+2026-10-28T23:20:17 [S1] mwarp-s3-r49 wall=9.5s peak=45MB free@start=6.9GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=73.28min session=70.81min
+2026-10-28T23:20:17 [S1] analyzer mwarp-s3-r49: B3_CONTINUE fits=2871 skipped=0
+2026-10-28T23:20:28 [S1] moracle-s3-r49 wall=10.66s peak=46MB free@start=6.92GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=73.46min session=71min
+2026-10-28T23:20:28 [S1] analyzer moracle-s3-r49: B3_CONTINUE fits=2877 skipped=0
+2026-10-28T23:20:37 [S1] mout-s3-r50 wall=8.41s peak=46MB free@start=6.9GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=73.61min session=71.14min
+2026-10-28T23:20:37 [S1] analyzer mout-s3-r50: B3_CONTINUE fits=2883 skipped=0
+2026-10-28T23:20:47 [S1] mwarp-s3-r50 wall=9.61s peak=45MB free@start=6.89GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=73.77min session=71.31min
+2026-10-28T23:20:47 [S1] analyzer mwarp-s3-r50: B3_CONTINUE fits=2889 skipped=0
+2026-10-28T23:20:57 [S1] moracle-s3-r50 wall=9.48s peak=45MB free@start=6.86GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=73.94min session=71.47min
+2026-10-28T23:20:57 [S1] analyzer moracle-s3-r50: B3_CONTINUE fits=2895 skipped=0
+2026-10-28T23:21:08 [S1] mout-s4-r1 wall=11.18s peak=46MB free@start=6.9GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=74.13min session=71.67min
+2026-10-28T23:21:08 [S1] analyzer mout-s4-r1: B3_CONTINUE fits=2904 skipped=0
+2026-10-28T23:21:18 [S1] mwarp-s4-r1 wall=9.01s peak=46MB free@start=6.88GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=74.29min session=71.82min
+2026-10-28T23:21:18 [S1] analyzer mwarp-s4-r1: B3_CONTINUE fits=2910 skipped=0
+2026-10-28T23:21:25 [S1] moracle-s4-r1 wall=6.75s peak=45MB free@start=6.87GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=74.41min session=71.94min
+2026-10-28T23:21:25 [S1] analyzer moracle-s4-r1: B3_CONTINUE fits=2916 skipped=0
+2026-10-28T23:21:38 [S1] mout-s4-r2 wall=12.91s peak=46MB free@start=6.89GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=74.63min session=72.16min
+2026-10-28T23:21:38 [S1] analyzer mout-s4-r2: B3_CONTINUE fits=2925 skipped=0
+2026-10-28T23:21:50 [S1] mwarp-s4-r2 wall=11.37s peak=46MB free@start=6.87GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=74.82min session=72.36min
+2026-10-28T23:21:50 [S1] analyzer mwarp-s4-r2: B3_CONTINUE fits=2931 skipped=0
+2026-10-28T23:22:00 [S1] moracle-s4-r2 wall=10.14s peak=45MB free@start=6.66GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=75min session=72.53min
+2026-10-28T23:22:01 [S1] analyzer moracle-s4-r2: B3_CONTINUE fits=2937 skipped=0
+2026-10-28T23:22:11 [S1] mout-s4-r3 wall=10.11s peak=46MB free@start=6.7GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=75.17min session=72.71min
+2026-10-28T23:22:11 [S1] analyzer mout-s4-r3: B3_CONTINUE fits=2946 skipped=0
+2026-10-28T23:22:20 [S1] mwarp-s4-r3 wall=9.03s peak=46MB free@start=6.73GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=75.33min session=72.86min
+2026-10-28T23:22:20 [S1] analyzer mwarp-s4-r3: B3_CONTINUE fits=2952 skipped=0
+2026-10-28T23:22:29 [S1] moracle-s4-r3 wall=8.46s peak=46MB free@start=6.77GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=75.48min session=73.01min
+2026-10-28T23:22:29 [S1] analyzer moracle-s4-r3: B3_CONTINUE fits=2958 skipped=0
+2026-10-28T23:22:41 [S1] mout-s4-r4 wall=11.22s peak=46MB free@start=6.77GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=75.67min session=73.21min
+2026-10-28T23:22:41 [S1] analyzer mout-s4-r4: B3_CONTINUE fits=2967 skipped=0
+2026-10-28T23:22:52 [S1] mwarp-s4-r4 wall=10.62s peak=46MB free@start=6.78GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=75.85min session=73.39min
+2026-10-28T23:22:52 [S1] analyzer mwarp-s4-r4: B3_CONTINUE fits=2973 skipped=0
+2026-10-28T23:23:00 [S1] moracle-s4-r4 wall=8.38s peak=46MB free@start=6.84GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=76min session=73.53min
+2026-10-28T23:23:01 [S1] analyzer moracle-s4-r4: B3_CONTINUE fits=2979 skipped=0
+2026-10-28T23:23:13 [S1] mout-s4-r5 wall=12.37s peak=46MB free@start=6.82GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=76.21min session=73.75min
+2026-10-28T23:23:13 [S1] analyzer mout-s4-r5: B3_CONTINUE fits=2988 skipped=0
+2026-10-28T23:23:22 [S1] mwarp-s4-r5 wall=8.49s peak=45MB free@start=6.78GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=76.36min session=73.89min
+2026-10-28T23:23:22 [S1] analyzer mwarp-s4-r5: B3_CONTINUE fits=2994 skipped=0
+2026-10-28T23:23:31 [S1] moracle-s4-r5 wall=9s peak=46MB free@start=6.82GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=76.52min session=74.05min
+2026-10-28T23:23:32 [S1] analyzer moracle-s4-r5: B3_CONTINUE fits=3000 skipped=0
+2026-10-28T23:23:44 [S1] mout-s4-r6 wall=12.37s peak=46MB free@start=6.81GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=76.73min session=74.26min
+2026-10-28T23:23:44 [S1] analyzer mout-s4-r6: B3_CONTINUE fits=3009 skipped=0
+2026-10-28T23:23:55 [S1] mwarp-s4-r6 wall=10.18s peak=46MB free@start=6.86GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=76.9min session=74.44min
+2026-10-28T23:23:55 [S1] analyzer mwarp-s4-r6: B3_CONTINUE fits=3015 skipped=0
+2026-10-28T23:24:03 [S1] moracle-s4-r6 wall=8.37s peak=46MB free@start=6.82GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=77.05min session=74.58min
+2026-10-28T23:24:04 [S1] analyzer moracle-s4-r6: B3_CONTINUE fits=3021 skipped=0
+2026-10-28T23:24:15 [S1] mout-s4-r7 wall=11.19s peak=46MB free@start=6.85GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=77.24min session=74.78min
+2026-10-28T23:24:15 [S1] analyzer mout-s4-r7: B3_CONTINUE fits=3030 skipped=0
+2026-10-28T23:24:23 [S1] mwarp-s4-r7 wall=7.79s peak=45MB free@start=6.89GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=77.38min session=74.91min
+2026-10-28T23:24:23 [S1] analyzer mwarp-s4-r7: B3_CONTINUE fits=3036 skipped=0
+2026-10-28T23:24:31 [S1] moracle-s4-r7 wall=7.82s peak=45MB free@start=6.87GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=77.51min session=75.05min
+2026-10-28T23:24:32 [S1] analyzer moracle-s4-r7: B3_CONTINUE fits=3042 skipped=0
+2026-10-28T23:24:46 [S1] mout-s4-r8 wall=13.93s peak=46MB free@start=6.87GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=77.75min session=75.29min
+2026-10-28T23:24:46 [S1] analyzer mout-s4-r8: B3_CONTINUE fits=3051 skipped=0
+2026-10-28T23:24:55 [S1] mwarp-s4-r8 wall=8.98s peak=45MB free@start=6.86GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=77.91min session=75.45min
+2026-10-28T23:24:55 [S1] analyzer mwarp-s4-r8: B3_CONTINUE fits=3057 skipped=0
+2026-10-28T23:25:04 [S1] moracle-s4-r8 wall=8.4s peak=46MB free@start=6.85GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=78.06min session=75.59min
+2026-10-28T23:25:04 [S1] analyzer moracle-s4-r8: B3_CONTINUE fits=3063 skipped=0
+2026-10-28T23:25:16 [S1] mout-s4-r9 wall=11.69s peak=46MB free@start=6.84GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=78.26min session=75.79min
+2026-10-28T23:25:16 [S1] analyzer mout-s4-r9: B3_CONTINUE fits=3072 skipped=0
+2026-10-28T23:25:27 [S1] mwarp-s4-r9 wall=10.72s peak=45MB free@start=6.88GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=78.44min session=75.98min
+2026-10-28T23:25:27 [S1] analyzer mwarp-s4-r9: B3_CONTINUE fits=3078 skipped=0
+2026-10-28T23:25:35 [S1] moracle-s4-r9 wall=7.88s peak=45MB free@start=6.85GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=78.58min session=76.12min
+2026-10-28T23:25:36 [S1] analyzer moracle-s4-r9: B3_CONTINUE fits=3084 skipped=0
+2026-10-28T23:25:46 [S1] mout-s4-r10 wall=10.58s peak=46MB free@start=6.84GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=78.76min session=76.3min
+2026-10-28T23:25:46 [S1] analyzer mout-s4-r10: B3_CONTINUE fits=3093 skipped=0
+2026-10-28T23:25:56 [S1] mwarp-s4-r10 wall=9.51s peak=46MB free@start=6.88GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=78.93min session=76.46min
+2026-10-28T23:25:56 [S1] analyzer mwarp-s4-r10: B3_CONTINUE fits=3099 skipped=0
+2026-10-28T23:26:04 [S1] moracle-s4-r10 wall=7.82s peak=45MB free@start=6.86GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=79.06min session=76.6min
+2026-10-28T23:26:05 [S1] analyzer moracle-s4-r10: B3_CONTINUE fits=3105 skipped=0
+2026-10-28T23:26:15 [S1] mout-s4-r11 wall=10.1s peak=46MB free@start=6.85GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=79.24min session=76.77min
+2026-10-28T23:26:15 [S1] analyzer mout-s4-r11: B3_CONTINUE fits=3111 skipped=0
+2026-10-28T23:26:27 [S1] mwarp-s4-r11 wall=12.27s peak=45MB free@start=6.85GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=79.45min session=76.98min
+2026-10-28T23:26:28 [S1] analyzer mwarp-s4-r11: B3_CONTINUE fits=3117 skipped=0
+2026-10-28T23:26:38 [S1] moracle-s4-r11 wall=10.13s peak=45MB free@start=6.87GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=79.62min session=77.16min
+2026-10-28T23:26:38 [S1] analyzer moracle-s4-r11: B3_CONTINUE fits=3123 skipped=0
+2026-10-28T23:26:49 [S1] mout-s4-r12 wall=10.67s peak=46MB free@start=6.85GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=79.81min session=77.34min
+2026-10-28T23:26:49 [S1] analyzer mout-s4-r12: B3_CONTINUE fits=3129 skipped=0
+2026-10-28T23:26:59 [S1] mwarp-s4-r12 wall=9.61s peak=46MB free@start=6.85GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=79.98min session=77.51min
+2026-10-28T23:26:59 [S1] analyzer mwarp-s4-r12: B3_CONTINUE fits=3135 skipped=0
+2026-10-28T23:27:07 [S1] moracle-s4-r12 wall=7.8s peak=46MB free@start=6.85GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=80.11min session=77.65min
+2026-10-28T23:27:07 [S1] analyzer moracle-s4-r12: B3_CONTINUE fits=3141 skipped=0
+2026-10-28T23:27:17 [S1] mout-s4-r13 wall=9.54s peak=45MB free@start=6.88GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=80.28min session=77.81min
+2026-10-28T23:27:17 [S1] analyzer mout-s4-r13: B3_CONTINUE fits=3147 skipped=0
+2026-10-28T23:27:27 [S1] mwarp-s4-r13 wall=9.52s peak=46MB free@start=6.87GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=80.44min session=77.98min
+2026-10-28T23:27:27 [S1] analyzer mwarp-s4-r13: B3_CONTINUE fits=3153 skipped=0
+2026-10-28T23:27:37 [S1] moracle-s4-r13 wall=9.61s peak=46MB free@start=6.87GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=80.61min session=78.14min
+2026-10-28T23:27:37 [S1] analyzer moracle-s4-r13: B3_CONTINUE fits=3159 skipped=0
+2026-10-28T23:27:46 [S1] mout-s4-r14 wall=8.98s peak=46MB free@start=6.85GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=80.76min session=78.3min
+2026-10-28T23:27:47 [S1] analyzer mout-s4-r14: B3_CONTINUE fits=3165 skipped=0
+2026-10-28T23:27:57 [S1] mwarp-s4-r14 wall=10.65s peak=45MB free@start=6.86GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=80.95min session=78.48min
+2026-10-28T23:27:58 [S1] analyzer mwarp-s4-r14: B3_CONTINUE fits=3171 skipped=0
+2026-10-28T23:28:07 [S1] moracle-s4-r14 wall=8.9s peak=46MB free@start=6.86GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=81.1min session=78.64min
+2026-10-28T23:28:07 [S1] analyzer moracle-s4-r14: B3_CONTINUE fits=3177 skipped=0
+2026-10-28T23:28:16 [S1] mout-s4-r15 wall=8.9s peak=45MB free@start=6.84GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=81.26min session=78.79min
+2026-10-28T23:28:16 [S1] analyzer mout-s4-r15: B3_CONTINUE fits=3183 skipped=0
+2026-10-28T23:28:25 [S1] mwarp-s4-r15 wall=8.95s peak=45MB free@start=6.88GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=81.41min session=78.95min
+2026-10-28T23:28:25 [S1] analyzer mwarp-s4-r15: B3_CONTINUE fits=3189 skipped=0
+2026-10-28T23:28:35 [S1] moracle-s4-r15 wall=9.39s peak=46MB free@start=6.85GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=81.58min session=79.11min
+2026-10-28T23:28:35 [S1] analyzer moracle-s4-r15: B3_CONTINUE fits=3195 skipped=0
+2026-10-28T23:28:46 [S1] mout-s4-r16 wall=10.07s peak=45MB free@start=6.84GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=81.75min session=79.29min
+2026-10-28T23:28:46 [S1] analyzer mout-s4-r16: B3_CONTINUE fits=3201 skipped=0
+2026-10-28T23:28:54 [S1] mwarp-s4-r16 wall=7.83s peak=45MB free@start=6.84GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=81.89min session=79.42min
+2026-10-28T23:28:54 [S1] analyzer mwarp-s4-r16: B3_CONTINUE fits=3207 skipped=0
+2026-10-28T23:29:04 [S1] moracle-s4-r16 wall=9.45s peak=45MB free@start=6.83GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=82.05min session=79.59min
+2026-10-28T23:29:04 [S1] analyzer moracle-s4-r16: B3_CONTINUE fits=3213 skipped=0
+2026-10-28T23:29:12 [S1] mout-s4-r17 wall=8.4s peak=45MB free@start=6.83GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=82.2min session=79.73min
+2026-10-28T23:29:13 [S1] analyzer mout-s4-r17: B3_CONTINUE fits=3219 skipped=0
+2026-10-28T23:29:22 [S1] mwarp-s4-r17 wall=9.54s peak=46MB free@start=6.89GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=82.36min session=79.9min
+2026-10-28T23:29:22 [S1] analyzer mwarp-s4-r17: B3_CONTINUE fits=3225 skipped=0
+2026-10-28T23:29:31 [S1] moracle-s4-r17 wall=8.34s peak=45MB free@start=6.87GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=82.51min session=80.04min
+2026-10-28T23:29:31 [S1] analyzer moracle-s4-r17: B3_CONTINUE fits=3231 skipped=0
+2026-10-28T23:29:40 [S1] mout-s4-r18 wall=8.99s peak=46MB free@start=6.87GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=82.66min session=80.2min
+2026-10-28T23:29:41 [S1] analyzer mout-s4-r18: B3_CONTINUE fits=3237 skipped=0
+2026-10-28T23:29:50 [S1] mwarp-s4-r18 wall=9.49s peak=46MB free@start=6.88GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=82.83min session=80.36min
+2026-10-28T23:29:50 [S1] analyzer mwarp-s4-r18: B3_CONTINUE fits=3243 skipped=0
+2026-10-28T23:29:58 [S1] moracle-s4-r18 wall=7.81s peak=45MB free@start=6.86GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=82.97min session=80.5min
+2026-10-28T23:29:59 [S1] analyzer moracle-s4-r18: B3_CONTINUE fits=3249 skipped=0
+2026-10-28T23:30:08 [S1] mout-s4-r19 wall=8.96s peak=46MB free@start=6.85GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=83.12min session=80.66min
+2026-10-28T23:30:08 [S1] analyzer mout-s4-r19: B3_CONTINUE fits=3255 skipped=0
+2026-10-28T23:30:18 [S1] mwarp-s4-r19 wall=10.09s peak=46MB free@start=6.91GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=83.3min session=80.83min
+2026-10-28T23:30:18 [S1] analyzer mwarp-s4-r19: B3_CONTINUE fits=3261 skipped=0
+2026-10-28T23:30:28 [S1] moracle-s4-r19 wall=8.94s peak=45MB free@start=6.93GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=83.45min session=80.99min
+2026-10-28T23:30:28 [S1] analyzer moracle-s4-r19: B3_CONTINUE fits=3267 skipped=0
+2026-10-28T23:30:37 [S1] mout-s4-r20 wall=9.52s peak=45MB free@start=6.93GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=83.62min session=81.15min
+2026-10-28T23:30:38 [S1] analyzer mout-s4-r20: B3_CONTINUE fits=3273 skipped=0
+2026-10-28T23:30:48 [S1] mwarp-s4-r20 wall=10.58s peak=46MB free@start=6.88GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=83.8min session=81.33min
+2026-10-28T23:30:49 [S1] analyzer mwarp-s4-r20: B3_CONTINUE fits=3279 skipped=0
+2026-10-28T23:30:58 [S1] moracle-s4-r20 wall=9s peak=45MB free@start=6.9GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=83.96min session=81.49min
+2026-10-28T23:30:58 [S1] analyzer moracle-s4-r20: B3_CONTINUE fits=3285 skipped=0
+2026-10-28T23:31:09 [S1] mout-s4-r21 wall=10.56s peak=46MB free@start=6.86GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=84.14min session=81.67min
+2026-10-28T23:31:09 [S1] analyzer mout-s4-r21: B3_CONTINUE fits=3291 skipped=0
+2026-10-28T23:31:19 [S1] mwarp-s4-r21 wall=10.13s peak=45MB free@start=6.89GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=84.31min session=81.85min
+2026-10-28T23:31:19 [S1] analyzer mwarp-s4-r21: B3_CONTINUE fits=3297 skipped=0
+2026-10-28T23:31:28 [S1] moracle-s4-r21 wall=8.37s peak=46MB free@start=6.86GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=84.46min session=81.99min
+2026-10-28T23:31:28 [S1] analyzer moracle-s4-r21: B3_CONTINUE fits=3303 skipped=0
+2026-10-28T23:31:36 [S1] mout-s4-r22 wall=7.86s peak=45MB free@start=6.87GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=84.6min session=82.13min
+2026-10-28T23:31:37 [S1] analyzer mout-s4-r22: B3_CONTINUE fits=3309 skipped=0
+2026-10-28T23:31:45 [S1] mwarp-s4-r22 wall=8.49s peak=45MB free@start=6.86GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=84.75min session=82.28min
+2026-10-28T23:31:45 [S1] analyzer mwarp-s4-r22: B3_CONTINUE fits=3315 skipped=0
+2026-10-28T23:31:54 [S1] moracle-s4-r22 wall=8.37s peak=45MB free@start=6.85GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=84.89min session=82.43min
+2026-10-28T23:31:54 [S1] analyzer moracle-s4-r22: B3_CONTINUE fits=3321 skipped=0
+2026-10-28T23:32:03 [S1] mout-s4-r23 wall=8.97s peak=45MB free@start=6.89GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=85.05min session=82.58min
+2026-10-28T23:32:04 [S1] analyzer mout-s4-r23: B3_CONTINUE fits=3327 skipped=0
+2026-10-28T23:32:14 [S1] mwarp-s4-r23 wall=10.06s peak=46MB free@start=6.85GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=85.22min session=82.76min
+2026-10-28T23:32:14 [S1] analyzer mwarp-s4-r23: B3_CONTINUE fits=3333 skipped=0
+2026-10-28T23:32:24 [S1] moracle-s4-r23 wall=9.49s peak=45MB free@start=6.83GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=85.39min session=82.92min
+2026-10-28T23:32:24 [S1] analyzer moracle-s4-r23: B3_CONTINUE fits=3339 skipped=0
+2026-10-28T23:32:33 [S1] mout-s4-r24 wall=9.48s peak=46MB free@start=6.83GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=85.55min session=83.08min
+2026-10-28T23:32:34 [S1] analyzer mout-s4-r24: B3_CONTINUE fits=3345 skipped=0
+2026-10-28T23:32:42 [S1] mwarp-s4-r24 wall=8.43s peak=46MB free@start=6.86GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=85.7min session=83.23min
+2026-10-28T23:32:43 [S1] analyzer mwarp-s4-r24: B3_CONTINUE fits=3351 skipped=0
+2026-10-28T23:32:51 [S1] moracle-s4-r24 wall=8.45s peak=46MB free@start=6.88GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=85.85min session=83.38min
+2026-10-28T23:32:51 [S1] analyzer moracle-s4-r24: B3_CONTINUE fits=3357 skipped=0
+2026-10-28T23:33:01 [S1] mout-s4-r25 wall=9.72s peak=45MB free@start=6.89GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=86.01min session=83.55min
+2026-10-28T23:33:02 [S1] analyzer mout-s4-r25: B3_CONTINUE fits=3363 skipped=0
+2026-10-28T23:33:15 [S1] mwarp-s4-r25 wall=13.48s peak=46MB free@start=6.86GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=86.24min session=83.78min
+2026-10-28T23:33:15 [S1] analyzer mwarp-s4-r25: B3_CONTINUE fits=3369 skipped=0
+2026-10-28T23:33:27 [S1] moracle-s4-r25 wall=11.79s peak=45MB free@start=6.86GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=86.45min session=83.98min
+2026-10-28T23:33:28 [S1] analyzer moracle-s4-r25: B3_CONTINUE fits=3375 skipped=0
+2026-10-28T23:33:36 [S1] mout-s4-r26 wall=7.9s peak=46MB free@start=6.85GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=86.59min session=84.12min
+2026-10-28T23:33:36 [S1] analyzer mout-s4-r26: B3_CONTINUE fits=3381 skipped=0
+2026-10-28T23:33:47 [S1] mwarp-s4-r26 wall=10.63s peak=45MB free@start=6.86GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=86.77min session=84.31min
+2026-10-28T23:33:47 [S1] analyzer mwarp-s4-r26: B3_CONTINUE fits=3387 skipped=0
+2026-10-28T23:33:58 [S1] moracle-s4-r26 wall=11.21s peak=46MB free@start=6.87GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=86.96min session=84.5min
+2026-10-28T23:33:59 [S1] analyzer moracle-s4-r26: B3_CONTINUE fits=3393 skipped=0
+2026-10-28T23:34:07 [S1] mout-s4-r27 wall=8.37s peak=46MB free@start=6.88GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=87.11min session=84.64min
+2026-10-28T23:34:07 [S1] analyzer mout-s4-r27: B3_CONTINUE fits=3399 skipped=0
+2026-10-28T23:34:16 [S1] mwarp-s4-r27 wall=8.97s peak=46MB free@start=6.88GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=87.27min session=84.8min
+2026-10-28T23:34:17 [S1] analyzer mwarp-s4-r27: B3_CONTINUE fits=3405 skipped=0
+2026-10-28T23:34:26 [S1] moracle-s4-r27 wall=8.95s peak=46MB free@start=6.89GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=87.42min session=84.96min
+2026-10-28T23:34:26 [S1] analyzer moracle-s4-r27: B3_CONTINUE fits=3411 skipped=0
+2026-10-28T23:34:37 [S1] mout-s4-r28 wall=10.55s peak=46MB free@start=6.85GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=87.6min session=85.14min
+2026-10-28T23:34:37 [S1] analyzer mout-s4-r28: B3_CONTINUE fits=3417 skipped=0
+2026-10-28T23:34:47 [S1] mwarp-s4-r28 wall=10.06s peak=46MB free@start=6.85GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=87.78min session=85.31min
+2026-10-28T23:34:47 [S1] analyzer mwarp-s4-r28: B3_CONTINUE fits=3423 skipped=0
+2026-10-28T23:34:56 [S1] moracle-s4-r28 wall=8.43s peak=45MB free@start=6.85GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=87.93min session=85.46min
+2026-10-28T23:34:56 [S1] analyzer moracle-s4-r28: B3_CONTINUE fits=3429 skipped=0
+2026-10-28T23:35:05 [S1] mout-s4-r29 wall=8.89s peak=46MB free@start=6.85GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=88.08min session=85.62min
+2026-10-28T23:35:06 [S1] analyzer mout-s4-r29: B3_CONTINUE fits=3435 skipped=0
+2026-10-28T23:35:15 [S1] mwarp-s4-r29 wall=8.96s peak=45MB free@start=6.86GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=88.24min session=85.77min
+2026-10-28T23:35:15 [S1] analyzer mwarp-s4-r29: B3_CONTINUE fits=3441 skipped=0
+2026-10-28T23:35:23 [S1] moracle-s4-r29 wall=8.39s peak=46MB free@start=6.86GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=88.38min session=85.92min
+2026-10-28T23:35:24 [S1] analyzer moracle-s4-r29: B3_CONTINUE fits=3447 skipped=0
+2026-10-28T23:35:32 [S1] mout-s4-r30 wall=7.8s peak=45MB free@start=6.84GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=88.52min session=86.05min
+2026-10-28T23:35:32 [S1] analyzer mout-s4-r30: B3_CONTINUE fits=3453 skipped=0
+2026-10-28T23:35:42 [S1] mwarp-s4-r30 wall=9.55s peak=45MB free@start=6.84GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=88.68min session=86.22min
+2026-10-28T23:35:42 [S1] analyzer mwarp-s4-r30: B3_CONTINUE fits=3459 skipped=0
+2026-10-28T23:35:51 [S1] moracle-s4-r30 wall=8.99s peak=46MB free@start=6.87GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=88.84min session=86.38min
+2026-10-28T23:35:51 [S1] analyzer moracle-s4-r30: B3_CONTINUE fits=3465 skipped=0
+2026-10-28T23:36:00 [S1] mout-s4-r31 wall=8.38s peak=46MB free@start=6.82GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=88.99min session=86.52min
+2026-10-28T23:36:00 [S1] analyzer mout-s4-r31: B3_CONTINUE fits=3471 skipped=0
+2026-10-28T23:36:09 [S1] mwarp-s4-r31 wall=8.99s peak=45MB free@start=6.85GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=89.14min session=86.68min
+2026-10-28T23:36:09 [S1] analyzer mwarp-s4-r31: B3_CONTINUE fits=3477 skipped=0
+2026-10-28T23:36:18 [S1] moracle-s4-r31 wall=8.39s peak=45MB free@start=6.88GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=89.29min session=86.82min
+2026-10-28T23:36:18 [S1] analyzer moracle-s4-r31: B3_CONTINUE fits=3483 skipped=0
+2026-10-28T23:36:28 [S1] mout-s4-r32 wall=9.51s peak=45MB free@start=6.84GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=89.45min session=86.99min
+2026-10-28T23:36:28 [S1] analyzer mout-s4-r32: B3_CONTINUE fits=3489 skipped=0
+2026-10-28T23:36:36 [S1] mwarp-s4-r32 wall=7.89s peak=45MB free@start=6.86GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=89.59min session=87.13min
+2026-10-28T23:36:36 [S1] analyzer mwarp-s4-r32: B3_CONTINUE fits=3495 skipped=0
+2026-10-28T23:36:44 [S1] moracle-s4-r32 wall=7.86s peak=46MB free@start=6.83GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=89.73min session=87.27min
+2026-10-28T23:36:45 [S1] analyzer moracle-s4-r32: B3_CONTINUE fits=3501 skipped=0
+2026-10-28T23:36:54 [S1] mout-s4-r33 wall=8.92s peak=46MB free@start=6.85GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=89.89min session=87.42min
+2026-10-28T23:36:54 [S1] analyzer mout-s4-r33: B3_CONTINUE fits=3507 skipped=0
+2026-10-28T23:37:02 [S1] mwarp-s4-r33 wall=8.34s peak=46MB free@start=6.81GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=90.03min session=87.57min
+2026-10-28T23:37:03 [S1] analyzer mwarp-s4-r33: B3_CONTINUE fits=3513 skipped=0
+2026-10-28T23:37:12 [S1] moracle-s4-r33 wall=8.95s peak=46MB free@start=6.81GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=90.19min session=87.72min
+2026-10-28T23:37:12 [S1] analyzer moracle-s4-r33: B3_CONTINUE fits=3519 skipped=0
+2026-10-28T23:37:21 [S1] mout-s4-r34 wall=8.93s peak=45MB free@start=6.84GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=90.34min session=87.88min
+2026-10-28T23:37:21 [S1] analyzer mout-s4-r34: B3_CONTINUE fits=3525 skipped=0
+2026-10-28T23:37:30 [S1] mwarp-s4-r34 wall=8.4s peak=46MB free@start=6.83GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=90.49min session=88.02min
+2026-10-28T23:37:30 [S1] analyzer mwarp-s4-r34: B3_CONTINUE fits=3531 skipped=0
+2026-10-28T23:37:40 [S1] moracle-s4-r34 wall=9.55s peak=45MB free@start=6.81GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=90.65min session=88.19min
+2026-10-28T23:37:40 [S1] analyzer moracle-s4-r34: B3_CONTINUE fits=3537 skipped=0
+2026-10-28T23:37:49 [S1] mout-s4-r35 wall=8.98s peak=46MB free@start=6.86GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=90.81min session=88.35min
+2026-10-28T23:37:49 [S1] analyzer mout-s4-r35: B3_CONTINUE fits=3543 skipped=0
+2026-10-28T23:37:57 [S1] mwarp-s4-r35 wall=7.88s peak=46MB free@start=6.81GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=90.95min session=88.48min
+2026-10-28T23:37:58 [S1] analyzer mwarp-s4-r35: B3_CONTINUE fits=3549 skipped=0
+2026-10-28T23:38:05 [S1] moracle-s4-r35 wall=7.23s peak=46MB free@start=6.84GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=91.08min session=88.61min
+2026-10-28T23:38:05 [S1] analyzer moracle-s4-r35: B3_CONTINUE fits=3555 skipped=0
+2026-10-28T23:38:14 [S1] mout-s4-r36 wall=8.93s peak=46MB free@start=6.78GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=91.23min session=88.77min
+2026-10-28T23:38:15 [S1] analyzer mout-s4-r36: B3_CONTINUE fits=3561 skipped=0
+2026-10-28T23:38:24 [S1] mwarp-s4-r36 wall=8.97s peak=46MB free@start=6.86GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=91.39min session=88.92min
+2026-10-28T23:38:24 [S1] analyzer mwarp-s4-r36: B3_CONTINUE fits=3567 skipped=0
+2026-10-28T23:38:34 [S1] moracle-s4-r36 wall=9.55s peak=45MB free@start=6.9GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=91.55min session=89.09min
+2026-10-28T23:38:34 [S1] analyzer moracle-s4-r36: B3_CONTINUE fits=3573 skipped=0
+2026-10-28T23:38:43 [S1] mout-s4-r37 wall=8.95s peak=45MB free@start=6.91GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=91.71min session=89.25min
+2026-10-28T23:38:43 [S1] analyzer mout-s4-r37: B3_CONTINUE fits=3579 skipped=0
+2026-10-28T23:38:54 [S1] mwarp-s4-r37 wall=10.1s peak=46MB free@start=6.91GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=91.88min session=89.42min
+2026-10-28T23:38:54 [S1] analyzer mwarp-s4-r37: B3_CONTINUE fits=3585 skipped=0
+2026-10-28T23:39:04 [S1] moracle-s4-r37 wall=9.5s peak=45MB free@start=6.87GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=92.05min session=89.59min
+2026-10-28T23:39:04 [S1] analyzer moracle-s4-r37: B3_CONTINUE fits=3591 skipped=0
+2026-10-28T23:39:12 [S1] mout-s4-r38 wall=7.84s peak=46MB free@start=6.9GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=92.19min session=89.72min
+2026-10-28T23:39:12 [S1] analyzer mout-s4-r38: B3_CONTINUE fits=3597 skipped=0
+2026-10-28T23:39:23 [S1] mwarp-s4-r38 wall=10.68s peak=46MB free@start=6.9GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=92.37min session=89.91min
+2026-10-28T23:39:23 [S1] analyzer mwarp-s4-r38: B3_CONTINUE fits=3603 skipped=0
+2026-10-28T23:39:32 [S1] moracle-s4-r38 wall=8.97s peak=46MB free@start=6.86GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=92.53min session=90.06min
+2026-10-28T23:39:32 [S1] analyzer moracle-s4-r38: B3_CONTINUE fits=3609 skipped=0
+2026-10-28T23:39:42 [S1] mout-s4-r39 wall=9.54s peak=45MB free@start=6.86GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=92.69min session=90.23min
+2026-10-28T23:39:42 [S1] analyzer mout-s4-r39: B3_CONTINUE fits=3615 skipped=0
+2026-10-28T23:39:52 [S1] mwarp-s4-r39 wall=9.51s peak=45MB free@start=6.85GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=92.86min session=90.39min
+2026-10-28T23:39:52 [S1] analyzer mwarp-s4-r39: B3_CONTINUE fits=3621 skipped=0
+2026-10-28T23:40:01 [S1] moracle-s4-r39 wall=8.89s peak=46MB free@start=6.83GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=93.01min session=90.55min
+2026-10-28T23:40:02 [S1] analyzer moracle-s4-r39: B3_CONTINUE fits=3627 skipped=0
+2026-10-28T23:40:14 [S1] mout-s4-r40 wall=12.34s peak=45MB free@start=6.83GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=93.23min session=90.76min
+2026-10-28T23:40:14 [S1] analyzer mout-s4-r40: B3_CONTINUE fits=3633 skipped=0
+2026-10-28T23:40:23 [S1] mwarp-s4-r40 wall=8.42s peak=46MB free@start=6.84GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=93.37min session=90.91min
+2026-10-28T23:40:23 [S1] analyzer mwarp-s4-r40: B3_CONTINUE fits=3639 skipped=0
+2026-10-28T23:40:29 [S1] moracle-s4-r40 wall=6.15s peak=45MB free@start=6.82GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=93.48min session=91.02min
+2026-10-28T23:40:30 [S1] analyzer moracle-s4-r40: B3_CONTINUE fits=3645 skipped=0
+2026-10-28T23:40:39 [S1] mout-s4-r41 wall=9.52s peak=46MB free@start=6.81GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=93.65min session=91.18min
+2026-10-28T23:40:40 [S1] analyzer mout-s4-r41: B3_CONTINUE fits=3651 skipped=0
+2026-10-28T23:40:49 [S1] mwarp-s4-r41 wall=9.47s peak=45MB free@start=6.82GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=93.81min session=91.35min
+2026-10-28T23:40:49 [S1] analyzer mwarp-s4-r41: B3_CONTINUE fits=3657 skipped=0
+2026-10-28T23:40:59 [S1] moracle-s4-r41 wall=8.95s peak=46MB free@start=6.85GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=93.97min session=91.5min
+2026-10-28T23:40:59 [S1] analyzer moracle-s4-r41: B3_CONTINUE fits=3663 skipped=0
+2026-10-28T23:41:10 [S1] mout-s4-r42 wall=10.59s peak=46MB free@start=6.85GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=94.15min session=91.69min
+2026-10-28T23:41:10 [S1] analyzer mout-s4-r42: B3_CONTINUE fits=3669 skipped=0
+2026-10-28T23:41:21 [S1] mwarp-s4-r42 wall=11.22s peak=46MB free@start=6.86GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=94.35min session=91.88min
+2026-10-28T23:41:21 [S1] analyzer mwarp-s4-r42: B3_CONTINUE fits=3675 skipped=0
+2026-10-28T23:41:32 [S1] moracle-s4-r42 wall=10.59s peak=45MB free@start=6.87GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=94.53min session=92.06min
+2026-10-28T23:41:32 [S1] analyzer moracle-s4-r42: B3_CONTINUE fits=3681 skipped=0
+2026-10-28T23:41:41 [S1] mout-s4-r43 wall=8.43s peak=46MB free@start=6.87GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=94.68min session=92.21min
+2026-10-28T23:41:41 [S1] analyzer mout-s4-r43: B3_CONTINUE fits=3687 skipped=0
+2026-10-28T23:41:50 [S1] mwarp-s4-r43 wall=8.38s peak=46MB free@start=6.89GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=94.82min session=92.36min
+2026-10-28T23:41:50 [S1] analyzer mwarp-s4-r43: B3_CONTINUE fits=3693 skipped=0
+2026-10-28T23:41:59 [S1] moracle-s4-r43 wall=9.03s peak=45MB free@start=6.85GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=94.98min session=92.52min
+2026-10-28T23:42:00 [S1] analyzer moracle-s4-r43: B3_CONTINUE fits=3699 skipped=0
+2026-10-28T23:42:11 [S1] mout-s4-r44 wall=11.11s peak=46MB free@start=6.88GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=95.17min session=92.71min
+2026-10-28T23:42:11 [S1] analyzer mout-s4-r44: B3_CONTINUE fits=3705 skipped=0
+2026-10-28T23:42:21 [S1] mwarp-s4-r44 wall=9.49s peak=46MB free@start=6.85GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=95.34min session=92.87min
+2026-10-28T23:42:21 [S1] analyzer mwarp-s4-r44: B3_CONTINUE fits=3711 skipped=0
+2026-10-28T23:42:28 [S1] moracle-s4-r44 wall=7.31s peak=46MB free@start=6.86GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=95.47min session=93min
+2026-10-28T23:42:29 [S1] analyzer moracle-s4-r44: B3_CONTINUE fits=3717 skipped=0
+2026-10-28T23:42:40 [S1] mout-s4-r45 wall=11.22s peak=45MB free@start=6.85GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=95.66min session=93.19min
+2026-10-28T23:42:40 [S1] analyzer mout-s4-r45: B3_CONTINUE fits=3723 skipped=0
+2026-10-28T23:42:50 [S1] mwarp-s4-r45 wall=9.51s peak=45MB free@start=6.85GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=95.82min session=93.36min
+2026-10-28T23:42:50 [S1] analyzer mwarp-s4-r45: B3_CONTINUE fits=3729 skipped=0
+2026-10-28T23:42:59 [S1] moracle-s4-r45 wall=8.99s peak=45MB free@start=6.84GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=95.98min session=93.52min
+2026-10-28T23:43:00 [S1] analyzer moracle-s4-r45: B3_CONTINUE fits=3735 skipped=0
+2026-10-28T23:43:09 [S1] mout-s4-r46 wall=8.97s peak=46MB free@start=6.84GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=96.14min session=93.67min
+2026-10-28T23:43:09 [S1] analyzer mout-s4-r46: B3_CONTINUE fits=3741 skipped=0
+2026-10-28T23:43:20 [S1] mwarp-s4-r46 wall=10.67s peak=46MB free@start=6.83GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=96.32min session=93.86min
+2026-10-28T23:43:20 [S1] analyzer mwarp-s4-r46: B3_CONTINUE fits=3747 skipped=0
+2026-10-28T23:43:30 [S1] moracle-s4-r46 wall=9.52s peak=46MB free@start=6.84GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=96.49min session=94.02min
+2026-10-28T23:43:30 [S1] analyzer moracle-s4-r46: B3_CONTINUE fits=3753 skipped=0
+2026-10-28T23:43:39 [S1] mout-s4-r47 wall=8.36s peak=46MB free@start=6.81GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=96.63min session=94.17min
+2026-10-28T23:43:39 [S1] analyzer mout-s4-r47: B3_CONTINUE fits=3759 skipped=0
+2026-10-28T23:43:50 [S1] mwarp-s4-r47 wall=11.22s peak=46MB free@start=6.86GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=96.83min session=94.36min
+2026-10-28T23:43:50 [S1] analyzer mwarp-s4-r47: B3_CONTINUE fits=3765 skipped=0
+2026-10-28T23:44:00 [S1] moracle-s4-r47 wall=9.48s peak=45MB free@start=6.89GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=96.99min session=94.53min
+2026-10-28T23:44:00 [S1] analyzer moracle-s4-r47: B3_CONTINUE fits=3771 skipped=0
+2026-10-28T23:44:09 [S1] mout-s4-r48 wall=8.32s peak=45MB free@start=6.9GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=97.14min session=94.67min
+2026-10-28T23:44:09 [S1] analyzer mout-s4-r48: B3_CONTINUE fits=3777 skipped=0
+2026-10-28T23:44:20 [S1] mwarp-s4-r48 wall=10.68s peak=46MB free@start=6.89GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=97.32min session=94.86min
+2026-10-28T23:44:20 [S1] analyzer mwarp-s4-r48: B3_CONTINUE fits=3783 skipped=0
+2026-10-28T23:44:30 [S1] moracle-s4-r48 wall=10.08s peak=45MB free@start=6.92GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=97.5min session=95.03min
+2026-10-28T23:44:31 [S1] analyzer moracle-s4-r48: B3_CONTINUE fits=3789 skipped=0
+2026-10-28T23:44:39 [S1] mout-s4-r49 wall=8.39s peak=45MB free@start=6.88GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=97.64min session=95.18min
+2026-10-28T23:44:39 [S1] analyzer mout-s4-r49: B3_CONTINUE fits=3795 skipped=0
+2026-10-28T23:44:48 [S1] mwarp-s4-r49 wall=8.37s peak=46MB free@start=6.87GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=97.79min session=95.33min
+2026-10-28T23:44:48 [S1] analyzer mwarp-s4-r49: B3_CONTINUE fits=3801 skipped=0
+2026-10-28T23:44:57 [S1] moracle-s4-r49 wall=8.36s peak=46MB free@start=6.87GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=97.94min session=95.47min
+2026-10-28T23:44:57 [S1] analyzer moracle-s4-r49: B3_CONTINUE fits=3807 skipped=0
+2026-10-28T23:45:07 [S1] mout-s4-r50 wall=10.07s peak=45MB free@start=6.85GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=98.11min session=95.65min
+2026-10-28T23:45:07 [S1] analyzer mout-s4-r50: B3_CONTINUE fits=3813 skipped=0
+2026-10-28T23:45:16 [S1] mwarp-s4-r50 wall=8.44s peak=45MB free@start=6.84GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=98.26min session=95.79min
+2026-10-28T23:45:16 [S1] analyzer mwarp-s4-r50: B3_CONTINUE fits=3819 skipped=0
+2026-10-28T23:45:27 [S1] moracle-s4-r50 wall=10.61s peak=45MB free@start=6.84GB done=True gerr=False timeout=False budgetkill=False memkill=False elapsed=98.44min session=95.98min
+2026-10-28T23:45:27 [S1] analyzer moracle-s4-r50: B3_CONTINUE fits=3825 skipped=0
+2026-10-28T23:45:27 [S1] analyzer S1 completeness: B3_CONTINUE fits=3825 skipped=0
+2026-10-28T23:45:28 [S1] final analysis: B3_FINAL stage=S1 fits=3825 replay={'simulated': 600, 'replayed': 0, 'exact': 0}; elapsed_min 98.45 of 795 min

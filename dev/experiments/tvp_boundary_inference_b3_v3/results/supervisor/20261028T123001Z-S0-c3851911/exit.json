@@ -1,0 +1,13 @@
+{
+ "class": "gate_refused",
+ "failed": [
+  "no_pending_reboot"
+ ],
+ "jobs_at_exit": {
+  "rows": 0,
+  "sha256": null
+ },
+ "launched": false,
+ "locking": false,
+ "t": "2026-10-28T12:45:03.414+00:00"
+}

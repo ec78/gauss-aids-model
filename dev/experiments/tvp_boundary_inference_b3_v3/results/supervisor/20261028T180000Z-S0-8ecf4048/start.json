@@ -1,0 +1,77 @@
+{
+ "argv": [
+  "b3v3_supervisor.py",
+  "run-stage",
+  "--stage",
+  "S0"
+ ],
+ "config": {
+  "canary_s": 600,
+  "enforce_isolation": true,
+  "heartbeat_s": 30,
+  "heartbeat_stale_s": 90,
+  "launch_flags": "0x08000200",
+  "probe": "real",
+  "ram_floor_gb": 4.0,
+  "ram_sample_s": 10,
+  "ram_window_s": 300,
+  "stage": "S0",
+  "wrapper_extra": []
+ },
+ "continue": false,
+ "create_time": 134376840000914150,
+ "host_files": {
+  "b3v3_canary.ps1": "8f080b2475165615f91422b42a80f1399854cdef5ab3f690574714ba28e63062",
+  "b3v3_host.py": "e8aa20b2d6e092c296fd8b6318290cdbe32615e68960517e94dccbea6803ed5b",
+  "b3v3_launch_driver.ps1": "13444d890323bd7b6b51a7085faddd412c960efee3c05ae608b9fe181a9f9bae",
+  "b3v3_supervisor.py": "e12cb7e6e9644c5a795cf7d383cf0b38bec05c00cb6c307e92be554af16cb86f"
+ },
+ "image": "pythonw.exe",
+ "mode": "stage",
+ "pid": 6084,
+ "pid_note": "child PIDs and creation times are in <kind>_launch.json",
+ "probe": "real",
+ "resume_of": null,
+ "self": {
+  "ancestry": [
+   {
+    "name": "pythonw.exe",
+    "pid": 6084,
+    "ppid": 2424
+   },
+   {
+    "name": "svchost.exe",
+    "pid": 2424,
+    "ppid": 1488
+   },
+   {
+    "name": "services.exe",
+    "pid": 1488,
+    "ppid": 1364
+   },
+   {
+    "name": "wininit.exe",
+    "pid": 1364,
+    "ppid": 432
+   }
+  ],
+  "console_hwnd": 0,
+  "console_visible": false,
+  "image": "pythonw.exe",
+  "in_job": true,
+  "job_agent_owned": false,
+  "job_assigned": 1,
+  "job_foreign_non_agent": 0,
+  "job_names": [
+   "pythonw.exe"
+  ],
+  "job_pids": [
+   6084
+  ],
+  "limit_flags": "0x0",
+  "pid": 6084,
+  "session_id": 1
+ },
+ "stage": "S0",
+ "t": "2026-10-28T18:00:00.493+00:00"
+}

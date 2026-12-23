@@ -1,0 +1,1 @@
+﻿[S1] second host kill in one S1 session after its documented restart

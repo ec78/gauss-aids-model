@@ -1,0 +1,298 @@
+/*
+** b2_lib.src -- TVP-AIDS boundary-inference Phase B2 (calibration/size
+** study, plan B) helpers. Study-only code under
+** dev/experiments/tvp_boundary_inference_b2; not package source. See
+** PROTOCOL.md for the frozen design these procs encode.
+**
+** Copied from Phase B1's b1_lib.src (procs renamed _b1* -> _b2*) without
+** any change to the reduced-parameter fit, objective, transform, diffuse
+** init, CMLMT settings, validity rule, smoother call or simulator path.
+** B1's files are not edited. B2 additions: a five-component tag on every
+** fit row, the smoothed period-1 covariance from the frozen smoother call,
+** one-stream draw helpers, the I2 initial-state draw and the y + X c
+** shift used by the invariance gates.
+**
+** Requires the TVP #include chain (b2_includes.inc), Phase C's
+** conv_lib.src (_convLL, reused unchanged) and
+** `library cmlmt, tsmt, sslib;`.
+*/
+
+_b2FixMask = 0;
+_b2FixVal = 0;
+
+/*
+** _b2GroupIdx: element indices of variance group g (1 alpha, 2 gamma,
+** 3 beta) in the state layout [alpha (n1) | gamma (n1*(n1+1)/2) |
+** beta (n1)]. Same layout as Q0's _q0GroupIdx.
+*/
+proc (1) = _b2GroupIdx(n1, g);
+    local ng;
+    ng = n1*(n1+1)/2;
+    if g == 1;
+        retp(seqa(1, 1, n1));
+    elseif g == 2;
+        retp(seqa(n1+1, 1, ng));
+    elseif g == 3;
+        retp(seqa(n1+ng+1, 1, n1));
+    endif;
+    errorlog "_b2GroupIdx: g must be 1, 2 or 3.";
+    end;
+endp;
+
+/* _b2QUpdateReduced: copy of _b1QUpdateReduced (ssFitTVP updateproc). */
+proc (0) = _b2QUpdateReduced(struct tvpModel *tvpmod, p);
+    local ord, k_states, nobs, q, fr;
+
+    ord = getorders(tvpmod->Q);
+    nobs = ord[1];
+    k_states = ord[3];
+
+    q = _b2FixVal;
+    fr = selif(seqa(1, 1, k_states), _b2FixMask .== 0);
+    q[fr] = p;
+    tvpmod->Q = _quaidsTVPReplicateConstant(diagrv(eye(k_states), q), nobs);
+endp;
+
+/* _b2MLEFitReduced: copy of _b1MLEFitReduced. */
+proc (struct ssOut) = _b2MLEFitReduced(Zarr, H, y, q0full, n1, fixMask, maxIters, maxTime);
+    local ord, nobs, k_states, param_vec0, fr;
+    struct ssControl ssCtl;
+    struct ssOut sOut;
+
+    ord = getorders(Zarr);
+    nobs = ord[1];
+    k_states = ord[3];
+
+    if rows(q0full) /= k_states or rows(fixMask) /= k_states or minc(q0full) <= 0;
+        errorlog "_b2MLEFitReduced: q0full and fixMask must be k_states x 1 and q0full strictly positive.";
+        end;
+    endif;
+    if sumc(fixMask .== 0) < 1;
+        errorlog "_b2MLEFitReduced: at least one element must be free.";
+        end;
+    endif;
+
+    fr = selif(seqa(1, 1, k_states), fixMask .== 0);
+    _b2FixMask = fixMask;
+    _b2FixVal = q0full;
+
+    ssCtl = ssControlCreate(k_states, n1, k_states, nobs);
+    ssCtl.init = "diffuse";
+    ssCtl.positive_vars = seqa(1, 1, rows(fr));
+    ssCtl.ctl.maxIters = maxIters;
+    ssCtl.ctl.maxTime = maxTime;
+
+    ssCtl.tvp = _quaidsTVPBuildModel(Zarr, diagrv(eye(k_states), q0full), H, n1);
+
+    param_vec0 = ssUntransformParms(q0full[fr], ssCtl);
+
+    sOut = ssFitTVP(&_b2QUpdateReduced, param_vec0, y, ssCtl);
+
+    retp(sOut);
+endp;
+
+/* _b2FullQ: full Q diagonal from a reduced fit's free elements. */
+proc (1) = _b2FullQ(qfree, q0full, fixMask);
+    local q;
+    q = q0full;
+    q[selif(seqa(1, 1, rows(q)), fixMask .== 0)] = qfree;
+    retp(q);
+endp;
+
+/* _b2FitValid: the frozen per-start validity rule (copy of _b1FitValid). */
+proc (1) = _b2FitValid(rc, ll, q, qstart, fixMask);
+    local fr, fx;
+    if rows(q) /= rows(fixMask) or rc /= 0;
+        retp(0);
+    endif;
+    if isinfnanmiss(ll) or isinfnanmiss(q);
+        retp(0);
+    endif;
+    if sumc(fixMask .== 0) > 0;
+        fr = selif(q, fixMask .== 0);
+        if minc(fr) <= 0;
+            retp(0);
+        endif;
+    endif;
+    if sumc(fixMask) > 0;
+        fx = selif(q - qstart, fixMask .== 1);
+        if maxc(abs(fx)) /= 0;
+            retp(0);
+        endif;
+    endif;
+    retp(1);
+endp;
+
+/*
+** _b2ArmFit: one optimized arm, the frozen three-start policy (copy of
+** _b1ArmFit; the B1 "hyp b" tag becomes the 1 x 5 row tg = cell slot hyp
+** r kind). Prints B2_FITSTART before and B2_FIT plus B2_Q after each
+** start. Returns { bestIdx, bestLL, bestQ } over valid starts (ties:
+** earliest start); bestIdx = 0 and missing LL/Q if no start is valid.
+**
+** B2_FIT cell slot hyp r kind arm start qmult rc iters fct llfit valid nfree minfreeq maxfixdiff sec
+*/
+proc (3) = _b2ArmFit(Zarr, H, y, n1, fixMask, qfix, qsc, qmults, tg, arm, capIters, capTime);
+    local k, s, qs, t0, el, qp, llp, ok, bestIdx, bestLL, bestQ, fr, mfq, mfd;
+    struct ssOut rOut;
+
+    k = rows(fixMask);
+    bestIdx = 0;
+    bestLL = miss(0, 0);
+    bestQ = miss(0, 0)*ones(k, 1);
+    s = 1;
+    do while s <= rows(qmults);
+        qs = qmults[s]*qsc*ones(k, 1);
+        qs = fixMask.*qfix + (1 - fixMask).*qs;
+        print "B2_FITSTART" tg arm s qmults[s];
+        t0 = date;
+        rOut = _b2MLEFitReduced(Zarr, H, y, qs, n1, fixMask, capIters, capTime);
+        el = ethsec(t0, date)/100;
+        qp = _b2FullQ(rOut.final_params, qs, fixMask);
+        llp = _convLL(Zarr, qp, H, y, n1);
+        ok = _b2FitValid(rOut.mleResults.retcode, llp, qp, qs, fixMask);
+        fr = selif(qp, fixMask .== 0);
+        mfq = minc(fr);
+        mfd = 0;
+        if sumc(fixMask) > 0;
+            mfd = maxc(abs(selif(qp - qs, fixMask .== 1)));
+        endif;
+        print "B2_FIT" tg arm s qmults[s] rOut.mleResults.retcode rOut.mleResults.NumIterations rOut.mleResults.Fct llp ok rows(fr) mfq mfd el;
+        print "B2_Q" tg arm s qp';
+        if ok;
+            if bestIdx == 0;
+                bestIdx = s;
+                bestLL = llp;
+                bestQ = qp;
+            elseif llp > bestLL;
+                bestIdx = s;
+                bestLL = llp;
+                bestQ = qp;
+            endif;
+        endif;
+        s = s + 1;
+    endo;
+    retp(bestIdx, bestLL, bestQ);
+endp;
+
+/*
+** _b2SmoothState1: THE frozen smoother call (B1's _b1SmoothState1 plus
+** the period-1 smoothed covariance). Filters y (nobs x n1) at the fixed Q
+** diagonal q with the production exact-diffuse filter and returns
+** { a1, P1, aT_smooth, aT_filter, ll }: the period-1 smoothed state and
+** its covariance (p_TS[1, ., .]) from _quaidsTVPSmoothFit, the period-nobs
+** smoothed and filtered states and the total LL.
+*/
+proc (5) = _b2SmoothState1(Zarr, q, H, y, n1);
+    local aTS, pTS, nobs;
+    struct tvpModel tvpm;
+    struct kalmanResult rslt;
+    tvpm = _quaidsTVPBuildModel(Zarr, diagrv(eye(rows(q)), q), H, n1);
+    rslt = _quaidsTVPKalmanFit(tvpm, y', 1);
+    { aTS, pTS } = _quaidsTVPSmoothFit(tvpm, rslt);
+    nobs = cols(aTS);
+    retp(aTS[., 1], arraytomat(pTS[1, ., .]), aTS[., nobs], rslt.filtered_state[., nobs], sumc(rslt.loglikelihood));
+endp;
+
+/* _b2SimPath: copy of _b1SimPath (zero entries of qdiag give exactly zero innovations). */
+proc (2) = _b2SimPath(Zarr, a1, qdiag, H, zs, zo);
+    local ord, nobs, k, n1, a, qsd, hc, y, st, t, zt;
+    ord = getorders(Zarr);
+    nobs = ord[1];
+    n1 = ord[2];
+    k = ord[3];
+    qsd = sqrt(qdiag);
+    hc = chol(H)';
+    y = zeros(nobs, n1);
+    st = zeros(k, nobs);
+    a = a1;
+    t = 1;
+    do while t <= nobs;
+        if t > 1;
+            a = a + qsd.*zs[t-1, .]';
+        endif;
+        st[., t] = a;
+        zt = arraytomat(Zarr[t, ., .]);
+        y[t, .] = (zt*a + hc*zo[t, .]')';
+        t = t + 1;
+    endo;
+    retp(y, st);
+endp;
+
+/*
+** _b2Draw: one frozen RNG stream: an "mrg32k3a" state created from sd,
+** one rndn(r, c) call. Never reads or advances the global rndseed state.
+*/
+proc (1) = _b2Draw(r, c, sd);
+    local ss, z;
+    ss = rndCreateState("mrg32k3a", sd);
+    { z, ss } = rndn(r, c, ss);
+    retp(z);
+endp;
+
+/*
+** _b2Simulate: state stream sseed ((nobs-1) x k draws) and observation
+** stream oseed (nobs x n1 draws), then the frozen path. Same draws as
+** B1's _b1Simulate for the same seed pair.
+*/
+proc (2) = _b2Simulate(Zarr, a1, qdiag, H, sseed, oseed);
+    local ord, zs, zo, y, st;
+    ord = getorders(Zarr);
+    zs = _b2Draw(ord[1]-1, ord[3], sseed);
+    zo = _b2Draw(ord[1], ord[2], oseed);
+    { y, st } = _b2SimPath(Zarr, a1, qdiag, H, zs, zo);
+    retp(y, st);
+endp;
+
+/*
+** _b2I2Draw: treatment I2, a draw from N(a1, P1) using the init_draw
+** stream iseed (one rndn(k, 1) call) and the symmetric PSD square root
+** of sym(P1) = V diag(ev) V': draw = a1 + V (sqrt(max(ev, 0)) .* z).
+** chol is not usable: the frozen smoother's P1 is numerically rank n1
+** (pre-freeze finding, PROTOCOL.md), with rounding-level eigenvalues of
+** either sign, which are clipped at 0. Returns { draw, ok, evinfo };
+** ok = 0 (draw missing) if P1 is not finite or max(ev) <= 0; evinfo =
+** min(ev) ~ max(ev) ~ #(ev > 1e-12 * max(ev)).
+*/
+proc (3) = _b2I2Draw(a1, P1, iseed);
+    local z, ps, ev, vv, evi;
+    z = _b2Draw(rows(a1), 1, iseed);
+    if isinfnanmiss(P1) or isinfnanmiss(a1);
+        retp(miss(0, 0)*a1, 0, miss(0, 0)*ones(1, 3));
+    endif;
+    ps = 0.5*(P1 + P1');
+    { ev, vv } = eighv(ps);
+    evi = minc(ev)~maxc(ev)~sumc(ev .> 1e-12*maxc(ev));
+    if maxc(ev) <= 0;
+        retp(miss(0, 0)*a1, 0, evi);
+    endif;
+    retp(a1 + vv*(sqrt(maxv(ev, 0)).*z), 1, evi);
+endp;
+
+/* _b2ShiftY: y + X c, row t of the result is y[t, .] + (Z_t c)'. */
+proc (1) = _b2ShiftY(Zarr, y, c);
+    local ord, t, out;
+    ord = getorders(Zarr);
+    out = y;
+    t = 1;
+    do while t <= ord[1];
+        out[t, .] = y[t, .] + (arraytomat(Zarr[t, ., .])*c)';
+        t = t + 1;
+    endo;
+    retp(out);
+endp;
+
+/*
+** _b2WorkName: a work-file base name from a 1 x 5 tag and a prefix,
+** e.g. "y_1_1_2_10_1".
+*/
+proc (1) = _b2WorkName(work, pfx, tg);
+    local s, i;
+    s = work $+ "/" $+ pfx;
+    i = 1;
+    do while i <= cols(tg);
+        s = s $+ "_" $+ ftos(tg[i], "%*.*lf", 1, 0);
+        i = i + 1;
+    endo;
+    retp(s);
+endp;

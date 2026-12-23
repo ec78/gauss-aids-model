@@ -1,0 +1,4 @@
+stratum,n,exceed_outer_q95,rate
+boundary,252,12,0.047619047619047616
+interior,544,28,0.051470588235294115
+fisher_two_sided_p,796,40,1

@@ -1,0 +1,18 @@
+{
+    "console_hwnd":  0,
+    "pid":  20988,
+    "console_visible":  false,
+    "resume":  false,
+    "stage":  "S4",
+    "job_members":  4,
+    "kind":  "canary",
+    "job_foreign_non_agent":  0,
+    "in_job":  true,
+    "job_agents":  {
+
+                   },
+    "t":  "2026-10-29T19:50:01.3213691Z",
+    "ppid":  4964,
+    "job_agent_owned":  false,
+    "continue":  false
+}
