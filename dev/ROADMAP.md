@@ -1,0 +1,395 @@
+# Strategic Roadmap: GAUSS QUAIDS Library
+
+Status: **draft for owner review** (2026-12-23); owner decisions of
+2026-12-23 recorded in section 4.1. Baseline: QUAIDS 0.6.0,
+tag `v0.6.0` (`270b3d6`, on commit `1e4cd2f`). This document plans work; it
+makes no claim about shipped behaviour. Shipped behaviour is in `README.md`
+and `docs/FEATURE_SUPPORT_MATRIX.md`; current work state is in
+`PROJECT_STATUS.md`; the engineering history is in
+`dev/GOLD_STANDARD_TODO.md`.
+
+Inputs:
+- [Modelling expansions research report](research/MODELLING_EXPANSIONS_RESEARCH.md)
+  (2026-12-23), which ranks candidate expansions C1-C12.
+- [AIDS direct-LM design](AIDS_DIRECT_LM_DESIGN.md), sections 12 and 14.
+- [TVP diagnostic public API design](TVP_DIAGNOSTIC_PUBLIC_API_DESIGN.md),
+  section 1 (diagnostics excluded from 0.5.0).
+- [TVP promotion roadmap](TVP_PROMOTION_ROADMAP.md) and
+  [PR-202 D5 results](experiments/pr202_stability_d5/RESULTS.md).
+
+Related plans this document supersedes for sequencing only (their content
+and history stay authoritative): the "Post-20 Development Roadmap" in
+`dev/GOLD_STANDARD_TODO.md` and `dev/PUBLIC_RELEASE_ROADMAP.md` (mostly
+complete).
+
+## 1. Goal and support tiers
+
+**Goal.** A demand-system library whose default estimator can be trusted
+without a caveat on every fit: each shipped model has a stated tier, the
+tier is backed by prespecified evidence, and QUAIDS has at least one
+independent external reference. Breadth (new model families,
+demographics, censoring) comes after the default estimator is reliable.
+
+### 1.1 Tier definitions
+
+| Tier | Meaning | Evidence required to enter it |
+| --- | --- | --- |
+| **Experimental** | Usable with documented caveats; users must check convergence and diagnostics on every fit. No reliability or coverage claim. | Synthetic recovery test plus a documented failure profile. |
+| **Supported (scoped)** | Reliable inside a stated scope (configurations, data shapes, checks the caller must make). Outside it the feature is Experimental. | A frozen protocol with pass/fail gates on held-out data for that scope, an independent review, and an owner-approved release gate. |
+| **Stable** | Production-ready (definition below) for the model's general documented use. | Everything for Supported, across several DGPs and at least one real dataset, plus a cross-implementation check. |
+
+**Production-ready** means all of the following hold for the model's
+default configuration:
+1. **Point estimates.** On every DGP in the evidence catalogue (workstream
+   E), the default estimator returns a correct answer (within the
+   prespecified structural tolerance) on at least a prespecified share of
+   held-out seeds, returns an explicit no-result rather than a wrong answer
+   otherwise, and its wrong-answer rate is below a prespecified ceiling.
+2. **Inference.** Reported standard errors have empirical coverage within a
+   prespecified band of nominal on held-out seeds (including the
+   generated-regressor `u` from the control function).
+3. **Cross-implementation.** Matches at least one independent reference on
+   real data within a documented tolerance: R `micEconAids` or other open
+   software, or a published table. There is no Stata licence (O5), so for
+   QUAIDS this means a published table plus an independently written
+   open-source replica (see "Validation without Stata" in workstream D).
+4. **Trust signal.** Either the estimator itself makes failure visible
+   (no-result instead of wrong), or a diagnostic with a passed held-out
+   false-alarm and detection gate exists.
+5. **Release hygiene.** Covered by the release gate, the installed-API
+   test, command-reference pages and an example.
+
+### 1.2 Current tier per model (0.6.0)
+
+| Model | Current tier | Main gap to production-ready |
+| --- | --- | --- |
+| LA-AIDS (Stone index, `aCtl.maxiter = 1`) | **Stable** | Linear-approximation bias is inherent and documented; no convergence failure mode. Only gap: evidence on more than one real dataset (E). |
+| Iterated AIDS (translog index) | **Experimental** | 58% combined failure in the 200-seed sweep (criterion 1); no covariance for a better estimator yet (2); PR-202 diagnostic passed G2 for AIDS but does not detect `u`-row-only wrong fits (4). Cross-implementation exists (R `micEconAids`, Blanciforti86). |
+| QUAIDS (shipped default) | **Experimental** (highest risk) | 76% combined failure (1); 10 no-result seeds under direct LM (1); no coverage evidence (2); no cross-implementation reference at all (3); PR-202 failed G2 for QUAIDS (4). |
+| TVP-AIDS (`quaidsTVPFit`, `sslib`) | **Supported (scoped)** | Scoped to diagonal fixed `H`, finite caps, `mleRetcode == 0`. No standard errors, no IV treatment of expenditure, no speed claim, boundary/flat-ridge geometry in `Q`. |
+
+Target by the end of the sequence in section 3: iterated AIDS reaches
+Supported (scoped) through the full-information estimator (D-C1) in an
+opt-in mode; QUAIDS gets its first external reference (a published table
+plus an independent open-source replica, since there is no Stata licence)
+and a decision on whether it can follow.
+
+## 2. Workstreams
+
+### 2.0 How every workstream runs
+
+- **One stage = one tracked item = one worker** in its own workspace and
+  branch. A stage ends with a PR; nothing merges without **owner
+  approval**. Workers never merge their own PRs.
+- **Gate between stages**, in this order:
+  1. **Frozen protocol** for any stage that makes an evidence claim:
+     hypotheses, seeds (fresh, never reused across a confirmatory claim),
+     thresholds and stop rules fixed and hashed (freeze manifest) before
+     any confirmatory run. Exploratory stages say so and claim nothing.
+  2. **Independent review** by a separate agent that did not author the
+     stage (reviews the protocol before the run and the results after);
+     findings and author responses are committed next to the results.
+  3. **Owner approval** to start the next stage.
+- A failed gate is published as is (the PR-202 precedent). A revised
+  protocol is a new protocol with new seeds, not an edit.
+- Long GAUSS studies run one at a time on this machine (memory: the TVP
+  Phase C driver was killed once for low memory) and never touch the
+  shared installed packages except through the release scripts.
+- Effort: **S** = 1-2 stages, **M** = 3-5 stages, **L** = 6+ stages
+  including at least one frozen confirmatory study.
+
+### A. Convergence correctness (direct LM)
+
+**Goal.** Turn the private direct Levenberg-Marquardt estimator into
+evidence sufficient to productize it as D-C1: a validated covariance, a
+measured comparison with shipped `quaidsFit()`, and an account of the 10
+QUAIDS no-result seeds.
+
+**Status.** Private, in `dev/prototypes/aids_direct_lm/` (on master via
+#8). E2 confirmation passed (AIDS L16 170/170; QUAIDS L16+C16 160/170 with
+10 no-result seeds: 43, 112, 125, 134, 151, 160, 167, 182, 187, 190).
+Symmetry study verdict PROCEED. Private symmetric point-estimate MVP
+`_quaidsSymMvpFit()` approved and built 2026-12-18. No covariance. Owner
+decisions D1-D6 in `AIDS_DIRECT_LM_DESIGN.md` section 12 fix the order:
+covariance (D4), then comparison (D6), then QUAIDS no-result seeds (D5).
+
+| Stage | Content | Gate to next |
+| --- | --- | --- |
+| A0 | Re-issue the symmetry freeze manifest accepting the additions-only changes to `src/quaids.sdf` and `tests/quaidsfixtures.src` (decision O1, 2026-12-23); record it in design section 14. Not part of the roadmap PR. | Independent check that the diffs are additions only and the frozen procedure is unchanged; owner approval. |
+| A1 | Covariance protocol (D4): sandwich primary with the two-step (generated `u`) correction, full-procedure bootstrap as the check; coverage targets, DGPs from E1, fresh seed blocks. | Frozen protocol, independent review, owner approval. |
+| A2 | Run the covariance study (dev, then confirmatory). | Results plus independent review; owner approval. |
+| A3 | Descriptive comparison of the MVP with shipped `quaidsFit()` (D6). Point estimates only, no claim. | Review; owner approval. |
+| A4 | QUAIDS no-result seeds (D5): separate exploratory protocol on the 10 seeds (start design, continuation, scaling, identification). | Review; owner decision whether QUAIDS can enter D-C1 or stays AIDS-only. |
+| A5 | Go/no-go memo for D-C1 productization: scope (AIDS only or AIDS + QUAIDS), covariance method, default status (O7). | Owner approval opens D-C1. |
+
+**Dependencies.** A1 needs E1 (DGP catalogue) for more than one DGP. A3
+can run in parallel with A1-A2 (different question, no shared seeds). A4
+is ordered last by D5 but is independent of A1-A3 technically; running it
+earlier needs an owner change to D5.
+**Effort.** L.
+
+### B. Diagnostics after PR-202
+
+**Goal.** Decide what, if anything, follows the closed PR-202 work and the
+TVP diagnostics, without reopening published results.
+
+**Status.** PR-202 **closed as is** (owner, 2026-12-23): QUAIDS G2 failed
+(13/95 = 13.7%), AIDS passed (2/159), `u`-row-only wrong fits never
+detected (0/57), no protocol revision planned. Seeds 6201-6400 untouched.
+TVP diagnostics shipped in 0.5.0 with a deliberately narrow scope; the
+exclusions in `TVP_DIAGNOSTIC_PUBLIC_API_DESIGN.md` section 1 (custom start
+grids, Hessian/rank/profile diagnostics, score thresholds, fixed-point
+residuals, automatic retry, parallel fitting) are deferred until after the
+new estimator (D-C1) exists; whether to take any up stays open (O4).
+
+Recommendation: **no new standalone diagnostic work now.** The cheapest
+route to a QUAIDS trust signal is a better estimator (A then D-C1), whose
+no-result-instead-of-wrong behaviour may make a separate detector
+unnecessary. Options, if the owner wants them:
+
+| Stage | Content | Gate |
+| --- | --- | --- |
+| B1 | Exploratory: is any truth-free signal able to see `u`-row-only wrong fits (for example a first-stage or control-function consistency check)? Dev seeds only. | Review; owner decides whether a confirmatory protocol follows. |
+| B2 | A new PR-202-style protocol for the D-C1 estimator's own stability flag, using fresh seeds (6201-6400 or later). | Frozen protocol, review, owner approval. |
+| B3 | Any excluded TVP diagnostic, one per item, each with its own design and protocol. | Per O4. |
+
+**Dependencies.** B2 needs D-C1 to exist. B3 depends on C (TVP) decisions.
+**Effort.** S-M per option; zero if parked.
+
+### C. TVP-AIDS
+
+**Goal.** Close the documented gaps of a Supported (scoped) feature:
+speed, `Q` inference at the boundary, expenditure endogeneity and
+uncertainty.
+
+**Status.** Supported (scoped) since 0.4.0; diagnostics since 0.5.0.
+Phase C convergence correctness: 120/120 CONV-GLOBAL. Phase S0 speed:
+analytic gradient correct but not faster (no speed claim). Boundary-aware
+`Q` inference: B0-B3 run on branch `ec78/tvp-boundary-inference-b0` (tip
+`62a24e7`, pushed, not merged, no PR); B2 failed calibration (REDESIGN);
+B3 v3.1 final verdict `NOMINAL` on its frozen designs only. Owner
+decision O2 (2026-12-23): merge it as dev-only evidence with no public
+claim. Owner decision O3 (2026-12-23): pursue a material speed-up.
+
+| Stage | Content | Gate |
+| --- | --- | --- |
+| T0 | Merge `ec78/tvp-boundary-inference-b0` into `master` as dev-only evidence (O2): rebase or merge onto current `master`, confirm no `src/`, public API or docs claim changes, state "dev-only, no public inference claim" in its README and `PROJECT_STATUS.md`. Not part of the roadmap PR. | Independent review of the merge diff; owner approval. |
+| T1 | Speed design (O3): choose one candidate (`ind`-aware sslib objective upstream, smoother-based `Q` score, or a CMLMT algorithm change) with a short feasibility probe; then a frozen speed protocol with a prespecified material-gain threshold and the Phase C endpoint-equivalence gates. | Frozen protocol, independent review, owner approval. |
+| T2 | Run the speed study; ship only with the prespecified gain and unchanged endpoints. An upstream sslib change goes through a deliberate repin (F2) and the TVP gate. | Review; owner approval. |
+| T3 | Control-function IV in the measurement equation (research C5 part 1). | Protocol, review, owner approval. |
+| T4 | Uncertainty: smoothed-state variances for time-varying elasticities. `Q` standard errors stay out of scope: the T0 evidence is dev-only and supports no public claim; any public `Q` inference needs its own new design and protocol. | Protocol, review, owner approval; public API bump. |
+
+**Dependencies.** An upstream T1 variant needs coordination with the
+`gauss-state-space` session and a new sslib pin (F). T3 reuses
+`quaidsiv.src` and benefits from D-C2's exogenous/IV tests.
+**Effort.** T0 S; speed M (may still find no material gain, which is
+published as is); T3-T4 M.
+
+### D. Modelling expansions
+
+**Goal.** Add the expansions applied users compare against (Stata
+`quaids`/`demandsys`, R `micEconAids`), starting with the estimator.
+Source and full rationale: the
+[research report](research/MODELLING_EXPANSIONS_RESEARCH.md).
+
+**Status.** Not started. Research report complete (2026-12-23); owner
+decisions O5 (no Stata) and O6 (exogenous mode) taken. Effort per item is
+in the ranking table; each item's stages and gates follow the template
+below.
+
+**Ranking.** `Cn` are the research report's candidate numbers; outside this section they are written `D-Cn` so they do not clash with the TVP stages `T0-T4`. The order follows the report's section 6 except that C4 (scenario engine) is listed above C3, because it has no dependency on C1 and can ship in 0.7.0.
+
+| Rank | Item | Effort / risk | Why here | Depends on |
+| --- | --- | --- | --- | --- |
+| 1 | **C2** Exogenous-expenditure mode, expenditure-endogeneity test, weak-IV reporting | S / L | Quick; needed for like-for-like C1 validation against R `micEconAids` and published tables; standard applied test. Decided (O6): offered alongside the mandatory-IV default, with a printed warning and the endogeneity test reported by default. Public API change (version bump). | none |
+| 2 | **C1** Full-information NLSUR/ML (productize direct LM) | L / M | **Critical path.** Productizes workstream A; fixes the reliability problem; gives QUAIDS its first external reference, though a weaker one without Stata (see "Validation without Stata"). Opt-in first; default only per O7. | A5, C2, E |
+| 3 | **C4** Distributional scenario engine (household CV/EV, aggregation, incidence) | S-M / L | Highest applied payoff per effort; reuses exact welfare and survey code; parallel with C1. Bundle strata/FPC here. | none (better after C3) |
+| 4 | **C3** Demographic scaling and equivalence scales (Ray/Poi) | M / L-M | Stata parity on the main household-survey feature; natural inside C1's objective. | C1 |
+| 5 | **C6-A** Correct Shonkwiler-Yen inference, adding-up variant, `glm()` crash pre-check | M / M | Hardens a shipped Experimental feature. | C1 helps |
+| 6 | **C5** TVP IV and uncertainty | M / M | Run as workstream C stages T3-T4. | none |
+| 7 | **C7** EASI (approximate first, exact after C1) | L / M | Modern standard; clean public replication target (openICPSR 113307). Approximate EASI could move earlier if differentiation outweighs reliability. | C1 for exact |
+| 8 | **C8** Differential family (Rotterdam, CBS, NBR, Barten) | M / L | Low risk, self-contained, good contributor task. | none |
+| 9 | **C9** Separability / multi-stage budgeting tests | M / M | Missing standard theory test; bootstrap critical values. | C1 for LR |
+| 10 | **C11** System structural-break tests | M / M | Bridges trend screen and TVP. | C1 helps |
+| 11 | **C10** Bayesian estimation with regularity constraints | L / M-H | Solves boundary curvature SE; costly; re-check GAUSS 27 first (O8). | C1, C7 |
+| 12 | **C12** Panel systems; **C6-B** ML censored system | L / M-H | Only with a concrete user dataset. | C1 |
+
+**Stages per item** follow one template: D-x.1 design (API, validation
+plan, two independent checks per CLAUDE.md); D-x.2 frozen validation
+protocol where a reliability or coverage claim is made; D-x.3
+implementation as a new sibling `.src` (never editing `quaidsFit()`
+unless unavoidable); D-x.4 validation run and review; D-x.5 public
+integration (docs, `docs/public-api.json`, command-reference page,
+example, `pubtable` adapter, version bump). Gate between each as in 2.0.
+
+**Validation without Stata** (decision O5, 2026-12-23: no Stata
+licence). Reference numbers must come from published tables, R
+`micEconAids`, or other open software (R `systemfit`, Python `linearmodels`/
+`statsmodels`/`scipy`). Consequences per item:
+- **C1, AIDS:** unaffected. `micEconAids` (ILLE, and SUR/3SLS once C2
+  allows exogenous expenditure) on Blanciforti86 stays the external check.
+- **C1, QUAIDS: validation weakens.** No maintained open QUAIDS
+  implementation was found. The external check becomes (a) published
+  `quaids` output in Poi (2012), Stata Journal 12(3), reproduced on the
+  same data if the example data are obtainable (E2), and (b) an
+  independently written open-source replica (Python `scipy` NLSUR,
+  written by a separate agent from the paper's equations, not from this
+  code). (b) is a second implementation, not third-party software, so the
+  QUAIDS claim must say "agrees with a published table and an independent
+  replica", never "matches Stata". If (a) is unobtainable, QUAIDS can
+  reach at most Supported (scoped) on synthetic and replica evidence.
+- **C3 demographic scaling: weakens** the same way; use Poi (2012)'s
+  published `demographics()` tables if reproducible, plus the `rho = 0`
+  exact-reduction check and an independent replica.
+- **C6 censoring:** `quaidsce` is unavailable; use published two-step
+  applications with data plus a synthetic latent DGP.
+- **C7 EASI:** unaffected in substance: Lewbel-Pendakur (2009) code and
+  data on openICPSR 113307 and the JAE 2021 replication give published
+  numbers; Araar's Stata `easi` is dropped as a check.
+- **C8 differential family:** unaffected (`systemfit`/`linearmodels` SUR).
+
+**Excluded because GAUSS 26 or an installed package already provides it**
+(call it, don't rebuild it): optimizers (`minimize`, `sqpSolveMT`,
+`optmt`, `cmlmt`), numerical derivatives (`gradmt`, `hessmt`), probit
+(`glm`), random draws (`rndMVn`, `truncnorm`, `wishartinv`), state space
+(`sslib`), single-equation break dating (`tsmt` `sbreak`, `chow`,
+`cusum`), single-equation IV-GMM first-stage statistics (`gmmFitIV`),
+quantile and nonparametric Engel curves (`quantileFit`, `kerneldensity`,
+`loess`; an example at most), panel data management (`pdBalance` etc.),
+unit-root pre-tests (`tspdlib`). No GAUSS 27 release information was found
+publicly as of 2026-12-23 (O8). Also not ranked: generalized AIDS/QUAIDS
+and the other `demandsys` forms (cheap extra objectives once C1 exists),
+unit values (specialized, high risk).
+
+### E. Production evidence
+
+**Goal.** Supply the evidence production-ready needs: more than one DGP,
+small samples, real data, and cross-implementation references.
+
+**Status.** Nearly all estimator evidence uses one synthetic DGP (N = 5,
+T = 3000). Real data: Blanciforti86 (R and Python references, LA-AIDS and
+iterated AIDS only). The small-sample panel (U7) and real-data holdout (U8)
+of the symmetry protocol were not run. No QUAIDS reference.
+
+| Stage | Content | Gate |
+| --- | --- | --- |
+| E1 | DGP catalogue: vary N goods, T, price variation, instrument strength, curvature/near-boundary cases, misspecification; fixtures in `tests/quaidsfixtures.src`. | Review; owner approval. |
+| E2 | Real-data sourcing with licence check: Poi (2012) example data, Lewbel-Pendakur 2009 (openICPSR 113307), one household survey. | Owner approval of each dataset. |
+| E3 | Reference numbers from open sources only (O5: no Stata): R `micEconAids` (AIDS), published tables (Poi 2012 for QUAIDS; Lewbel-Pendakur 2009 for EASI), and an independently written Python replica for QUAIDS. Scripts under `tests/fixtures/published/`. | Review; the replica's author must be a different agent from the D-C1 implementer. |
+| E4 | Re-measure the shipped estimators on E1 (descriptive) to refresh the 200-seed sweep's single-DGP figures. | Review; owner approval before any doc change. |
+
+**Dependencies.** Feeds A1, D-C1, D-C3 and any tier change. E3 depends on
+D-C2 (exogenous mode for like-for-like numbers) and, for QUAIDS, on E2
+obtaining the Poi (2012) data.
+**Effort.** M.
+
+### F. Release and maintenance
+
+**Goal.** Keep releases reproducible and the shared machine state safe.
+
+**Status.** Release gate `scripts/run_release_gate.ps1`; self-hosted CI on
+push to `master` only (runs `run_source_tests.ps1 -SkipBootstrap
+-SkipTVPKalman` and examples smoke `-SkipCurvature`); sslib pinned to
+v2.1.2 (`sslib.pin.json`), enforced with `-Strict` before TVP tests (#3);
+docs checks `verify_docs_consistency.ps1`, `verify_docs_quality.ps1`,
+`verify_public_api.ps1`, `verify_package_manifest.ps1`.
+
+Ongoing items (each an S stage when taken up):
+- **F1 CI coverage.** Re-evaluate `-SkipTVPKalman` in CI now that the pin
+  is strict; add a scheduled (not PR-triggered) bootstrap/curvature run.
+  Keep the push-only trigger (public repo, self-hosted runner).
+- **F2 sslib pin.** Repin only deliberately via `scripts/sync_sslib.ps1`,
+  coordinated with the `gauss-state-space` session; any upstream change
+  for TVP stage T1/T2 (speed) is a repin stage with the TVP gate rerun.
+- **F3 Docs checks.** Extend `verify_docs_quality.ps1` link checking to
+  `dev/ROADMAP.md` and `PROJECT_STATUS.md` if dev links rot; keep
+  FEATURE_SUPPORT_MATRIX and README tier tables in sync with section 1.2.
+- **F4 Freeze-manifest hygiene.** A documented rule for when shipped files
+  covered by a study's freeze manifest may change, generalizing the O1
+  decision (re-issue for additions-only changes, after an independent
+  additions-only check).
+- **F5 GAUSS version watch.** Re-run the release gate on each GAUSS 26.x
+  update and on GAUSS 27 when available (O8).
+- **F6 Cadence.** One minor release (0.x.0) per completed user-visible
+  milestone, roughly every 1-2 months; patch releases (0.x.y) for fixes
+  only; docs/tooling changes ride the next release with a CHANGELOG entry.
+  Each release: gate record under `release_records/`, tag, GitHub release
+  with asset checksum, CITATION date.
+
+## 3. Cross-workstream dependencies and sequence
+
+```
+A0 (manifest re-issue) ─> A1 ─> A2 ─┐
+                          A3 ───────┼─> A5 ─> D-C1 ─> D-C3 ─> (D-C7 exact, C9, C10, C12)
+                          A4 ───────┘     ^      │
+E1 ─> (A1, E4)                            │      ├─> B2, B3 (deferred, O4)
+E2 ─> E3 (open-source refs) ─────────────>┤      └─> O7 default decision
+D-C2 (exogenous mode) ───────────────────>┘
+D-C4, D-C8, F*                              (independent)
+TVP: T0 (merge dev evidence) ; T1 ─> T2 (speed) ; T3 ─> T4 (IV, uncertainty)
+```
+
+**Critical path:** A (covariance and go/no-go) plus D-C2 plus E3 feed
+D-C1; D-C3 and most later items wait for D-C1.
+
+### Recommended sequence
+
+**0.7.0 (next): exogenous mode and applied welfare.**
+- D-C2 exogenous mode (alongside the mandatory-IV default, with a printed
+  warning), endogeneity test reported by default, weak-IV reporting
+  (public API, version bump).
+- D-C4 scenario engine, first public slice (household CV/EV and
+  weighted aggregation), with strata/FPC if small.
+- In parallel, dev-only (no release content beyond records): A0 manifest
+  re-issue, then A1-A2 covariance study; A3 comparison; T0 boundary
+  branch merge; TVP T1 speed design; E1 DGP catalogue; E2 data sourcing;
+  F1 CI review.
+
+**0.8.0: opt-in full-information estimator.**
+- D-C1 for AIDS (and QUAIDS if A4 allows) as an opt-in sibling estimator,
+  Experimental or Supported (scoped) per its frozen protocol, with
+  `micEconAids`, published-table and independent-replica references from
+  E3 (no Stata; QUAIDS claim worded accordingly).
+- D-C6-A Shonkwiler-Yen inference fix.
+- TVP speed-up (T2) if its frozen study shows the prespecified gain.
+- In parallel: A4 if not done, D-C8 differential family as a
+  self-contained stage.
+
+**0.9.0: demographics and TVP completion.**
+- D-C3 demographic scaling and equivalence scales on the D-C1 objective.
+- T3-T4 TVP IV and uncertainty.
+- Default-estimator decision (O7) after D-C1's coverage evidence; if the
+  default changes, it is a documented breaking change in 0.x.
+- Then D-C7 EASI and the remaining ranked items.
+
+**What can run in parallel** (separate workers, separate workspaces):
+A3 with A1-A2; D-C2 and D-C4 with all of A; E1-E3 with everything; TVP
+work (C) with A and D except that heavy GAUSS studies are serialized on
+this machine; F at any time. What cannot: D-C1 before A5; D-C3 before
+D-C1; any TVP upstream speed change concurrently with another sslib repin.
+
+## 4. Owner decisions
+
+### 4.1 Decided (owner, 2026-12-23)
+
+| ID | Decision | Roadmap consequence |
+| --- | --- | --- |
+| O1 | **Symmetry freeze-manifest drift:** re-issue the direct-LM symmetry freeze manifest, accepting the additions-only changes to `src/quaids.sdf` and `tests/quaidsfixtures.src`. | Stage A0, before the covariance study A1. Separate PR, not this one. |
+| O2 | **Boundary-aware TVP inference branch** (`ec78/tvp-boundary-inference-b0`): merge as dev-only evidence, no public claim. | Stage T0. Separate PR, not this one. Public `Q` inference stays out of scope (T4). |
+| O3 | **TVP-AIDS material speed-up:** yes. | Stages T1-T2 with a frozen speed protocol. |
+| O5 | **Stata access:** no licence. Reference numbers come from published tables, R `micEconAids`, or other open software. | "Validation without Stata" in workstream D and stage E3. QUAIDS (C1) and demographic-scaling (C3) validation is weaker; claims are worded accordingly. |
+| O6 | **Exogenous-expenditure mode:** yes, offered alongside the mandatory-IV default, with a printed warning and the endogeneity test reported by default. | D-C2 in 0.7.0. |
+
+### 4.2 Still open
+
+| ID | Decision | Options | Recommendation |
+| --- | --- | --- | --- |
+| O4 | **Diagnostics excluded from 0.5.0** (custom start grids, Hessian/rank/profile, score thresholds, fixed-point residuals, automatic retry, parallel fitting). Deferred until after the new estimator. | Take up any, each with its own design and protocol; drop. | Revisit after D-C1 ships (stage B3). |
+| O7 | **Whether a new estimator becomes the default.** | D-C1 stays opt-in; becomes default after a prespecified coverage study passes; replaces FGLS. | Opt-in first; default only after its frozen evidence passes. A default change is a documented breaking change in 0.x. |
+| O8 | **GAUSS 27 pre-release information.** None found publicly as of 2026-12-23. | Share any Aptech pre-release info (system estimators, Bayesian tools). | Re-check before fixing D-C1's optimizer engine and before C10. |
+
+## 5. Maintenance of this document
+
+Update this file when a stage finishes or an owner decision is taken
+(status lines and section 4); record the work itself in
+`PROJECT_STATUS.md` and the history in `dev/GOLD_STANDARD_TODO.md`.

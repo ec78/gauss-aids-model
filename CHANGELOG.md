@@ -4,6 +4,24 @@ All notable changes to this project are documented here. Public semantic
 versioning begins with `0.1.0`; the higher-numbered entries below are retained
 as internal milestone history and were never public compatibility promises.
 
+## Unreleased
+
+Documentation only; no `src/`, public API or version change.
+
+### Documentation
+
+- Added the strategic roadmap `dev/ROADMAP.md`: goal and support tiers with
+  a definition of production-ready per model (LA-AIDS, iterated
+  AIDS/QUAIDS, TVP-AIDS), six workstreams (convergence correctness,
+  diagnostics after PR-202, TVP-AIDS, modelling expansions, production
+  evidence, release and maintenance) with staged gates, a recommended
+  sequence for 0.7.0-0.9.0, and the owner decisions of 2026-12-23 plus the
+  ones still open.
+- Added its input, the modelling expansions research report
+  `dev/research/MODELLING_EXPANSIONS_RESEARCH.md` (2026-12-23).
+- `PROJECT_STATUS.md` now names 0.6.0 as the shipped release and points to
+  the roadmap.
+
 ## 0.6.0 - 2026-12-23
 
 PR-202 stage D5, the held-out evaluation on seeds

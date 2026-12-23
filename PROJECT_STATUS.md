@@ -5,20 +5,44 @@ status`) at the start of a new session instead of relying on prior chat
 history. See `CLAUDE.md` for durable project knowledge and
 `dev/GOLD_STANDARD_TODO.md` for the full historical decision log.
 
-_Last updated: 2026-12-23 (PR-202 D5 merged as #13; F9 public-docs update on branch `ec78/v060-docs-d5`)_
+_Last updated: 2026-12-23 (0.6.0 released; strategic roadmap `dev/ROADMAP.md` drafted on branch `ec78/roadmap`)_
 
 ## Current Objective
 
-**QUAIDS 0.5.0 is the current shipped release (2026-10-23).** Annotated tag
-`v0.5.0` (tagged 2026-10-23) points to `cdabed7`, which is also `master` and
-`origin/master`. The GitHub release "QUAIDS 0.5.0" was published
-2026-10-23T10:36Z with asset `quaids.0.5.0.zip` (GitHub digest SHA-256
-`8db7c7d20b1f8f2a06d1e8617dba92fda02fbcab6129566fe01f00f71e73dcc6`). The
-push-triggered CI run `39940231413` for `cdabed7` passed. 0.5.0 adds the
-public TVP diagnostics `quaidsTVPDiagnostics()` and
-`quaidsTVPMultiStartDiagnostics()` (Phases D3-D5 below); the D5 public P6
-anchor passed its prespecified acceptance checks. Release URL:
-https://github.com/ec78/gauss-aids-model/releases/tag/v0.5.0.
+**QUAIDS 0.6.0 is the current shipped release (2026-12-23).** Annotated
+tag `v0.6.0` (tag object `270b3d6`) points to commit `1e4cd2f`, which is
+`master`. The GitHub release asset `quaids.0.6.0.zip` has SHA-256
+`3922087d56a2724a4d5b9e21164f3ae1b13a4a9fef3e23e146b819d308d64d9e`.
+0.6.0 adds the PR-202 solution-stability diagnostic
+(`quaidsStabilityDiagnostics()`, `quaidsStabilityMultiStart()`) with its
+held-out failure stated: QUAIDS G2 failed, so iterated AIDS/QUAIDS stay
+Experimental. Release URL:
+https://github.com/ec78/gauss-aids-model/releases/tag/v0.6.0.
+
+**Next: the strategic roadmap, [`dev/ROADMAP.md`](dev/ROADMAP.md)** (draft
+for owner review). It defines tiers and "production-ready" per model, six
+workstreams (A convergence correctness, B diagnostics after PR-202, C
+TVP-AIDS, D modelling expansions, E production evidence, F release and
+maintenance) with staged gates, a sequence for 0.7.0-0.9.0, and owner
+decisions. Its input research report is
+[`dev/research/MODELLING_EXPANSIONS_RESEARCH.md`](dev/research/MODELLING_EXPANSIONS_RESEARCH.md).
+Owner decisions of 2026-12-23 recorded there: re-issue the direct-LM
+symmetry freeze manifest (additions-only drift) as stage A0; merge
+`ec78/tvp-boundary-inference-b0` as dev-only evidence (stage T0); pursue a
+TVP speed-up (T1-T2); no Stata licence (open-source/published references
+only; QUAIDS validation weaker); offer an exogenous-expenditure mode
+alongside the mandatory-IV default (D-C2). Still open: the diagnostics
+excluded from 0.5.0 (deferred until after the new estimator), whether a new
+estimator becomes the default, GAUSS 27 pre-release information.
+
+The 0.5.0-era items below are kept as history; where they conflict with
+the paragraph above or with `dev/ROADMAP.md`, those win.
+
+**Prior release: QUAIDS 0.5.0 (2026-10-23).** Annotated tag
+`v0.5.0` points to `cdabed7`. Asset `quaids.0.5.0.zip` (SHA-256
+`8db7c7d20b1f8f2a06d1e8617dba92fda02fbcab6129566fe01f00f71e73dcc6`); CI
+run `39940231413` passed. 0.5.0 added the public TVP diagnostics
+`quaidsTVPDiagnostics()` and `quaidsTVPMultiStartDiagnostics()`.
 
 **Open items after 0.5.0:**
 - **PR-202 D5 held-out evaluation complete (2026-12-21/22, merged to
@@ -133,18 +157,18 @@ https://github.com/ec78/gauss-aids-model/releases/tag/v0.5.0.
   branch. This is private dev-only evidence covering only the frozen B3
   v3.1 designs; no public inference, size or coverage claim is made, and
   nothing shipped changed. The owner has not yet decided the branch's fate.
-- **Pending owner decisions:** (1) whether to pursue a material TVP speed
+- **Owner decisions (superseded 2026-12-23, see `dev/ROADMAP.md`
+  section 4):** formerly pending: (1) whether to pursue a material TVP speed
   candidate (Phase S0 below); (2) the fate of the boundary-inference branch
   above; (3) whether to take up any of the diagnostics deliberately
   excluded from 0.5.0 (custom start grids, Hessian/rank/profile
   diagnostics, score thresholds, fixed-point residuals, automatic retry,
   parallel fitting; see `dev/TVP_DIAGNOSTIC_PUBLIC_API_DESIGN.md`
   section 1).
-- **Open, unreleased (PR #3):** a tooling-only change making
-  `tests/run_source_tests.ps1` run `scripts/verify_sslib_pin.ps1 -Strict`
-  before the sslib-dependent TVP tests, and making `-Strict` fail on an
-  empty `verifiedFiles` pin. Branch `ec78/sslib-strict-pin-gate`; not yet
-  on `master` and not part of 0.5.0; no package API change.
+- **Merged (PR #3, `317523b`):** `tests/run_source_tests.ps1` runs
+  `scripts/verify_sslib_pin.ps1 -Strict` before the sslib-dependent TVP
+  tests, and `-Strict` fails on an empty `verifiedFiles` pin. Tooling
+  only; no package API change.
 
 **Prior release: QUAIDS 0.4.0 (2026-10-19).** Annotated tag `v0.4.0` points
 to clean, fully gated commit `78a3340`; `master`, the tag and the GitHub
