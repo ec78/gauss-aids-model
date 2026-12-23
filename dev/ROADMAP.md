@@ -278,13 +278,14 @@ unit values (specialized, high risk).
 small samples, real data, and cross-implementation references.
 
 **Status.** Nearly all estimator evidence uses one synthetic DGP (N = 5,
-T = 3000). Real data: Blanciforti86 (R and Python references, LA-AIDS and
+T = 3000); the E1 catalogue (`dev/DGP_CATALOGUE.md`, 20 designs) is
+drafted for review. Real data: Blanciforti86 (R and Python references, LA-AIDS and
 iterated AIDS only). The small-sample panel (U7) and real-data holdout (U8)
 of the symmetry protocol were not run. No QUAIDS reference.
 
 | Stage | Content | Gate |
 | --- | --- | --- |
-| E1 | DGP catalogue: vary N goods, T, price variation, instrument strength, curvature/near-boundary cases, misspecification; fixtures in `tests/quaidsfixtures.src`. | Review; owner approval. |
+| E1 | DGP catalogue: vary N goods, T, price variation, instrument strength, curvature/near-boundary cases, misspecification; generators in the new file `tests/quaidsdgp.src` (not `tests/quaidsfixtures.src`, which freeze manifests hash). Drafted 2026-12-23: [`DGP_CATALOGUE.md`](DGP_CATALOGUE.md), designs D01-D20. | Review; owner approval. |
 | E2 | Real-data sourcing with licence check: Poi (2012) example data, Lewbel-Pendakur 2009 (openICPSR 113307), one household survey. | Owner approval of each dataset. |
 | E3 | Reference numbers from open sources only (O5: no Stata): R `micEconAids` (AIDS), published tables (Poi 2012 for QUAIDS; Lewbel-Pendakur 2009 for EASI), and an independently written Python replica for QUAIDS. Scripts under `tests/fixtures/published/`. | Review; the replica's author must be a different agent from the D-C1 implementer. |
 | E4 | Re-measure the shipped estimators on E1 (descriptive) to refresh the 200-seed sweep's single-DGP figures. | Review; owner approval before any doc change. |
