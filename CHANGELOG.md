@@ -4,15 +4,16 @@ All notable changes to this project are documented here. Public semantic
 versioning begins with `0.1.0`; the higher-numbered entries below are retained
 as internal milestone history and were never public compatibility promises.
 
-## 0.6.0 - Unreleased (PR-202 D5 complete: G2 failed for QUAIDS; docs state the failure)
+## 0.6.0 - 2026-12-23
 
-Not tagged or published. PR-202 stage D5, the held-out evaluation on seeds
+PR-202 stage D5, the held-out evaluation on seeds
 31-200 and 6001-6200 under the frozen protocol
 `dev/PR202_STABILITY_D2_PROTOCOL.md`, is complete and its independent review
 is on record. The binding false-alarm gate G2 failed for QUAIDS, so under
 the protocol's fail rule iterated AIDS and QUAIDS stay **Experimental** and
 the stability diagnostic may ship only with that failure stated. The public
-docs now state it (see "Documentation" below); the release is not tagged.
+docs now state it (see "Documentation" below). There is no production
+claim for the stability diagnostic or for iterated AIDS/QUAIDS.
 PR-202 is closed as is: the result is published, iterated AIDS and QUAIDS
 stay Experimental, and no protocol revision is planned.
 
@@ -74,7 +75,6 @@ stay Experimental, and no protocol revision is planned.
   `quaidsOut`, `quaidsControlCreate()` defaults and every existing
   `quaidsWorkflowOut` field are unchanged; `postValid` still means
   exactly "the core fit converged". No new dependency.
-- `CITATION.cff` has no `date-released` until the release is tagged.
 
 
 ### Changed (tooling)
