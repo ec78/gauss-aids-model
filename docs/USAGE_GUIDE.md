@@ -297,8 +297,15 @@ multi-start tier flagged:
 - 1 of 3 fits wrong only in the `u` row;
 - none of the 19 clean correct fits.
 
-The held-out confirmation and independent review (PR-202 stage D5) are
-**pending**, so iterated AIDS and QUAIDS stay Experimental. All real data
+The held-out evaluation (PR-202 stage D5, independently reviewed;
+[results](https://github.com/ec78/gauss-aids-model/blob/master/dev/experiments/pr202_stability_d5/RESULTS.md)) **failed the binding false-alarm gate G2 for QUAIDS**:
+13/95 = 13.7% (CP95 7.5-22.3%) of correctly converged QUAIDS fits were
+flagged, above the 10% ceiling. AIDS passed at 2/159 = 1.3%. Every
+known-wrong structural case was detected (AIDS 27/27, QUAIDS 51/51); fits
+wrong only in the `u` row were never flagged (0/57); the cheap tier alone
+does not detect wrong fits. Under the protocol's fail rule iterated AIDS
+and QUAIDS stay Experimental and the diagnostic carries no production
+claim. All real data
 are outside the evidence envelope.
 
 ## Instrumental Variables Are Always Required

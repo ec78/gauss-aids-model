@@ -4,16 +4,15 @@ All notable changes to this project are documented here. Public semantic
 versioning begins with `0.1.0`; the higher-numbered entries below are retained
 as internal milestone history and were never public compatibility promises.
 
-## 0.6.0 - Unreleased (PR-202 D5 complete: G2 failed for QUAIDS; release held for the docs update)
+## 0.6.0 - Unreleased (PR-202 D5 complete: G2 failed for QUAIDS; docs state the failure)
 
 Not tagged or published. PR-202 stage D5, the held-out evaluation on seeds
 31-200 and 6001-6200 under the frozen protocol
 `dev/PR202_STABILITY_D2_PROTOCOL.md`, is complete and its independent review
 is on record. The binding false-alarm gate G2 failed for QUAIDS, so under
 the protocol's fail rule iterated AIDS and QUAIDS stay **Experimental** and
-the stability diagnostic may ship only with that failure stated. The release
-is held until the public docs state the D5 result and release-gate evidence
-is recorded.
+the stability diagnostic may ship only with that failure stated. The public
+docs now state it (see "Documentation" below); the release is not tagged.
 
 ### Added
 
@@ -36,7 +35,8 @@ is recorded.
   synthetic DGP family, N = 5, T = 3000): all 6 structurally wrong
   converged fits flagged, 1 of 3 u-row-only wrong fits flagged, 0 of 19
   clean correct fits flagged. These are calibration results, not
-  detection rates; held-out validation is pending.
+  detection rates. The held-out evaluation (D5) failed the false-alarm
+  gate G2 for QUAIDS (13/95 = 13.7%, above the 10% ceiling); see below.
   `startStable = 1` means only that no instability was observed on the
   fixed grid. It is not proof of correctness, uniqueness or global
   optimality. Known limitation: fits wrong only in the nuisance `u` row are
@@ -86,6 +86,18 @@ is recorded.
 
 ### Documentation
 
+- PR-202 D5 public-docs update (review finding F9, no package API change):
+  `README.md`, `docs/FEATURE_SUPPORT_MATRIX.md`, `docs/USAGE_GUIDE.md`,
+  `docs/COMMAND_REFERENCE.md` and the `quaidsStabilityMultiStart`,
+  `quaidsStabilityDiagnostics` and `quaidsWorkflowFit` command pages no
+  longer say held-out validation is pending. They state the D5 result as
+  the protocol's fail rule requires: G2 false alarm FAILED for QUAIDS
+  (13/95 = 13.7%, CP95 7.5-22.3%, above the 10% ceiling); AIDS passed
+  (2/159 = 1.3%); every known-wrong structural case detected (AIDS 27/27,
+  QUAIDS 51/51); u-row-only wrong fits 0/57 detected (known limitation);
+  the cheap tier alone does not detect wrong fits. Iterated AIDS and
+  QUAIDS stay Experimental, with no production claim, and the gate is not
+  reinterpreted. Each page links the D5 `RESULTS.md`.
 - PR-202 design draft (maintainer note, no package API change): added
   `dev/PR202_STABILITY_DIAGNOSTIC_DESIGN.md`, the D0 design for a
   solution-stability diagnostic for iterated AIDS/QUAIDS. Not approved
