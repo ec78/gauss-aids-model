@@ -28,7 +28,27 @@ re-issue, the kept SYM_FREEZE_MANIFEST.v1.json after it, so it can be rerun:
   * every entry outside ALLOWED_DRIFT hashes, at REV, to its frozen digest;
   * every entry in ALLOWED_DRIFT hashes, at the manifest's git_head, to its
     frozen digest, and `git diff git_head REV` for it has zero deleted lines
-    (the frozen file is kept line for line; the change is additions only).
+    (the frozen file is kept line for line; the change is additions only);
+  * no-shadowing guard: no name DEFINED on an added line of an ALLOWED_DRIFT
+    file (`proc ... = name`, `struct name {`, `#define name`, `fn name`,
+    `keyword name`) occurs as a word, case-insensitively (GAUSS identifiers
+    are case-insensitive), anywhere in the frozen set (every manifest entry
+    in its frozen form, the ALLOWED_DRIFT ones at git_head).
+
+Limits. Zero deleted lines does NOT by itself rule out an additive
+redefinition: a second definition of a proc, struct or #define that the
+frozen code uses can be appended without deleting a line, and GAUSS would
+then resolve to whichever definition loads last. The guard above catches the
+textual cases (an added definition of a name already present in the frozen
+set). It is a cheap lexical screen, not a parser: it does not see names built
+by macros, changed defaults of existing struct fields, or behaviour reached
+through global state. So `check` proves hash identity, zero deletions and
+this lexical screen only. Whether the additions leave the frozen procedure
+unchanged (no reference from the frozen code to anything added, no
+shadowing) must still be established by a manual review for every re-issue;
+for the 2026-12-23 re-issue that review is recorded in
+dev/AIDS_DIRECT_LM_DESIGN.md section 14 and in the independent check of
+PR #18. Reusing this tool or widening ALLOWED_DRIFT needs that review again.
 
 `reissue` runs `check` against HEAD, refuses if the manifest was already
 re-issued, keeps the original manifest byte for byte as
@@ -45,6 +65,7 @@ import argparse
 import hashlib
 import json
 import os
+import re
 import subprocess
 import sys
 
@@ -97,6 +118,26 @@ def frozen_form(rel, b):
     return crlf(b) if rel in CRLF_ENTRIES else b
 
 
+DEF_PATTERNS = (
+    re.compile(r"^\s*proc\b[^=]*=\s*([A-Za-z_]\w*)", re.I),
+    re.compile(r"^\s*struct\s+([A-Za-z_]\w*)\s*\{", re.I),
+    re.compile(r"^\s*#define\s+([A-Za-z_]\w*)", re.I),
+    re.compile(r"^\s*(?:fn|keyword)\s+([A-Za-z_]\w*)", re.I),
+)
+
+
+def added_definitions(head, rev, rel):
+    out = git("diff", "--no-textconv", "--no-renames", "-U0", head, rev, "--", rel)
+    names = set()
+    for line in out.splitlines():
+        if line.startswith("+") and not line.startswith("+++"):
+            for pat in DEF_PATTERNS:
+                m = pat.match(line[1:])
+                if m:
+                    names.add(m.group(1))
+    return names
+
+
 def read_lf(path):
     with open(path, "rb") as fh:
         return lf(fh.read())
@@ -131,7 +172,7 @@ def check(rev="HEAD", verbose=True):
         form = "CRLF" if rel in CRLF_ENTRIES else "blob"
         if rel in ALLOWED_DRIFT:
             then = digest_at(head, rel)
-            num = git("diff", "--numstat", head, rev, "--", rel).split()
+            num = git("diff", "--numstat", "--no-textconv", "--no-renames", head, rev, "--", rel).split()
             adds, dels = (int(num[0]), int(num[1])) if num else (0, 0)
             ok = then == digest and dels == 0
             if verbose:
@@ -147,6 +188,24 @@ def check(rev="HEAD", verbose=True):
                       f"{'unchanged' if ok else 'CHANGED'}")
             if not ok:
                 problems.append(f"{rel}: changed since the freeze")
+    # no-shadowing guard (lexical; see Limits in the module docstring)
+    corpus = []
+    for rel in man["files"]:
+        b = blob(head if rel in ALLOWED_DRIFT else rev, rel)
+        if b is not None:
+            corpus.append(b.decode("utf-8", errors="replace"))
+    corpus = "\n".join(corpus)
+    for rel in ALLOWED_DRIFT:
+        names = sorted(added_definitions(head, rev, rel))
+        hits = [n for n in names if re.search(r"(?<![\w])" + re.escape(n) + r"(?![\w])", corpus, re.I)]
+        if verbose:
+            print(f"{'OK  ' if not hits else 'FAIL'} no-shadowing screen {rel}: added definitions "
+                  f"{', '.join(names) or '(none)'}; already in the frozen set: {', '.join(hits) or 'none'}")
+        if hits:
+            problems.append(f"{rel}: added definition(s) {', '.join(hits)} already occur in the frozen set (possible shadowing)")
+    if verbose:
+        print("note: hashes, zero deletions and the lexical screen only; a manual no-reference/"
+              "no-shadowing review is still required (see Limits)")
     return problems, man, man_bytes, side
 
 
@@ -167,7 +226,7 @@ def reissue(decision, date):
         man["files"][rel] = new
     man["reissues"] = [dict(
         date=date, decision=decision,
-        reason="additions-only changes to the listed files after the freeze; frozen procedure unchanged",
+        reason="additions-only changes to the listed files after the freeze (checked by this tool); that the frozen procedure is unchanged was established by manual review (design section 14)",
         previousManifestSha256=side,
         previousManifestCopy=f"{MANIFEST_REL_DIR}/SYM_FREEZE_MANIFEST.v1.json",
         gitHead=head, entries=entries,
