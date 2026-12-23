@@ -35,6 +35,18 @@ Documentation only; no `src/`, public API or version change.
   inference, size or coverage claim, and no `src/`, docs, public API or
   example change.
 
+### Development (dev-only, not shipped)
+
+- Roadmap stage A0 (owner decision O1): the private AIDS direct-LM
+  symmetry freeze manifest has been re-issued. It accepts the
+  additions-only changes to `src/quaids.sdf` and
+  `tests/quaidsfixtures.src` made after the freeze; the other 23 entries
+  are unchanged. The original manifest is kept as
+  `SYM_FREEZE_MANIFEST.v1.json`. The new tool
+  `dev/prototypes/aids_direct_lm/sym_reissue_manifest.py` checks and
+  verifies the re-issue. Details are in `dev/AIDS_DIRECT_LM_DESIGN.md`
+  section 14.
+
 ## 0.6.0 - 2026-12-23
 
 PR-202 stage D5, the held-out evaluation on seeds

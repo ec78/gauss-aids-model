@@ -133,9 +133,18 @@ run `39940231413` passed. 0.5.0 added the public TVP diagnostics
   errors). `quaidsdirectmvp_test.e` reproduces stored stage C seeds
   2001/2019/2051/2170 and the real-data run exactly; four
   `directlm_mvp_*.e` guards. Nothing in `src/` or the public API changed.
-  The symmetry freeze manifest verifies on the committed blobs except
+  The symmetry freeze manifest verified on the committed blobs except
   `src/quaids.sdf` and `tests/quaidsfixtures.src`, which later TVP commits
-  extended (additions only); see design section 14. Next, in order: the
+  extended (additions only). **Stage A0 (2026-12-23, decision O1):** the
+  manifest was re-issued for those two entries only (`git diff d8b4318
+  eea8e4e`: +79 −0 and +112 −0; the other 23 entries unchanged). v1 is
+  kept as `symmetry/SYM_FREEZE_MANIFEST.v1.json` (SHA-256 `b1036a8b…790a`).
+  The new manifest SHA-256 is `6e4d9b4c…b2eb`. It verifies with
+  `sym_reissue_manifest.py verify` and with the stock `sym_analyze.py
+  verify-manifest` in a checkout that has the freeze's line endings.
+  `quaidsdirectmvp_test.e` (53/53, exact) and the four `directlm_mvp`
+  guards pass. See design section 14. A0 awaits an independent check and
+  owner approval before A1. Next, in order: the
   prespecified covariance study (D4: sandwich primary, full-procedure
   bootstrap check), the descriptive comparison with shipped `quaidsFit()`
   (D6), then the QUAIDS no-result-seeds study (D5).

@@ -540,6 +540,101 @@ sidecar digest, and 22 of 25 files match. The three that do not:
 
 This task changed none of the 25 files.
 
+**Freeze manifest re-issue (2026-12-23; roadmap stage A0; owner decision
+O1, `dev/ROADMAP.md` §4.1).** The owner accepted the two additions-only
+changes above, and the manifest was re-issued for them. The old manifest
+is kept on record:
+- the original v1 manifest, byte for byte, is
+  `symmetry/SYM_FREEZE_MANIFEST.v1.json`. Its SHA-256 is
+  `b1036a8b04dd9a53baf8e3a20020908d6b1053413bd16bae52313ce646a0790a`, the
+  old sidecar digest. The stage C and real-data `results.json` files
+  record this digest as `manifestSha256`; they were not rewritten;
+- the re-issued `symmetry/SYM_FREEZE_MANIFEST.json` has SHA-256
+  `6e4d9b4ce1ad98736fde3cb40f7ae4309682da815fd8fc3663318185f2d1b2eb`
+  (new sidecar). It differs from v1 only in two `files` digests and an
+  added `reissues` record (date, decision, previous digest, old and new
+  digest and line counts per entry, git HEAD `eea8e4e`, hash form, tool):
+
+  | Entry | v1 digest (`d8b4318`) | Re-issued digest (`eea8e4e`) | `git diff d8b4318 eea8e4e` |
+  | --- | --- | --- | --- |
+  | `src/quaids.sdf` | `2aa00bff…5402` | `e4a8e9f3…4079` | +79 −0 |
+  | `tests/quaidsfixtures.src` | `ef253477…7e2e` | `3954a764…6372` | +112 −0 |
+
+  The other 23 entries are unchanged.
+
+*Evidence that the changes are additions only.* At the frozen
+`git_head` `d8b4318` both files hash to their v1 digests. `git diff`
+from there to master `eea8e4e` deletes no line from either file. The
+added content: in `src/quaids.sdf`, three 0.6.0 stability fields
+appended to `quaidsWorkflowOut`, two TVP MLE caps (`maxIters`,
+`maxTime`) appended to `quaidsTVPControl`, and two new structs
+(`quaidsTVPDiagOut`, `quaidsTVPMultiStartOut`); in
+`tests/quaidsfixtures.src`, one new proc (`_quaidsTVPRawSyntheticDGP`).
+None of the frozen files and no prototype source or test references any
+of these structs or the new proc. That was established by manual review
+(grep over `dev/prototypes/aids_direct_lm/`, `confirm_analyze.py` and the
+frozen `src/` files), not by the tool; the independent check of PR #18
+repeated it and agreed. The other 23 entries hash to their
+frozen digests at `eea8e4e`, including `SYMMETRY_PROTOCOL.md`,
+`quaidsdirect.src`, `quaidsdirectsym.src`, `sym_harness.src`,
+`sym_analyze.py` and the shipped `src/` files the harness includes. The
+frozen procedure is unchanged.
+
+*Tool.* `sym_analyze.py` is itself frozen and refuses to overwrite the
+manifest, so the re-issue uses a separate tool,
+`sym_reissue_manifest.py`. It has three commands. `check` is read only.
+It proves the hash and additions-only preconditions: every other entry
+hashes to its frozen digest, both drifted files hash to their v1 digests
+at `d8b4318`, and `git diff` deletes no line from either. It also runs a
+lexical no-shadowing screen (below). It does not prove that the frozen
+procedure is unchanged: that rests on the manual no-reference review
+above. The fixed `reason` text in the manifest's `reissues` record
+("frozen procedure unchanged") states that review's conclusion. The tool
+did not check it, and the record was not rewritten, because rewriting it
+would change the manifest digest. `reissue` runs `check`, writes the
+v1 copy, replaces only the two digests and refuses a second re-issue.
+`verify` checks the manifest against the committed blobs, the sidecar
+and the v1 copy. `check` and `verify` hash committed blobs (the CSV in
+CRLF form, as at the freeze), so they give the same answer in any
+checkout. The stock `python sym_analyze.py verify-manifest` hashes raw
+working-copy bytes, so it passes only in a checkout with the freeze's
+line endings: LF text files, the CRLF-committed `-text` file
+`dev/experiments/convergence-anderson/confirm_analyze.py`, and the
+Blanciforti86 CSV in CRLF. It printed `manifest OK` for the re-issued
+manifest in a scratch worktree made that way (the 25 files, the manifest
+and its sidecar written as their committed blobs, then the CSV converted
+to CRLF). With the CSV left LF it reports exactly one mismatch, the CSV.
+In the same tree, the kept v1 manifest reports exactly two mismatches,
+`src/quaids.sdf` and `tests/quaidsfixtures.src`. As a negative control,
+`sym_reissue_manifest.py verify --rev 5eee7fb` (the study commit, before
+the TVP additions) fails on exactly those two files.
+
+*Limit of the zero-deletion test.* A change can delete no line and still
+alter the frozen procedure. An appended second definition of a proc,
+struct or `#define` that the frozen code uses would shadow the original,
+because GAUSS resolves to whichever definition loads last. Because the
+additions-only test cannot see this, the tool was extended after the
+independent check with a cheap lexical guard. `check` collects every name
+defined on an added line (`proc … = name`, `struct name {`,
+`#define name`, `fn`, `keyword`). It fails if any such name occurs as a
+case-insensitive word anywhere in the frozen set. For this re-issue the
+added definitions are `quaidsTVPDiagOut`, `quaidsTVPMultiStartOut` and
+`_quaidsTVPRawSyntheticDGP`, and none occurs in the frozen set. As a
+negative control, a throwaway commit (never pushed) appended
+`proc (1) = _QUAIDSDIRECTFIT(x);` to the fixtures; `check` failed on it.
+The guard is a screen, not a parser. It does not see names built by
+macros, changed defaults or behaviour reached through globals. Any reuse
+of the tool, or any widening of `ALLOWED_DRIFT`, needs a fresh manual
+no-reference and no-shadowing review.
+
+*Reproduction after the re-issue.* `quaidsdirectmvp_test.e`: ALL 53
+CHECKS PASSED. The stored stage C seeds 2001, 2019, 2051 and 2170 and
+the real-data run are reproduced with tolerance 0. The four
+`directlm_mvp_*.e` guards each fail with their expected message. They were rerun after the
+independent-check fixes (tool and documentation only), and all four again
+failed with exactly the messages `tests/run_source_tests.ps1` expects.
+Nothing in `src/` changed.
+
 **Not done (by decision):** standard errors or any inference (D4), a
 comparison with shipped `quaidsFit()` (D6), QUAIDS (D5), public exposure
 (D2), an installed-package test (the wrapper is not installed).
