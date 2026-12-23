@@ -21,6 +21,10 @@ Documentation only; no `src/`, public API or version change.
   `dev/research/MODELLING_EXPANSIONS_RESEARCH.md` (2026-12-23).
 - `PROJECT_STATUS.md` now names 0.6.0 as the shipped release and points to
   the roadmap.
+- Added the roadmap stage D-C2.1 design `dev/EXOGENOUS_EXPENDITURE_MODE_DESIGN.md`
+  (design only, no code): an opt-in exogenous-expenditure mode next to the
+  IV default, a system control-function endogeneity test, weak-instrument
+  reporting, validation plan and owner questions. Planned for 0.7.0.
 
 ## 0.6.0 - 2026-12-23
 
