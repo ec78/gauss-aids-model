@@ -1,6 +1,7 @@
 # Exogenous-expenditure mode, endogeneity test and weak-IV reporting: design
 
-Status: **draft for owner review** (2026-12-23). Roadmap stage **D-C2.1**
+Status: **owner decisions taken** (2026-12-23; section 12 Q1-Q8 all
+accepted as recommended). Awaiting owner approval of this PR. Roadmap stage **D-C2.1**
 (`dev/ROADMAP.md`, workstream D, item C2). Design only: no `src/`, test,
 public API or version change is made by this document. It plans work and
 makes no claim about shipped behaviour.
@@ -600,18 +601,22 @@ Per the roadmap template, each with the 2.0 gates:
    command-reference pages, example 15, `pubtable`, CHANGELOG, version
    0.7.0, release scripts.
 
-## 12. Owner questions
+## 12. Owner questions (decided 2026-12-23)
 
-| ID | Question | Options | Recommendation |
-| --- | --- | --- | --- |
-| Q1 | Accept additions-only edits to the frozen files (`quaids.sdf`, `quaids.src`, `quaidsutil.src`), and in what order relative to workstream A's freezes? | (a) control flag + core edit, land before A1 freezes; (b) same, land after A's runs with an O1-style manifest re-issue; (c) tests and weak IV first (no core edit), exogenous estimation later; (d) sibling estimator copying the iteration, no frozen-file edit. | (a) if A1 has not frozen when D-C2.3 starts, else (b). |
-| Q2 | Should the exogenous-mode warning be suppressible (for example in batch simulations)? | No (O6 literal); yes via a control field. | No in 0.7.0; helpers already print it once per call. |
-| Q3 | Should `quaidsFit()` in IV mode also fill `endogTest*` and `ivPartialF` (touches the IV path, adds a little cost), or leave that to the sibling procedures and workflows? | Fill in IV mode; sibling/workflow only. | Sibling/workflow only in 0.7.0 (keeps the IV path untouched). |
-| Q4 | Fix `quaidsPreflight()`'s `weakIV` flag to use the partial F (behaviour change)? | Fix and document; add a new flag and keep the old one. | Fix and document under "Changed". |
-| Q5 | Should `quaidsTVPFit()` print the exogeneity warning, since it is exogenous by construction? | Yes from 0.7.0; no, keep the existing documented scope note. | No; keep the documented scope note until C5. |
-| Q6 | Test on `bestB` only, or also offer the pre-symmetry (`homogB`) version? | `bestB` only; both. | `bestB` only. |
-| Q7 | Add the Montiel Olea-Pflueger effective F (needs its own critical-value routine) for `L > 1`? | Now; later stage; never. | Later, as a separate small stage if users ask. |
-| Q8 | Allow `instr = 0` in exogenous mode (no test possible)? | Allow with the stronger "untested" warning; require instruments. | Allow: it is what like-for-like comparisons with R need. |
+The owner accepted every recommendation below on 2026-12-23. The
+"Decision" column is binding for stages D-C2.2 to D-C2.5; where the
+body of this document offers alternatives, the decision wins.
+
+| ID | Question | Options | Recommendation | Decision (owner, 2026-12-23) |
+| --- | --- | --- | --- | --- |
+| Q1 | Accept additions-only edits to the frozen files (`quaids.sdf`, `quaids.src`, `quaidsutil.src`), and in what order relative to workstream A's freezes? | (a) control flag + core edit, land before A1 freezes; (b) same, land after A's runs with an O1-style manifest re-issue; (c) tests and weak IV first (no core edit), exogenous estimation later; (d) sibling estimator copying the iteration, no frozen-file edit. | (a) if A1 has not frozen when D-C2.3 starts, else (b). | **(a)**: core edits land before A1 freezes. |
+| Q2 | Should the exogenous-mode warning be suppressible (for example in batch simulations)? | No (O6 literal); yes via a control field. | No in 0.7.0; helpers already print it once per call. | **Not suppressible.** |
+| Q3 | Should `quaidsFit()` in IV mode also fill `endogTest*` and `ivPartialF` (touches the IV path, adds a little cost), or leave that to the sibling procedures and workflows? | Fill in IV mode; sibling/workflow only. | Sibling/workflow only in 0.7.0 (keeps the IV path untouched). | **`quaidsFit()` IV path untouched**; IV-mode tests via the sibling procedures and workflows only. |
+| Q4 | Fix `quaidsPreflight()`'s `weakIV` flag to use the partial F (behaviour change)? | Fix and document; add a new flag and keep the old one. | Fix and document under "Changed". | **Fix** `weakIV` to use the partial F, documented under "Changed". |
+| Q5 | Should `quaidsTVPFit()` print the exogeneity warning, since it is exogenous by construction? | Yes from 0.7.0; no, keep the existing documented scope note. | No; keep the documented scope note until C5. | **No TVP warning**; keep the documented scope note. |
+| Q6 | Test on `bestB` only, or also offer the pre-symmetry (`homogB`) version? | `bestB` only; both. | `bestB` only. | **`bestB` only.** |
+| Q7 | Add the Montiel Olea-Pflueger effective F (needs its own critical-value routine) for `L > 1`? | Now; later stage; never. | Later, as a separate small stage if users ask. | **Later**, and only if users ask. |
+| Q8 | Allow `instr = 0` in exogenous mode (no test possible)? | Allow with the stronger "untested" warning; require instruments. | Allow: it is what like-for-like comparisons with R need. | **Allow** `instr = 0` with the stronger "untested" warning. |
 
 ## References
 
