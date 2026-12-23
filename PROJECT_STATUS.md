@@ -15,9 +15,9 @@ robust/cluster SE were about `sqrt(T)` too large in 0.6.0 and earlier
 (bread and meat both divided by `T`), plus three residual/basis defects
 in the same proc. Now checked against R `sandwich` HC1/CR1 per equation
 on Blanciforti86 in `tests/quaids_robust_test.e`. Version fields are
-bumped to 0.6.1; the CHANGELOG heading and `CITATION.cff`
-`date-released` still need the release date at tagging. Not yet merged
-or tagged. Any branch built on `quaidsRobustFit()` (e.g. the D-C2.3
+bumped to 0.6.1 and dated 2026-12-23 (CHANGELOG heading, `CITATION.cff`
+`date-released`). Independent review (merge after minor fixes) applied;
+awaiting merge, then release gate and tag `v0.6.1`. Any branch built on `quaidsRobustFit()` (e.g. the D-C2.3
 robust endogeneity Wald) must be rebased onto this fix.
 
 **QUAIDS 0.6.0 is the current shipped release (2026-12-23).** Annotated

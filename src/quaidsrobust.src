@@ -105,7 +105,7 @@
 ** 6. Meat = c*(InflG'InflG), c = (G/(G-1))*((nobs-1)/(nobs-K)),
 **    K=k, the PER-EQUATION regressor count -- the standard HC1/CR1
 **    finite-sample correction (R sandwich vcovHC/vcovCL type "HC1",
-**    Stata vce(robust)/vce(cluster)), unifying the robust (G=nobs, where
+**    Stata regress/suest vce(robust)/vce(cluster)), unifying the robust (G=nobs, where
 **    c = nobs/(nobs-k)) and cluster (G<nobs) cases through one formula.
 ** 7. bread = eye(n1).*.inv(gg); v = bread*Meat*bread = Var(b-hat).
 **    0.6.1 FIX: up to 0.6.0 both gg and Meat were divided by nobs, which
@@ -524,7 +524,7 @@ proc (struct quaidsRobustOut) = quaidsRobustFit(struct quaidsOut qOut, w, prices
     X = intcptFull~pricesHybrid[., 1:n1]~endog~qOut.u;
     k = cols(X);
     /* 0.6.1: the small-sample correction uses the PER-EQUATION regressor
-       count k, as in single-equation HC1/CR1 (Stata vce(robust)/
+       count k, as in single-equation HC1/CR1 (Stata regress vce(robust)/
        vce(cluster), R sandwich vcovHC/vcovCL type "HC1"): each equation
        has its own k coefficients on the shared X. Pre-0.6.1 used n1*k. */
     Kdof = k;

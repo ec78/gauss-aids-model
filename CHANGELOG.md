@@ -4,7 +4,7 @@ All notable changes to this project are documented here. Public semantic
 versioning begins with `0.1.0`; the higher-numbered entries below are retained
 as internal milestone history and were never public compatibility promises.
 
-## 0.6.1 - release date not yet set
+## 0.6.1 - 2026-12-23
 
 Patch release. Fixes a shipped bug in the robust and cluster-robust
 standard errors. No public API or struct change; only the numbers in
@@ -58,9 +58,12 @@ bootstrap SE and replicate-weight SE are unchanged.
     passed it through unchanged.
 - The HC1/CR1 small-sample factor now uses the per-equation regressor
   count `k` (`T/(T-k)`; `(G/(G-1))((T-1)/(T-k))` for clusters), the
-  convention of R `sandwich` and Stata, instead of `n1*k`. In small
-  samples the old factor inflated SE further (Blanciforti86, `T = 32`:
-  by a factor of 2.5).
+  convention of R `sandwich` (HC1) and Stata `regress`/`suest`, instead of
+  `n1*k`. In small samples the old factor inflated SE further (Blanciforti86, `T = 32`:
+  by a factor of 2.5), so users with small `T`, or with few clusters and
+  many regressors, see a change beyond `sqrt(T)`. Samples with
+  `T <= n1*k`, which 0.6.0 rejected with "not enough observations",
+  now run.
 
 ### Tests
 
@@ -82,9 +85,6 @@ bootstrap SE and replicate-weight SE are unchanged.
   `FEATURE_SUPPORT_MATRIX.md` and `examples/08_robust_standard_errors.e`
   now describe the corrected scale, state the 0.6.0 bug, and drop the
   claim that robust SE are expected to be much larger than classical SE.
-
-### Documentation
-
 - Added the strategic roadmap `dev/ROADMAP.md`: goal and support tiers with
   a definition of production-ready per model (LA-AIDS, iterated
   AIDS/QUAIDS, TVP-AIDS), six workstreams (convergence correctness,

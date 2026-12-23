@@ -1,7 +1,7 @@
 # generate_r_robust_reference.R
 #
 # Reproduces the R reference numbers hardcoded into
-# tests/quaids_robust_reference_test.e (0.6.1 robust-SE scaling fix).
+# tests/quaids_robust_test.e (0.6.1 robust-SE scaling fix).
 # Requires the R package sandwich (CRAN): install.packages("sandwich").
 #
 # Run from this directory (tests/fixtures/published/):
