@@ -35,8 +35,10 @@ sections.
 Checks whether an iterated `quaidsFit()` result should be trusted. The cheap
 tier reads the returned structure only and never establishes stability; the
 opt-in multi-start tier refits from a fixed grid plus a criterion probe.
-Development-seed evidence only: held-out validation (PR-202 stage D5) is
-pending. Neither tier proves correctness, uniqueness or global optimality.
+The held-out evaluation (PR-202 stage D5) failed the binding false-alarm
+gate for QUAIDS (13/95 = 13.7% of correct fits flagged, above the 10%
+ceiling; AIDS 2/159 = 1.3%), so iterated AIDS and QUAIDS stay Experimental
+with no production claim. Neither tier proves correctness, uniqueness or global optimality.
 
 - [quaidsStabilityDiagnostics](command-reference/quaidsStabilityDiagnostics.md)
 - [quaidsStabilityMultiStart](command-reference/quaidsStabilityMultiStart.md)

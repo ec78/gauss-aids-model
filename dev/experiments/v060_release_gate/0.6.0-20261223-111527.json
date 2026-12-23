@@ -1,0 +1,114 @@
+﻿{
+    "package":  "quaids",
+    "version":  "0.6.0",
+    "startedAt":  "2026-12-23T10:54:27.4915231-05:00",
+    "finishedAt":  "2026-12-23T11:15:27.2291228-05:00",
+    "totalDurationSeconds":  1259.7,
+    "status":  "go",
+    "sourceCommit":  "3da81d61171841df57dfcc635878bc34098987ca",
+    "gitWorktreeClean":  true,
+    "toolVersions":  {
+                         "gauss":  "GAUSS 26.1.4 (Aug 17 2026, 5565) 64-bit",
+                         "powershell":  "5.1.26100.10248",
+                         "os":  "Microsoft Windows NT 10.0.26300.0"
+                     },
+    "steps":  [
+                  {
+                      "name":  "Full release verification (manifest, API inventory, docs, full source suite with bootstrap, artifact build/verify, clean install, installed-package test, example smoke tests)",
+                      "status":  "pass",
+                      "durationSeconds":  511.6
+                  }
+              ],
+    "convergenceSweep":  {
+                             "reportFile":  "tests/convergence_sweep_report.txt",
+                             "summary":  [
+                                             {
+                                                 "model":  "Iterated AIDS (linear)",
+                                                 "seeds":  200,
+                                                 "tobs":  3000,
+                                                 "neverConvergedPct":  39,
+                                                 "convergedWrongPct":  19,
+                                                 "convergedCorrectlyPct":  42
+                                             },
+                                             {
+                                                 "model":  "QUAIDS",
+                                                 "seeds":  200,
+                                                 "tobs":  3000,
+                                                 "neverConvergedPct":  54.5,
+                                                 "convergedWrongPct":  21.5,
+                                                 "convergedCorrectlyPct":  24
+                                             }
+                                         ],
+                             "stabilitySummary":  [
+                                                      {
+                                                          "model":  "Iterated AIDS (linear)",
+                                                          "seeds":  200,
+                                                          "cheapStatusCounts":  {
+                                                                                    "NO-CAUTION":  122,
+                                                                                    "NOT-CONVERGED":  78
+                                                                                },
+                                                          "multiStartStatusCounts":  {
+                                                                                         "START-STABLE-OBSERVED":  103,
+                                                                                         "NOT-CONVERGED":  78,
+                                                                                         "DOMINATED":  18,
+                                                                                         "CAUTION":  1
+                                                                                     },
+                                                          "startStable1":  104,
+                                                          "startStable0":  96,
+                                                          "startStable1ByBucket":  {
+                                                                                       "never-converged":  {
+                                                                                                               "startStable1":  0,
+                                                                                                               "n":  78
+                                                                                                           },
+                                                                                       "converged-but-wrong":  {
+                                                                                                                   "startStable1":  20,
+                                                                                                                   "n":  38
+                                                                                                               },
+                                                                                       "converged-correctly":  {
+                                                                                                                   "startStable1":  84,
+                                                                                                                   "n":  84
+                                                                                                               }
+                                                                                   }
+                                                      },
+                                                      {
+                                                          "model":  "QUAIDS",
+                                                          "seeds":  200,
+                                                          "cheapStatusCounts":  {
+                                                                                    "NO-CAUTION":  80,
+                                                                                    "NOT-CONVERGED":  109,
+                                                                                    "CAUTION":  11
+                                                                                },
+                                                          "multiStartStatusCounts":  {
+                                                                                         "START-STABLE-OBSERVED":  47,
+                                                                                         "NOT-CONVERGED":  109,
+                                                                                         "DOMINATED":  38,
+                                                                                         "MULTIPLE-SOLUTIONS":  4,
+                                                                                         "CAUTION":  1,
+                                                                                         "PROBE-FAILED":  1
+                                                                                     },
+                                                          "startStable1":  48,
+                                                          "startStable0":  152,
+                                                          "startStable1ByBucket":  {
+                                                                                       "never-converged":  {
+                                                                                                               "startStable1":  0,
+                                                                                                               "n":  109
+                                                                                                           },
+                                                                                       "converged-but-wrong":  {
+                                                                                                                   "startStable1":  9,
+                                                                                                                   "n":  43
+                                                                                                               },
+                                                                                       "converged-correctly":  {
+                                                                                                                   "startStable1":  39,
+                                                                                                                   "n":  48
+                                                                                                               }
+                                                                                   }
+                                                      }
+                                                  ]
+                         },
+    "artifact":  {
+                     "path":  "quaids 0.6.0.zip",
+                     "sha256":  "804313366C256CF858D7EA737B1EAB460470DB460A50EBEA415DB5C6D80AF1CE",
+                     "sizeBytes":  611497,
+                     "releaseNotes":  "## 0.6.0 - Unreleased (PR-202 D5 complete: G2 failed for QUAIDS; docs state the failure)\r\n\r\nNot tagged or published. PR-202 stage D5, the held-out evaluation on seeds\r\n31-200 and 6001-6200 under the frozen protocol\r\n`dev/PR202_STABILITY_D2_PROTOCOL.md`, is complete and its independent review\r\nis on record. The binding false-alarm gate G2 failed for QUAIDS, so under\r\nthe protocol\u0027s fail rule iterated AIDS and QUAIDS stay **Experimental** and\r\nthe stability diagnostic may ship only with that failure stated. The public\r\ndocs now state it (see \"Documentation\" below); the release is not tagged.\r\nPR-202 is closed as is: the result is published, iterated AIDS and QUAIDS\r\nstay Experimental, and no protocol revision is planned.\r\n\r\n### Added\r\n\r\n- `quaidsStabilityDiagnostics()` and `quaidsStabilityDiagOut` (PR-202): a\r\n  cheap, struct-only check of one `quaidsFit()` result for visible signs\r\n  that an iterated AIDS/QUAIDS fit should not be trusted (not converged or\r\n  at the iteration cap, invalid coefficients or symmetry block, invalid\r\n  criterion, and for QUAIDS a slow iteration tail or a high iteration\r\n  fraction). `NO-CAUTION` is not evidence of correctness: stability is not\r\n  established by this tier, and on the development seeds it detected none\r\n  of the structurally wrong AIDS fits.\r\n- `quaidsStabilityMultiStart()` and `quaidsStabilityMultiStartOut`\r\n  (PR-202): an opt-in tier that refits the caller\u0027s configuration, runs 8\r\n  fixed fixed-point restarts and a private direct-LM criterion probe (a\r\n  reference criterion only, never returned as an estimate), and reports\r\n  `DOMINATED`, `MULTIPLE-SOLUTIONS`, `PROBE-FAILED`, `CAUTION` or\r\n  `START-STABLE-OBSERVED` with an always-0/1 `startStable`. Frozen\r\n  constants: `critTol = 0.12`, `coefTol = 0.05`, `shareTol = 1e-3`,\r\n  `minValid = 2`. Development-seed evidence only (seeds 1-30, one\r\n  synthetic DGP family, N = 5, T = 3000): all 6 structurally wrong\r\n  converged fits flagged, 1 of 3 u-row-only wrong fits flagged, 0 of 19\r\n  clean correct fits flagged. These are calibration results, not\r\n  detection rates. The held-out evaluation (D5) failed the false-alarm\r\n  gate G2 for QUAIDS (13/95 = 13.7%, above the 10% ceiling); see below.\r\n  `startStable = 1` means only that no instability was observed on the\r\n  fixed grid. It is not proof of correctness, uniqueness or global\r\n  optimality. Known limitation: fits wrong only in the nuisance `u` row are\r\n  usually not flagged.\r\n- `quaidsWorkflowOut.stabilityStatus`, `stabilityLabel` and\r\n  `stabilityEstablished` (owner decision Q4: additive fields only).\r\n  `quaidsWorkflowFit()`, `quaidsWorkflowScenarioFit()` and\r\n  `quaidsSurveyWorkflowFit()` now run the cheap tier on their core fit and\r\n  echo its status and label (`NOT-ITERATED` for LA-AIDS).\r\n  `stabilityEstablished` is always `0` from these helpers, because the\r\n  cheap tier never establishes stability; the multi-start tier stays\r\n  opt-in and is not run by any workflow helper.\r\n- Command-reference pages for both procedures, a usage-guide section,\r\n  \"what each flag proves\" in `docs/FEATURE_SUPPORT_MATRIX.md`, a README\r\n  tier note, `docs/public-api.json` entries, and installed-package checks\r\n  of both procedures and the new workflow fields.\r\n\r\n### Changed\r\n\r\n- `scripts/verify_public_api.ps1` now accepts\r\n  `public_structs.additional_sources`: a public struct may be defined in an\r\n  installed source file other than `src/quaids.sdf`. The two stability\r\n  structs are defined at the top of `src/quaidsstability.src`. Each such\r\n  file must be in `package.json`\u0027s `src` array.\r\n- PR-202 D2 freeze manifest re-issued (owner-approved 2026-12-18): only\r\n  the hash of `src/quaids.sdf` changed, for the three appended\r\n  `quaidsWorkflowOut` fields. The protocol text, constants and every other\r\n  frozen file are unchanged; this is not a protocol revision.\r\n\r\n### Compatibility\r\n\r\n- Additive relative to 0.5.0. `quaidsFit()`, `quaidsControl`,\r\n  `quaidsOut`, `quaidsControlCreate()` defaults and every existing\r\n  `quaidsWorkflowOut` field are unchanged; `postValid` still means\r\n  exactly \"the core fit converged\". No new dependency.\r\n- `CITATION.cff` has no `date-released` until the release is tagged.\r\n\r\n\r\n### Changed (tooling)\r\n\r\n- Release assurance (tooling only, no package API change):\r\n  `tests/run_source_tests.ps1` now runs `scripts/verify_sslib_pin.ps1`\r\n  with `-Strict` before the sslib-dependent TVP tests, failing immediately\r\n  on a missing or drifted sslib install. `-Strict` also now fails when\r\n  `sslib.pin.json` has no `verifiedFiles` entries instead of silently\r\n  passing; without `-Strict` the check stays advisory (warning, exit 0).\r\n- PR-202 stability summary in the release gate (design section 7.5;\r\n  tooling only, no package API change): `tests/quaids_convergence_sweep.e`\r\n  now also runs `quaidsStabilityDiagnostics()` and\r\n  `quaidsStabilityMultiStart()` on every sweep fit and prints a\r\n  per-model `STABILITY:` block (status counts per tier, `startStable`\r\n  counts overall and per sweep bucket). `scripts/run_release_gate.ps1`\r\n  item 9 parses it into the release record\u0027s\r\n  `convergenceSweep.stabilitySummary` and prints it. Captured, never\r\n  gated, like the rest of the sweep; `-SkipConvergenceSweep` still skips\r\n  it. The sweep\u0027s buckets and `SUMMARY` lines are unchanged. Adds about\r\n  15 minutes to the gate.\r\n\r\n### Documentation\r\n\r\n- PR-202 D5 public-docs update (review finding F9, no package API change):\r\n  `README.md`, `docs/FEATURE_SUPPORT_MATRIX.md`, `docs/USAGE_GUIDE.md`,\r\n  `docs/COMMAND_REFERENCE.md` and the `quaidsStabilityMultiStart`,\r\n  `quaidsStabilityDiagnostics` and `quaidsWorkflowFit` command pages no\r\n  longer say held-out validation is pending. They state the D5 result as\r\n  the protocol\u0027s fail rule requires: G2 false alarm FAILED for QUAIDS\r\n  (13/95 = 13.7%, CP95 7.5-22.3%, above the 10% ceiling); AIDS passed\r\n  (2/159 = 1.3%); every known-wrong structural case detected (AIDS 27/27,\r\n  QUAIDS 51/51); u-row-only wrong fits 0/57 detected (known limitation);\r\n  the cheap tier alone does not detect wrong fits. Iterated AIDS and\r\n  QUAIDS stay Experimental, with no production claim, and the gate is not\r\n  reinterpreted. Each page links the D5 `RESULTS.md`. The docs also record\r\n  that PR-202 is closed as is: no protocol revision is planned.\r\n- PR-202 design draft (maintainer note, no package API change): added\r\n  `dev/PR202_STABILITY_DIAGNOSTIC_DESIGN.md`, the D0 design for a\r\n  solution-stability diagnostic for iterated AIDS/QUAIDS. Not approved\r\n  and not implemented.\r\n- PR-202 D2 protocol draft (maintainer note, no package API change):\r\n  added `dev/PR202_STABILITY_D2_PROTOCOL.md` (frozen API semantics,\r\n  starts, critTol = 0.12, labels, gates G1-G6, held-out seed sets, stop\r\n  rules, D5 independent review) and its SHA-256 freeze manifest under\r\n  `dev/experiments/pr202_stability_d2/`; recorded the owner\u0027s D1 decisions\r\n  in the design\u0027s Â§12.0a. Owner-approved and frozen 2026-12-18.\r\n- D5 evidence records (no package API change): recorded the D5 protocol\r\n  time-cap unit correction as an explicit amendment, added payload\r\n  provenance, and pinned the D5 payload to LF so its recorded hash\r\n  matches on Windows checkouts. Reworded \"bounded\" for the multi-start\r\n  diagnostic to name its real caps. Relabelled the internal pubtable\r\n  milestone heading so it no longer collides with public 0.5.0.\r\n- PR-202 D5 evidence records (no package API change): added the held-out\r\n  evaluation under `dev/experiments/pr202_stability_d5/` (`RESULTS.md`,\r\n  raw per-seed outputs, analysis, SHA-256 manifest, independent review\r\n  with author responses). G2 false alarm **FAILS for QUAIDS**: 13/95 =\r\n  13.7% (CP95 7.5-22.3%) of correctly converged fits flagged, against the\r\n  10% ceiling; AIDS passes at 2/159 = 1.3% (CP95 0.2-4.5%). Fits wrong\r\n  only in the u row (UO, known limitation, not gated) were never flagged:\r\n  0/57. G1 detection, G3 non-convergence, G4 determinism and G5\r\n  compatibility pass.\r\n\r\n### Maintainer notes (no user-facing change)\r\n\r\n- Private symmetric point-estimate MVP wrapper for the experimental AIDS\r\n  direct-LM prototype: `_quaidsSymMvpFit()` in\r\n  `dev/prototypes/aids_direct_lm/quaidsdirectmvp.src` (owner decisions\r\n  D1-D6 in `dev/AIDS_DIRECT_LM_DESIGN.md` section 12; implementation in\r\n  section 14). It runs the frozen in-objective symmetry procedure\r\n  unchanged and returns its own private struct with the symmetric\r\n  estimates, the homogeneity-only endpoint and selection diagnostics;\r\n  it refuses weights, `homogenous = 0`, a user `b0` and QUAIDS. Point\r\n  estimates only. It is outside `src/`, not in any release artifact, and\r\n  has no public API or documentation; the package version is unchanged.\r\n  `tests/run_source_tests.ps1` now also runs its test\r\n  (`quaidsdirectmvp_test.e`, which reproduces stored study results\r\n  exactly) and four refusal guards.\r\n- PR-202 stage D3, solution-stability diagnostic implementation (documented\r\n  as public API by D4 in this release; D4 did the docs, `docs/public-api.json`,\r\n  workflow integration and the version bump): new\r\n  `src/quaidsstability.src` (in `package.json`\u0027s `src` array after\r\n  `quaids.src`) with `quaidsStabilityDiagnostics()` (cheap, struct-only)\r\n  and `quaidsStabilityMultiStart()` (8 fixed restarts plus a private\r\n  direct-LM criterion probe, a reference criterion only) and their result\r\n  structs, exactly as frozen in `dev/PR202_STABILITY_D2_PROTOCOL.md`.\r\n  `quaidsFit()`, `quaidsControl`, `quaidsOut` and `src/quaids.sdf` are\r\n  unchanged. New `tests/quaids_stability_test.e`, six\r\n  `guard_error_cases/stability_*.e` guards, an installed-package check in\r\n  `tests/package_public_api_core_only.e`, and a dev-only exact-equivalence\r\n  test plus dev-seed evidence under `dev/experiments/pr202_stability_d3/`.\r\n  No held-out seed was run."
+                 }
+}

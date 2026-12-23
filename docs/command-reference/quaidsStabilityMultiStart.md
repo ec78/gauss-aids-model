@@ -102,9 +102,11 @@ exact-criterion gap. A converged fit whose only large error is in the
 nuisance `u` row (structural coefficients close to the truth) has a gap
 inside the correct-fit range and is usually **not** flagged. On the
 development seeds this happened for AIDS seed 22 (not flagged) and QUAIDS
-seed 22 (not flagged); QUAIDS seed 8 was flagged.
+seed 22 (not flagged); QUAIDS seed 8 was flagged. On the held-out seeds
+none of the 57 u-row-only wrong fits was flagged (AIDS 0/43, QUAIDS 0/14).
 
-**Evidence status: development seeds only, held-out validation pending.**
+**Evidence status: held-out validation failed the false-alarm gate for
+QUAIDS; no production claim.**
 `critTol = 0.12` and the classification rule were calibrated on
 development seeds 1-30 of one synthetic DGP family (N = 5 goods,
 T = 3000; `dev/experiments/pr202_stability_d1/`). On those seeds, labelled
@@ -112,10 +114,24 @@ as development evidence and not as a detection rate: all 6 structurally
 wrong converged fits were flagged (AIDS 2/2, QUAIDS 4/4); 1 of 3 u-row-only
 wrong fits was flagged; 0 of 19 clean correct fits were flagged (AIDS 0/13,
 QUAIDS 0/6). Fixed-point restarts alone flagged none of the wrong fits;
-detection came from the criterion probe. The held-out confirmation
-(stage D5 of `dev/PR202_STABILITY_D2_PROTOCOL.md`, with an independent
-review) has **not** run yet, so no held-out detection or false-alarm rate
-exists. `outsideEvidence = 0` does not mean the data are inside the
+detection came from the criterion probe. The held-out evaluation (stage
+D5 of `dev/PR202_STABILITY_D2_PROTOCOL.md`, seeds 31-200 and 6001-6200,
+with an independent review; [results](https://github.com/ec78/gauss-aids-model/blob/master/dev/experiments/pr202_stability_d5/RESULTS.md)) gave:
+- **False alarms (gate G2): FAILED for QUAIDS.** 13/95 = 13.7%
+  (CP95 7.5-22.3%) of correctly converged QUAIDS fits got
+  `startStable = 0`, above the 10% ceiling. AIDS passed at 2/159 = 1.3%
+  (CP95 0.2-4.5%).
+- **Detection (gate G1): passed.** Every known-wrong structural case got
+  `startStable = 0` (AIDS 27/27, QUAIDS 51/51).
+- **u-row-only wrong fits: 0/57 detected** (known limitation, not gated).
+- The cheap tier alone does not detect wrong fits: it returned
+  `NO-CAUTION` for all 27 AIDS and 46 of 51 QUAIDS structurally wrong fits.
+
+Under the protocol's fail rule this result is published as is and the gate
+is not reinterpreted: iterated AIDS and QUAIDS stay Experimental, and this
+diagnostic carries no production claim. PR-202 is closed as is: no
+protocol revision is planned. A QUAIDS `startStable = 0` is a
+reason to investigate, not proof the fit is wrong. `outsideEvidence = 0` does not mean the data are inside the
 envelope: every dataset other than that synthetic family, including all
 real data, is outside it.
 

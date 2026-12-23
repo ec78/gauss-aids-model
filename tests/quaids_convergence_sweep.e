@@ -43,6 +43,19 @@
 ** scenario the guarded convergence-check formula (src/quaids.src) is
 ** meant to protect against.
 **
+** PR-202 stability summary (design section 7.5, added for 0.6.0): each
+** fit is also checked with both tiers of the solution-stability
+** diagnostic (src/quaidsstability.src) -- the cheap struct-only
+** quaidsStabilityDiagnostics(qOut) and the opt-in
+** quaidsStabilityMultiStart() on the same inputs and aCtl. Per model a
+** "STABILITY:" block follows the SUMMARY block: status counts per tier
+** and startStable counts overall and per sweep bucket. Like the rest of
+** this file it is captured, never gated. The multi-start tier adds
+** roughly 15 minutes for the 400 fits (D5 cost: median 2.7 s per
+** converged AIDS fit and 6.4 s per converged QUAIDS fit; a
+** non-converged fit returns almost at once). The diagnostic only reads
+** the fit; the sweep's own buckets and SUMMARY lines are unchanged.
+**
 ** Run from the tests/ directory:
 **   tgauss -b -x quaids_convergence_sweep.e
 ** or via tests/run_convergence_sweep.ps1, which captures the output to
@@ -56,6 +69,7 @@ new;
 #include ../src/quaidselas.src
 #include ../src/quaidsslutzky.src
 #include ../src/quaids.src;
+#include ../src/quaidsstability.src;
 #include quaidsfixtures.src;
 
 /* Tunable sweep parameters -- tobs/aCtl.err/aCtl.maxiter match the
@@ -81,6 +95,12 @@ do while q <= 1;
     convCorrect = 0;
     nearZeroTrueCount = 0;
     firstConv = 1;
+    /* Stability counts: status codes 0..8 per tier (row = status+1), and
+       startStable = 1 per sweep bucket (never, wrong, correct). */
+    cheapCount = zeros(9, 1);
+    multiCount = zeros(9, 1);
+    stableByBucket = zeros(3, 1);
+    nByBucket = zeros(3, 1);
 
     seed = 1;
     do while seed <= nSeeds;
@@ -99,9 +119,15 @@ do while q <= 1;
             nearZeroTrueCount = nearZeroTrueCount + 1;
         endif;
 
+        sdOut = quaidsStabilityDiagnostics(qOut);
+        msOut = quaidsStabilityMultiStart(w, intcpt, prices, totexp, instr, aCtl);
+        cheapCount[sdOut.status+1] = cheapCount[sdOut.status+1] + 1;
+        multiCount[msOut.status+1] = multiCount[msOut.status+1] + 1;
+
         if qOut.converged == 0;
             neverConv = neverConv + 1;
             bucket = "never-converged";
+            bIdx = 1;
         else;
             if firstConv;
                 iterList = qOut.iterations;
@@ -112,14 +138,20 @@ do while q <= 1;
             if recErr > wrongMult*structTol;
                 convWrong = convWrong + 1;
                 bucket = "converged-but-wrong";
+                bIdx = 2;
             else;
                 convCorrect = convCorrect + 1;
                 bucket = "converged-correctly";
+                bIdx = 3;
             endif;
         endif;
 
+        nByBucket[bIdx] = nByBucket[bIdx] + 1;
+        stableByBucket[bIdx] = stableByBucket[bIdx] + msOut.startStable;
+
         print "seed" seed "model" modelName "converged" qOut.converged "iters" qOut.iterations
-            "finalErr" qOut.finalErr "recErr" recErr "bucket" bucket "nearZeroTrue" nearZeroTrue;
+            "finalErr" qOut.finalErr "recErr" recErr "bucket" bucket "nearZeroTrue" nearZeroTrue
+            "cheapStatus" sdOut.status "multiStatus" msOut.status "startStable" msOut.startStable;
 
         seed = seed + 1;
     endo;
@@ -150,6 +182,32 @@ do while q <= 1;
     else;
         print "iterations among converged runs -- N/A (no seed converged)";
     endif;
+    print;
+
+    /* PR-202 stability summary (captured, never gated). One fixed-format
+       line per count so scripts/run_release_gate.ps1 can parse it. */
+    print "-------------------------------------------------------------------";
+    print "STABILITY: " $+ modelName $+ " (" $+ ftocv(nSeeds,1,0) $+ " seeds; captured, not gated)";
+    print "-------------------------------------------------------------------";
+    sc = 0;
+    do while sc <= 8;
+        if cheapCount[sc+1] > 0;
+            print "stability cheap status " $+ ftocv(sc,1,0) $+ " " $+ _quaidsStabLabel(sc, 0) $+ ": " $+ ftocv(cheapCount[sc+1],1,0);
+        endif;
+        sc = sc + 1;
+    endo;
+    sc = 0;
+    do while sc <= 8;
+        if multiCount[sc+1] > 0;
+            print "stability multi status " $+ ftocv(sc,1,0) $+ " " $+ _quaidsStabLabel(sc, 1) $+ ": " $+ ftocv(multiCount[sc+1],1,0);
+        endif;
+        sc = sc + 1;
+    endo;
+    print "stability startStable=1: " $+ ftocv(sumc(stableByBucket),1,0) $+ " of " $+ ftocv(nSeeds,1,0);
+    print "stability startStable=0: " $+ ftocv(nSeeds-sumc(stableByBucket),1,0) $+ " of " $+ ftocv(nSeeds,1,0);
+    print "stability startStable=1 by bucket never-converged: " $+ ftocv(stableByBucket[1],1,0) $+ " of " $+ ftocv(nByBucket[1],1,0);
+    print "stability startStable=1 by bucket converged-but-wrong: " $+ ftocv(stableByBucket[2],1,0) $+ " of " $+ ftocv(nByBucket[2],1,0);
+    print "stability startStable=1 by bucket converged-correctly: " $+ ftocv(stableByBucket[3],1,0) $+ " of " $+ ftocv(nByBucket[3],1,0);
     print;
 
     q = q + 1;
