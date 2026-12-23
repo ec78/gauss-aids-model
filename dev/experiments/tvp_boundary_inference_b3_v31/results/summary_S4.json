@@ -1,0 +1,167 @@
+{
+  "stage": "S4",
+  "stop_reason": "",
+  "fit_ceiling": 14625,
+  "fits_attempted": 14625,
+  "fits_completed": 14625,
+  "job_walls_s": {
+    "inve": {
+      "n": 1,
+      "sum": 2.21,
+      "mean": 2.21,
+      "max": 2.21
+    },
+    "geq-mout": {
+      "n": 5,
+      "sum": 56.24,
+      "mean": 11.248000000000001,
+      "max": 13.01
+    },
+    "geq-mwarp": {
+      "n": 5,
+      "sum": 42.51,
+      "mean": 8.501999999999999,
+      "max": 10.09
+    },
+    "geq-moracle": {
+      "n": 5,
+      "sum": 42.5,
+      "mean": 8.5,
+      "max": 10.13
+    },
+    "mout": {
+      "n": 800,
+      "sum": 7496.03,
+      "mean": 9.3700375,
+      "max": 15.16
+    },
+    "mwarp": {
+      "n": 800,
+      "sum": 7665.19,
+      "mean": 9.5814875,
+      "max": 179.91
+    },
+    "moracle": {
+      "n": 800,
+      "sum": 7342.1,
+      "mean": 9.177625,
+      "max": 14.88
+    },
+    "replay": {
+      "n": 4,
+      "sum": 7.15,
+      "mean": 1.7875,
+      "max": 1.82
+    }
+  },
+  "jobs": 2420,
+  "skipped_jobs": 0,
+  "peak_ws_mb_max": 46.0,
+  "min_free_gb_at_start": 3.12,
+  "counts": {
+    "outer": {
+      "COMPLETE": 796,
+      "INVALID": 0,
+      "CAPPED": 0,
+      "TIMEOUT": 0,
+      "LR_VIOLATION": 4,
+      "REPLAY_MISMATCH": 0,
+      "NOT_RUN": 0,
+      "SKIPPED": 0,
+      "planned": 800
+    },
+    "warp": {
+      "COMPLETE": 796,
+      "INVALID": 0,
+      "CAPPED": 1,
+      "TIMEOUT": 0,
+      "LR_VIOLATION": 3,
+      "REPLAY_MISMATCH": 0,
+      "NOT_RUN": 0,
+      "SKIPPED": 0,
+      "planned": 800
+    },
+    "oracle": {
+      "COMPLETE": 798,
+      "INVALID": 0,
+      "CAPPED": 0,
+      "TIMEOUT": 0,
+      "LR_VIOLATION": 2,
+      "REPLAY_MISMATCH": 0,
+      "NOT_RUN": 0,
+      "SKIPPED": 0,
+      "planned": 800
+    }
+  },
+  "counts_by_stage": {
+    "S1": {
+      "outer": 3,
+      "warp": 0,
+      "oracle": 1
+    },
+    "S2": {
+      "outer": 1,
+      "warp": 2,
+      "oracle": 0
+    },
+    "S3": {
+      "outer": 0,
+      "warp": 2,
+      "oracle": 1
+    },
+    "S4": {
+      "outer": 0,
+      "warp": 0,
+      "oracle": 0
+    }
+  },
+  "floor": {
+    "checked": 40,
+    "material": 0,
+    "max_dlr": 3.3846845326479524e-08
+  },
+  "crn_pairs": 800,
+  "inv_e_lite": {
+    "n_rows": 240,
+    "expected_rows": 240,
+    "max_abs_dll": 4.092726157978177e-12,
+    "n_fail": 0,
+    "n_datasets": 10,
+    "sim_compared": 10,
+    "sim_match": 10,
+    "pass": true,
+    "detail": ""
+  },
+  "units_with_capped_starts": 1,
+  "max_valid_start_gap": 1.0054489944777742,
+  "clipped": 1,
+  "final_analysis": {
+    "verdict": "NOMINAL",
+    "verdict_withheld": false,
+    "estimands_0.05": {
+      "S_W": 0.05025125628140704,
+      "S_O": 0.052763819095477386,
+      "Delta": -0.0025125628140703488,
+      "ci": {
+        "S_W": [
+          0.03383458646616541,
+          0.0729559748427673
+        ],
+        "S_O": [
+          0.03270440251572327,
+          0.07268170426065163
+        ],
+        "Delta": [
+          -0.011292346298619832,
+          0.01133501259445844
+        ]
+      },
+      "n_outer": 796
+    }
+  },
+  "replay": {
+    "simulated": 2400,
+    "replayed": 2400,
+    "exact": 2400
+  }
+}

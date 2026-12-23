@@ -1,0 +1,242 @@
+{
+ "canary": {
+  "class": "canary_ok",
+  "duration_s": 601.81,
+  "ended": "2026-10-28T12:45:03.315+00:00",
+  "exit_record": {
+   "code": 0,
+   "how": "returned",
+   "kind": "canary",
+   "marker": true,
+   "t": "2026-10-28T12:45:03.2864446Z"
+  },
+  "kind": "canary",
+  "marker": true,
+  "max_heartbeat_gap_s": 30.06,
+  "pid": 30176,
+  "power_events": 0,
+  "rc": 0,
+  "rc_hex": "0x00000000",
+  "rc_unsigned": 0,
+  "start_record": {
+   "console_hwnd": 0,
+   "console_visible": false,
+   "continue": false,
+   "in_job": true,
+   "job_agent_owned": false,
+   "job_agents": {},
+   "job_foreign_non_agent": 0,
+   "job_members": 4,
+   "kind": "canary",
+   "pid": 30176,
+   "ppid": 21360,
+   "resume": false,
+   "stage": "S0",
+   "t": "2026-10-28T12:35:02.2660499Z"
+  },
+  "started": "2026-10-28T12:35:01.506+00:00"
+ },
+ "items": [
+  {
+   "evidence": "31 samples over 300 s, min 6.274 GiB (floor 4.0 GiB for 300 s)",
+   "item": "ram_floor",
+   "ok": true
+  },
+  {
+   "evidence": "ACLineStatus=1 battery=100%",
+   "item": "ac_power",
+   "ok": true
+  },
+  {
+   "evidence": "AC standby idle=0 hibernate idle=0 (0 = never)",
+   "item": "sleep_disabled",
+   "ok": true
+  },
+  {
+   "evidence": "indicators=['PendingFileRenameOperations']",
+   "item": "no_pending_reboot",
+   "ok": false
+  },
+  {
+   "evidence": "procs=[]",
+   "item": "no_update_install",
+   "ok": true
+  },
+  {
+   "evidence": "events in prior 3600 s=0",
+   "item": "no_resource_exhaustion",
+   "ok": true
+  },
+  {
+   "evidence": "heartbeat age 1.3 s (<= 90)",
+   "item": "supervisor_fresh",
+   "ok": true
+  },
+  {
+   "evidence": "console_hwnd=0 visible=False",
+   "item": "no_console",
+   "ok": true
+  },
+  {
+   "evidence": "chain=pythonw.exe<svchost.exe<services.exe<wininit.exe<svchost.exe agents=[]",
+   "item": "no_agent_ancestry",
+   "ok": true
+  },
+  {
+   "evidence": "in_job=True flags=0x0 members=1 agent_owned=False foreign_non_agent=0 co-member agents=[]",
+   "item": "no_agent_job",
+   "ok": true
+  },
+  {
+   "evidence": "class=canary_ok rc=0 marker=True duration 601.81 s (>= 600, identical launch path)",
+   "item": "canary",
+   "ok": true
+  }
+ ],
+ "passed": false,
+ "ram_samples": [
+  [
+   0.0,
+   6.441
+  ],
+  [
+   10.0,
+   6.434
+  ],
+  [
+   20.0,
+   6.455
+  ],
+  [
+   30.0,
+   6.451
+  ],
+  [
+   40.0,
+   6.471
+  ],
+  [
+   50.0,
+   6.442
+  ],
+  [
+   60.0,
+   6.448
+  ],
+  [
+   70.0,
+   6.449
+  ],
+  [
+   80.0,
+   6.451
+  ],
+  [
+   90.0,
+   6.454
+  ],
+  [
+   100.0,
+   6.445
+  ],
+  [
+   110.0,
+   6.449
+  ],
+  [
+   120.0,
+   6.449
+  ],
+  [
+   130.0,
+   6.449
+  ],
+  [
+   140.0,
+   6.449
+  ],
+  [
+   150.0,
+   6.446
+  ],
+  [
+   160.0,
+   6.446
+  ],
+  [
+   170.0,
+   6.448
+  ],
+  [
+   180.0,
+   6.449
+  ],
+  [
+   190.0,
+   6.456
+  ],
+  [
+   200.0,
+   6.457
+  ],
+  [
+   210.0,
+   6.458
+  ],
+  [
+   220.0,
+   6.454
+  ],
+  [
+   230.0,
+   6.44
+  ],
+  [
+   240.0,
+   6.45
+  ],
+  [
+   250.0,
+   6.452
+  ],
+  [
+   260.0,
+   6.422
+  ],
+  [
+   270.0,
+   6.346
+  ],
+  [
+   280.0,
+   6.29
+  ],
+  [
+   290.0,
+   6.274
+  ],
+  [
+   300.0,
+   6.283
+  ]
+ ],
+ "session": "20261028T123001Z-S0-c3851911",
+ "stage": "S0",
+ "static": {
+  "pending_reboot": [
+   "PendingFileRenameOperations"
+  ],
+  "power": {
+   "ac_line_status": 1,
+   "battery_flag": 1,
+   "battery_percent": 100
+  },
+  "rex_events_1h": 0,
+  "sleep": {
+   "hibernate_ac": 0,
+   "standby_ac": 0
+  },
+  "update_install_procs": []
+ },
+ "t": "2026-10-28T12:45:03.410+00:00"
+}

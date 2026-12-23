@@ -1,0 +1,42 @@
+﻿{
+    "restarts":  1,
+    "session_head":  "f8e0daf8a7ac2954f7493e39b78cb3161cedde4a",
+    "stopped_stages":  [
+
+                       ],
+    "k_elapsed_min":  0,
+    "e_elapsed_min":  315.94276684833335,
+    "sessions":  [
+                     {
+                         "plan":  "B",
+                         "started":  "2026-10-23T13:57:06.6804032-05:00",
+                         "head":  "c634f2ca1db9b0b12e8264e32f118367b881f56f",
+                         "stage":  "S0"
+                     },
+                     {
+                         "plan":  "B",
+                         "started":  "2026-10-23T19:19:03.2298824-05:00",
+                         "head":  "63b5c26f84e3f20964f3d5b48c81b9b61cb93766",
+                         "stage":  "S1"
+                     },
+                     {
+                         "plan":  "B",
+                         "started":  "2026-10-23T20:57:05.5790810-05:00",
+                         "head":  "809deb98aa450ad30eae4f3c48da9b80048cf8e1",
+                         "stage":  "S2"
+                     },
+                     {
+                         "plan":  "B",
+                         "started":  "2026-10-26T08:58:15.4530712-05:00",
+                         "head":  "f8e0daf8a7ac2954f7493e39b78cb3161cedde4a",
+                         "stage":  "S2"
+                     }
+                 ],
+    "s0_passed":  true,
+    "s1_checkpoint_passed":  true,
+    "stages_done":  [
+                        "S0",
+                        "S1",
+                        "S2"
+                    ]
+}

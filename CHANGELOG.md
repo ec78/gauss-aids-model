@@ -26,6 +26,15 @@ Documentation only; no `src/`, public API or version change.
   IV default, a system control-function endogeneity test, weak-instrument
   reporting, validation plan and owner questions. Planned for 0.7.0.
 
+### Development evidence (dev-only)
+
+- Merged the boundary-aware TVP-AIDS `Q` inference track (phases B0-B3,
+  branch `ec78/tvp-boundary-inference-b0`, tip `62a24e7`) into
+  `dev/experiments/tvp_boundary_inference_*` as dev-only evidence (roadmap
+  stage T0, owner decision O2). Dev-only, no public inference claim: no
+  inference, size or coverage claim, and no `src/`, docs, public API or
+  example change.
+
 ## 0.6.0 - 2026-12-23
 
 PR-202 stage D5, the held-out evaluation on seeds

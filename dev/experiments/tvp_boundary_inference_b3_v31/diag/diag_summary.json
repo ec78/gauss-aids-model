@@ -1,0 +1,86 @@
+{
+  "boot": {
+    "B": 4000,
+    "seed": 20261026,
+    "unit": "(outer dataset r, its warp draw) within design"
+  },
+  "d1_reproduction_ok": true,
+  "d3": {
+    "0.05": {
+      "alpha": 0.05,
+      "boot_frac_ge_alpha": 0.07475,
+      "boot_hi95": 0.05778894472,
+      "boot_hi_one_sided95": 0.0527638191,
+      "boot_lo95": 0.007556675063,
+      "boot_sd": 0.01275772045,
+      "cp_hi": 0.04572046432,
+      "cp_lo": 0.01211300827,
+      "estimate_design_mean": 0.02510204082,
+      "estimate_pooled_ratio": 0.02512562814,
+      "p_one_sided_binomial_only": 0.01139824746,
+      "p_one_sided_binomial_plus_pool": 0.05272807782,
+      "sd_binomial_only": 0.01092501109,
+      "sd_binomial_plus_pool": 0.01536442671,
+      "z_binomial_only": -2.276828065,
+      "z_binomial_plus_pool": -1.618958672
+    },
+    "0.1": {
+      "alpha": 0.1,
+      "boot_frac_ge_alpha": 0.07675,
+      "boot_hi95": 0.1133501259,
+      "boot_hi_one_sided95": 0.105,
+      "boot_lo95": 0.03797468354,
+      "boot_sd": 0.01894237005,
+      "cp_hi": 0.09425598059,
+      "cp_lo": 0.043113815,
+      "estimate_design_mean": 0.06545918367,
+      "estimate_pooled_ratio": 0.06532663317,
+      "p_one_sided_binomial_only": 0.01056416392,
+      "p_one_sided_binomial_plus_pool": 0.05055702722,
+      "sd_binomial_only": 0.01503821662,
+      "sd_binomial_plus_pool": 0.02114904738,
+      "z_binomial_only": -2.305683427,
+      "z_binomial_plus_pool": -1.639476531
+    }
+  },
+  "d4": {
+    "outer_theta_hat_frac_any_boundary": 0.3225,
+    "spearman_outerLR_vs_sum_log_ratio": -0.07225124522,
+    "spearman_warpLR_vs_sum_log_ratio": 0.1102905335,
+    "warp_exceed_fisher_p": 1.0,
+    "warp_exceed_q95_any_boundary": 0.08527131783,
+    "warp_exceed_q95_no_boundary": 0.08518518519,
+    "warp_theta_starstar_frac_any_boundary": 0.5975
+  },
+  "d5": {
+    "floor_material": 0,
+    "floor_max_abs_dlr": 5.003098522e-07,
+    "inv_e_pass": true,
+    "inv_f_max_abs_dlr": 1.000444172e-11,
+    "inv_f_pass": true,
+    "n_units_excluding_gap": 376,
+    "outer_alt_gap_gt_tol": 9,
+    "outer_capped_units": 0,
+    "outer_clipped": 0,
+    "outer_n": 400,
+    "outer_null_gap_gt_tol": 8,
+    "outer_status": {
+      "COMPLETE": 398,
+      "LR_VIOLATION": 2
+    },
+    "replay_exact": "1220/1220",
+    "size_excluding_gap_units_0.05": 0.01066666667,
+    "size_excluding_gap_units_0.1": 0.056,
+    "warp_alt_gap_gt_tol": 9,
+    "warp_capped_units": 0,
+    "warp_clipped": 0,
+    "warp_n": 400,
+    "warp_null_gap_gt_tol": 5,
+    "warp_status": {
+      "COMPLETE": 399,
+      "TIMEOUT": 1
+    }
+  },
+  "label": "S2-DIAGNOSTIC ONLY; not a p-value, size, coverage or calibration claim; the frozen B2 REDESIGN verdict stands",
+  "source": "dev/experiments/tvp_boundary_inference_b2/results (read-only)"
+}

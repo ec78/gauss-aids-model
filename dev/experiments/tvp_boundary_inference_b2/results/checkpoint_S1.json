@@ -1,0 +1,18 @@
+{
+  "s2_outer_per_hyp": 300,
+  "s2_jobs": 904,
+  "replay_s_per_dataset": 0.034437499999999996,
+  "driver_overhead_s_per_job": 0.771661759854016,
+  "mean_wall_s": {
+    "gout": 11.2411,
+    "mout": 17.891199999999998,
+    "mwarp": 14.676400000000001
+  },
+  "projection": {
+    "mean_min": 231.18643301513384,
+    "max_min": 516.1429330151338
+  },
+  "remaining_min": 277.389762631667,
+  "binding": "mean",
+  "pass": true
+}

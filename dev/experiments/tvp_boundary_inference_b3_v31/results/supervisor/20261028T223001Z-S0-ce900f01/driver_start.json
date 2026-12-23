@@ -1,0 +1,18 @@
+{
+    "console_hwnd":  0,
+    "pid":  9524,
+    "console_visible":  false,
+    "resume":  false,
+    "stage":  "S0",
+    "job_members":  4,
+    "kind":  "driver",
+    "job_foreign_non_agent":  0,
+    "in_job":  true,
+    "job_agents":  {
+
+                   },
+    "t":  "2026-10-28T22:45:03.3112928Z",
+    "ppid":  27420,
+    "job_agent_owned":  false,
+    "continue":  false
+}

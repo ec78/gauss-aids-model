@@ -1,0 +1,10 @@
+
+GAUSS 26.1.4 (Aug 17 2026, 5565) 64-bit
+(C)Copyright 1984-2026 Aptech Systems, Inc.
+All Rights Reserved Worldwide.
+
+
+Job: moracle-s1-r35.e ( C:\Users\Owner\orca\workspaces\gauss-aids-model\tvp-boundary-inference-b0\dev\experiments\tvp_boundary_inference_b3_v2\results\gen )
+Tue Oct 27 07:06:22 2026
+
+

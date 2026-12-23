@@ -5,7 +5,7 @@ status`) at the start of a new session instead of relying on prior chat
 history. See `CLAUDE.md` for durable project knowledge and
 `dev/GOLD_STANDARD_TODO.md` for the full historical decision log.
 
-_Last updated: 2026-12-23 (0.6.0 released; strategic roadmap `dev/ROADMAP.md` drafted on branch `ec78/roadmap`)_
+_Last updated: 2026-12-23 (0.6.0 released; roadmap `dev/ROADMAP.md` merged; stage T0, PR #19: TVP boundary-inference branch merged as dev-only evidence, independently reviewed and owner-approved)_
 
 ## Current Objective
 
@@ -145,18 +145,19 @@ run `39940231413` passed. 0.5.0 added the public TVP diagnostics
 - **No recorded D5 independent review.** D3 had an independent review; the
   D5 public evidence (`dev/experiments/tvp_diagnostics_public_d5/`) has none
   on record.
-- **Boundary-aware Q inference: private evidence finished, fate pending.**
-  Phases B0-B3 already ran on branch `ec78/tvp-boundary-inference-b0`
-  (tip `62a24e7`), pushed to origin as a backup but not merged into
-  `master` (no PR). B2's
-  prespecified calibration criterion failed (REDESIGN); the redesigned B3
-  protocol v3.1 completed S0-S4 with no stop, and its frozen final analysis
-  reports verdict `NOMINAL` (14,625/14,625 fits at the frozen ceiling;
-  2,400/2,400 replays exact). Evidence:
-  `dev/experiments/tvp_boundary_inference_b3_v31/RESULTS_S4.md` on that
-  branch. This is private dev-only evidence covering only the frozen B3
-  v3.1 designs; no public inference, size or coverage claim is made, and
-  nothing shipped changed. The owner has not yet decided the branch's fate.
+- **Boundary-aware Q inference: dev-only evidence, no public inference
+  claim (merged as roadmap stage T0, owner decision O2 2026-12-23).**
+  Phases B0-B3 ran on branch `ec78/tvp-boundary-inference-b0` (tip
+  `62a24e7`); stage T0 (branch `ec78/tvp-boundary-t0`) merges it into
+  `master` as dev-only evidence under `dev/experiments/tvp_boundary_inference_*`.
+  B2's prespecified calibration criterion failed (REDESIGN); the redesigned
+  B3 protocol v3.1 completed S0-S4 with no stop, and its frozen final
+  analysis reports verdict `NOMINAL` (14,625/14,625 fits at the frozen
+  ceiling; 2,400/2,400 replays exact) on its frozen designs only. Evidence:
+  `dev/experiments/tvp_boundary_inference_b3_v31/RESULTS_S4.md`. This is
+  dev-only evidence: no public inference, size or coverage claim is made,
+  and no `src/`, public API, docs or example file changed. Any public `Q`
+  inference needs its own new design and protocol (`dev/ROADMAP.md` T4).
 - **Owner decisions (superseded 2026-12-23, see `dev/ROADMAP.md`
   section 4):** formerly pending: (1) whether to pursue a material TVP speed
   candidate (Phase S0 below); (2) the fate of the boundary-inference branch
@@ -271,8 +272,8 @@ Q identification and boundary geometry.**
 Evidence: `dev/experiments/tvp_q_identification/RESULTS.md`. No Q
 inference, intervals or identification claims. Boundary-aware Q inference
 (non-regular machinery) was then pursued privately as Phases B0-B3 on
-branch `ec78/tvp-boundary-inference-b0` (pushed as a backup, not merged);
-see Open items above.
+branch `ec78/tvp-boundary-inference-b0`, merged as dev-only evidence with
+no public inference claim (stage T0); see Open items above.
 
 **Phase D0 done (2026-10-21, task `task_e13646b8facc`, isolated local
 branch; no src/API/version/docs change): reliability-diagnostic
