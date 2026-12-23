@@ -22,6 +22,15 @@ Documentation only; no `src/`, public API or version change.
 - `PROJECT_STATUS.md` now names 0.6.0 as the shipped release and points to
   the roadmap.
 
+### Development evidence (dev-only)
+
+- Merged the boundary-aware TVP-AIDS `Q` inference track (phases B0-B3,
+  branch `ec78/tvp-boundary-inference-b0`, tip `62a24e7`) into
+  `dev/experiments/tvp_boundary_inference_*` as dev-only evidence (roadmap
+  stage T0, owner decision O2). Dev-only, no public inference claim: no
+  inference, size or coverage claim, and no `src/`, docs, public API or
+  example change.
+
 ## 0.6.0 - 2026-12-23
 
 PR-202 stage D5, the held-out evaluation on seeds
