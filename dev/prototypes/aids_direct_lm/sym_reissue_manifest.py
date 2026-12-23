@@ -22,8 +22,9 @@ checkout-independent: they hash each entry's committed blob at REV (default
 HEAD) as is, or CRLF-converted for the entries in CRLF_ENTRIES.
 
 `check` (read only) proves the re-issue preconditions and exits 1 if any
-fails:
-  * the manifest matches its sidecar (LF form);
+fails. It reads the v1 manifest: SYM_FREEZE_MANIFEST.json before the
+re-issue, the kept SYM_FREEZE_MANIFEST.v1.json after it, so it can be rerun:
+  * the v1 manifest matches its sidecar (LF form) / the recorded digest;
   * every entry outside ALLOWED_DRIFT hashes, at REV, to its frozen digest;
   * every entry in ALLOWED_DRIFT hashes, at the manifest's git_head, to its
     frozen digest, and `git diff git_head REV` for it has zero deleted lines
@@ -81,7 +82,15 @@ def repo_root():
 
 
 def blob(rev, rel):
-    return git("show", f"{rev}:{rel}", binary=True)
+    try:
+        return git("show", f"{rev}:{rel}", binary=True)
+    except subprocess.CalledProcessError:
+        return None
+
+
+def digest_at(rev, rel):
+    b = blob(rev, rel)
+    return "missing" if b is None else sha(frozen_form(rel, b))
 
 
 def frozen_form(rel, b):
@@ -95,11 +104,19 @@ def read_lf(path):
 
 def check(rev="HEAD", verbose=True):
     problems = []
-    man_bytes = read_lf(MANIFEST)
-    with open(SIDECAR, "rb") as fh:
-        side = fh.read().split()[0].decode()
+    if os.path.exists(V1_COPY):
+        # after the re-issue: check the kept v1 manifest against the digest
+        # the re-issue record keeps for it
+        man_bytes = read_lf(V1_COPY)
+        side = json.loads(read_lf(MANIFEST))["reissues"][0]["previousManifestSha256"]
+        if verbose:
+            print(f"checking the kept v1 manifest {os.path.basename(V1_COPY)}")
+    else:
+        man_bytes = read_lf(MANIFEST)
+        with open(SIDECAR, "rb") as fh:
+            side = fh.read().split()[0].decode()
     if sha(man_bytes) != side:
-        problems.append("manifest (LF form) does not match its sidecar")
+        problems.append("v1 manifest (LF form) does not match its recorded digest")
     man = json.loads(man_bytes)
     if man.get("reissues"):
         problems.append("manifest already re-issued; check applies to the original v1 manifest")
@@ -110,10 +127,10 @@ def check(rev="HEAD", verbose=True):
         print(f"frozen git_head: {head}")
         print(f"compared revision: {rev} = {rev_sha}")
     for rel, digest in sorted(man["files"].items()):
-        now = sha(frozen_form(rel, blob(rev, rel)))
+        now = digest_at(rev, rel)
         form = "CRLF" if rel in CRLF_ENTRIES else "blob"
         if rel in ALLOWED_DRIFT:
-            then = sha(frozen_form(rel, blob(head, rel)))
+            then = digest_at(head, rel)
             num = git("diff", "--numstat", head, rev, "--", rel).split()
             adds, dels = (int(num[0]), int(num[1])) if num else (0, 0)
             ok = then == digest and dels == 0
@@ -144,7 +161,7 @@ def reissue(decision, date):
     head = git("rev-parse", "HEAD").strip()
     entries = {}
     for rel in ALLOWED_DRIFT:
-        new = sha(frozen_form(rel, blob("HEAD", rel)))
+        new = digest_at("HEAD", rel)
         num = git("diff", "--numstat", man["git_head"], "HEAD", "--", rel).split()
         entries[rel] = dict(old=man["files"][rel], new=new, linesAdded=int(num[0]), linesDeleted=int(num[1]))
         man["files"][rel] = new
@@ -178,7 +195,7 @@ def verify(rev="HEAD"):
         if sha(read_lf(os.path.join(repo_root(), r["previousManifestCopy"]))) != r["previousManifestSha256"]:
             bad.append(f"kept copy {r['previousManifestCopy']} does not match {r['previousManifestSha256']}")
     for rel, digest in sorted(man["files"].items()):
-        if sha(frozen_form(rel, blob(rev, rel))) != digest:
+        if digest_at(rev, rel) != digest:
             bad.append(f"hash mismatch {rel} at {rev}")
     for b in bad:
         print(b)

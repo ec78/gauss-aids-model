@@ -590,8 +590,13 @@ working-copy bytes, so it passes only in a checkout with the freeze's
 line endings: LF text files, the CRLF-committed `-text` file
 `dev/experiments/convergence-anderson/confirm_analyze.py`, and the
 Blanciforti86 CSV in CRLF. It printed `manifest OK` for the re-issued
-manifest in a scratch worktree made that way (`core.autocrlf=false`,
-then the CSV converted to CRLF).
+manifest in a scratch worktree made that way (the 25 files, the manifest
+and its sidecar written as their committed blobs, then the CSV converted
+to CRLF). With the CSV left LF it reports exactly one mismatch, the CSV.
+In the same tree, the kept v1 manifest reports exactly two mismatches,
+`src/quaids.sdf` and `tests/quaidsfixtures.src`. As a negative control,
+`sym_reissue_manifest.py verify --rev 5eee7fb` (the study commit, before
+the TVP additions) fails on exactly those two files.
 
 *Reproduction after the re-issue.* `quaidsdirectmvp_test.e`: ALL 53
 CHECKS PASSED. The stored stage C seeds 2001, 2019, 2051 and 2170 and
