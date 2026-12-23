@@ -305,7 +305,8 @@ known-wrong structural case was detected (AIDS 27/27, QUAIDS 51/51); fits
 wrong only in the `u` row were never flagged (0/57); the cheap tier alone
 does not detect wrong fits. Under the protocol's fail rule iterated AIDS
 and QUAIDS stay Experimental and the diagnostic carries no production
-claim. All real data
+claim. PR-202 is closed as is; no protocol revision is planned. All real
+data
 are outside the evidence envelope.
 
 ## Instrumental Variables Are Always Required

@@ -13,6 +13,8 @@ is on record. The binding false-alarm gate G2 failed for QUAIDS, so under
 the protocol's fail rule iterated AIDS and QUAIDS stay **Experimental** and
 the stability diagnostic may ship only with that failure stated. The public
 docs now state it (see "Documentation" below); the release is not tagged.
+PR-202 is closed as is: the result is published, iterated AIDS and QUAIDS
+stay Experimental, and no protocol revision is planned.
 
 ### Added
 
@@ -83,6 +85,17 @@ docs now state it (see "Documentation" below); the release is not tagged.
   on a missing or drifted sslib install. `-Strict` also now fails when
   `sslib.pin.json` has no `verifiedFiles` entries instead of silently
   passing; without `-Strict` the check stays advisory (warning, exit 0).
+- PR-202 stability summary in the release gate (design section 7.5;
+  tooling only, no package API change): `tests/quaids_convergence_sweep.e`
+  now also runs `quaidsStabilityDiagnostics()` and
+  `quaidsStabilityMultiStart()` on every sweep fit and prints a
+  per-model `STABILITY:` block (status counts per tier, `startStable`
+  counts overall and per sweep bucket). `scripts/run_release_gate.ps1`
+  item 9 parses it into the release record's
+  `convergenceSweep.stabilitySummary` and prints it. Captured, never
+  gated, like the rest of the sweep; `-SkipConvergenceSweep` still skips
+  it. The sweep's buckets and `SUMMARY` lines are unchanged. Adds about
+  15 minutes to the gate.
 
 ### Documentation
 
@@ -97,7 +110,8 @@ docs now state it (see "Documentation" below); the release is not tagged.
   QUAIDS 51/51); u-row-only wrong fits 0/57 detected (known limitation);
   the cheap tier alone does not detect wrong fits. Iterated AIDS and
   QUAIDS stay Experimental, with no production claim, and the gate is not
-  reinterpreted. Each page links the D5 `RESULTS.md`.
+  reinterpreted. Each page links the D5 `RESULTS.md`. The docs also record
+  that PR-202 is closed as is: no protocol revision is planned.
 - PR-202 design draft (maintainer note, no package API change): added
   `dev/PR202_STABILITY_DIAGNOSTIC_DESIGN.md`, the D0 design for a
   solution-stability diagnostic for iterated AIDS/QUAIDS. Not approved

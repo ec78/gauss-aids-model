@@ -131,7 +131,10 @@ powershell -ExecutionPolicy Bypass -File scripts\run_release_gate.ps1
 In addition to everything `run_release_verification.ps1` already does
 (including bootstrap tests -- this always runs the full suite, no
 skips), it checks the git worktree is clean, runs the 200-seed
-convergence sweep and captures its per-model summary, computes the
+convergence sweep and captures its per-model summary (including, since
+0.6.0, the PR-202 stability summary: both stability tiers' status counts
+and `startStable` counts per model -- captured, never gated; it adds
+about 15 minutes), computes the
 built artifact's SHA256 checksum, and extracts the current release notes
 from `CHANGELOG.md`. It exits nonzero on the first failed check and
 writes a structured JSON release record to `release_records/` (gitignored

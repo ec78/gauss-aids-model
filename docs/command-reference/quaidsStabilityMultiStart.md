@@ -129,7 +129,8 @@ with an independent review; [results](https://github.com/ec78/gauss-aids-model/b
 
 Under the protocol's fail rule this result is published as is and the gate
 is not reinterpreted: iterated AIDS and QUAIDS stay Experimental, and this
-diagnostic carries no production claim. A QUAIDS `startStable = 0` is a
+diagnostic carries no production claim. PR-202 is closed as is: no
+protocol revision is planned. A QUAIDS `startStable = 0` is a
 reason to investigate, not proof the fit is wrong. `outsideEvidence = 0` does not mean the data are inside the
 envelope: every dataset other than that synthetic family, including all
 real data, is outside it.

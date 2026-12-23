@@ -40,8 +40,12 @@ https://github.com/ec78/gauss-aids-model/releases/tag/v0.5.0.
     the D5 failure (QUAIDS G2 13/95 = 13.7% FAIL, AIDS 2/159 PASS, SW
     27/27 and 51/51 detected, UO 0/57, cheap tier alone detects nothing)
     and link the D5 `RESULTS.md`. Source suite and `run_release_gate.ps1`
-    were run on that branch (results in the PR body). 0.6.0 is still not
-    tagged or released; that is a separate owner decision.
+    were run on that branch (results in the PR body). The same branch adds
+    the design section 7.5 stability summary to the release gate's
+    captured-not-gated sweep step. **PR-202 is closed as is** (owner,
+    2026-12-23): result published, iterated AIDS/QUAIDS stay
+    Experimental, no protocol revision planned. 0.6.0 is still not tagged
+    or released; that is a separate owner decision.
 - **PR-202 D4 public integration built (2026-12-18, branch
   `ec78/pr202-d4-stability-integration`, PR open, not merged).** The
   package version is 0.6.0, but nothing is tagged or released: the release

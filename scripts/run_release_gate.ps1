@@ -224,15 +224,57 @@ if (-not $SkipConvergenceSweep) {
                 convergedCorrectlyPct = [double]$m.Groups[6].Value
             }
         }
+        # PR-202 stability summary (design section 7.5; 0.6.0): the sweep
+        # also runs both stability tiers on every fit and prints one
+        # "STABILITY: <model> (<n> seeds; ...)" block per model with
+        # fixed-format count lines. Captured here exactly like the sweep
+        # summary above -- recorded, printed, NEVER gated: nothing below
+        # can throw or change this script's exit code, and a report without
+        # the block (e.g. an older sweep file) just records an empty list.
+        $stabilitySummary = @()
+        $stabBlocks = [regex]::Matches($sweepText, '(?m)^STABILITY: (.+?) \((\d+) seeds;[^\r\n]*\r?\n([\s\S]*?)(?=^STABILITY: |^quaids_convergence_sweep\.e:|\z)')
+        foreach ($b in $stabBlocks) {
+            $body = $b.Groups[3].Value
+            $cheap = [ordered]@{}
+            foreach ($m in [regex]::Matches($body, "(?m)^stability cheap status \d+ (\S+): (\d+)")) { $cheap[$m.Groups[1].Value] = [int]$m.Groups[2].Value }
+            $multi = [ordered]@{}
+            foreach ($m in [regex]::Matches($body, "(?m)^stability multi status \d+ (\S+): (\d+)")) { $multi[$m.Groups[1].Value] = [int]$m.Groups[2].Value }
+            $byBucket = [ordered]@{}
+            foreach ($m in [regex]::Matches($body, "(?m)^stability startStable=1 by bucket (\S+): (\d+) of (\d+)")) {
+                $byBucket[$m.Groups[1].Value] = [pscustomobject]@{ startStable1 = [int]$m.Groups[2].Value; n = [int]$m.Groups[3].Value }
+            }
+            $s1 = [regex]::Match($body, "(?m)^stability startStable=1: (\d+) of")
+            $s0 = [regex]::Match($body, "(?m)^stability startStable=0: (\d+) of")
+            $stabilitySummary += [pscustomobject]@{
+                model = $b.Groups[1].Value.Trim()
+                seeds = [int]$b.Groups[2].Value
+                cheapStatusCounts = [pscustomobject]$cheap
+                multiStartStatusCounts = [pscustomobject]$multi
+                startStable1 = $(if ($s1.Success) { [int]$s1.Groups[1].Value } else { $null })
+                startStable0 = $(if ($s0.Success) { [int]$s0.Groups[1].Value } else { $null })
+                startStable1ByBucket = [pscustomobject]$byBucket
+            }
+        }
         $record.convergenceSweep = [pscustomobject]@{
             reportFile = "tests/convergence_sweep_report.txt"
             summary = $sweepSummary
+            stabilitySummary = $stabilitySummary
         }
         Write-Host "convergence sweep summary:"
         $sweepSummary | Format-Table | Out-String | Write-Host
+        Write-Host "stability summary (PR-202; captured, not gated):"
+        foreach ($s in $stabilitySummary) {
+            Write-Host "  $($s.model): startStable=1 $($s.startStable1), startStable=0 $($s.startStable0) of $($s.seeds)"
+            Write-Host "    cheap tier:       $(($s.cheapStatusCounts.PSObject.Properties | ForEach-Object { "$($_.Name) $($_.Value)" }) -join ', ')"
+            Write-Host "    multi-start tier: $(($s.multiStartStatusCounts.PSObject.Properties | ForEach-Object { "$($_.Name) $($_.Value)" }) -join ', ')"
+            Write-Host "    startStable=1 by bucket: $(($s.startStable1ByBucket.PSObject.Properties | ForEach-Object { "$($_.Name) $($_.Value.startStable1)/$($_.Value.n)" }) -join ', ')"
+        }
+        if ($stabilitySummary.Count -eq 0) {
+            Write-Host "  (no STABILITY block found in the sweep report -- recorded as empty)"
+        }
     } else {
         Write-Host "convergence sweep did not produce a report file -- recording as unavailable."
-        $record.convergenceSweep = [pscustomobject]@{ reportFile = $null; summary = @() }
+        $record.convergenceSweep = [pscustomobject]@{ reportFile = $null; summary = @(); stabilitySummary = @() }
     }
 } else {
     Write-Host ""

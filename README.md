@@ -165,7 +165,8 @@ never establishes stability. The workflow helpers echo it in
 does not move iterated AIDS or QUAIDS out of Experimental: its held-out
 evaluation (PR-202 stage D5, [results](https://github.com/ec78/gauss-aids-model/blob/master/dev/experiments/pr202_stability_d5/RESULTS.md)) failed the binding
 false-alarm gate for QUAIDS (13/95 = 13.7% of correct fits flagged, above
-the 10% ceiling), so it carries no production claim. See [what each stability flag
+the 10% ceiling), so it carries no production claim. PR-202 is closed as
+is; no protocol revision is planned. See [what each stability flag
 proves](docs/FEATURE_SUPPORT_MATRIX.md#what-each-stability-flag-proves).
 
 ## Main Features
