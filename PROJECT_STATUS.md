@@ -44,8 +44,9 @@ https://github.com/ec78/gauss-aids-model/releases/tag/v0.5.0.
     the design section 7.5 stability summary to the release gate's
     captured-not-gated sweep step. **PR-202 is closed as is** (owner,
     2026-12-23): result published, iterated AIDS/QUAIDS stay
-    Experimental, no protocol revision planned. 0.6.0 is still not tagged
-    or released; that is a separate owner decision.
+    Experimental, no protocol revision planned. Owner approved the 0.6.0
+    release (2026-12-23); this branch dates CHANGELOG/CITATION 2026-12-23
+    ahead of the gate, tag v0.6.0 and GitHub release.
 - **PR-202 D4 public integration built (2026-12-18, branch
   `ec78/pr202-d4-stability-integration`, PR open, not merged).** The
   package version is 0.6.0, but nothing is tagged or released: the release
