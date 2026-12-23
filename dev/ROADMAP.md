@@ -192,8 +192,11 @@ published as is); T3-T4 M.
 Source and full rationale: the
 [research report](research/MODELLING_EXPANSIONS_RESEARCH.md).
 
-**Status.** Not started. Research report complete (2026-12-23); owner
-decisions O5 (no Stata) and O6 (exogenous mode) taken. Effort per item is
+**Status.** Research report complete (2026-12-23); owner
+decisions O5 (no Stata) and O6 (exogenous mode) taken. D-C2.1 design
+drafted for owner review:
+[exogenous-expenditure mode design](EXOGENOUS_EXPENDITURE_MODE_DESIGN.md)
+(2026-12-23). No implementation stage started. Effort per item is
 in the ranking table; each item's stages and gates follow the template
 below.
 
