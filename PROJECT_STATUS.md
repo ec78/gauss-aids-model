@@ -5,9 +5,20 @@ status`) at the start of a new session instead of relying on prior chat
 history. See `CLAUDE.md` for durable project knowledge and
 `dev/GOLD_STANDARD_TODO.md` for the full historical decision log.
 
-_Last updated: 2026-12-23 (0.6.0 released; roadmap `dev/ROADMAP.md` merged; stage T0, PR #19: TVP boundary-inference branch merged as dev-only evidence, independently reviewed and owner-approved)_
+_Last updated: 2026-12-23 (0.6.1 robust-SE fix in progress; 0.6.0 released; roadmap `dev/ROADMAP.md` merged; stage T0, PR #19: TVP boundary-inference branch merged as dev-only evidence, independently reviewed and owner-approved)_
 
 ## Current Objective
+
+**In progress: patch release 0.6.1 (owner-approved 2026-12-23), branch
+`ec78/fix-robust-se-scaling`.** Fixes a shipped bug: `quaidsRobustFit()`
+robust/cluster SE were about `sqrt(T)` too large in 0.6.0 and earlier
+(bread and meat both divided by `T`), plus three residual/basis defects
+in the same proc. Now checked against R `sandwich` HC1/CR1 per equation
+on Blanciforti86 in `tests/quaids_robust_test.e`. Version fields are
+bumped to 0.6.1; the CHANGELOG heading and `CITATION.cff`
+`date-released` still need the release date at tagging. Not yet merged
+or tagged. Any branch built on `quaidsRobustFit()` (e.g. the D-C2.3
+robust endogeneity Wald) must be rebased onto this fix.
 
 **QUAIDS 0.6.0 is the current shipped release (2026-12-23).** Annotated
 tag `v0.6.0` (tag object `270b3d6`) points to commit `1e4cd2f`, which is

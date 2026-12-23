@@ -37,8 +37,9 @@ as `rbOut.b` and `rbOut.seBoot`; this helper first forms the empirical
 covariance of those draws, then applies the same full-basis linear
 recovery used by [quaidsRobustCovariance](quaidsRobustCovariance.md).
 
-Use this helper when the closed-form robust sandwich is too conservative
-for the application and you want bootstrap uncertainty propagated through
+Use this helper when you want bootstrap uncertainty, which includes the
+terms the closed-form sandwich's simplified bread omits (price-index
+Jacobian, restriction stage, first-stage variance), propagated through
 shares, elasticities, or welfare measures.
 
 ## Examples

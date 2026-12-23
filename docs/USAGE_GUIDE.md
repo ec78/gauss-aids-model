@@ -572,17 +572,18 @@ sharesB = quaidsSharesFit(bB, vB, intcptPt, pricesPt, totexpPt, aCtl);
 
 **A real, important caveat, found empirically**:
 [quaidsRobustFit](command-reference/quaidsRobustFit.md)'s closed-form
-sandwich uses a *simplified* bread (`inv(gg)`-based, not the full
+sandwich uses a *simplified* bread (per-equation `inv(X'X)`, not the
 nonlinear-price-index-feedback Jacobian correction
-[quaidsFit](command-reference/quaidsFit.md) itself uses), which makes its
-`se` dramatically more *conservative* (often 10-100x larger) than
-`qOut.homogSE`/`symcSE` -- confirmed to be an expected consequence of
-comparing a simple equation-by-equation sandwich against the full,
-cross-equation-efficient FGLS system, not a bug in the formula itself
-(verified against an independent hand-derivation using the same
-regressors/residuals). `quaidsRobustBootstrapFit`'s `seBoot`, which
-resamples the *actual* estimator, is typically much closer to `qOut`'s
-own SE -- prefer it when this gap matters. See
+[quaidsFit](command-reference/quaidsFit.md) itself uses, and without the
+restriction stage or first-stage variance). For LA-AIDS/QUAIDS with
+`aCtl.maxiter = 1` and `aCtl.homogenous = 0` it is exactly the HC1/CR1
+OLS sandwich, checked against R's `sandwich` package.
+**In 0.6.0 and earlier, robust and cluster-robust SE were about
+`sqrt(nobs)` too large** (robust tests far too conservative); the "often
+10-100x larger than `qOut`'s SE" gap that earlier versions of this guide
+described as expected was that bug, fixed in 0.6.1.
+`quaidsRobustBootstrapFit`'s `seBoot`, which resamples the *actual*
+estimator, includes the terms the simplified bread omits. See
 [Methodology Notes](METHODOLOGY_NOTES.md#robust-and-cluster-robust-standard-errors)
 for the full derivation.
 
@@ -771,10 +772,10 @@ a symptom-to-action table covering errors this section doesn't.
   hard-crash (not just fail to converge) on some degenerate inputs -- a
   known, non-trappable failure mode.
 - [quaidsRobustFit](command-reference/quaidsRobustFit.md)
-  uses a simplified bread, making its closed-form `se` dramatically more
-  conservative than `qOut`'s own classical SE (a confirmed, expected
-  property, not a bug -- see that proc's own Remarks).
+  uses a simplified bread (no price-index Jacobian, restriction stage or
+  first-stage variance -- see that proc's own Remarks). In 0.6.0 and
+  earlier its `se` were about `sqrt(nobs)` too large; fixed in 0.6.1.
   [quaidsRobustBootstrapFit](command-reference/quaidsRobustBootstrapFit.md)'s
-  bootstrap SE does not share this weakness. Neither proc's covariance
+  bootstrap SE includes the omitted terms. Neither proc's covariance
   propagates automatically into `qOut.symcV` or into elasticities/shares/
   welfare's own delta-method SEs.

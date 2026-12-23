@@ -90,14 +90,15 @@ cluster-robust standard errors -- but with a real, measured tradeoff:
 - **The closed-form sandwich is fast** (one extra pass over already-fitted
   data, no refitting), but its **bread is a simplified formula**
   (`inv(gg)`-based, not `quaidsFit()`'s own nonlinear-price-index-feedback-
-  corrected Jacobian). This makes its `se` **dramatically more
-  conservative** than `qOut`'s own classical SE -- often 10-100x larger --
-  a confirmed, expected consequence of comparing a simple
-  equation-by-equation sandwich against the full cross-equation-efficient
-  FGLS system, not a defect in the formula.
+  corrected Jacobian, no restriction stage, no first-stage variance).
+  It is the exact per-equation HC1/CR1 sandwich for LA-AIDS/QUAIDS with
+  `aCtl.maxiter = 1` and `aCtl.homogenous = 0`. **If your robust SE are
+  10-100x larger than `qOut`'s classical SE, you are on 0.6.0 or
+  earlier**: those versions reported robust SE about `sqrt(nobs)` too
+  large. Upgrade to 0.6.1 and rerun.
 - **The bootstrap resamples and refits the actual estimator** (`B`
   replications of `quaidsFit()` on resampled data), so its `seBoot`
-  typically lands **much closer to `qOut`'s own SE** -- at the cost of
+  includes the terms the simplified bread omits -- at the cost of
   real runtime (`B` full refits; a single QUAIDS fit is meaningfully
   slower than a single AIDS fit, so choose `B` deliberately, especially
   for QUAIDS).

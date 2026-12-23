@@ -4,9 +4,84 @@ All notable changes to this project are documented here. Public semantic
 versioning begins with `0.1.0`; the higher-numbered entries below are retained
 as internal milestone history and were never public compatibility promises.
 
-## Unreleased
+## 0.6.1 - release date not yet set
 
-Documentation only; no `src/`, public API or version change.
+Patch release. Fixes a shipped bug in the robust and cluster-robust
+standard errors. No public API or struct change; only the numbers in
+robust/cluster-robust output change. Classical (non-robust) output,
+bootstrap SE and replicate-weight SE are unchanged.
+
+### Fixed
+
+- **Robust and cluster-robust standard errors in 0.6.0 and earlier were
+  about `sqrt(T)` too large** (`T` = number of observations), so every
+  robust or cluster-robust test was far too conservative: Wald
+  statistics were about `T` times too small and p-values near 1.
+  `quaidsRobustFit()` divided both the bread (`gg = X'X/T`) and the meat
+  by `T`, which gives `T*Var(b)`, and reported it as `Var(b)`. Example:
+  at `T = 1000` the shipped robust SE were about 32 times the correct
+  values. The bug has been present since robust SE were added
+  (Milestone 20).
+  - **Who is affected**: anyone who used `quaidsRobustFit()` (`rOut.se`,
+    `rOut.v`), `quaidsRobustCovariance()`, `printQuaidsRobust()`, the
+    `seRobust` column of `quaidsRobustBootstrapFit()`, or the workflow
+    `robust*` fields of `quaidsWorkflowFit()`, `quaidsWorkflowScenarioFit()`
+    and `quaidsSurveyWorkflowFit()` (`robustSE`, `robustV`, `robustBestV`,
+    `sharesRobustSE`/`V`, `incomeElasRobustSE`, `priceElasRobustSE`,
+    `compPriceElasRobustSE`, `seCVRobust`, `seEVRobust`), including any
+    shares, elasticity or welfare SE computed from
+    `quaidsRobustCovariance()` output. Point estimates are not affected.
+    Classical SE (`qOut.homogSE`, `symcSE`, `bestV` and everything built
+    on them), bootstrap SE (`seBoot`, `quaidsRobustBootstrapCovariance()`)
+    and replicate-weight SE (`quaidsReplicateWeightFit()`) are not
+    affected.
+  - **What to rerun**: any analysis that reports or tests with the
+    robust or cluster-robust SE listed above. Conclusions of the form
+    "not significant under robust SE" from 0.6.0 or earlier should be
+    rechecked.
+  - The robust test in `tests/quaids_robust_test.e` re-typed the same
+    formula, so it did not catch this, and the documentation described
+    the resulting "10-100x larger than classical SE" gap as an expected
+    property of the simplified bread. That claim is withdrawn.
+- `quaidsRobustFit()` now builds the meat from the residual that was
+  actually estimated. Three smaller defects are fixed with it:
+  - the fitted shares now include the control-function term `u*rho`
+    (before, the IV residual effect stayed in the residual, inflating the
+    meat when total expenditure is endogenous);
+  - LA-AIDS (`aCtl.maxiter = 1`) now deflates by the Stone index used in
+    estimation (and uses plain `lx^2` for the quadratic term), not the
+    translog `a(p)`;
+  - with `aCtl.homogenous = 0` the price regressors are now the absolute
+    log prices, so `rOut.v` is in the same basis as `rOut.b` and
+    `qOut.bestB`. Before, the last gamma row's variance belonged to
+    `sum_j gamma_ij`, not to `gamma_in`, and `quaidsRobustCovariance()`
+    passed it through unchanged.
+- The HC1/CR1 small-sample factor now uses the per-equation regressor
+  count `k` (`T/(T-k)`; `(G/(G-1))((T-1)/(T-k))` for clusters), the
+  convention of R `sandwich` and Stata, instead of `n1*k`. In small
+  samples the old factor inflated SE further (Blanciforti86, `T = 32`:
+  by a factor of 2.5).
+
+### Tests
+
+- `tests/quaids_robust_test.e` replaces the self-referential hand check
+  with an external reference: on the published Blanciforti86 data
+  (LA-AIDS and QUAIDS, `aCtl.maxiter = 1`, `aCtl.homogenous = 0`, IV
+  control function), HC1 and CR1 SE match R `sandwich::vcovHC` and
+  `sandwich::vcovCL` (type `"HC1"`) per equation to `1e-7` relative.
+  The R script is `tests/fixtures/published/generate_r_robust_reference.R`.
+  It also checks that robust and classical SE agree on a homoskedastic
+  fixture (the old code gave a ratio of about 32). Against the 0.6.0
+  source these checks fail.
+
+### Documentation
+
+- `quaidsRobustFit`, `quaidsRobustBootstrapFit`,
+  `quaidsRobustBootstrapCovariance` reference pages, `USAGE_GUIDE.md`,
+  `METHODOLOGY_NOTES.md`, `TROUBLESHOOTING_GUIDE.md`,
+  `FEATURE_SUPPORT_MATRIX.md` and `examples/08_robust_standard_errors.e`
+  now describe the corrected scale, state the 0.6.0 bug, and drop the
+  claim that robust SE are expected to be much larger than classical SE.
 
 ### Documentation
 

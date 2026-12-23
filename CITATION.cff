@@ -5,7 +5,7 @@ type: software
 authors:
   - family-names: Clower
     given-names: Eric
-version: 0.6.0
+version: 0.6.1
 date-released: 2026-12-23
 repository-code: "https://github.com/ec78/gauss-aids-model"
 url: "https://github.com/ec78/gauss-aids-model"

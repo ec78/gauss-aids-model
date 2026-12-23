@@ -72,14 +72,15 @@ bootstrap); when it isn't, this reduces to the identical plain i.i.d. row
 bootstrap [quaidsCurvatureBootstrapFit](quaidsCurvatureBootstrapFit.md)
 already uses.
 
-**Typically much less conservative than the closed-form sandwich**:
-because this bootstrap resamples and refits the *actual*, efficient
-FGLS/IV estimator, its `seBoot` is usually much closer to
-`qOut.homogSE`/`symcSE` than [quaidsRobustFit](quaidsRobustFit.md)'s own
-`seRobust` is -- see that proc's Remarks for the empirically-confirmed
-gap between the two. Prefer `seBoot` when that gap matters for your use
-case; `seRobust` is exposed alongside it for direct comparison, not
-replaced.
+**Bootstrap vs. closed-form sandwich**: this bootstrap resamples and
+refits the *actual* estimator, so `seBoot` includes the price-index
+Jacobian, restriction-stage and first-stage terms that
+[quaidsRobustFit](quaidsRobustFit.md)'s simplified bread omits.
+`seRobust` is exposed alongside it for direct comparison. In 0.6.0 and
+earlier `seRobust` was about `sqrt(nobs)` too large (fixed in 0.6.1, see
+[quaidsRobustFit](quaidsRobustFit.md)); the large gap to `seBoot` that
+earlier documentation described came from that bug. `seBoot` itself was
+not affected.
 
 **Post-estimation propagation**: `rbOut.bBoot` and `rbOut.seBoot` are in
 the same reduced basis as [quaidsRobustFit](quaidsRobustFit.md)'s output.

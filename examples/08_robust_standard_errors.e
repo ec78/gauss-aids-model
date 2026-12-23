@@ -63,20 +63,20 @@ print "mean se, robust:   " meanc(vec(rOut.se));
 print "mean se, cluster:  " meanc(vec(rOutCluster.se));
 
 /* ---------------------------------------------------------------------
-** A real, documented caveat: quaidsRobustFit()'s closed-form sandwich
-** uses a SIMPLIFIED bread (not quaidsFit()'s own nonlinear-feedback-
-** corrected Jacobian), which makes it dramatically more conservative
-** than qOut's own classical SE. Confirmed as an expected consequence of
-** comparing a simple equation-by-equation sandwich against the full,
-** cross-equation-efficient FGLS system, not a formula bug.
+** quaidsRobustFit()'s closed-form sandwich uses a SIMPLIFIED bread (no
+** price-index Jacobian, restriction stage or first-stage variance), so
+** it need not equal qOut's classical SE even under homoskedasticity, but
+** it is the same order of magnitude. (In 0.6.0 and earlier the robust se
+** were about sqrt(nobs) too large -- 10-100x the classical se -- which
+** the documentation then wrongly called expected; fixed in 0.6.1.)
 ** --------------------------------------------------------------------- */
 
 print "";
 print "For comparison, qOut's own classical (non-robust) coefficient SE:";
 print "mean se, classical:" meanc(vec(qOut.homogSE));
-print "(often 10-100x smaller than the robust se above -- a documented,";
-print "expected property of the simplified-bread design, not a bug --";
-print "see docs/USAGE_GUIDE.md's own Robust SE section.)";
+print "(same order of magnitude as the robust se above; they differ by";
+print "heteroskedasticity/clustering and the terms the simplified bread";
+print "omits -- see docs/USAGE_GUIDE.md's own Robust SE section.)";
 
 /* ---------------------------------------------------------------------
 ** 3. quaidsRobustCovariance(): expand into qOut.bestB's full basis
