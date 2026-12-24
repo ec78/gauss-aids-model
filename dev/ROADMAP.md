@@ -112,6 +112,12 @@ Symmetry study verdict PROCEED. Private symmetric point-estimate MVP
 `_quaidsSymMvpFit()` approved and built 2026-12-18. No covariance. Owner
 decisions D1-D6 in `AIDS_DIRECT_LM_DESIGN.md` section 12 fix the order:
 covariance (D4), then comparison (D6), then QUAIDS no-result seeds (D5).
+A0 done (PR #18). A1 drafted (2026-12-23):
+[covariance protocol](AIDS_DIRECT_LM_COVARIANCE_PROTOCOL.md), draft v0 for
+owner review, not frozen; owner questions Q1-Q10 open. Before the freeze:
+P1 (D21 heteroskedastic and D22 clustered designs added to PR #21, then
+#21 merged) and an independent review; P2 (sandwich code) and P3
+(harness, analysis) are prerequisite stages before the A2 run.
 
 | Stage | Content | Gate to next |
 | --- | --- | --- |
