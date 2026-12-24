@@ -1,7 +1,8 @@
 # A1: protocol for the covariance study of the private AIDS direct-LM symmetric estimator
 
-Status: **DRAFT v2.1, owner-decided, revised after the independent pre-freeze
-review and its re-review (verdict FREEZE, 2026-12-23). Not frozen.** Roadmap
+Status: **DRAFT v2.2, owner-decided, revised after the independent pre-freeze
+review and its re-review (verdict FREEZE, 2026-12-23); v2.2 adjusts two
+P2 implementation-check tolerances (§16). Not frozen.** Roadmap
 stage A1 (`dev/ROADMAP.md`, workstream A). The owner accepted all ten
 recommendations of §15 (Q1-Q10) on 2026-12-23, including the 72 h run
 cap; they are binding and recorded in §15's Decision column. The
@@ -267,7 +268,9 @@ estimation.
   error and differ from the exact Jacobian only by rounding. P2 checks the
   frozen Jacobian against an **analytic** Jacobian written for the test
   (regressors for the linear terms, `−β_i ∂a/∂θ` for the index terms),
-  with `rtol = 1e-6`, `atol = 1e-9`.
+  with `rtol = 1e-6`, `atol = 1e-8` (v2.2; v2.1 had `1e-9`, which is below
+  the rounding floor of the frozen `h = 1e-6` differences when
+  `scaleSym = 0.05`, about 4e-9 absolute on Blanciforti86; §16).
 - `A`, `Q`: inverted with `invpd` under `trap 1`; failure, or any
   non-finite entry of `V_SW`, or a negative diagonal, sets the
   availability flag of that form to 0. No pseudo-inverse, ridge or
@@ -835,7 +838,7 @@ decision input or a speed claim.
 | Stage | Content | Gate |
 | --- | --- | --- |
 | **P1** catalogue extension (E1) | Add D21 HET-AIDS and D22 CLUSTER-AIDS to `tests/quaidsdgp.src` and `dev/DGP_CATALOGUE.md` on PR #21 before it merges, satisfying §6.4; extend `quaids_dgp_test.e` (properties of §6.4, fingerprints pinned for the new designs). **Done at #21 head `3b2d4c3`** (catalogue §4.5), together with the #21 review revision, which re-pinned D16, D17 and D18 (D16 margin 1e-3, D17 rescaled, D18 `piz` 0.35) and added D23-D24; the fingerprints of D01-D15, D19 and D20 are unchanged, so D01, D06, D10, D11 and D15 are bit-identical, and D16 and D17 are used here in their revised form. **Merged** as `55dd33e`; fingerprints rechecked there (Status line). | E1 review; owner approval. Done. |
-| **P2** covariance implementation | New private file `dev/prototypes/aids_direct_lm/quaidsdirectcov.src` (never `src/`, never an edit to a frozen file): `_quaidsSymMvpCov(mOut, w, intcpt, prices, totexp, instr, aCtl, clusterId)` returning a private struct with `V_SW` (HC and CR), `NV`, `IG`, `H1`, `swAvailHC`, `swAvailCR`, `swAvailable` (§3.7), `V_full`, the elasticities at `P0` with their gradient, and SEs per method. Tests (CLAUDE.md: two independent checks; tolerances in the mixed form of §3.7): **(1)** a Python (numpy) replica of §3-§4, written by a different agent from this protocol's equations (not from the GAUSS code), with its own analytic Jacobian. Its inputs are fixed to GAUSS output so that optimizer differences cannot enter: `θ̂` (`mOut.bRaw`), `û` (`mOut.u`) and the data. Run on Blanciforti86, called exactly as `quaidsdirectmvp_test.e` block "real" (`w` = `wFood1..4`, `prices` = ln `pFood1..4`, `totexp` = ln `xFood`, `instr` = ln `xAgg`, `intcpt = 0`, so `nIntFull = 1`, `ng = 6`, `n1 = 3`, T = 32), and on one D01 draw (catalogue seed 5). Agreement: for every `V`, `‖V_py − V_gauss‖_F ≤ 1e-6·‖V_gauss‖_F`, and every SE with `rtol = 1e-6`, `atol = 1e-12`. **(2)** internal identities: (a) the influence-function `V_SW` equals the stacked-GMM sandwich built by brute-force central differences of the stacked moments `[g; h]` in `(θ, π)` **with `J_t` and `Σ̂` held at `(θ̂, π̂)`**, so that only `e_t` and `h_t` are differenced (this checks the assembly of `A`, `C`, `Q` and `ψ`; `e_t` is polynomial in `(θ, π)`, so the differences are exact up to rounding), `rtol = 1e-6`, `atol = 1e-12`; the exact-Hessian sandwich (differencing `J_t` too) is reported separately as descriptive, with no tolerance, to show the size of the Q9 approximation; (b) `V_SW == NV` exactly when `ρ̂` is set to 0; (c) the cluster form with one observation per cluster equals the HC form times `c_CR/c_HC`; (d) `H1` equals `quaidsRobustFit()` on a shipped fit (`rtol = 1e-10`); (e) the Jacobian and elasticity-gradient checks of §3.7; (f) the `Z` check of §3.1. Guard scripts for a non-ok `mOut` and a bad `clusterId`. | Review; owner approval. |
+| **P2** covariance implementation | New private file `dev/prototypes/aids_direct_lm/quaidsdirectcov.src` (never `src/`, never an edit to a frozen file): `_quaidsSymMvpCov(mOut, w, intcpt, prices, totexp, instr, aCtl, clusterId)` returning a private struct with `V_SW` (HC and CR), `NV`, `IG`, `H1`, `swAvailHC`, `swAvailCR`, `swAvailable` (§3.7), `V_full`, the elasticities at `P0` with their gradient, and SEs per method. Tests (CLAUDE.md: two independent checks; tolerances in the mixed form of §3.7): **(1)** a Python (numpy) replica of §3-§4, written by a different agent from this protocol's equations (not from the GAUSS code), with its own analytic Jacobian. Its inputs are fixed to GAUSS output so that optimizer differences cannot enter: `θ̂` (`mOut.bRaw`), `û` (`mOut.u`) and the data. Run on Blanciforti86, called exactly as `quaidsdirectmvp_test.e` block "real" (`w` = `wFood1..4`, `prices` = ln `pFood1..4`, `totexp` = ln `xFood`, `instr` = ln `xAgg`, `intcpt = 0`, so `nIntFull = 1`, `ng = 6`, `n1 = 3`, T = 32), and on one D01 draw (catalogue seed 5). Agreement: for every `V`, `‖V_py − V_gauss‖_F ≤ 1e-6·‖V_gauss‖_F`, and every SE with `rtol = 1e-6`, `atol = 1e-12`. **(2)** internal identities: (a) the influence-function `V_SW` equals the stacked-GMM sandwich built by brute-force central differences of the stacked moments `[g; h]` in `(θ, π)` **with `J_t` and `Σ̂` held at `(θ̂, π̂)`**, so that only `e_t` and `h_t` are differenced (this checks the assembly of `A`, `C`, `Q` and `ψ`). With `J_t` fixed the stacked moments are exactly quadratic in `(θ, π)`, so central differences are exact for any step and only rounding remains; the step is `1e-3·max(1, |p_j|)` per parameter `p_j`. Tolerances (v2.2, §16): the assembly fed the **analytic** Jacobian of §3.7 must equal the brute-force sandwich entry by entry with `rtol = 1e-6`, `atol = 1e-12`, HC and CR; and the procedure's own `V_SW` (frozen finite-difference Jacobian) must equal it with `‖V_SW − V_bf‖_F ≤ 1e-6·‖V_bf‖_F`, HC and CR; the exact-Hessian sandwich (differencing `J_t` too) is reported separately as descriptive, with no tolerance, to show the size of the Q9 approximation; (b) `V_SW == NV` exactly when `ρ̂` is set to 0; (c) the cluster form with one observation per cluster equals the HC form times `c_CR/c_HC`; (d) `H1` equals `quaidsRobustFit()` on a shipped fit (`rtol = 1e-10`); (e) the Jacobian and elasticity-gradient checks of §3.7; (f) the `Z` check of §3.1. Guard scripts for a non-ok `mOut` and a bad `clusterId`. | Review; owner approval. |
 | **P3** harness and analysis | `dev/experiments/a2_covariance/`: GAUSS harness (per design and block; resumable; records every field of §13.1; the abort/timeout handling, compared fields and resume rule of §10.2; the layout check of §7.1 and the share-bound assertion of §6.4 before any run), `a2_analyze.py` (verdicts and gates exactly as §9, in integer counts; WB bookkeeping of §5.2; PB quantile rule of §5.2; target-level SE misses of §7.3) with unit tests on synthetic coverage tables (including the integer boundaries of §9 and C3 = 20 and 21), the run script with the frozen per-fit (1800 s) and per-block limits. **Freeze-time items** (must exist and be reviewed **before** the freeze, §14): `a1_seeds.py` (seed table and `--check`) with a unit test of `--check`, the generated `seeds.csv`, and `make_freeze_manifest.py`, all four in `dev/experiments/a1_covariance/` (the freeze manifest and its sidecar are written there too); everything else of P3 lives in `dev/experiments/a2_covariance/`. | Review of the freeze-time items before the freeze; review of the rest before the pre-run manifest. |
 
 P2 and the non-freeze-time parts of P3 may be written before or after the
@@ -993,3 +996,36 @@ reserved TVP B-family rule space, to 97,000,000 / 97,500,000, listed in
 §8.2. It has no claim and is not in `seeds.csv`, so `a1_seeds.py` only
 needs its docstring updated. S2, S4 and S5 are for the freeze PR and
 PR #29.
+
+**v2.2: P2 implementation-check tolerances (PR #30, head `04a029f`).**
+The P2 worker reported that two v2.1 tolerances cannot be met on
+Blanciforti86. The protocol author verified this by running `quaidsdirectcov_test.e` at
+`04a029f` myself (ALL 103 CHECKS PASSED, with the v2.1-literal values
+printed as INFO):
+
+- **Jacobian check (§3.7).** The largest absolute error of the frozen
+  Jacobian against the analytic one is 3.97e-9 (worst/bound 3.02 at
+  `atol = 1e-9`). This is the rounding floor of central differences with
+  `h = 1e-6` in the scaled parameter: about `eps·|resid|/(2h)` divided by
+  `scaleSym = 0.05`. D01 (seed 5) meets 1e-9 (max 1.07e-9, worst/bound
+  0.68). **Change:** `atol` 1e-9 → **1e-8** (Blanciforti worst/bound
+  0.33). It still detects any formula error, since the Jacobian entries
+  are of the order of the regressors.
+- **Test 2a (§12 P2).** The same finite-difference error, 2.7e-8 relative
+  in `V_SW` (Frobenius), puts two tiny entries of order 3e-6 just outside
+  `rtol 1e-6 / atol 1e-12` (worst/bound 1.62 HC, 4.83 CR). The same
+  assembly fed the analytic Jacobian passes that tolerance (0.48), and the
+  procedure's `V_SW` agrees with the brute force to 2.2e-8 in Frobenius
+  norm. **Change:** 2a is now two checks:
+  - the analytic-Jacobian assembly, entrywise, at the unchanged
+    `rtol 1e-6 / atol 1e-12`; this isolates the assembly;
+  - the procedure's own `V_SW`, in relative Frobenius norm ≤ 1e-6.
+
+  The brute-force step `1e-3·max(1, |p|)` is now stated. It is exact for
+  quadratic moments and reduces rounding.
+
+These are tolerances of implementation checks only. No gate, band, design,
+seed, formula or frozen constant (`h = 1e-6` stays) changes, and on D01
+both checks still pass at the v2.1 values. Effect on P2: none beyond what
+PR #30 already gates on Blanciforti86, except that the substitute checks
+become the protocol's own (the v2.1-literal INFO lines can stay).
