@@ -230,11 +230,70 @@ class TestRates(Base):
     def test_final_mode_writes_outputs(self):
         write_cell(self.out, 101, make_rows(101, n_rej=100))
         self.log(harness_line(101, 2000))
+        self.log("G-DET PASS cells=101,136,143,201,380\n")
         with redirect_stdout(io.StringIO()):
             s = A.mode_final(self.out)
         self.assertTrue(os.path.exists(os.path.join(self.out, "summary.json")))
         self.assertTrue(os.path.exists(os.path.join(self.out, "tables.md")))
         self.assertEqual(len(s["gates"]["cells not run"]), 218)
+
+    def test_final_refused_mid_study(self):
+        # review item 7: no final (efficacy) analysis before the run is closed
+        write_cell(self.out, 101, make_rows(101, n_rej=100))
+        self.log(harness_line(101, 2000))
+        self.log("2026-12-25T10:00:00 CELL-COMPLETE c=101 sec=30.000 rows=2000 mode=study\n")
+        self.log("2026-12-25T10:00:00 PAUSE 6 h of cell time reached after c=101\n")
+        with redirect_stdout(io.StringIO()) as f:
+            rc = A.main(["--mode", "final", "--out", self.out])
+        self.assertEqual(rc, 2)
+        self.assertIn("after the run is closed", f.getvalue())
+        self.assertFalse(os.path.exists(os.path.join(self.out, "summary.json")))
+
+    def test_final_allowed_after_remainder_decision_or_revision_stop(self):
+        write_cell(self.out, 101, make_rows(101, n_rej=100))
+        for line in ("2026-12-25T10:00:00 DECISION remaining cells never run (owner, section 9.3 N1)\n",
+                     "2026-12-25T10:00:00 STOPPED-REVISION two integrity failures logged (section 9.3)\n"):
+            open(os.path.join(self.out, "run_log.txt"), "w").close()
+            self.log(line)
+            with redirect_stdout(io.StringIO()):
+                self.assertEqual(A.main(["--mode", "final", "--out", self.out]), 0)
+
+    def test_strict_json_and_verdict_inputs(self):
+        # review nits 16 and 17: a cell with 0 available gives NaN rates
+        write_cell(self.out, 101, make_rows(101, n_rej=0, n_unav=2000))
+        for ti in (1, 2, 3):
+            for il in (1, 2):
+                c = A.size_cell(2, ti, il)
+                write_cell(self.out, c, make_rows(c, n_rej=100))
+                self.log(harness_line(c, 2000))
+        self.log(harness_line(101, 2000))
+        self.log("G-DET PASS cells=101,136,143,201,380\n")
+        self.log("2026-12-25T10:00:00 SOURCE-TESTS PASS run_source_tests.ps1 (no skips) on the run commit\n")
+        with redirect_stdout(io.StringIO()):
+            A.mode_final(self.out)
+        with open(os.path.join(self.out, "summary.json")) as fh:
+            txt = fh.read()
+        self.assertNotIn("NaN", txt)
+        self.assertNotIn("Infinity", txt)
+        import json
+        s = json.loads(txt)
+        self.assertIsNone(s["cells"]["101"]["V1"]["rate5"])
+        vi = s["verdictInputs"]
+        self.assertFalse(vi["LA-AIDS"]["passCandidate"])
+        self.assertFalse(vi["LA-AIDS"]["G-SIZE"])
+        self.assertTrue(vi["iterated AIDS"]["G-SIZE"])
+        self.assertTrue(vi["iterated AIDS"]["G-DET"])
+        self.assertTrue(vi["iterated AIDS"]["source tests recorded PASS"])
+        self.assertIn("independent review", vi["iterated AIDS"]["note"])
+
+    def test_integrity_events_counted_once(self):
+        self.log("2026-12-25T10:00:00 INTEGRITY G-ID cell=110 r=5 seed=31100005 v1HandRel=1\n")
+        self.log("2026-12-25T10:00:00 INTEGRITY c=110 mode=study sec=1.000 manifest=a G-ID violation\n")
+        self.log("2026-12-25T10:00:00 INTEGRITY-RERUN c=110 mode=study manifest=b (new pre-run manifest)\n")
+        log = A.parse_run_log(os.path.join(self.out, "run_log.txt"))
+        self.assertEqual(len(log["integrity"]), 1)
+        self.assertEqual(len(log["gidEvents"]), 1)
+        self.assertEqual(log["closed"], [])
 
 
 class TestRefusals(Base):
@@ -250,6 +309,7 @@ class TestRefusals(Base):
             A.read_cell(os.path.join(smoke, "cells", "c101.csv"), 101)
 
     def test_non_block_p_seed_refused(self):
+        self.log("G-DET PASS cells=101,136,143,201,380\n")
         write_cell(self.out, 101, make_rows(101, n_rej=1, r_count=5, seed_fn=lambda c, r: r))
         with redirect_stdout(io.StringIO()) as f:
             rc = A.main(["--mode", "final", "--out", self.out])
@@ -262,6 +322,22 @@ class TestRefusals(Base):
         write_cell(self.out, 101, make_rows(101, n_rej=1, r_count=5, seed_fn=lambda c, r: A.SEED_BASE + 10_000 * 102 + r))
         with self.assertRaises(A.Refused):
             A.load_cells(self.out)
+
+    def test_duplicate_or_gap_in_r_refused(self):
+        # review nit 15
+        rows = make_rows(101, n_rej=1, r_count=5)
+        write_cell(self.out, 101, rows[:2] + [rows[1]] + rows[3:])
+        with self.assertRaises(A.Refused):
+            A.load_cells(self.out)
+        write_cell(self.out, 101, rows[:2] + rows[3:])
+        with self.assertRaises(A.Refused) as cm:
+            A.load_cells(self.out)
+        self.assertIn("not r = 1..", str(cm.exception))
+        write_cell(self.out, 101, [rows[1], rows[0]] + rows[2:])
+        with self.assertRaises(A.Refused):
+            A.load_cells(self.out)
+        write_cell(self.out, 101, rows)
+        self.assertEqual(len(A.load_cells(self.out)[101]), 5)
 
     def test_r_beyond_rc_refused(self):
         write_cell(self.out, 201, make_rows(201, n_rej=1, r_count=1001))

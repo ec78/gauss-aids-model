@@ -77,6 +77,36 @@ call check(_dc2SeedOK(1, 101, 1, 31010001) and not _dc2SeedOK(1, 101, 1, 1) and 
     and not _dc2SeedOK(0, 101, 6, 6) and not _dc2SeedOK(1, 102, 1, 31010001)
     and _dc2SeedOK(2, 380, 1000, 33801000) and not _dc2SeedOK(2, 102, 1, 31020001) and not _dc2SeedOK(2, 101, 2, 31010002),
     "A5 seed rules: study only block P of the requested cell, smoke only seeds 1-5, det only its subset");
+call check(_dc2SeedOK(2, 101, 2000, 31012000) and _dc2SeedOK(2, 201, 1000, 32011000) and _dc2SeedOK(2, 201, 500, 32010500)
+    and not _dc2SeedOK(2, 101, 1000, 31011000) and not _dc2SeedOK(2, 136, 500, 31360500) and not _dc2SeedOK(2, 201, 2000, 32012000),
+    "A5b det seeds only r in {1, R_c} (+ 500 for a power cell, s9.3 reduction) -- review item 10");
+xf = { 1 2, 3 4 };
+xm = xf; xm[1, 2] = miss(0, 0);
+xi = xf; xi[2, 1] = __INFP;
+xn = xf; xn[2, 2] = -__INFP;
+call check(_dc2AllFinite(xf) and not _dc2AllFinite(xm) and not _dc2AllFinite(xi) and not _dc2AllFinite(xn)
+    and not _dc2AllFinite(miss(0, 0)) and _dc2AllFinite(0),
+    "A5c _dc2AllFinite rejects missing and +-Inf inside a non-scalar matrix (scalinfnanmiss does not) -- review item 8");
+struct quaidsOut qT;
+qT.converged = 1;
+qT.bestB = xf;
+t1 = _dc2Trapped(qT);
+qT.bestB = xm;
+t2 = _dc2Trapped(qT);
+qT.bestB = xf;
+qT.converged = miss(0, 0);
+t3 = _dc2Trapped(qT);
+call check(t1 == 0 and t2 == 1 and t3 == 1, "A5d TRAPPED: a non-finite bestB matrix or a missing converged is trapped; a finite fit is not -- review item 8");
+{ g1, w1 } = _dc2LaCheck(1, 1, 1, 10, 10*(1+1e-9));
+{ g2, w2 } = _dc2LaCheck(1, 1, 1, 10, 10*(1+1e-7));
+{ g3, w3 } = _dc2LaCheck(1, 1, 0, 10, miss(0, 0));
+{ g4, w4 } = _dc2LaCheck(1, 0, 1, miss(0, 0), 10);
+{ g5, w5 } = _dc2LaCheck(2, 1, 0, 10, miss(0, 0));
+{ g6, w6 } = _dc2LaCheck(1, 0, 0, miss(0, 0), miss(0, 0));
+call check(not w1 and w2 and w3 and g3 == 1 and w4 and not w5 and scalmiss(g5) and not w6,
+    "A5e LA-AIDS G-ID: V1 = V2 to 1e-8 relative, and different availability is a violation (iterated models exempt) -- review item 12");
+v = _dc2GaussVersion();
+call check(strlen(v) >= 5 and strindx(v, ".", 1) > 0, "A5f GAUSS version read from the running process: " $+ v $+ " -- review item 9");
 
 s = _dc2Spec(109);
 call check(s == _quaidsDGPSpec(13), "A6 cell 109 (LA-AIDS, T 3000, S, size) is D13-EXOG-NULL");

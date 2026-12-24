@@ -121,6 +121,14 @@ def check_seeds(df, c):
                       f"for this cell (section 7.2)")
 
 
+def check_r_sequence(df, c):
+    """A study cell file holds r = 1..n in order, no duplicate or gap
+    (review nit 15; the determinism files hold r = 1 and r = R instead)."""
+    r = df["r"].astype(np.int64).to_numpy()
+    if not np.array_equal(r, np.arange(1, len(r) + 1)):
+        raise Refused(f"REFUSED: cell {c}: replications are not r = 1..{len(r)} in order (duplicate, gap or reordering)")
+
+
 def read_cell(path, c, usecols=None):
     refuse_path(path)
     df = pd.read_csv(path, dtype=str, keep_default_na=False, usecols=usecols)
@@ -191,8 +199,8 @@ def ks_uniform(p):
 # ------------------------------------------------------------- run log --
 
 def parse_run_log(path):
-    info = {"harness": {}, "integrity": [], "interruptions": [], "gdet": None, "decisions": [],
-            "sourceTests": [], "cellSec": {}}
+    info = {"harness": {}, "integrity": [], "gidEvents": [], "interruptions": [], "gdet": None, "decisions": [],
+            "sourceTests": [], "cellSec": {}, "closed": []}
     if not os.path.exists(path):
         return info
     with open(path, encoding="ascii", errors="replace") as fh:
@@ -202,8 +210,15 @@ def parse_run_log(path):
             if m and m.group(1) == "1":
                 kv = dict(re.findall(r"(\w+)=(\S+)", m.group(5)))
                 info["harness"][int(m.group(2))] = {"rows": int(m.group(3)), "gidViolations": int(m.group(4)), **kv}
-            if "INTEGRITY" in ln:
+            # integrity failures (s9.2): runner INTEGRITY events and G-DET FAIL
+            # (not INTEGRITY-RERUN lines, not the harness's G-ID detail line)
+            if re.search(r"\bINTEGRITY c=\d+ ", ln) or "G-DET FAIL" in ln:
                 info["integrity"].append(ln)
+            if "INTEGRITY G-ID" in ln:
+                info["gidEvents"].append(ln)
+            # the run is closed (final analysis allowed, review item 7)
+            if re.search(r"G-DET (PASS|FAIL)|DECISION remaining cells never run|STOPPED-REVISION", ln):
+                info["closed"].append(ln)
             if "INTERRUPTION" in ln:
                 info["interruptions"].append(ln)
             if "G-DET PASS" in ln:
@@ -248,6 +263,7 @@ def load_cells(out, usecols=None):
         c = int(m.group(1))
         cell_info(c)
         cells[c] = read_cell(os.path.join(cdir, fn), c, usecols=usecols)
+        check_r_sequence(cells[c], c)
     return cells
 
 
@@ -482,15 +498,56 @@ def tables_md(per, gsize, gates, log):
     return "\n".join(L) + "\n"
 
 
+def json_clean(x):
+    """Strict JSON: NaN and +-Inf become null (review nit 17)."""
+    if isinstance(x, dict):
+        return {k: json_clean(v) for k, v in x.items()}
+    if isinstance(x, (list, tuple)):
+        return [json_clean(v) for v in x]
+    if isinstance(x, (float, np.floating)):
+        x = float(x)
+        return x if math.isfinite(x) else None
+    if isinstance(x, np.integer):
+        return int(x)
+    if isinstance(x, np.bool_):
+        return bool(x)
+    return x
+
+
+def verdict_inputs(gsize, gid, log, compat):
+    """Per model, the section 8.3 pass conditions the script can check
+    (review nit 16). A model is a pass CANDIDATE iff G-SIZE (V1 and V2),
+    G-ID, G-DET, G-COMPAT (git diff) and the recorded full source-test run
+    all hold; the pass itself also needs the independent review with no
+    unresolved blocking finding, which RESULTS.md records."""
+    src = bool(log["sourceTests"]) and "PASS" in log["sourceTests"][-1]
+    out = {}
+    for m, g in gsize.items():
+        conds = {"G-SIZE": g["holds"], "G-ID": gid, "G-DET": log["gdet"] == "PASS",
+                 "G-COMPAT": compat == "PASS", "source tests recorded PASS": src}
+        out[MODEL_NAMES[m]] = {**conds, "passCandidate": all(conds.values()),
+                               "note": "pass also needs the independent review (s8.3, s12)"}
+    return out
+
+
 def mode_final(out):
-    cells = load_cells(out)
     log = parse_run_log(os.path.join(out, "run_log.txt"))
+    if not log["closed"]:
+        raise Refused("REFUSED: --mode final runs once, after the run is closed (a G-DET line, a logged "
+                      "'DECISION remaining cells never run', or STOPPED-REVISION in run_log.txt); no efficacy "
+                      "look mid-study (section 9.3)")
+    cells = load_cells(out)
     per, gsize = summarise(cells, log)
     missing = [c for c in all_cells() if c not in per]
-    gid = all(d["gidOk"] for d in per.values()) and not any("G-ID" in x for x in log["integrity"])
+    # Conservative: any logged G-ID event fails the gate even if the cell was
+    # fixed and rerun under s9.3; RESULTS.md then reports the event, the fix
+    # and the rerun cell's G-ID line (README, review nit 13).
+    gid = all(d["gidOk"] for d in per.values()) and not log["gidEvents"]
+    compat = git_compat()
     gates = {"G-ID": "holds" if gid else "FAILS",
+             "G-ID events logged (history)": len(log["gidEvents"]),
              "G-DET": log["gdet"] or "not run",
-             "G-COMPAT (git diff, now)": git_compat(),
+             "G-COMPAT (git diff, now)": compat,
              "run_source_tests on the run commit": "recorded: " + log["sourceTests"][-1] if log["sourceTests"] else "not recorded in run_log",
              "integrity failures logged": len(log["integrity"]),
              "interruptions logged": len(log["interruptions"]),
@@ -498,9 +555,10 @@ def mode_final(out):
              "decisions": log["decisions"] if log["decisions"] else "none"}
     summary = {"protocol": "dev/DC2_ENDOGENEITY_SIZE_POWER_PROTOCOL.md v1", "freezeCommit": FREEZE_COMMIT,
                "gates": gates, "gSize": {MODEL_NAMES[m]: g for m, g in gsize.items()},
+               "verdictInputs": verdict_inputs(gsize, gid, log, compat),
                "cells": {str(c): d for c, d in per.items()}}
     with open(os.path.join(out, "summary.json"), "w", encoding="ascii") as fh:
-        json.dump(summary, fh, indent=1, default=float)
+        json.dump(json_clean(summary), fh, indent=1, allow_nan=False)
     md = tables_md(per, gsize, gates, log)
     with open(os.path.join(out, "tables.md"), "w", encoding="utf-8") as fh:
         fh.write(md)

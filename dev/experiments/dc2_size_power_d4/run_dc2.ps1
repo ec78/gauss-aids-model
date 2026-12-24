@@ -29,21 +29,33 @@ clean); the D-C2.2 freeze manifest verifies (MANIFEST OK); the pre-run
 manifest PRERUN_MANIFEST.json exists and verifies (make_prerun_manifest.py
 --verify prints PRERUN MANIFEST OK; written in the run phase, not before).
 
-Stop rules implemented here (section 9.3):
-  - an incomplete cNNN.csv.tmp found at start (external interruption) is
-    moved to out/aborted/ and the cell rerun from r = 1; logged as
-    INTERRUPTION;
+Stop rules implemented here (section 9.3); the decision logic is in
+dc2_runner_lib.ps1 and tested by test_run_dc2.ps1:
   - a harness that ends without its DONE line, a wrong row count, a
-    G-ID INTEGRITY line, or a per-cell timeout is an INTEGRITY failure:
-    the runner stops (the .tmp is kept for diagnosis);
-  - interim look: the study stops after cell 101 until
+    G-ID INTEGRITY line, a seed-guard trip or a per-cell timeout is an
+    INTEGRITY failure: logged with the pre-run manifest's git_head, the
+    runner stops (the .tmp is kept for diagnosis);
+  - a cell whose last event is INTEGRITY is rerun (from r = 1, logged as
+    INTEGRITY-RERUN, its .tmp moved to out/aborted/) only after the fix
+    produced a new committed pre-run manifest (different git_head), or
+    with -AfterIntegrityFix -Reason "<text>" (logged); otherwise refused;
+  - two INTEGRITY failures (G-DET FAIL counts) stop the run for a
+    protocol revision (STOPPED-REVISION); the runner then refuses to start;
+  - an incomplete cNNN.csv.tmp whose cell did not fail (an external
+    interruption) is moved to out/aborted/ and the cell rerun from r = 1;
+    logged as INTERRUPTION;
+  - projection (section 10.2) written at every cell boundary and acted on
+    first, so also at the interim look: over 6 h before cell 201 with power
+    R = 1000 the runner stops and must be restarted with -PowerR 500
+    (accepted only after that logged trigger, recorded once; size R never
+    drops); still over 6 h with R = 500 it stops for a revision;
+  - interim look: the study then stops after cell 101 until
     python -I dc2_analyze.py --mode interim has written out/interim.txt;
-  - projection (section 10.2) written at every cell boundary; if it
-    exceeds 6 h before cell 201 with power R = 1000, the runner stops and
-    must be restarted with -PowerR 500 (recorded once; size R never drops);
-    if it still exceeds 6 h with R = 500 it stops for a revision;
   - 6 h of logged cell time: the run pauses after the current cell;
-    -ContinueAfterCap (the owner's "when", recorded) continues.
+    -ContinueAfterCap (the owner's "when", recorded) continues;
+    -DeclareRemainderNotRun (after a PAUSE only, recorded) closes the run
+    with the remaining cells never run, so dc2_analyze.py --mode final may
+    run (it otherwise needs a G-DET line or a STOPPED-REVISION line).
 
   powershell -ExecutionPolicy Bypass -File run_dc2.ps1 -Mode smoke
   powershell -ExecutionPolicy Bypass -File run_dc2.ps1 -GuardCheck
@@ -55,35 +67,19 @@ param(
     [switch]$StudyRun,
     [switch]$GuardCheck,
     [switch]$ContinueAfterCap,
+    [switch]$AfterIntegrityFix,
+    [switch]$DeclareRemainderNotRun,
+    [string]$Reason = "",
     [int]$CellTimeoutSeconds = 7200
 )
 $ErrorActionPreference = "Stop"
 $here = Split-Path -Parent $MyInvocation.MyCommand.Path
 Set-Location $here
+. (Join-Path $here "dc2_runner_lib.ps1")
 $tgauss = "C:\gauss26\tgauss.exe"
 $FreezeCommit = "f0769dff6ba3d0d53314679aaa1dd9ed984125f4"
-$CapSeconds = 6 * 3600
+$CapSeconds = $Dc2CapSeconds
 $SmokeCells = @(101, 104, 113, 125, 136, 141, 142, 143, 201, 205, 261, 321, 380)
-
-# ------------------------------------------------------------ cells --
-function Get-AllCells { return @(101..136) + @(141..143) + @(201..380) }
-function Get-CellInfo([int]$c) {
-    if ($c -ge 101 -and $c -le 136) { $x = $c - 101; return @{ blk = 1; m = [math]::Floor($x / 12) + 1; t = [math]::Floor(($x % 12) / 4) + 1 } }
-    if ($c -ge 141 -and $c -le 143) { return @{ blk = 2; m = $c - 140; t = 0 } }
-    if ($c -ge 201 -and $c -le 380) { $x = $c - 201; return @{ blk = 3; m = [math]::Floor($x / 60) + 1; t = [math]::Floor(($x % 60) / 20) + 1 } }
-    throw "invalid cell $c"
-}
-function Get-CellR([int]$c, [int]$pr) { if ((Get-CellInfo $c).blk -eq 3) { return $pr } return 2000 }
-# Section 10.2 prediction: p(m, T) = probe time at T = 3000 x T/3000,
-# floor 0.003 s, x 2.5 harness; cell time R_c x p.
-function Get-Predicted([int]$c, [int]$pr) {
-    $i = Get-CellInfo $c
-    $tv = @(0, 250, 1000, 3000)
-    $tobs = if ($i.blk -eq 2) { 100 } else { $tv[$i.t] }
-    $p3 = @(0, 0.008, 0.016, 0.023)[$i.m]
-    $p = [math]::Max($p3 * $tobs / 3000, 0.003) * 2.5
-    return (Get-CellR $c $pr) * $p
-}
 
 # ---------------------------------------------------------- helpers --
 function Invoke-Gauss([string]$script, [string]$stdout, [int]$timeout) {
@@ -106,6 +102,7 @@ function Write-Job([int]$modeCode, [int]$c, [int[]]$rs) {
     Set-Content -Path (Join-Path $here "dc2_job.txt") -Value $lines -Encoding ascii
 }
 function Get-OtherGauss { return @(Get-Process -Name tgauss -ErrorAction SilentlyContinue) }
+function Get-LogLines([string]$path) { if (Test-Path $path) { return [string[]](Get-Content $path) } return [string[]]@() }
 
 # ------------------------------------------------------- guard check --
 if ($GuardCheck) {
@@ -124,6 +121,7 @@ if ($GuardCheck) {
 # ------------------------------------------------------------ modes --
 $modeCode = @{ smoke = 0; study = 1; det = 2 }[$Mode]
 $root = if ($Mode -eq "smoke") { "out_smoke" } else { "out" }
+$manifestHead = "none"
 if ($Mode -ne "smoke") {
     if (-not $StudyRun) { throw "DC2 GUARD: -Mode $Mode needs -StudyRun (and the section 11.3 prerequisites)." }
     $others = Get-OtherGauss
@@ -135,39 +133,40 @@ if ($Mode -ne "smoke") {
     $fz = & python -I ..\dc2_size_power_d2\make_freeze_manifest.py --verify 2>&1 | Out-String
     if ($fz -notmatch 'MANIFEST OK') { throw "DC2 GUARD: the D-C2.2 freeze manifest does not verify.`n$fz" }
     if (-not (Test-Path PRERUN_MANIFEST.json) -or -not (Test-Path make_prerun_manifest.py)) { throw "DC2 GUARD: PRERUN_MANIFEST.json is not written yet (section 11.3 step 2)." }
+    # --verify also requires the manifest to be committed and unmodified
     $pm = & python -I make_prerun_manifest.py --verify 2>&1 | Out-String
     if ($pm -notmatch 'PRERUN MANIFEST OK') { throw "DC2 GUARD: the pre-run manifest does not verify.`n$pm" }
+    $manifestHead = (Get-Content PRERUN_MANIFEST.json -Raw | ConvertFrom-Json).git_head
     if ($Cells.Count -gt 0 -and $Mode -eq "study") { throw "DC2 GUARD: a study run takes every cell in order; -Cells is for smoke only." }
 }
 foreach ($d in @($root, "$root\cells", "$root\logs", "$root\aborted", "$root\determinism")) { New-Item -ItemType Directory -Force $d | Out-Null }
 $runLog = Join-Path $root "run_log.txt"
-$logText = if (Test-Path $runLog) { Get-Content $runLog -Raw } else { "" }
+$lines = Get-LogLines $runLog
+
+if ($Mode -ne "smoke") {
+    if ((Get-IntegrityCount $lines) -ge 2) {
+        if (@($lines | Where-Object { $_ -match 'STOPPED-REVISION' }).Count -eq 0) { Write-Log $root "STOPPED-REVISION two integrity failures logged (section 9.3): the protocol needs a revision; block P is not rerun" }
+        throw "DC2 GUARD: two integrity failures are logged; the run is stopped for a protocol revision (section 9.3)."
+    }
+    if (@($lines | Where-Object { $_ -match 'STOPPED-REVISION' }).Count -gt 0) { throw "DC2 GUARD: the run is stopped for a protocol revision (STOPPED-REVISION in run_log.txt)." }
+    if ($AfterIntegrityFix -and $Reason.Trim() -eq "") { throw "DC2 GUARD: -AfterIntegrityFix needs -Reason (logged)." }
+}
 
 # Recorded one-off decisions (study).
 if ($Mode -eq "study") {
-    if ($logText -match 'DECISION power R=500') { if ($PowerR -ne 500) { throw "DC2 GUARD: power R = 500 was recorded; pass -PowerR 500." } }
+    if ($DeclareRemainderNotRun) {
+        if (-not (Test-DeclareRemainder $lines)) { throw "DC2 GUARD: -DeclareRemainderNotRun is allowed only after a logged 6 h PAUSE." }
+        Write-Log $root "DECISION remaining cells never run (owner, section 9.3 N1): unfinished gated cells are not assessable, unfinished power cells not run. $Reason"
+        Write-Output "Recorded: the remaining cells are never run."; exit 0
+    }
+    if (@($lines | Where-Object { $_ -match 'DECISION power R=500' }).Count -gt 0) { if ($PowerR -ne 500) { throw "DC2 GUARD: power R = 500 was recorded; pass -PowerR 500." } }
     elseif ($PowerR -eq 500) {
+        $why = Test-PowerRDrop $lines
+        if ($why -ne "") { throw "DC2 GUARD: -PowerR 500 refused: $why." }
         if ((Test-Path "$root\cells\c201.csv") -or (Test-Path "$root\cells\c201.csv.tmp")) { throw "DC2 GUARD: the R reduction happens only before cell 201 starts." }
         Write-Log $root "DECISION power R=500 (section 9.3 projection over the 6 h cap; size R unchanged; r = 1..500 of the same seeds)"
     }
     if ($ContinueAfterCap) { Write-Log $root "DECISION continue after the 6 h cap (owner decides when, section 9.3 N1)" }
-}
-
-function Get-LoggedCellSeconds {
-    $s = 0.0; $done = @{}
-    if (Test-Path $runLog) {
-        foreach ($l in Get-Content $runLog) {
-            if ($l -match 'CELL-COMPLETE c=(\d+) sec=([0-9.eE+-]+)') { $s += [double]$matches[2]; $done[[int]$matches[1]] = 1 }
-        }
-    }
-    return @{ sec = $s; done = $done }
-}
-function Get-Projection([int]$pr) {
-    $g = Get-LoggedCellSeconds
-    $predDone = 0.0; $predRest = 0.0
-    foreach ($c in Get-AllCells) { if ($g.done.ContainsKey($c)) { $predDone += Get-Predicted $c $pr } else { $predRest += Get-Predicted $c $pr } }
-    if ($predDone -le 0) { return @{ elapsed = 0; projected = $predRest } }
-    return @{ elapsed = $g.sec; projected = $g.sec + $predRest * ($g.sec / $predDone) }
 }
 
 # ------------------------------------------------------------- jobs --
@@ -196,10 +195,18 @@ foreach ($j in $jobs) {
     if ($Mode -eq "study" -and $c -gt 101 -and -not (Test-Path "$root\interim.txt")) {
         Write-Output "Interim look pending: run python -I dc2_analyze.py --mode interim, then rerun this command."; exit 3
     }
-    if (Test-Path $tmp) {
+    $lines = Get-LogLines $runLog
+    $act = Get-RestartAction (Get-CellLastEvent $lines $c $Mode) (Test-Path $tmp) $manifestHead ([bool]$AfterIntegrityFix)
+    if ($act -like "refuse:*") { throw "DC2 GUARD: cell $c refused: $($act.Substring(7))." }
+    if ($act -ne "run") {
         $dest = Join-Path $root ("aborted\$name.{0}.csv.tmp" -f (Get-Date).ToString("yyyyMMddTHHmmss"))
-        Move-Item $tmp $dest
-        Write-Log $root "INTERRUPTION c=$c incomplete cell file moved to $dest; cell rerun from r = 1 with the same seeds"
+        if (Test-Path $tmp) { Move-Item $tmp $dest } else { $dest = "(no .tmp)" }
+        if ($act -eq "integrity-rerun") {
+            $how = if ($AfterIntegrityFix) { "-AfterIntegrityFix: $Reason" } else { "new pre-run manifest" }
+            Write-Log $root "INTEGRITY-RERUN c=$c mode=$Mode manifest=$manifestHead ($how); failed file moved to $dest; cell rerun from r = 1 with the same seeds"
+        } else {
+            Write-Log $root "INTERRUPTION c=$c mode=$Mode incomplete cell file moved to $dest; cell rerun from r = 1 with the same seeds"
+        }
     }
     Write-Job $modeCode $c $rs
     $stdout = Join-Path $root "logs\$name.$Mode.txt"
@@ -212,7 +219,12 @@ foreach ($j in $jobs) {
     $ok = ($res -eq "EXITED") -and ($txt -match "HARNESS mode=$modeCode cell=$c rows=$($rs.Count) gidViolations=0 .* DONE") -and ($rows -eq $rs.Count) -and ($lastR -eq $rs[-1])
     if (-not $ok) {
         $why = if ($res -eq "TIMEOUT") { "per-cell timeout $CellTimeoutSeconds s" } elseif ($txt -match 'DC2 INTEGRITY') { "G-ID violation" } elseif ($txt -match 'DC2 SEED GUARD') { "seed-guard trip" } else { "harness ended without DONE or with a wrong row count (rows $rows, last r $lastR)" }
-        Write-Log $root "INTEGRITY c=$c mode=$Mode $why; log $stdout; .tmp kept for diagnosis (section 9.3)"
+        Write-Log $root ("INTEGRITY c=$c mode=$Mode sec={0:F3} manifest=$manifestHead $why; log $stdout; .tmp kept for diagnosis (section 9.3)" -f $sec)
+        if ($Mode -ne "smoke" -and (Get-IntegrityCount (Get-LogLines $runLog)) -ge 2) {
+            Write-Log $root "STOPPED-REVISION two integrity failures logged (section 9.3): the protocol needs a revision; block P is not rerun"
+            Write-Output "STOPPED: second integrity failure (cell $c, $why): protocol revision needed. See $runLog."
+            exit 7
+        }
         Write-Output "STOPPED: integrity failure at cell $c ($why). See $runLog."
         exit 2
     }
@@ -220,16 +232,13 @@ foreach ($j in $jobs) {
     Write-Log $root ("CELL-COMPLETE c=$c sec={0:F3} rows=$rows mode=$Mode" -f $sec)
     Write-Output ("cell {0} done: {1} rows, {2:F1} s" -f $c, $rows, $sec)
     if ($Mode -eq "study") {
-        $pj = Get-Projection $PowerR
+        $pj = Get-Projection (Get-LogLines $runLog) $PowerR
         Write-Log $root ("PROJECTION after c=$c elapsed={0:F1}s projected_total={1:F1}s cap={2}s powerR=$PowerR" -f $pj.elapsed, $pj.projected, $CapSeconds)
-        if ($c -eq 101) { Write-Output "Interim look: run python -I dc2_analyze.py --mode interim (counts, runtime, integrity only), then rerun."; exit 3 }
-        if ($c -lt 201 -and $pj.projected -gt $CapSeconds) {
-            if ($PowerR -eq 1000) { Write-Log $root "STOP projection over the 6 h cap before cell 201: restart with -PowerR 500"; Write-Output "Projection over the cap: restart with -PowerR 500."; exit 4 }
-            Write-Log $root "STOP projection over the 6 h cap with power R = 500: protocol revision needed"; Write-Output "Projection over the cap even with R = 500: stop for a revision."; exit 5
-        }
-        if ($pj.elapsed -gt $CapSeconds -and -not $ContinueAfterCap) {
-            Write-Log $root "PAUSE 6 h of cell time reached after c=$c; continuing is the default, the owner decides when (-ContinueAfterCap)"
-            Write-Output "6 h cap reached: paused. Rerun with -ContinueAfterCap when the owner says so."; exit 6
+        switch (Get-AfterCellAction $c $pj $PowerR ([bool]$ContinueAfterCap)) {
+            "stop-r500" { Write-Log $root "STOP projection over the 6 h cap before cell 201 (after c=$c): restart with -PowerR 500"; Write-Output "Projection over the cap: restart with -PowerR 500 (the interim look, if pending, is still required)."; exit 4 }
+            "stop-revision" { Write-Log $root "STOP projection over the 6 h cap with power R = 500 (after c=$c): protocol revision needed"; Write-Log $root "STOPPED-REVISION projection over the 6 h cap with power R = 500 (section 9.3)"; Write-Output "Projection over the cap even with R = 500: stop for a revision."; exit 5 }
+            "interim" { Write-Output "Interim look: run python -I dc2_analyze.py --mode interim (counts, runtime, integrity only), then rerun."; exit 3 }
+            "pause" { Write-Log $root "PAUSE 6 h of cell time reached after c=$c; continuing is the default, the owner decides when (-ContinueAfterCap)"; Write-Output "6 h cap reached: paused. Rerun with -ContinueAfterCap when the owner says so."; exit 6 }
         }
     }
 }
@@ -237,5 +246,8 @@ Remove-Item (Join-Path $here "dc2_job.txt") -ErrorAction SilentlyContinue
 if ($Mode -eq "det") {
     $dc = & python -I dc2_analyze.py --mode det-check 2>&1 | Out-String
     Write-Output $dc
+    if ($dc -match 'G-DET FAIL' -and (Get-IntegrityCount (Get-LogLines $runLog)) -ge 2) {
+        Write-Log $root "STOPPED-REVISION two integrity failures logged (section 9.3): the protocol needs a revision; block P is not rerun"
+    }
 }
 Write-Output "run_dc2.ps1 -Mode $Mode finished."

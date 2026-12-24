@@ -17,6 +17,11 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import make_prerun_manifest as M  # noqa: E402
 
 FILES = ["dc2_harness.e", "dc2_lib.src", "dc2_analyze.py", "test_dc2_analyze.py"]
+BANNER = "GAUSS 26.1.4 (Aug 17 2026, 5565) 64-bit"
+
+
+def fake_gauss():
+    return BANNER
 
 
 def g(root, *args):
@@ -49,13 +54,14 @@ class Repo(unittest.TestCase):
         g(self.root, "add", "-A")
         g(self.root, "commit", "-q", "-m", msg)
 
-    def write(self):
-        man = M.write(self.root, expected=self.digest, files=FILES)
-        self.commit("pre-run manifest")
+    def write(self, commit=True):
+        man = M.write(self.root, expected=self.digest, files=FILES, gauss=fake_gauss)
+        if commit:
+            self.commit("pre-run manifest")
         return man
 
-    def verify(self):
-        return M.verify(self.root, expected=self.digest)
+    def verify(self, gauss=fake_gauss):
+        return M.verify(self.root, expected=self.digest, gauss=gauss)
 
     def touch(self, nm, data=b"changed\n"):
         with open(os.path.join(self.d, nm), "wb") as fh:
@@ -81,8 +87,8 @@ class TestWriteVerify(Repo):
         self.verify()
 
     def test_no_timestamp(self):
-        a = json.dumps(M.build(self.root, self.digest, FILES), sort_keys=True)
-        b = json.dumps(M.build(self.root, self.digest, FILES), sort_keys=True)
+        a = json.dumps(M.build(self.root, self.digest, FILES, fake_gauss), sort_keys=True)
+        b = json.dumps(M.build(self.root, self.digest, FILES, fake_gauss), sort_keys=True)
         self.assertEqual(a, b)
 
     def test_cli_exactly_one_flag(self):
@@ -144,7 +150,7 @@ class TestTamper(Repo):
 
     def test_wrong_freeze_digest_refused_at_write(self):
         with self.assertRaises(M.ManifestError):
-            M.write(self.root, expected="f" * 64, files=FILES)
+            M.write(self.root, expected="f" * 64, files=FILES, gauss=fake_gauss)
         self.assertFalse(os.path.exists(os.path.join(self.d, M.MANIFEST_NAME)))
 
     def test_pinned_v1_digest(self):
@@ -163,10 +169,77 @@ class TestTamper(Repo):
         self.assertIn("not an ancestor", str(cm.exception))
 
 
+class TestCommitted(Repo):
+    """Review item 2: the manifest must be committed before the run."""
+
+    def test_untracked_manifest_refused(self):
+        self.write(commit=False)
+        with self.assertRaises(M.ManifestError) as cm:
+            self.verify()
+        self.assertIn("is not committed", str(cm.exception))
+
+    def test_modified_after_commit_refused(self):
+        self.write()
+        p = os.path.join(self.d, M.MANIFEST_NAME)
+        with open(p, "a") as fh:
+            fh.write("\n")
+        with self.assertRaises(M.ManifestError) as cm:
+            self.verify()
+        self.assertIn("differs from the committed copy", str(cm.exception))
+
+    def test_later_commit_touching_other_file_refused(self):
+        self.write()
+        with open(os.path.join(self.root, "README.md"), "w") as fh:
+            fh.write("later edit\n")
+        self.commit("later")
+        with self.assertRaises(M.ManifestError) as cm:
+            self.verify()
+        self.assertIn("README.md changed after the recorded HEAD", str(cm.exception))
+
+    def test_later_commit_of_run_outputs_allowed(self):
+        self.write()
+        os.makedirs(os.path.join(self.d, "out", "cells"))
+        with open(os.path.join(self.d, "out", "cells", "c101.csv"), "w") as fh:
+            fh.write("cell\n")
+        self.commit("outputs")
+        self.verify()
+
+
+class TestGaussVersion(Repo):
+    """Review item 9: the GAUSS version is detected, not asserted."""
+
+    def test_parse_banner(self):
+        txt = "\r\n" + BANNER + "\r\n(C)Copyright 1984-2026 Aptech Systems, Inc.\r\n"
+        self.assertEqual(M.parse_gauss_banner(txt), BANNER)
+        self.assertEqual(M.parse_gauss_banner("no banner here"), "")
+
+    def test_recorded_from_detector(self):
+        man = self.write()
+        self.assertEqual(man["versions"]["gauss"], BANNER)
+        self.assertIn("detected", man["versions"]["gauss_source"])
+
+    def test_detection_failure_refuses_write(self):
+        def broken():
+            raise M.ManifestError("cannot detect the GAUSS version")
+        with self.assertRaises(M.ManifestError):
+            M.write(self.root, expected=self.digest, files=FILES, gauss=broken)
+        self.assertFalse(os.path.exists(os.path.join(self.d, M.MANIFEST_NAME)))
+
+    def test_missing_executable(self):
+        with self.assertRaises(M.ManifestError):
+            M.detect_gauss(os.path.join(self.root, "no_such_tgauss.exe"))
+
+    def test_changed_gauss_refused_at_verify(self):
+        self.write()
+        with self.assertRaises(M.ManifestError) as cm:
+            self.verify(gauss=lambda: "GAUSS 26.2.0 (Jan 1 2027, 6000) 64-bit")
+        self.assertIn("differs from the recorded", str(cm.exception))
+
+
 class TestDirtyTree(Repo):
     def assert_refused(self):
         with self.assertRaises(M.ManifestError) as cm:
-            M.write(self.root, expected=self.digest, files=FILES)
+            M.write(self.root, expected=self.digest, files=FILES, gauss=fake_gauss)
         self.assertIn("REFUSED", str(cm.exception))
         self.assertFalse(os.path.exists(os.path.join(self.d, M.MANIFEST_NAME)))
 

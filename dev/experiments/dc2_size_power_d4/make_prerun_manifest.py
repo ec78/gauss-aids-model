@@ -6,13 +6,16 @@ dev/DC2_ENDOGENEITY_SIZE_POWER_PROTOCOL.md v1, section 11.3 step 2).
 
 The manifest records, before any study output exists:
   - SHA-256 of every harness file in this directory: the harness and its
-    library (dc2_harness.e, dc2_lib.src, dc2_includes.inc), the runner and
-    the prerequisite scripts, the analysis script and its unit tests, and
-    this script with its tests (HARNESS_FILES below);
+    library (dc2_harness.e, dc2_lib.src, dc2_includes.inc), the runner, its
+    decision library and their tests, the prerequisite scripts, the
+    analysis script and its unit tests, and this script with its tests
+    (HARNESS_FILES below);
   - the D-C2.2 v1 freeze manifest digest (FREEZE_MANIFEST.sha256 must hold
     the pinned v1 digest 0017b9c0...d89219 AND FREEZE_MANIFEST.json must
     hash to it);
-  - git HEAD and the tool versions.
+  - git HEAD and the tool versions. The GAUSS version is DETECTED from the
+    installed tgauss (the `tgauss -v` banner, run at below-normal priority;
+    no job is run), not asserted (independent review, item 9).
 
 Hash rule as make_freeze_manifest.py: SHA-256 of the file bytes with CRLF
 normalized to LF (= git blob content in an autocrlf checkout; not a blob
@@ -28,13 +31,17 @@ before step 5).
 recorded hash matches; the freeze digest is the pinned v1 digest and
 matches FREEZE_MANIFEST.json; every harness file in this directory
 (*.e, *.src, *.inc, *.py, *.ps1) is in the manifest; the recorded HEAD is
-an ancestor of (or equal to) the current HEAD.
+an ancestor of (or equal to) the current HEAD; PRERUN_MANIFEST.json is
+COMMITTED (tracked and identical to HEAD's copy) and the commits after the
+recorded HEAD touch only PRERUN_MANIFEST.json and run outputs under out/
+(review item 2); the installed GAUSS version equals the recorded one.
 """
 import argparse
 import hashlib
 import json
 import os
 import platform
+import re
 import subprocess
 import sys
 
@@ -45,10 +52,11 @@ FREEZE_REL = "dev/experiments/dc2_size_power_d2"
 FREEZE_V1_DIGEST = "0017b9c0a49a99ab384721500bb626907dd8dbe7bb22b7a81ab71d31a7d89219"
 FREEZE_COMMIT = "f0769dff6ba3d0d53314679aaa1dd9ed984125f4"
 MANIFEST_NAME = "PRERUN_MANIFEST.json"
-GAUSS_VERSION = "GAUSS 26.1.4 (Aug 17 2026, 5565) 64-bit"
+TGAUSS = r"C:\gauss26\tgauss.exe"
 HARNESS_FILES = [
     "dc2_harness.e", "dc2_lib.src", "dc2_includes.inc",
-    "run_dc2.ps1", "dc2_prereq.e", "dc2_guard_check.e",
+    "run_dc2.ps1", "dc2_runner_lib.ps1", "test_run_dc2.ps1",
+    "dc2_prereq.e", "dc2_guard_check.e",
     "dc2_analyze.py", "test_dc2_analyze.py",
     "make_prerun_manifest.py", "test_make_prerun_manifest.py",
 ]
@@ -89,8 +97,29 @@ def freeze_digest(root, expected):
     return recorded
 
 
-def versions():
-    v = {"python": platform.python_version(), "gauss": GAUSS_VERSION}
+def parse_gauss_banner(text):
+    """The 'GAUSS 26.1.4 (...) 64-bit' banner line, or '' if absent."""
+    m = re.search(r"^GAUSS \d+\.\d+\.\d+[^\r\n]*", text, re.M)
+    return m.group(0).strip() if m else ""
+
+
+def detect_gauss(exe=TGAUSS):
+    """Banner of the installed tgauss (`tgauss -v`; no job is run)."""
+    flags = getattr(subprocess, "BELOW_NORMAL_PRIORITY_CLASS", 0)
+    try:
+        r = subprocess.run([exe, "-v"], stdin=subprocess.DEVNULL, capture_output=True, text=True,
+                           timeout=120, creationflags=flags)
+    except (OSError, subprocess.TimeoutExpired) as e:
+        raise ManifestError(f"cannot detect the GAUSS version from {exe}: {e}")
+    line = parse_gauss_banner((r.stdout or "") + "\n" + (r.stderr or ""))
+    if not line:
+        raise ManifestError(f"cannot detect the GAUSS version: no banner from {exe} -v")
+    return line
+
+
+def versions(gauss_line):
+    v = {"python": platform.python_version(), "gauss": gauss_line,
+         "gauss_source": "detected: banner of tgauss -v"}
     for mod in ("numpy", "pandas", "scipy"):
         try:
             v[mod] = __import__(mod).__version__
@@ -99,7 +128,7 @@ def versions():
     return v
 
 
-def build(root, expected=FREEZE_V1_DIGEST, files=HARNESS_FILES):
+def build(root, expected=FREEZE_V1_DIGEST, files=HARNESS_FILES, gauss=detect_gauss):
     hashes = {}
     for nm in files:
         p = os.path.join(root, DIR_REL, nm)
@@ -113,23 +142,45 @@ def build(root, expected=FREEZE_V1_DIGEST, files=HARNESS_FILES):
         "freeze_manifest_digest": freeze_digest(root, expected),
         "hash_rule": "sha256 of file bytes after CRLF -> LF normalization (content = git blob content; not a blob id)",
         "git_head": git(root, "rev-parse", "HEAD").strip(),
-        "versions": versions(),
+        "versions": versions(gauss()),
         "files": dict(sorted(hashes.items())),
     }
 
 
-def write(root, expected=FREEZE_V1_DIGEST, files=HARNESS_FILES):
+def write(root, expected=FREEZE_V1_DIGEST, files=HARNESS_FILES, gauss=detect_gauss):
     d = dirty(root)
     if d:
         raise ManifestError("REFUSED: the working tree is dirty; commit or remove these first:\n  " + "\n  ".join(d))
-    man = build(root, expected, files)
+    man = build(root, expected, files, gauss)
     path = os.path.join(root, DIR_REL, MANIFEST_NAME)
     with open(path, "w", encoding="utf-8", newline="\n") as fh:
         fh.write(json.dumps(man, indent=1) + "\n")
     return man
 
 
-def verify(root, expected=FREEZE_V1_DIGEST):
+def committed_problems(root, git_head):
+    """Review item 2: the manifest must be committed and unmodified, and the
+    commits after the recorded HEAD may touch only the manifest itself and
+    run outputs under out/."""
+    rel = f"{DIR_REL}/{MANIFEST_NAME}"
+    r = subprocess.run(["git", "-C", root, "ls-files", "--error-unmatch", rel], capture_output=True, text=True)
+    if r.returncode != 0:
+        return [f"{rel} is not committed (untracked)"]
+    bad = []
+    r = subprocess.run(["git", "-C", root, "diff", "--quiet", "HEAD", "--", rel], capture_output=True, text=True)
+    if r.returncode != 0:
+        bad.append(f"{rel} differs from the committed copy")
+    r = subprocess.run(["git", "-C", root, "diff", "--name-only", git_head, "HEAD"], capture_output=True, text=True)
+    if r.returncode != 0:
+        bad.append(f"cannot diff the recorded HEAD {git_head} against HEAD")
+    else:
+        for f in r.stdout.split():
+            if f != rel and not f.startswith(f"{DIR_REL}/out/"):
+                bad.append(f"{f} changed after the recorded HEAD (only {MANIFEST_NAME} and out/ may)")
+    return bad
+
+
+def verify(root, expected=FREEZE_V1_DIGEST, gauss=detect_gauss):
     path = os.path.join(root, DIR_REL, MANIFEST_NAME)
     if not os.path.exists(path):
         raise ManifestError(f"{MANIFEST_NAME} not found")
@@ -155,6 +206,15 @@ def verify(root, expected=FREEZE_V1_DIGEST):
                        capture_output=True, text=True)
     if r.returncode != 0:
         bad.append(f"recorded git HEAD {man.get('git_head')} is not an ancestor of the current HEAD")
+    else:
+        bad += committed_problems(root, man["git_head"])
+    recorded_gauss = man.get("versions", {}).get("gauss")
+    try:
+        now = gauss()
+        if now != recorded_gauss:
+            bad.append(f"installed GAUSS '{now}' differs from the recorded '{recorded_gauss}'")
+    except ManifestError as e:
+        bad.append(str(e))
     if bad:
         raise ManifestError("PRERUN MANIFEST MISMATCH:\n  " + "\n  ".join(bad))
     return man
@@ -171,7 +231,8 @@ def main(argv=None):
     try:
         if a.write:
             man = write(ROOT)
-            print(f"{MANIFEST_NAME} written: {len(man['files'])} files, HEAD {man['git_head']}; commit it before the run")
+            print(f"{MANIFEST_NAME} written: {len(man['files'])} files, HEAD {man['git_head']}, "
+                  f"{man['versions']['gauss']}; commit it on its own before the run")
         else:
             man = verify(ROOT)
             print(f"PRERUN MANIFEST OK ({len(man['files'])} files, freeze digest {man['freeze_manifest_digest'][:8]}...)")

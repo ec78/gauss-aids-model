@@ -12,9 +12,9 @@
 **   study  block P only: seed = 30,000,000 + 10,000*c + r, 1 <= r <= R_c
 **          (s7.2), output to out/cells/.
 **   det    the G-DET subset of block P: cells 101, 136, 143, 201, 380 and
-**          r in {1, 500, 1000, 2000} with r <= R_c (r = 1 and r = R of a
-**          cell; 500 only for a power cell after the one-off s9.3
-**          reduction), output to out/determinism/.
+**          r in {1, R_c} (r = 1 and r = R of a cell), plus r = 500 for a
+**          power cell (R after the one-off s9.3 reduction), output to
+**          out/determinism/.
 ** The seed guard (_dc2GuardJob) runs before any data are generated and
 ** ends the job on any seed outside the mode's range.
 **
@@ -145,8 +145,10 @@ proc (1) = _dc2SeedOK(mode, c, r, seed);
             and seed >= 31010001 and seed <= 33801000);
     elseif mode == 2;
         dc = 101|136|143|201|380;
-        retp(sumc(dc .== c) == 1 and (r == 1 or r == 500 or r == 1000 or r == 2000)
-            and r <= rc and seed == 30000000 + 10000*c + r);
+        /* r = 1 or r = R of the cell (s7.2): R = R_c, or 500 for a power
+           cell after the one-off s9.3 reduction */
+        retp(sumc(dc .== c) == 1 and (r == 1 or r == rc or (rc == 1000 and r == 500))
+            and seed == 30000000 + 10000*c + r);
     endif;
     retp(0);
 endp;
@@ -226,6 +228,13 @@ proc (1) = _dc2Sec(t0);
     retp(d/100);
 endp;
 
+/* 1 iff every element of the numeric matrix x is finite (no missing, NaN
+   or +-Inf). scalinfnanmiss() cannot be used for this: it returns 0 for
+   any non-scalar matrix, even one full of NaN (independent review, item 8). */
+proc (1) = _dc2AllFinite(x);
+    retp(sumc(sumc(abs(x) .< __INFP)) == rows(x)*cols(x));
+endp;
+
 proc (1) = _dc2MaxAbs(a, b);
     retp(maxc(maxc(abs(a - b))));
 endp;
@@ -242,7 +251,7 @@ proc (1) = _dc2Trapped(struct quaidsOut q);
     if q.converged /= 0 and q.converged /= 1;
         retp(1);
     endif;
-    if scalinfnanmiss(q.bestB);
+    if not _dc2AllFinite(q.bestB);
         retp(1);
     endif;
     retp(0);
@@ -515,7 +524,7 @@ proc (2) = _dc2Rep(c, r, seed, spec, m, il);
         trI, trE, trA, convIV, iterIV, ferrIV, symIV, s1, p1, df1, hand,
         a1, rs1, ok0, vb1, vh1, vb0, va3, s3, p3, dfx, rsx, ucx, usx, a3, rs3,
         okA, rsnA, vaA, sA, pA, a2, rs2, s2, p2, gid, viol, mx, ms, rel, sv, row,
-        trV;
+        trV, g3, v3;
     struct quaidsControl aCtl;
     struct quaidsControl aE;
     struct quaidsOut qI;
@@ -574,7 +583,7 @@ proc (2) = _dc2Rep(c, r, seed, spec, m, il);
         trap 1,1;
         { ok0, vb1, vh1, vb0 } = _dc2V3Cov(qI, w, d, lnp, totexp, z, aCtl);
         trap oldtrp,1;
-        if scalinfnanmiss(vh1) or scalinfnanmiss(vb1);
+        if not _dc2AllFinite(vh1) or not _dc2AllFinite(vb1) or not _dc2AllFinite(vb0);
             trV = 1;
         endif;
         if not trV;
@@ -680,12 +689,13 @@ proc (2) = _dc2Rep(c, r, seed, spec, m, il);
             endif;
         endif;
     endif;
-    /* G-ID: LA-AIDS V1 = V2 to 1e-8 relative */
-    if m == 1 and a1 and a2;
-        gid[3] = abs(s1 - s2)/abs(s1);
-        if gid[3] > 1e-8;
-            gid[6] = 1;
-        endif;
+    /* G-ID: LA-AIDS V1 = V2 to 1e-8 relative. V1 and V2 come from the
+       same fit for LA-AIDS, so different availability is also a defect:
+       recorded as laV1V2Rel = 1 (review item 12). */
+    { g3, v3 } = _dc2LaCheck(m, a1, a2, s1, s2);
+    gid[3] = g3;
+    if v3;
+        gid[6] = 1;
     endif;
 
     /* (4) weak-IV record (descriptive) */
@@ -780,11 +790,37 @@ proc (0) = _dc2RunCellSeeds(mode, c, rv, sv);
         $+ " gidViolations=" $+ ftos(nviol, "%*.*lf", 1, 0)
         $+ " v1HandRelMax=" $+ _dc2Num(gmax[1]) $+ " auxMismatchMax=" $+ _dc2Num(gmax[2])
         $+ " laV1V2RelMax=" $+ _dc2Num(gmax[3]) $+ " replayHomogVMaxAbs=" $+ _dc2Num(gmax[4])
-        $+ " replayBestVMaxAbs=" $+ _dc2Num(gmax[5]) $+ " sec=" $+ _dc2Num(_dc2Sec(t0)) $+ " DONE";
+        $+ " replayBestVMaxAbs=" $+ _dc2Num(gmax[5]) $+ " sec=" $+ _dc2Num(_dc2Sec(t0))
+        $+ " gauss=" $+ _dc2GaussVersion() $+ " DONE";
     lg = fopen(_dc2OutRoot(mode) $+ "/run_log.txt", "a");
     call fputs(lg, lsum $+ "\n");
     call close(lg);
     print lsum;
+endp;
+
+/* LA-AIDS G-ID item: { laV1V2Rel, violation }. Both available: relative
+   difference, violation above 1e-8. Availability differs: 1, violation.
+   Not LA-AIDS or neither available: missing, no violation. */
+proc (2) = _dc2LaCheck(m, a1, a2, s1, s2);
+    local d;
+    if m /= 1;
+        retp(miss(0, 0), 0);
+    endif;
+    if a1 and a2;
+        d = abs(s1 - s2)/abs(s1);
+        retp(d, d > 1e-8);
+    endif;
+    if a1 /= a2;
+        retp(1, 1);
+    endif;
+    retp(miss(0, 0), 0);
+endp;
+
+/* GAUSS version of the running process, e.g. "26.1.4" (sysstate case 1). */
+proc (1) = _dc2GaussVersion();
+    local v;
+    v = sysstate(1, 0);
+    retp(ftos(v[1], "%*.*lf", 1, 0) $+ "." $+ ftos(v[2], "%*.*lf", 1, 0) $+ "." $+ ftos(v[3], "%*.*lf", 1, 0));
 endp;
 
 /* Elementwise running max ignoring missing entries. */
