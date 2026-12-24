@@ -1,7 +1,8 @@
 # D-C2.2: frozen protocol for the size and power study of the expenditure-endogeneity test
 
-Status: **DRAFT v1, not frozen** (2026-12-23). Awaiting owner decisions on
-§14 and two prerequisites (§13.1): the DGP catalogue (PR #21, roadmap E1)
+Status: **DRAFT v1, not frozen** (2026-12-23). Owner decisions §14 Q1-Q10
+taken 2026-12-23 (all as recommended; binding). Awaiting two freeze
+prerequisites (§13.1): the DGP catalogue (PR #21, roadmap E1)
 must be merged, and its designs cited here must be confirmed unchanged.
 The protocol becomes binding at the freeze commit (the merge of the freeze
 PR, §13). After that, any change to §2-§11 is a new protocol version,
@@ -122,7 +123,7 @@ statistic. To bring V4 into scope, in order:
 4. **Protocol v2** of this document adds V4 with its own fresh seed block
    (§7, block R) and is frozen before any V4 run.
 
-**Recommended (owner Q1, option a):** freeze and run v1 now for V1-V3,
+**Decided (owner Q1, option a, 2026-12-23):** freeze and run v1 now for V1-V3,
 and add V4 by a v2 revision after steps 1-3. Option b (wait and run
 everything together) delays the classical evidence D-C2.5 needs for no
 gain. Option c (study V4 now with a harness-computed robust covariance)
@@ -497,7 +498,7 @@ D-C2.5 uses it.
    D10-D14 (or the generator's construction), §4 is re-checked and this
    draft is updated before the freeze. The fingerprints in
    `tests/quaids_dgp_test.e` are the reference.
-2. Owner decisions on §14.
+2. Owner decisions on §14 (taken 2026-12-23).
 3. Independent pre-freeze review (§12) with no open blocking finding.
 4. §7.1's seed search repeated on the then-current `master`.
 
@@ -530,20 +531,24 @@ git HEAD recorded, and the manifest's own digest in the sidecar
 freeze commit is the merge of the freeze PR; if approval needs edits, the
 manifest is regenerated and the digest changes.
 
-## 14. Owner questions (recommendations first)
+## 14. Owner questions (decided 2026-12-23)
 
-| ID | Question | Options | Recommendation |
-| --- | --- | --- | --- |
-| Q1 | Robust (HC1/CR1) variant | (a) v1 classical only; re-enable, validate externally, add heteroskedastic/clustered catalogue designs, then protocol v2 with block R; (b) wait and freeze one protocol for all; (c) study now with a harness-computed covariance | **(a)** (§3.2) |
-| Q2 | V3 (H0 covariance, plain DWH) | reported with the band, not gated; gated like V1/V2; omitted | **Reported, not gated.** Gate it in a later protocol only if the owner wants it as the default. |
-| Q3 | Size band and rule | CP 95% interval overlaps [3%, 7%]; point estimate in [3%, 7%]; Bradley liberal [2.5%, 7.5%] | **CP overlap of [3%, 7%]** (design's example), with "clean" reported |
-| Q4 | Weak-IV cells (D11 at the Stock-Yogo boundary, D12) | descriptive; gated | **Descriptive.** The claim then names `mu2 >= 100`. |
-| Q5 | Replications | size 2000 / power 1000; 5000 / 1000; 1000 / 500 | **2000 / 1000** (about 1.5 h projected) |
-| Q6 | Sample sizes | 250, 1000, 3000 gated, 100 descriptive; add 100 to the gate | **250 / 1000 / 3000 gated, 100 descriptive** |
-| Q7 | V2 (exogenous-mode report) | binding with V1; descriptive | **Binding**: it is the number users see by default |
-| Q8 | Availability threshold | 5% per gated cell; 10%; none (conditional only) | **5%** |
-| Q9 | Maintained restrictions | `homogenous = 1` only; also `homogenous = 0` cells | **`homogenous = 1` only** (the default and what `bestB` reports) |
-| Q10 | Freeze timing | after PR #21 merges (designs confirmed unchanged); now, hashing the PR #21 head | **After PR #21 merges** |
+The owner accepted every recommendation below on 2026-12-23. The
+"Decision" column is binding for D-C2.2 and D-C2.4; where the body of
+this document offers alternatives, the decision wins.
+
+| ID | Question | Options | Recommendation | Decision (owner, 2026-12-23) |
+| --- | --- | --- | --- | --- |
+| Q1 | Robust (HC1/CR1) variant | (a) v1 classical only; re-enable, validate externally, add heteroskedastic/clustered catalogue designs, then protocol v2 with block R; (b) wait and freeze one protocol for all; (c) study now with a harness-computed covariance | **(a)** (§3.2) | **(a)** |
+| Q2 | V3 (H0 covariance, plain DWH) | reported with the band, not gated; gated like V1/V2; omitted | **Reported, not gated.** Gate it in a later protocol only if the owner wants it as the default. | **Reported, not gated** |
+| Q3 | Size band and rule | CP 95% interval overlaps [3%, 7%]; point estimate in [3%, 7%]; Bradley liberal [2.5%, 7.5%] | **CP overlap of [3%, 7%]** (design's example), with "clean" reported | **CP 95% interval overlaps [3%, 7%]** |
+| Q4 | Weak-IV cells (D11 at the Stock-Yogo boundary, D12) | descriptive; gated | **Descriptive.** The claim then names `mu2 >= 100`. | **Descriptive**; claim names `mu2 >= 100` |
+| Q5 | Replications | size 2000 / power 1000; 5000 / 1000; 1000 / 500 | **2000 / 1000** (about 1.5 h projected) | **2000 / 1000** |
+| Q6 | Sample sizes | 250, 1000, 3000 gated, 100 descriptive; add 100 to the gate | **250 / 1000 / 3000 gated, 100 descriptive** | **250 / 1000 / 3000 gated, 100 descriptive** |
+| Q7 | V2 (exogenous-mode report) | binding with V1; descriptive | **Binding**: it is the number users see by default | **Binding** |
+| Q8 | Availability threshold | 5% per gated cell; 10%; none (conditional only) | **5%** | **5%** |
+| Q9 | Maintained restrictions | `homogenous = 1` only; also `homogenous = 0` cells | **`homogenous = 1` only** (the default and what `bestB` reports) | **`homogenous = 1` only** |
+| Q10 | Freeze timing | after PR #21 merges (designs confirmed unchanged); now, hashing the PR #21 head | **After PR #21 merges** | **Freeze after PR #21 merges** with the cited designs unchanged |
 
 ## References
 
