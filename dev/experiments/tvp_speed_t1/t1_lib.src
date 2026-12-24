@@ -1,0 +1,125 @@
+#include ss.sdf
+/* T1 scratch probe library (not package source; tmp/ is gitignored). */
+_t1NUpd = 0; _t1NLfn = 0; _t1NLfnG = 0; _t1Mode = 0; _t1LLShape = 0;
+_t1T = zeros(8, 1);
+
+proc (0) = _t1CountQUpdate(struct tvpModel *tvpmod, p);
+    _t1NUpd = _t1NUpd + 1;
+    _quaidsTVPQUpdate(tvpmod, p);
+endp;
+
+/* mode 0 shipped (no gradient), 1 gradient every call (S0), 2 ind-aware */
+proc (1) = _t1LFN(struct PV par1, struct DS data1, ind);
+    local p, y, ug;
+    struct modelResults mm;
+    p = pvGetParVector(par1);
+    y = data1[1].dataMatrix;
+    _t1NLfn = _t1NLfn + 1;
+    if _t1Mode == 0;
+        ug = 0;
+    elseif _t1Mode == 1;
+        ug = 1;
+    else;
+        ug = ind[2];
+    endif;
+    if ug;
+        _t1NLfnG = _t1NLfnG + 1;
+    endif;
+    mm = _tvpLFNImpl(p, y, _ssActiveUpdateProc, _ssActiveInitFn, _ssActiveGradProc, ug, _ssActiveCtl);
+    _t1LLShape = rows(mm.function)~cols(mm.function);
+    retp(mm);
+endp;
+
+/*
+** _t1Fit: _quaidsTVPMLEFit + sslib _ssFitTVPImpl line for line, with phase
+** timers and optimizer settings. s = mode | algorithm (. = default) |
+** switchOff | covParType | lineSearch (. = default)
+*/
+proc (struct ssOut) = _t1Fit(Zarr, H, y, q0, n1, maxIters, maxTime, s);
+    local ord, nobs, k, param_vec, p_final, p_raw, init_fnc, t0;
+    struct ssControl ssCtl;
+    struct ssOut sOut;
+    struct PV par1;
+    struct DS d0;
+    struct cmlmtResults out0;
+    _t1T = zeros(8, 1);
+    t0 = hsec;
+    ord = getorders(Zarr);
+    nobs = ord[1];
+    k = ord[3];
+    ssCtl = ssControlCreate(k, n1, k, nobs);
+    ssCtl.init = "diffuse";
+    ssCtl.positive_vars = seqa(1, 1, k);
+    ssCtl.ctl.maxIters = maxIters;
+    ssCtl.ctl.maxTime = maxTime;
+    ssCtl.tvp = _quaidsTVPBuildModel(Zarr, diagrv(eye(k), q0), H, n1);
+    _t1Mode = s[1];
+    if s[1] > 0;
+        ssCtl.gradproc = &_s0GradQ;
+        _s0DQ = _s0BuildDQ(k, nobs);
+    endif;
+    if not scalmiss(s[2]);
+        ssCtl.ctl.algorithm = s[2];
+    endif;
+    if s[3] == 1;
+        ssCtl.ctl.switch = 0;
+    elseif s[3] == 2;
+        ssCtl.ctl.switch = (1~3)|(.0001~.0001)|(10~10)|(.0001~.0001);
+    elseif s[3] == 3;
+        ssCtl.ctl.switch = 3|.0001|20|.0001;
+    endif;
+    ssCtl.ctl.covParType = s[4];
+    if not scalmiss(s[5]);
+        ssCtl.ctl.lineSearch = s[5];
+    endif;
+    if rows(s) >= 6;
+        if not scalmiss(s[6]);
+            ssCtl.ctl.gradMethod = s[6];
+        endif;
+    endif;
+    param_vec = ssUntransformParms(q0, ssCtl);
+    ssCtl.transformed = 1;
+    ssCtl = _ssScaleTrustRadius(ssCtl, param_vec);
+    init_fnc = &init_diffTVP;
+    if ssCtl.gradproc /= 0;
+        ssCtl.tvpgrad = initTVPModelGrad(ssCtl.tvp.k_endog, ssCtl.tvp.k_states, ssCtl.tvp.k_posdef, ssCtl.tvp.nobs, rows(param_vec));
+    endif;
+    par1 = pvPack(pvCreate, param_vec, "params");
+    d0 = reshape(dsCreate, 1, 1);
+    d0[1].dataMatrix = y;
+    _ssActiveCtl = ssCtl;
+    _ssActiveUpdateProc = &_t1CountQUpdate;
+    _ssActiveInitFn = init_fnc;
+    _ssActiveGradProc = ssCtl.gradproc;
+    _t1T[1] = hsec - t0;
+    t0 = hsec;
+    out0 = cmlmt(&_t1LFN, par1, d0, ssCtl.ctl);
+    _t1T[2] = hsec - t0;
+    t0 = hsec;
+    sOut.likelihoodburn = ssctl.likelihoodburn;
+    sOut.structural.is_structural = 0;
+    p_final = pvGetParVector(out0.par);
+    p_raw = p_final;
+    p_final = sstransformParms(p_final, ssCtl);
+    { sOut.kfResults, sOut.tvpFinal } = tvpFinal(p_final, y, &_t1CountQUpdate, init_fnc, ssCtl);
+    _t1T[3] = hsec - t0;
+    t0 = hsec;
+    out0 = _ssDeltaCovariance(out0, p_raw, p_final, ssCtl);
+    _t1T[4] = hsec - t0;
+    t0 = hsec;
+    sOut.fitted = sOut.kfResults.forecast';
+    sOut.resid = sOut.kfResults.forecast_error';
+    sOut.final_params = p_final;
+    out0.par = pvPutParVector(out0.par, p_final);
+    sOut.mleResults = out0;
+    sOut.covpar = out0.covPar;
+    sOut = ssSummaryStats(y, sOut);
+    _t1T[5] = hsec - t0;
+    t0 = hsec;
+    sOut = ssResidDiagnostics(sOut);
+    _t1T[6] = hsec - t0;
+    t0 = hsec;
+    ssPrint(out0, ssCtl, sOut);
+    _t1T[7] = hsec - t0;
+    retp(sOut);
+endp;

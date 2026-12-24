@@ -1,0 +1,74 @@
+== b_n12_t200_s1001_or.log
+T1_UNIT plain= 5.2999999998137358e-03 grad= 2.1399999999441206e-02 smooth= 2.7000000001862643e-03
+T1_WHOLE sec= 3.7700000000000000e+00 rc= 0.0000000000000000e+00 ll= 1.5047988480357571e+03 llTrue= 1.4994295778256349e+03
+v 1 mode=0 alg=. sw0=0 cov=1 ls=. gm=. | rc=0 it=20 lfn=792 grad=0 | fit=3.54s cmlmt=3.53s smooth=0.003 | dLL=0.00e+00 dQrel=0.00e+00 LL-LLtrue+tol=5.369 LL=1504.798848
+v 2 mode=0 alg=1 sw0=1 cov=1 ls=. gm=. | rc=0 it=17 lfn=346 grad=0 | fit=1.41s cmlmt=1.40s smooth=0.003 | dLL=-1.82e-12 dQrel=2.28e-06 LL-LLtrue+tol=5.369 LL=1504.798848
+v 3 mode=0 alg=1 sw0=1 cov=0 ls=. gm=. | rc=0 it=17 lfn=346 grad=0 | fit=1.56s cmlmt=1.56s smooth=0.003 | dLL=-1.82e-12 dQrel=2.28e-06 LL-LLtrue+tol=5.369 LL=1504.798848
+v 4 mode=0 alg=1 sw0=1 cov=0 ls=2 gm=. | rc=0 it=17 lfn=379 grad=0 | fit=1.51s cmlmt=1.50s smooth=0.001 | dLL=-4.55e-13 dQrel=5.91e-07 LL-LLtrue+tol=5.369 LL=1504.798848
+v 5 mode=0 alg=1 sw0=1 cov=0 ls=5 gm=. | rc=0 it=17 lfn=3850 grad=0 | fit=17.47s cmlmt=17.47s smooth=0.003 | dLL=-1.82e-12 dQrel=2.28e-06 LL-LLtrue+tol=5.369 LL=1504.798848
+v 6 mode=0 alg=0 sw0=1 cov=0 ls=. gm=. | rc=0 it=17 lfn=346 grad=0 | fit=1.92s cmlmt=1.91s smooth=0.004 | dLL=-2.27e-12 dQrel=1.50e-06 LL-LLtrue+tol=5.369 LL=1504.798848
+v 7 mode=2 alg=1 sw0=1 cov=0 ls=. gm=. | rc=0 it=17 lfn=66 grad=25 | fit=0.78s cmlmt=0.77s smooth=0.003 | dLL=-1.82e-12 dQrel=5.04e-07 LL-LLtrue+tol=5.369 LL=1504.798848
+v 8 mode=2 alg=1 sw0=1 cov=1 ls=. gm=. | rc=0 it=17 lfn=66 grad=25 | fit=0.73s cmlmt=0.72s smooth=0.003 | dLL=-1.82e-12 dQrel=5.04e-07 LL-LLtrue+tol=5.369 LL=1504.798848
+v 9 mode=2 alg=. sw0=0 cov=1 ls=. gm=. | rc=0 it=20 lfn=162 grad=105 | fit=3.03s cmlmt=3.02s smooth=0.004 | dLL=1.14e-12 dQrel=5.49e-07 LL-LLtrue+tol=5.369 LL=1504.798848
+v10 mode=0 alg=1 sw0=1 cov=0 ls=. gm=0 | rc=0 it=17 lfn=346 grad=0 | fit=1.69s cmlmt=1.68s smooth=0.002 | dLL=-1.82e-12 dQrel=2.28e-06 LL-LLtrue+tol=5.369 LL=1504.798848
+T1_DONE
+== c_n12_t200_s1001_or_q10.log
+T1_UNIT plain= 4.2000000001862648e-03 grad= 2.5900000000372528e-02 smooth= 5.0000000000000001e-03
+T1_WHOLE sec= 4.5979999999981374e+00 rc= 0.0000000000000000e+00 ll= 1.5047988480357524e+03 llTrue= 1.4994295778256349e+03
+v 1 mode=0 alg=. sw0=0 cov=1 ls=. gm=. | rc=0 it=21 lfn=856 grad=0 | fit=3.85s cmlmt=3.84s smooth=0.004 | dLL=0.00e+00 dQrel=0.00e+00 LL-LLtrue+tol=5.369 LL=1504.798848
+v 2 mode=0 alg=1 sw0=1 cov=1 ls=. gm=. | rc=0 it=24 lfn=463 grad=0 | fit=2.24s cmlmt=2.23s smooth=0.003 | dLL=2.27e-12 dQrel=3.22e-06 LL-LLtrue+tol=5.369 LL=1504.798848
+v 3 mode=0 alg=1 sw0=1 cov=1 ls=2 gm=. | rc=0 it=19 lfn=493 grad=0 | fit=2.12s cmlmt=2.11s smooth=0.003 | dLL=-1.82e-12 dQrel=2.42e-06 LL-LLtrue+tol=5.369 LL=1504.798848
+v 4 mode=2 alg=1 sw0=1 cov=1 ls=. gm=. | rc=0 it=24 lfn=85 grad=32 | fit=0.93s cmlmt=0.92s smooth=0.004 | dLL=6.14e-12 dQrel=3.07e-06 LL-LLtrue+tol=5.369 LL=1504.798848
+v 5 mode=2 alg=. sw0=0 cov=1 ls=. gm=. | rc=0 it=22 lfn=198 grad=121 | fit=2.23s cmlmt=2.22s smooth=0.002 | dLL=6.14e-12 dQrel=3.14e-06 LL-LLtrue+tol=5.369 LL=1504.798848
+T1_DONE
+== c_n12_t200_s1001_st.log
+T1_UNIT plain= 3.5000000000000001e-03 grad= 1.7000000000000001e-02 smooth= 1.4000000003725290e-03
+T1_WHOLE sec= 1.5850000000000000e+00 rc= 0.0000000000000000e+00 ll= 1.5036282024201475e+03 llTrue= 1.4979709777786609e+03
+v 1 mode=0 alg=. sw0=0 cov=1 ls=. gm=. | rc=0 it=14 lfn=616 grad=0 | fit=1.61s cmlmt=1.61s smooth=0.002 | dLL=0.00e+00 dQrel=0.00e+00 LL-LLtrue+tol=5.657 LL=1503.628202
+v 2 mode=0 alg=1 sw0=1 cov=1 ls=. gm=. | rc=0 it=19 lfn=377 grad=0 | fit=0.98s cmlmt=0.97s smooth=0.003 | dLL=3.18e-12 dQrel=2.58e-06 LL-LLtrue+tol=5.657 LL=1503.628202
+v 3 mode=0 alg=1 sw0=1 cov=1 ls=2 gm=. | rc=0 it=16 lfn=350 grad=0 | fit=1.06s cmlmt=1.05s smooth=0.003 | dLL=5.91e-12 dQrel=2.36e-06 LL-LLtrue+tol=5.657 LL=1503.628202
+v 4 mode=2 alg=1 sw0=1 cov=1 ls=. gm=. | rc=0 it=19 lfn=69 grad=27 | fit=0.69s cmlmt=0.68s smooth=0.001 | dLL=3.18e-12 dQrel=2.63e-06 LL-LLtrue+tol=5.657 LL=1503.628202
+v 5 mode=2 alg=. sw0=0 cov=1 ls=. gm=. | rc=0 it=20 lfn=159 grad=105 | fit=2.23s cmlmt=2.22s smooth=0.003 | dLL=6.82e-12 dQrel=1.15e-06 LL-LLtrue+tol=5.657 LL=1503.628202
+T1_DONE
+== c_n12_t500_s1001_or.log
+T1_UNIT plain= 1.1299999999813735e-02 grad= 5.0999999999999997e-02 smooth= 7.3000000007450577e-03
+T1_WHOLE sec= 4.1979999999981370e+00 rc= 0.0000000000000000e+00 ll= 3.7426816728611120e+03 llTrue= 3.7393988230371256e+03
+v 1 mode=0 alg=. sw0=0 cov=1 ls=. gm=. | rc=0 it=8 lfn=469 grad=0 | fit=2.91s cmlmt=2.90s smooth=0.003 | dLL=0.00e+00 dQrel=0.00e+00 LL-LLtrue+tol=3.283 LL=3742.681673
+v 2 mode=0 alg=1 sw0=1 cov=1 ls=. gm=. | rc=0 it=18 lfn=359 grad=0 | fit=2.52s cmlmt=2.51s smooth=0.006 | dLL=-1.36e-12 dQrel=4.25e-07 LL-LLtrue+tol=3.283 LL=3742.681673
+v 3 mode=0 alg=1 sw0=1 cov=1 ls=2 gm=. | rc=0 it=19 lfn=537 grad=0 | fit=3.88s cmlmt=3.86s smooth=0.006 | dLL=-6.37e-12 dQrel=1.36e-06 LL-LLtrue+tol=3.283 LL=3742.681673
+v 4 mode=2 alg=1 sw0=1 cov=1 ls=. gm=. | rc=0 it=18 lfn=65 grad=26 | fit=1.76s cmlmt=1.74s smooth=0.009 | dLL=-7.28e-12 dQrel=9.63e-07 LL-LLtrue+tol=3.283 LL=3742.681673
+v 5 mode=2 alg=. sw0=0 cov=1 ls=. gm=. | rc=0 it=18 lfn=136 grad=89 | fit=5.81s cmlmt=5.78s smooth=0.009 | dLL=-5.46e-12 dQrel=1.64e-06 LL-LLtrue+tol=3.283 LL=3742.681673
+T1_DONE
+== c_n13_t200_s1001_or.log
+T1_UNIT plain= 1.0200000000186265e-02 grad= 6.0499999999999998e-02 smooth= 6.0000000000000001e-03
+T1_WHOLE sec= 1.4682000000001862e+01 rc= 0.0000000000000000e+00 ll= 2.2105470315064385e+03 llTrue= 2.2034380658821419e+03
+v 1 mode=0 alg=. sw0=0 cov=1 ls=. gm=. | rc=0 it=20 lfn=1665 grad=0 | fit=13.47s cmlmt=13.46s smooth=0.005 | dLL=0.00e+00 dQrel=0.00e+00 LL-LLtrue+tol=7.109 LL=2210.547032
+v 2 mode=0 alg=1 sw0=1 cov=1 ls=. gm=. | rc=0 it=21 lfn=685 grad=0 | fit=4.45s cmlmt=4.43s smooth=0.005 | dLL=-1.00e-11 dQrel=1.49e-06 LL-LLtrue+tol=7.109 LL=2210.547032
+v 3 mode=0 alg=1 sw0=1 cov=1 ls=2 gm=. | rc=0 it=22 lfn=875 grad=0 | fit=4.36s cmlmt=4.35s smooth=0.003 | dLL=-1.73e-11 dQrel=2.50e-06 LL-LLtrue+tol=7.109 LL=2210.547032
+v 4 mode=2 alg=1 sw0=1 cov=1 ls=. gm=. | rc=0 it=21 lfn=79 grad=34 | fit=1.24s cmlmt=1.22s smooth=0.002 | dLL=-7.73e-12 dQrel=2.52e-06 LL-LLtrue+tol=7.109 LL=2210.547032
+v 5 mode=2 alg=. sw0=0 cov=1 ls=. gm=. | rc=0 it=24 lfn=298 grad=217 | fit=6.84s cmlmt=6.82s smooth=0.002 | dLL=9.09e-13 dQrel=1.64e-06 LL-LLtrue+tol=7.109 LL=2210.547032
+T1_DONE
+== c_n13_t200_s1001_st.log
+T1_UNIT plain= 6.4999999999999997e-03 grad= 3.3100000000558794e-02 smooth= 2.5000000000000001e-03
+T1_WHOLE sec= 5.9709999999962751e+00 rc= 0.0000000000000000e+00 ll= 2.1998996377414451e+03 llTrue= 2.1904385529217971e+03
+v 1 mode=0 alg=. sw0=0 cov=1 ls=. gm=. | rc=0 it=15 lfn=1344 grad=0 | fit=5.38s cmlmt=5.37s smooth=0.005 | dLL=0.00e+00 dQrel=0.00e+00 LL-LLtrue+tol=9.461 LL=2199.899638
+v 2 mode=0 alg=1 sw0=1 cov=1 ls=. gm=. | rc=0 it=22 lfn=715 grad=0 | fit=2.40s cmlmt=2.40s smooth=0.002 | dLL=-6.37e-11 dQrel=7.07e-06 LL-LLtrue+tol=9.461 LL=2199.899638
+v 3 mode=0 alg=1 sw0=1 cov=1 ls=2 gm=. | rc=0 it=22 lfn=875 grad=0 | fit=3.40s cmlmt=3.39s smooth=0.002 | dLL=-2.50e-11 dQrel=6.67e-06 LL-LLtrue+tol=9.461 LL=2199.899638
+v 4 mode=2 alg=1 sw0=1 cov=1 ls=. gm=. | rc=0 it=23 lfn=88 grad=36 | fit=1.39s cmlmt=1.37s smooth=0.004 | dLL=-1.82e-12 dQrel=2.23e-06 LL-LLtrue+tol=9.461 LL=2199.899638
+v 5 mode=2 alg=. sw0=0 cov=1 ls=. gm=. | rc=0 it=15 lfn=179 grad=136 | fit=4.33s cmlmt=4.31s smooth=0.003 | dLL=-9.09e-13 dQrel=1.23e-06 LL-LLtrue+tol=9.461 LL=2199.899638
+T1_DONE
+== d_anchor_n13_q1.log
+T1_UNIT plain= 1.3400000000372529e-02 grad= 9.9399999999441213e-02 smooth= 7.5999999996274707e-03
+v 1 mode=2 alg=1 sw0=1 cov=1 ls=. gm=. | rc=2 it=2001 lfn=6013 grad=2013 | fit=279.09s cmlmt=279.05s smooth=0.011 | dLL=-1.22e+03 dQrel=7.83e+01 LL-LLtrue+tol=0.044 LL=-8062.903312
+v 2 mode=0 alg=1 sw0=1 cov=1 ls=. gm=. | rc=0 it=627 lfn=17083 grad=0 | fit=225.52s cmlmt=225.50s smooth=0.009 | dLL=2.00e-04 dQrel=1.00e+00 LL-LLtrue+tol=1221.082 LL=-6841.865284
+T1_DONE
+== d_anchor_n13_q10.log
+T1_UNIT plain= 2.0899999999441206e-02 grad= 1.6029999999981373e-01 smooth= 1.5300000000745058e-02
+v 1 mode=0 alg=1 sw0=1 cov=1 ls=. gm=. | rc=0 it=1524 lfn=41406 grad=0 | fit=699.36s cmlmt=699.31s smooth=0.020 | dLL=1.15e-04 dQrel=1.00e+00 LL-LLtrue+tol=1221.082 LL=-6841.865369
+T1_DONE
+
+== p_score.e (n1=2, t200, seed 1001, oracle H; smoother-score probe, console output)
+PT 1 (true Q): maxrel err of RTS Fisher score vs analytic dLL/dq: all periods 9.82e+02, t>=k+1 2.18e-02
+PT 2 (shipped start): all periods 3.53e+02, t>=k+1 2.91e-02
+PT 3 (perturbed true Q): all periods 6.02e+02, t>=k+1 2.11e-02
+TIME per call: plain 4.7e-03 s, gradient filter 2.36e-02 s, RTS score (filter+smoother+loop) 7.5e-03 s

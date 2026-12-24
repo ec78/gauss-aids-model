@@ -45,6 +45,21 @@ alongside the mandatory-IV default (D-C2). Still open: the diagnostics
 excluded from 0.5.0 (deferred until after the new estimator), whether a new
 estimator becomes the default, GAUSS 27 pre-release information.
 
+**TVP speed stage T1 (design), 2026-12-23, PR open, not merged.**
+`dev/TVP_SPEED_DESIGN.md` profiles `quaidsTVPFit()`: over 99% of its time
+is CMLMT objective evaluations, because CMLMT's default Newton start costs
+about `k^2` filter passes per iteration. Probes ran in a gitignored scratch
+copy. CMLMT BFGS (quaids-only, no repin) gave 1.2-3.0x on six DGP cells,
+and on the P6 anchor reached the Phase C best LL from two starts (627 and
+1524 of 2000 iterations; the second was only at par in wall time).
+BFGS plus an `ind`-aware analytic gradient was faster on the DGP cells
+but stalled on the anchor. A smoother-based Q score needs an exact
+diffuse disturbance smoother, so it is not feasible now. Chosen
+candidate: BFGS. The draft protocol `dev/TVP_SPEED_PROTOCOL.md` (fresh
+seeds 7001-7008, a threshold of geometric mean at least 1.5x per `n1`,
+and the Phase C gates) awaits independent review and owner approval. No
+`src/` change.
+
 **D-C2.3 (exogenous-expenditure mode) implemented, 2026-12-23, PR open on
 branch `ec78/exogenous-expenditure-mode-dc2`, not merged.** It adds
 `quaidsControl.exogenous` and `quaidsSetExpenditureMode()`, the

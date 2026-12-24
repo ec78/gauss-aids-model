@@ -92,6 +92,13 @@ documented as public API. The size and power study is D-C2.4.
   PSU and finite-population correction, replicate-weight and bootstrap
   uncertainty, validation plan, and owner questions Q1-Q9 (all decided as recommended
   on 2026-12-23). First public slice planned for 0.7.0.
+- Added the roadmap stage T1 TVP speed design `dev/TVP_SPEED_DESIGN.md`
+  and the draft (not frozen) T2 protocol `dev/TVP_SPEED_PROTOCOL.md`
+  (design only, no `src/` change). The profile finds that over 99% of
+  `quaidsTVPFit()` time goes to CMLMT objective evaluations under its
+  default Newton start. The chosen candidate is CMLMT BFGS (quaids-only,
+  no sslib repin). No speed claim is made until the frozen T2 study
+  passes.
 
 ### Development (dev-only, roadmap A1)
 

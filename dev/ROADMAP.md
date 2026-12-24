@@ -178,6 +178,11 @@ analytic gradient correct but not faster (no speed claim). Boundary-aware
 B3 v3.1 final verdict `NOMINAL` on its frozen designs only. Owner
 decision O2 (2026-12-23): merge it as dev-only evidence with no public
 claim. Owner decision O3 (2026-12-23): pursue a material speed-up.
+T1 (2026-12-23): profile, probes and choice in
+[TVP speed design](TVP_SPEED_DESIGN.md) (candidate: CMLMT BFGS,
+quaids-only, no repin). Draft protocol
+[TVP_SPEED_PROTOCOL.md](TVP_SPEED_PROTOCOL.md) awaits independent review
+and owner approval (not frozen).
 
 | Stage | Content | Gate |
 | --- | --- | --- |
