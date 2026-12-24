@@ -575,7 +575,12 @@ recorded there.
 
 `k` = design index of §6.2, `r` = replication. All values are below
 2^31 − 1 and disjoint from every range above; a search of the repository
-(excluding numeric CSV output) found no use of 90,000,000-96,999,999.
+(excluding numeric CSV output) found no use of 90,000,000-97,999,999
+(re-searched for the smoke block on master and open PRs #24-#26 and #29,
+2026-12-23: no other use of 97,000,000-97,999,999). `seeds.csv` has
+39,450 rows: dev data and bootstrap 500 each; confirmatory data and WB
+9,500 each; confirmatory PB 225; revision data and WB 9,500 each; revision
+PB 225.
 
 | Block | Seed rule | r | Use |
 | --- | --- | --- | --- |
@@ -584,7 +589,8 @@ recorded there.
 | **Confirmatory data** | 91,000,000 + 10,000·k + r | 1..R_k | data seed passed to the generator |
 | **Confirmatory WB** | 92,000,000 + 10,000·k + r | 1..R_k | state of replication r's one WB resample |
 | **Confirmatory PB** | 93,000,000 + 10,000·k + r | PB subset | one state, threaded through the 199 resamples in order |
-| Revision | 94,000,000 / 95,000,000 / 96,000,000 + 10,000·k + r | 1..R_k | replaces the confirmatory blocks only after a protocol revision (§10.3) |
+| Revision | 94,000,000 / 95,000,000 / 96,000,000 + 10,000·k + r, mirroring the confirmatory data / WB / PB blocks | data and WB: 1..R_k; PB: the §6.3 subset only (225 rows, as in `seeds.csv`) | replaces the confirmatory blocks like for like, only after a protocol revision (§10.3) |
+| Harness smoke (no claim) | 97,000,000 + 10,000·k + r (data); 97,500,000 + 10,000·k + r (bootstrap) | as the harness test needs | harness tests only; never in `seeds.csv`, never a dev or confirmatory output; outside every reserved range of §8.1 |
 
 The timing probe used catalogue seed 5 on D01, D06 and D04 (inside E1's
 validity-scan range, never an A1 block).
@@ -978,3 +984,12 @@ isolated PB rerun uses the identical resample), N3 (§10.2: the load
 dependence of TIMEOUT stated) and N4 (§9: false-fail "about 7-9%" with
 both SE conventions). Effect on P3: the run script uses these limits,
 and the PB rerun replays or records the 93,000,000-block state.
+
+**Review of the P3 freeze-time items (Addendum 2, PR #29 `ca64463`).**
+S1: §8.2 now states that the revision PB block holds only the §6.3 PB
+subset (225 rows), as in `seeds.csv` (39,450 rows); no seed changes. S3:
+the harness smoke block moves from 88,000,000 / 88,500,000, inside the
+reserved TVP B-family rule space, to 97,000,000 / 97,500,000, listed in
+§8.2. It has no claim and is not in `seeds.csv`, so `a1_seeds.py` only
+needs its docstring updated. S2, S4 and S5 are for the freeze PR and
+PR #29.
