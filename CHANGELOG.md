@@ -4,6 +4,86 @@ All notable changes to this project are documented here. Public semantic
 versioning begins with `0.1.0`; the higher-numbered entries below are retained
 as internal milestone history and were never public compatibility promises.
 
+## Unreleased
+
+Roadmap stage D-C2.3 adds new `src/` code: the exogenous-expenditure mode
+with the endogeneity test and weak-instrument statistics. The version bump
+to 0.7.0, the docs and command-reference pages, `docs/public-api.json`,
+example 15 and `pubtable` support are stage D-C2.5. Until then the new
+procedures are implemented and tested, but not yet inventoried or
+documented as public API. The size and power study is D-C2.4.
+
+### Added (D-C2.3, `dev/EXOGENOUS_EXPENDITURE_MODE_DESIGN.md`)
+
+- Exogenous-expenditure mode: `quaidsControl.exogenous` (default 0, the IV
+  mode), set with `quaidsSetExpenditureMode(aCtl, "iv" | "exogenous")` and
+  read with `quaidsGetExpenditureMode()`. In exogenous mode `quaidsFit()`
+  estimates without the control-function regressor (`nu = 0`, no u row in
+  `bestB`). With instruments, the first stage still runs (`qOut.u` and the
+  `iv*` fields are filled, and the weak-IV statistics are computed), but
+  it does not enter estimation. It always prints a warning, which cannot
+  be suppressed. The
+  warning reports the endogeneity test from an auxiliary IV fit started at
+  the H0 point, or says the exogeneity is untested when `instr = 0`.
+  `instr = 0` is accepted only in exogenous mode. New `quaidsOut` fields:
+  `exogenous`, `endogTestValid`, `endogTestStat`, `endogTestPval`,
+  `endogTestDf`, `endogTestReason`, `ivPartialF`, `ivPartialFPval`,
+  `ivPartialRsq`. The IV path is unchanged: `quaidsFit()` in IV mode is
+  bit-identical on 28 golden fits (`tests/quaids_iv_regression_golden_test.e`).
+- `src/quaidsendog.src` (added to `package.json`'s `src` array):
+  - `quaidsWeakIVFit()` / `printQuaidsWeakIV()`: classical, HC1 and CR1
+    excluded-instrument partial F, partial R-squared, and Stock-Yogo
+    guidance (n = 1: 2SLS size for L = 1..30 and relative bias for
+    L = 3..30, double-entry checked).
+  - `quaidsExogeneityTest()`: control-function Wald test on the u row of an
+    IV fit.
+  - `quaidsEndogeneityFit()` / `printQuaidsEndogeneity()`: classical
+    test plus weak-IV statistics, in either mode.
+- Workflow fields `expenditureMode`, `endogTest*`, `endogRobustStat` /
+  `endogRobustPval` / `endogRobustReason`, `ivPartialF`, `ivRobustF`,
+  `ivPartialRsq`, `ivWeak10Size`.
+- **The robust (HC1/CR1) endogeneity Wald is not reported.**
+  `endogRobustStat` / `endogRobustPval` and `quaidsEndogeneityFit()`'s
+  `robustStat` / `robustPval` are always missing (`robustValid = 0`), and
+  `endogRobustReason` / `robustReason` say why. The covariance from
+  `quaidsRobustFit()` that this test needs was mis-scaled (T times too
+  large) up to 0.6.0. 0.6.1 fixes that bug, but re-enabling the robust
+  Wald on the fixed covariance is a separate, still pending step (D-C2.4
+  follow-up). The weak-IV robust F is not affected. Preflight fields `ivPartialF` and `ivWeakThreshold`.
+  Robust, bootstrap, replicate-weight and workflow procedures support
+  exogenous mode. `quaidsZeroFit`, `quaidsTrendFit`,
+  `quaidsStabilityDiagnostics` / `quaidsStabilityMultiStart` and
+  `quaidsCurvatureFit` / `quaidsCurvatureBootstrapFit` reject it with a
+  clear error.
+- Tests: G0 golden, exogenous synthetic recovery, published-data checks
+  against R systemfit / micEconAids and numpy, weak-IV checks against R
+  car / sandwich and statsmodels, endogeneity test, preflight extension,
+  and 12 guard scripts. The R and Python reference scripts are in
+  `tests/fixtures/published/`.
+
+### Changed (D-C2.3, owner decision Q4)
+
+- `quaidsPreflight()`'s `weakIV` flag now compares the classical
+  excluded-instrument (partial) F with the Stock-Yogo 2SLS 10% maximal-size
+  value for the number of instruments, or 10 only beyond the published
+  table (L > 30). It used to compare the overall first-stage F (`ivFstat`)
+  with 10, and strong price effects can make that F large even when the
+  instruments are irrelevant. `ivFstat` keeps its meaning. With
+  `instr = 0` in exogenous mode, preflight skips the IV checks and adds a
+  warning.
+- `quaidsFull()`: only scalar `instrVars = 0` means "no instruments" (for
+  exogenous mode). Any other value selects columns as before, including a
+  numeric column index.
+
+### Development (dev-only, D-C2.3)
+
+- The additions-only edits to frozen files (`src/quaids.sdf`, `quaids.src`,
+  `quaidsutil.src`, `quaidsstability.src`, `tests/quaidsfixtures.src`) are
+  accepted in a re-issue of the six freeze manifests that hash them, by
+  `dev/experiments/dc2_exogenous/reissue_frozen_manifests.py`. Earlier
+  additions-only drift left un-re-issued is accepted in the same step and
+  recorded separately. Record: `dev/experiments/dc2_exogenous/README.md`.
+
 ## 0.6.1 - 2026-12-23
 
 Patch release. Fixes a shipped bug in the robust and cluster-robust

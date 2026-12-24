@@ -116,6 +116,9 @@ proc (struct quaidsOut) = quaidsFit(w,  intcpt,  prices,  totexp,  instr,  struc
         z1z1, z1z1i, zz1, gz1, gama1, D1, J1, H1, itheta, Ji, v2, v1, v3, y2, g, nr, mi, ma,
         model, iterHist, firstIter, overidFstat, overidPvf, oldtrp, xvix, b0Scalar,
         isWeighted, rawWeightSum, effN, rootWt;
+    /* D-C2.3 exogenous-expenditure mode: its locals are declared in this
+       separate statement so the declaration above stays unchanged. */
+    local exog, exogInstr, exogInner, intcptIn, pricesIn, weightIn;
     struct quaidsOut qOut;
 
     nobs = rows(w);
@@ -125,6 +128,32 @@ proc (struct quaidsOut) = quaidsFit(w,  intcpt,  prices,  totexp,  instr,  struc
     endif;
     n = cols(prices);
     n1 = n - aCtl.homogenous;
+
+    /* D-C2.3 exogenous-expenditure mode (dev/EXOGENOUS_EXPENDITURE_MODE_DESIGN.md).
+       exog = 0 is the default IV path: every block added for D-C2.3 below
+       is entered only when exog = 1, except this instr = 0 guard, which
+       rejects an input the IV path never supported. With exog = 1 the u
+       column is dropped (nu = 0), the generated-regressor term is not
+       added, and _quaidsExogFinish() (quaidsendog.src) fills the new
+       fields, runs the auxiliary IV fit for the endogeneity test and
+       prints the warning. */
+    exog = _quaidsExogMode(aCtl, "quaidsFit");
+    exogInstr = 1;
+    if rows(instr)*cols(instr) == 1;
+        if not scalmiss(instr) and instr == 0;
+            exogInstr = 0;
+        endif;
+    endif;
+    if not exog and not exogInstr;
+        errorlog "quaidsFit: instr = 0 (no instruments) is allowed only in exogenous mode, quaidsSetExpenditureMode(aCtl, \"exogenous\"); the default IV mode needs a T x L instrument matrix.";
+        end;
+    endif;
+    if exog;
+        exogInner = _quaidsExogInner(aCtl);
+        intcptIn = intcpt;
+        pricesIn = prices;
+        weightIn = weight;
+    endif;
 
     /* Milestone 26: optional keyword sampling-weight argument (Milestone
        28 converted this from a dynargs trailing argument to a genuine
@@ -168,11 +197,17 @@ proc (struct quaidsOut) = quaidsFit(w,  intcpt,  prices,  totexp,  instr,  struc
         wnam = aCtl.othnam[nint+1:nint+n];
     endif;
 
+    if exog and not exogInstr;
+        /* D-C2.3: exogenous mode without instruments */
+        ninst = 0;
+        znam = 0;
+    else;
     ninst = cols(instr);
     if aCtl.othnam $== 0;
         znam=0$+"Z"$+ftocv(seqa(1, 1, ninst), __vpad*(floor(log(ninst)+1), 0));
     else;
         znam = aCtl.othnam[nint+n+1:nint+n+ninst];
+    endif;
     endif;
 
     if aCtl.maxiter == 1;
@@ -211,9 +246,25 @@ proc (struct quaidsOut) = quaidsFit(w,  intcpt,  prices,  totexp,  instr,  struc
        would require generalizing _quaidsIVFirstStage's single-column
        totexp assumption -- see quaidsiv.src. */
 
+    if exog and not exogInstr;
+        /* D-C2.3: no instruments, so no first stage. The same relative-
+           price conversion _quaidsIVFirstStage() does; first-stage fields
+           missing. */
+        prices[., 1:n-1] = prices[., 1:n-1] - prices[., n];
+        u = miss(0, 0);
+        zzi = miss(0, 0);
+        m1 = miss(0, 0);
+        nz = 0;
+        nu = 0;
+        enam = 0$+"X";
+        b = miss(0, 0);
+        stderr = b; t = b; pvt = b; cor = b; tv = b; df = b; rsq = b;
+        rbsq = b; sse = b; stdest = b; fstat = b; pvf = b;
+    else;
     { prices, u, zzi, m1, nz, nu, enam,
         b, stderr, t, pvt, cor, tv, df, rsq, rbsq, sse, stdest, fstat, pvf }
         = _quaidsIVFirstStage(intcpt, prices, instr, totexp, n, weight);
+    endif;
 
     qOut.nu = nu;
     qOut.enam = enam;
@@ -234,6 +285,13 @@ proc (struct quaidsOut) = quaidsFit(w,  intcpt,  prices,  totexp,  instr,  struc
     qOut.ivPvf = pvf;
 
     clear tv, df, rsq, rbsq, sse, stdest, pvf, stderr, t, pvt, cor;
+
+    if exog;
+        /* D-C2.3: the first-stage residual (if any) is kept in qOut.u for
+           information but is not a regressor */
+        nu = 0;
+        qOut.nu = 0;
+    endif;
 
 
 
@@ -262,8 +320,14 @@ proc (struct quaidsOut) = quaidsFit(w,  intcpt,  prices,  totexp,  instr,  struc
         endog = lx;
     endif;
     nendog = cols(endog);
+    if exog;
+        /* D-C2.3: no u column */
+        unam = 0;
+        m = moment(rootWt.*(intcpt~prices[., 1:n1]~endog~w), 0);
+    else;
     unam = 0$+"U"$+ftocv(seqa(1, 1, nu), __vpad*(floor(log(nu)+1), 0));
     m = moment(rootWt.*(intcpt~prices[., 1:n1]~endog~u~w), 0);
+    endif;
     ng = 1+nint+n1+nendog+nu;
     gg = m[1:ng, 1:ng];
     gw = m[1:ng, ng+1:ng+n];
@@ -315,8 +379,13 @@ proc (struct quaidsOut) = quaidsFit(w,  intcpt,  prices,  totexp,  instr,  struc
         else;
             endog = lx;
         endif;
+        if exog;
+            m[1+nint+n1+1:1+nint+n1+nendog, .]
+                = endog'(weight.*(intcpt~prices[., 1:n1]~endog~w));
+        else;
         m[1+nint+n1+1:1+nint+n1+nendog, .]
             = endog'(weight.*(intcpt~prices[., 1:n1]~endog~u~w));
+        endif;
         m[., 1+nint+n1+1:1+nint+n1+nendog]
             = m[1+nint+n1+1:1+nint+n1+nendog, .]';
         gg = m[1:ng, 1:ng];
@@ -380,7 +449,11 @@ proc (struct quaidsOut) = quaidsFit(w,  intcpt,  prices,  totexp,  instr,  struc
         ma = minc(nr|nobs);
         do while mi<=nobs;
             ii = seqa(mi, 1, ma-mi+1);
+            if exog;
+                g = weight[ii].*(intcpt[ii, .]~prices[ii, 1:n1]~endog[ii, .]);
+            else;
             g = weight[ii].*(intcpt[ii, .]~prices[ii, 1:n1]~endog[ii, .]~u[ii, .]);
+            endif;
             y1 = intcpt[ii, .]~.5*prices[ii, 1:n1];
             y2 = prices[ii, 1:n-1]*~(y1~zeros(ma-mi+1, nendog+nu));
             J = J - _beta'.*.(g'y2);
@@ -399,6 +472,10 @@ proc (struct quaidsOut) = quaidsFit(w,  intcpt,  prices,  totexp,  instr,  struc
     ww = m[iw, iw];
     sse = ww-b'gw;
     S = sse/nobs;
+    if exog;
+        /* D-C2.3: no generated regressor, so no correction term */
+        Sgma = S[1:n-1, 1:n-1].*.gg;
+    else;
     D = m1[1:1+nint+n1, 1:nz]
         |endog'(weight.*(intcpt~prices~instr));
     D = D|zeros(nu, nz);
@@ -406,6 +483,7 @@ proc (struct quaidsOut) = quaidsFit(w,  intcpt,  prices,  totexp,  instr,  struc
     R = b[iu, 1:n-1];
     O = R'm[iu, iu]/nobs*R;
     Sgma =  S[1:n-1, 1:n-1].*.gg + O.*.(D*zzi*D') ;
+    endif;
     Ji = inv(J);
     v = Ji'Sgma*Ji;
     clear J;
@@ -470,6 +548,11 @@ proc (struct quaidsOut) = quaidsFit(w,  intcpt,  prices,  totexp,  instr,  struc
     /**********************************************************/
 
     qOut.overidValid = ninst>nu;
+    if exog;
+        /* D-C2.3: no overidentification test without the control function */
+        qOut.overidValid = 0;
+    endif;
+    if not exog;
     if ninst>nu;
 
 
@@ -549,6 +632,7 @@ proc (struct quaidsOut) = quaidsFit(w,  intcpt,  prices,  totexp,  instr,  struc
         qOut.overidPvf = overidPvf;
         qOut.overidDf = ninst-nu;
 
+    endif;
     endif;
 
 
@@ -727,6 +811,24 @@ proc (struct quaidsOut) = quaidsFit(w,  intcpt,  prices,  totexp,  instr,  struc
         qOut.bestV = v_s;
     endif;
 
+    if exog;
+        /* D-C2.3: new fields, weak-IV statistics, auxiliary IV fit for the
+           endogeneity test, and the (not suppressible) warning */
+        qOut = _quaidsExogFinish(qOut, w, intcptIn, pricesIn, totexp, instr, aCtl, weightIn, exogInstr, exogInner);
+    else;
+        /* D-C2.3: IV fit. The new fields are not computed here (owner
+           decision Q3); quaidsExogeneityTest()/quaidsWeakIVFit() give them. */
+        qOut.exogenous = 0;
+        qOut.endogTestValid = 0;
+        qOut.endogTestStat = miss(0, 0);
+        qOut.endogTestPval = miss(0, 0);
+        qOut.endogTestDf = miss(0, 0);
+        qOut.endogTestReason = "";
+        qOut.ivPartialF = miss(0, 0);
+        qOut.ivPartialFPval = miss(0, 0);
+        qOut.ivPartialRsq = miss(0, 0);
+    endif;
+
     retp(qOut);
 endp;
 
@@ -751,10 +853,20 @@ endp;
 proc 0 = printQuaids(struct quaidsOut qOut);
 
     local i, str, omat, mask, fmt, mss, ii;
+    /* D-C2.3: exogenous fits print a warning banner instead of the
+       first-stage block; IV output is unchanged */
+    local exogP;
 
+    exogP = _quaidsPrintExogBanner(qOut);
+    if not exogP;
     print "INSTRUMENTAL REGRESSION(S)";
     print "    X = log(TOTEXP)";
     print;
+    endif;
+    if exogP;
+        /* set in the (skipped) first-stage block on the IV path */
+        mss = { . };
+    endif;
 
     i = 1;
     do while i<=qOut.nu;
@@ -922,10 +1034,12 @@ proc 0 = printQuaids(struct quaidsOut qOut);
         endif;
 
         print;
+        if not exogP;
         print "              Residuals of instrumental regressions";
         omat = qOut.unam~qOut.homogB[1+qOut.nint+qOut.n1+qOut.nendog+1:qOut.ng, i]~qOut.homogSE[1+qOut.nint+qOut.n1+qOut.nendog+1:qOut.ng, i]
             ~qOut.homogT[1+qOut.nint+qOut.n1+qOut.nendog+1:qOut.ng, i]~qOut.homogPvt[1+qOut.nint+qOut.n1+qOut.nendog+1:qOut.ng, i]~qOut.homogCor[qOut.nint+qOut.n1+qOut.nendog+1:qOut.ng-1, i];
         call printfm(omat, mask, fmt);
+        endif;
         i = i+1;
         print;
         print;
@@ -1031,10 +1145,12 @@ proc 0 = printQuaids(struct quaidsOut qOut);
             endif;
 
             print;
+            if not exogP;
             print "              Residuals of instrumental regressions";
             omat = qOut.unam~qOut.homogB[1+qOut.nint+qOut.n1+qOut.nendog+1:qOut.ng, i]~qOut.symcSE[1+qOut.nint+qOut.n1+qOut.nendog+1:qOut.ng, i]
                 ~qOut.symcT[1+qOut.nint+qOut.n1+qOut.nendog+1:qOut.ng, i]~qOut.symcPvt[1+qOut.nint+qOut.n1+qOut.nendog+1:qOut.ng, i];
             call printfm(omat, mask, fmt);
+            endif;
             i = i+1;
             print;
             print;
@@ -1079,10 +1195,18 @@ proc 4 = quaids(w,  intcpt,  prices,  totexp,  instr,  struct quaidsControl aCtl
     /*  ELASTICITIES   */
     /***********************/
 
+    if qOut.ninst == 0;
+        /* D-C2.3: exogenous fit without instruments */
+        m_=meanc(qOut.intcptFull~prices~totexp~w);
+        m_1=quantile(qOut.intcptFull~prices~totexp~w, 1/4)';
+        m_2=quantile(qOut.intcptFull~prices~totexp~w, 2/4)';
+        m_3=quantile(qOut.intcptFull~prices~totexp~w, 3/4)';
+    else;
     m_=meanc(qOut.intcptFull~prices~totexp~w~instr);
     m_1=quantile(qOut.intcptFull~prices~totexp~w~instr, 1/4)';
     m_2=quantile(qOut.intcptFull~prices~totexp~w~instr, 2/4)';
     m_3=quantile(qOut.intcptFull~prices~totexp~w~instr, 3/4)';
+    endif;
 
 
     print;
@@ -1133,10 +1257,12 @@ proc 4 = quaids(w,  intcpt,  prices,  totexp,  instr,  struct quaidsControl aCtl
     omat = qOut.wnam~m_[1+nint+n+2:1+nint+n+1+n]~m_1[1+nint+n+2:1+nint+n+1+n]
         ~m_2[1+nint+n+2:1+nint+n+1+n]~m_3[1+nint+n+2:1+nint+n+1+n];
     call printfm(omat, mask, fmt);
+    if qOut.ninst > 0;
     print "                 Identifying instruments ";
     omat = qOut.znam~m_[1+nint+n+1+n+1:rows(m_)]~m_1[1+nint+n+1+n+1:rows(m_)]
         ~m_2[1+nint+n+1+n+1:rows(m_)]~m_3[1+nint+n+1+n+1:rows(m_)];
     call printfm(omat, mask, fmt);
+    endif;
     print;
 
 
@@ -1180,3 +1306,173 @@ endp;
    already intended; the 3 call sites below now correctly resolve to the
    GAUSS builtin, the same as quaidsslutzky.src's identical calls always
    have. */
+
+
+/*******************************************************************************
+** D-C2.3 exogenous-expenditure mode: private helpers used by quaidsFit() and
+** printQuaids() (dev/EXOGENOUS_EXPENDITURE_MODE_DESIGN.md). They are defined
+** in this file so every #include chain that loads quaids.src compiles
+** unchanged; the public procedures are in quaidsendog.src.
+*******************************************************************************/
+
+/*
+** _quaidsUWald -- the u-row Wald test from a coefficient matrix in bestB's
+** layout (u in the last row) and a covariance of its vec. Returns
+** { valid, stat, pval, df, reason, uCoef, uSE }.
+*/
+proc (7) = _quaidsUWald(bestB, V, n);
+    local r, idx, rv, Vuu, Vi, stat, oldtrp, m;
+    m = miss(0, 0);
+    r = rows(bestB);
+    idx = seqa(0, r, n-1) + r;
+    rv = vec(bestB);
+    rv = rv[idx];
+    Vuu = V[idx, idx];
+    Vuu = (Vuu + Vuu')/2;
+    if sumc(sumc(Vuu .== Vuu)) /= rows(Vuu)*cols(Vuu) or sumc(rv .== rv) /= rows(rv);
+        retp(0, m, m, n-1, "u-block covariance not positive definite", rv, m);
+    endif;
+    oldtrp = trapchk(1);
+    trap 1,1;
+    Vi = invpd(Vuu);
+    trap oldtrp,1;
+    if scalmiss(Vi);
+        retp(0, m, m, n-1, "u-block covariance not positive definite", rv, m);
+    endif;
+    stat = rv'Vi*rv;
+    retp(1, stat, cdfchic(stat, n-1), n-1, "", rv, sqrt(diag(Vuu)));
+endp;
+
+/*
+** _quaidsExogWarn -- the exogenous-mode warning (owner decision O6; not
+** suppressible, Q2). Printed by quaidsFit() on every exogenous call, and
+** once per top-level call by the refitting helpers.
+*/
+proc 0 = _quaidsExogWarn(ninst, valid, stat, pval, df, reason);
+    if ninst == 0;
+        print "WARNING: log total expenditure treated as EXOGENOUS and exogeneity is UNTESTED (no instruments supplied). Estimates are inconsistent if expenditure is endogenous.";
+    elseif valid == 1;
+        print "WARNING: log total expenditure treated as EXOGENOUS (no control function). Endogeneity test: chi2("
+            $+ _quaidsFmt(df, 0) $+ ") = " $+ _quaidsFmt(stat, 3) $+ ", p = " $+ _quaidsFmt(pval, 4) $+ ".";
+    else;
+        print "WARNING: log total expenditure treated as EXOGENOUS (no control function). Endogeneity test unavailable: " $+ reason $+ ".";
+    endif;
+endp;
+
+/*
+** _quaidsAuxIVFit -- the auxiliary IV fit for an exogenous fit qEx
+** (design 3.3): same data and control settings with exogenous = 0, started
+** at the H0 point (exogenous homogB with a zero u row appended) for the
+** iterated models; LA-AIDS has no iteration and takes no start. Returns
+** { ok, qIV, reason }; ok = 0 if the fit failed or did not converge.
+*/
+proc (3) = _quaidsAuxIVFit(struct quaidsOut qEx, w, intcpt, prices, totexp, instr, struct quaidsControl aCtl, weight);
+    local oldtrp, ok, reason;
+    struct quaidsControl ac;
+    struct quaidsOut qa;
+
+    ac = aCtl;
+    ac.exogenous = 0;
+    ac._exogInner = 0;
+    if aCtl.maxiter > 1;
+        ac.b0 = qEx.homogB|zeros(1, qEx.n);
+    else;
+        ac.b0 = 0;
+    endif;
+    qa.converged = miss(0, 0);
+    oldtrp = trapchk(1);
+    trap 1,1;
+    qa = quaidsFit(w, intcpt, prices, totexp, instr, ac, weight);
+    trap oldtrp,1;
+    ok = 0;
+    reason = "auxiliary IV fit did not converge";
+    if rows(qa.converged)*cols(qa.converged) == 1;
+        if not scalmiss(qa.converged) and qa.converged == 1;
+            ok = 1;
+            reason = "";
+        endif;
+    endif;
+    retp(ok, qa, reason);
+endp;
+
+/*
+** _quaidsExogFinish -- called by quaidsFit() (src/quaids.src) at the end of
+** an exogenous-mode fit. Fills the D-C2.3 fields, the weak-IV statistics
+** and (for a top-level fit with instruments) the endogeneity test from the
+** auxiliary IV fit, then prints the warning. prices are the caller's
+** ABSOLUTE log prices; weight is the caller's raw weight argument.
+*/
+proc (struct quaidsOut) = _quaidsExogFinish(struct quaidsOut qOut, w, intcpt, prices, totexp, instr, struct quaidsControl aCtl, weight, exogInstr, exogInner);
+    local n, nobs, isWeighted, wN, rawWeightSum, effN, ok, reason, valid, stat, pval, df, uc, ucse;
+    local wL, wk1, wcl, wG, wpi2, wF, wpF, wdf2, wFr, wpFr, wdfr, wrt, wRsq, wsize, wbias;
+    struct quaidsOut qa;
+
+    n = qOut.n;
+    nobs = qOut.nobs;
+    qOut.exogenous = 1;
+    qOut.endogTestValid = 0;
+    qOut.endogTestStat = miss(0, 0);
+    qOut.endogTestPval = miss(0, 0);
+    qOut.endogTestDf = n-1;
+    qOut.endogTestReason = "";
+    qOut.ivPartialF = miss(0, 0);
+    qOut.ivPartialFPval = miss(0, 0);
+    qOut.ivPartialRsq = miss(0, 0);
+
+    if not exogInstr;
+        qOut.endogTestReason = "no instruments";
+    else;
+        { isWeighted, wN, rawWeightSum, effN } = _quaidsNormalizeWeight(weight, nobs, "quaidsFit");
+        { nobs, wL, wk1, wcl, wG, wpi2, wF, wpF, wdf2, wFr, wpFr, wdfr, wrt, wRsq, wsize, wbias }
+            = _quaidsWeakIVStats(qOut.intcptFull, prices, totexp, instr, wN, 0, "quaidsFit");
+        qOut.ivPartialF = wF;
+        qOut.ivPartialFPval = wpF;
+        qOut.ivPartialRsq = wRsq;
+        if exogInner;
+            qOut.endogTestReason = "not computed for an internal refit";
+        else;
+            { ok, qa, reason } = _quaidsAuxIVFit(qOut, w, intcpt, prices, totexp, instr, aCtl, weight);
+            if not ok;
+                qOut.endogTestReason = reason;
+            else;
+                { valid, stat, pval, df, reason, uc, ucse } = _quaidsUWald(qa.bestB, qa.bestV, n);
+                qOut.endogTestValid = valid;
+                qOut.endogTestStat = stat;
+                qOut.endogTestPval = pval;
+                qOut.endogTestDf = df;
+                qOut.endogTestReason = reason;
+            endif;
+        endif;
+    endif;
+
+    if not exogInner;
+        _quaidsExogWarn(qOut.ninst, qOut.endogTestValid, qOut.endogTestStat, qOut.endogTestPval,
+            qOut.endogTestDf, qOut.endogTestReason);
+    endif;
+    retp(qOut);
+endp;
+
+/*
+** _quaidsPrintExogBanner -- printQuaids() header for exogenous fits.
+** Prints nothing and returns 0 for IV fits (their output is unchanged).
+*/
+proc (1) = _quaidsPrintExogBanner(struct quaidsOut qOut);
+    if not _quaidsIsExogFit(qOut);
+        retp(0);
+    endif;
+    print "WARNING: EXOGENOUS-EXPENDITURE FIT -- log total expenditure treated as exogenous (no control function).";
+    if qOut.ninst == 0;
+        print "Exogeneity is UNTESTED (no instruments supplied). Estimates are inconsistent if expenditure is endogenous.";
+    elseif qOut.endogTestValid == 1;
+        print "Endogeneity test (auxiliary IV fit, Wald on u): chi2(" $+ _quaidsFmt(qOut.endogTestDf, 0) $+ ") = "
+            $+ _quaidsFmt(qOut.endogTestStat, 3) $+ ", p = " $+ _quaidsFmt(qOut.endogTestPval, 4);
+    else;
+        print "Endogeneity test unavailable: " $+ qOut.endogTestReason;
+    endif;
+    if qOut.ninst > 0;
+        print "First-stage partial F (excluded instruments): " $+ _quaidsFmt(qOut.ivPartialF, 3)
+            $+ ", partial R-squared " $+ _quaidsFmt(qOut.ivPartialRsq, 4);
+    endif;
+    print;
+    retp(1);
+endp;

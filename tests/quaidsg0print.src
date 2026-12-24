@@ -1,0 +1,40 @@
+/*
+** quaidsg0print.src -- D-C2.3 G0 print golden (test-only). Prints IV-mode
+** printQuaids() output for five fits; uses only procedures that existed
+** at commit adce0bd, so the same file generated the golden there
+** (dev/experiments/dc2_exogenous/make_print_golden.e) and regenerates it on
+** the current code (tests/quaids_iv_regression_golden_test.e).
+*/
+proc 0 = _quaidsG0PrintAll();
+    local data, w, prices, totexp, instr, intcpt, tp, q;
+    struct quaidsControl aCtl;
+
+    data = loadd("fixtures/published/blanciforti86_food32.csv");
+    w = data[., "wFood1" "wFood2" "wFood3" "wFood4"];
+    prices = ln(data[., "pFood1" "pFood2" "pFood3" "pFood4"]);
+    totexp = ln(data[., "xFood"]);
+    instr = ln(data[., "xAgg"]);
+
+    aCtl = quaidsControlCreate();
+    aCtl.linear = 1;
+    aCtl.maxiter = 1;
+    q = quaidsFit(w, 0, prices, totexp, instr, aCtl);
+    call printQuaids(q);
+    aCtl.homogenous = 0;
+    q = quaidsFit(w, 0, prices, totexp, instr, aCtl);
+    call printQuaids(q);
+
+    { w, intcpt, prices, totexp, instr, tp } = _quaidsSyntheticDGP(500, 11, 1, 1);
+    aCtl = quaidsControlCreate();
+    aCtl.linear = 1;
+    aCtl.maxiter = 200;
+    q = quaidsFit(w, intcpt, prices, totexp, instr, aCtl);
+    call printQuaids(q);
+    aCtl.linear = 0;
+    q = quaidsFit(w, intcpt, prices, totexp, instr, aCtl);
+    call printQuaids(q);
+    aCtl.linear = 1;
+    aCtl.maxiter = 1;
+    q = quaidsFit(w, intcpt, prices, totexp, instr, aCtl, seqa(1, 1, rows(w))/rows(w) + .5);
+    call printQuaids(q);
+endp;

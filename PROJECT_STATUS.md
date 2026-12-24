@@ -5,24 +5,23 @@ status`) at the start of a new session instead of relying on prior chat
 history. See `CLAUDE.md` for durable project knowledge and
 `dev/GOLD_STANDARD_TODO.md` for the full historical decision log.
 
-_Last updated: 2026-12-23 (0.6.1 robust-SE fix in progress; 0.6.0 released; roadmap `dev/ROADMAP.md` merged; stage T0, PR #19: TVP boundary-inference branch merged as dev-only evidence, independently reviewed and owner-approved)_
+_Last updated: 2026-12-23 (0.6.1 released: robust-SE fix; D-C2.3 PR #22 rebased onto 0.6.1, not merged; roadmap `dev/ROADMAP.md` merged; stage T0, PR #19: TVP boundary-inference branch merged as dev-only evidence)_
 
 ## Current Objective
 
-**In progress: patch release 0.6.1 (owner-approved 2026-12-23), branch
-`ec78/fix-robust-se-scaling`.** Fixes a shipped bug: `quaidsRobustFit()`
+**QUAIDS 0.6.1 is the current shipped release (2026-12-23).** Tag
+`v0.6.1` points to commit `d9461ee`, which is `master`. The GitHub release
+asset `quaids.0.6.1.zip` has SHA-256
+`2b0a3499d129d1f5201a777469116be7dceecf42daacf6ffbfba86e1f614e14c`.
+0.6.1 is a patch release that fixes a shipped bug: `quaidsRobustFit()`
 robust/cluster SE were about `sqrt(T)` too large in 0.6.0 and earlier
-(bread and meat both divided by `T`), plus three residual/basis defects
-in the same proc. Now checked against R `sandwich` HC1/CR1 per equation
-on Blanciforti86 in `tests/quaids_robust_test.e`. Version fields are
-bumped to 0.6.1 and dated 2026-12-23 (CHANGELOG heading, `CITATION.cff`
-`date-released`). Independent review (merge after minor fixes) applied;
-awaiting merge, then release gate and tag `v0.6.1`. Any branch built on `quaidsRobustFit()` (e.g. the D-C2.3
-robust endogeneity Wald) must be rebased onto this fix.
+(bread and meat both divided by `T`). It also fixes three residual/basis
+defects in the same proc. The fix is checked against R `sandwich`
+HC1/CR1 per equation on Blanciforti86 in `tests/quaids_robust_test.e`.
 
-**QUAIDS 0.6.0 is the current shipped release (2026-12-23).** Annotated
-tag `v0.6.0` (tag object `270b3d6`) points to commit `1e4cd2f`, which is
-`master`. The GitHub release asset `quaids.0.6.0.zip` has SHA-256
+**Prior release: QUAIDS 0.6.0 (2026-12-23).** Annotated tag `v0.6.0`
+(tag object `270b3d6`) points to commit `1e4cd2f`. The GitHub release
+asset `quaids.0.6.0.zip` has SHA-256
 `3922087d56a2724a4d5b9e21164f3ae1b13a4a9fef3e23e146b819d308d64d9e`.
 0.6.0 adds the PR-202 solution-stability diagnostic
 (`quaidsStabilityDiagnostics()`, `quaidsStabilityMultiStart()`) with its
@@ -45,6 +44,30 @@ only; QUAIDS validation weaker); offer an exogenous-expenditure mode
 alongside the mandatory-IV default (D-C2). Still open: the diagnostics
 excluded from 0.5.0 (deferred until after the new estimator), whether a new
 estimator becomes the default, GAUSS 27 pre-release information.
+
+**D-C2.3 (exogenous-expenditure mode) implemented, 2026-12-23, PR open on
+branch `ec78/exogenous-expenditure-mode-dc2`, not merged.** It adds
+`quaidsControl.exogenous` and `quaidsSetExpenditureMode()`, the
+`quaidsFit()` exogenous branch (additions only; the IV path is bit-identical
+on 28 G0 golden fits), and `src/quaidsendog.src` (weak-IV statistics and
+the endogeneity test). Preflight `weakIV` now uses the partial F. Six freeze
+manifests are re-issued. After the independent review, the owner approved
+the merge after fixes. The branch is now rebased onto 0.6.1 (`d9461ee`):
+- the robust endogeneity Wald stays **withheld**. Its root cause, the
+  `quaidsRobustFit()` covariance scaling, is fixed in 0.6.1. Re-enabling
+  the Wald on the fixed covariance, with external validation, is a
+  pending D-C2.4 follow-up;
+- the rebase also guards 0.6.1's new `u*rho` fitted-share term for
+  exogenous fits, which have no u row;
+- the Stock-Yogo table now covers the full published n = 1 range and is
+  double-entry checked (one bias cell, L = 24, unresolved between two
+  sources; it drives no decision);
+- the Low findings are addressed.
+
+Record and open items: `dev/experiments/dc2_exogenous/README.md` section 5.
+
+Not done (by design): D-C2.4 size/power study; D-C2.5 docs,
+`public-api.json`, version 0.7.0.
 
 The 0.5.0-era items below are kept as history; where they conflict with
 the paragraph above or with `dev/ROADMAP.md`, those win.

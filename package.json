@@ -30,6 +30,7 @@
         "quaidstests.src",
         "quaidswelfare.src",
         "quaidsrobust.src",
+        "quaidsendog.src",
         "quaidsdiagnostics.src",
         "quaidsworkflow.src",
         "quaidssurvey.src",

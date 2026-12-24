@@ -1,0 +1,10 @@
+
+
+
+
+
+rows(e)=       0.0000000  cols(e)=       0.0000000 
+a~e cols=       2.0000000 
+error G0094 : Argument out of range
+	r7_empty.e, line 8
+Program execute failed

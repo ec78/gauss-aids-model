@@ -197,7 +197,10 @@ decisions O5 (no Stata) and O6 (exogenous mode) taken. D-C2.1 design
 drafted:
 [exogenous-expenditure mode design](EXOGENOUS_EXPENDITURE_MODE_DESIGN.md)
 (2026-12-23); its owner questions Q1-Q8 were decided as recommended on
-2026-12-23 (core edits land before the A1 freeze). No implementation stage started. Effort per item is
+2026-12-23 (core edits land before the A1 freeze). D-C2.3 (implementation) done on branch
+`ec78/exogenous-expenditure-mode-dc2`, PR open, not merged. Record:
+`dev/experiments/dc2_exogenous/README.md`. Next: D-C2.4 (size/power run), then
+D-C2.5 (public integration, 0.7.0). Effort per item is
 in the ranking table; each item's stages and gates follow the template
 below.
 

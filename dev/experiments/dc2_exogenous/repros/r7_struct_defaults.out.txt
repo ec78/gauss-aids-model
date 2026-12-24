@@ -1,0 +1,9 @@
+
+
+
+
+
+exogenous unset: rows=       0.0000000  cols=       0.0000000  value=              {} 
+scalmiss=       1.0000000  ==0:        0.0000000 
+othnam unset type=       13.000000  eq-empty=       1.0000000 
+copied:               {} 

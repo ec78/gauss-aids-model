@@ -10,6 +10,17 @@ struct quaidsControl {
     matrix err;
     matrix b0;
     matrix relax;
+    matrix exogenous;           // D-C2.3: 0 = IV control function (the
+                                //   default), 1 = log total expenditure
+                                //   treated as exogenous. Unset ({}) or 0
+                                //   runs the IV path unchanged. Set it with
+                                //   quaidsSetExpenditureMode().
+    matrix _exogInner;          // D-C2.3, PRIVATE: set to 1 only by the
+                                //   package's own refitting helpers on their
+                                //   inner fits (they print the exogenous
+                                //   warning once per top-level call and need
+                                //   no auxiliary IV fit per replicate). Not a
+                                //   public option; never set it by hand.
 };
 
 /*
@@ -132,6 +143,22 @@ struct quaidsOut {
     // unconstrained fit.
     matrix bestB;
     matrix bestV;
+
+    // D-C2.3 exogenous-expenditure mode (dev/EXOGENOUS_EXPENDITURE_MODE_DESIGN.md
+    // section 4.3). Additions only: every field above keeps its IV-mode value.
+    matrix exogenous;           // 0 = IV fit (nu = 1), 1 = exogenous fit (nu = 0)
+    matrix endogTestValid;      // 1 if the endogeneity test below was computed
+    matrix endogTestStat;       // Wald chi2 on the u coefficients of the
+                                //   auxiliary IV fit (exogenous fits only;
+                                //   IV fits: missing, use quaidsExogeneityTest)
+    matrix endogTestPval;
+    matrix endogTestDf;         // n-1
+    string endogTestReason;     // "" | "no instruments" | "auxiliary IV fit did
+                                //   not converge" | "u-block covariance not
+                                //   positive definite"
+    matrix ivPartialF;          // first-stage excluded-instrument F (classical)
+    matrix ivPartialFPval;
+    matrix ivPartialRsq;        // partial R-squared of the excluded instruments
 };
 
 /*
@@ -401,6 +428,13 @@ struct quaidsPreflightOut {
                                 // (sum w)^2 / sum(w^2); == nobs when unweighted
     matrix controlValid;
     matrix convergenceRisk;
+    matrix ivPartialF;          // D-C2.3: classical excluded-instrument
+                                //   (partial) first-stage F; weakIV now
+                                //   compares this, not ivFstat, with the
+                                //   Stock-Yogo 10% size value
+    matrix ivWeakThreshold;     // D-C2.3: the threshold weakIV used (Stock-Yogo
+                                //   2SLS 10% maximal size for ninst
+                                //   instruments, 10 beyond the table)
 };
 
 /*
@@ -527,6 +561,23 @@ struct quaidsWorkflowOut {
                                    //   establishes stability; only
                                    //   quaidsStabilityMultiStart()'s
                                    //   startStable = 1 does that.
+    // D-C2.3 (dev/EXOGENOUS_EXPENDITURE_MODE_DESIGN.md section 4.5): the
+    // expenditure-endogeneity test and weak-IV report, run by default in
+    // both modes. Additions only: every field above keeps its meaning.
+    string expenditureMode;       // "iv" | "exogenous"
+    matrix endogTestValid;
+    matrix endogTestStat;
+    matrix endogTestPval;
+    matrix endogTestDf;
+    matrix endogTestReject05;     // endogTestPval < 0.05 (missing if not valid)
+    matrix endogRobustStat;       // WITHHELD: always missing (see endogRobustReason)
+    matrix endogRobustPval;       // WITHHELD: always missing
+    string endogRobustReason;     // why the robust test is not reported
+    matrix ivPartialF;
+    matrix ivRobustF;
+    matrix ivPartialRsq;
+    matrix ivWeak10Size;          // classical partial F below the Stock-Yogo
+                                  //   10% size value (guidance only)
 };
 
 /*

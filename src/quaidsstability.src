@@ -291,6 +291,10 @@ proc (struct quaidsStabilityDiagOut) = quaidsStabilityDiagnostics(struct quaidsO
     local quadratic, c1, resultValid, critValid, soft;
     struct quaidsStabilityDiagOut d;
 
+    /* D-C2.3: the diagnostic and its frozen evidence are defined for the
+       IV fit only; exogenous-mode fits are rejected (design section 5). */
+    _quaidsRejectExogenous(_quaidsIsExogFit(qOut), "quaidsStabilityDiagnostics");
+
     if not (_quaidsStabScalar(qOut.maxiter) and _quaidsStabScalar(qOut.linear)
         and _quaidsStabScalar(qOut.converged) and _quaidsStabScalar(qOut.iterations));
         errorlog "quaidsStabilityDiagnostics: qOut must be a quaidsOut returned by quaidsFit() (maxiter, linear, converged and iterations must be finite numeric scalars).";
@@ -1149,6 +1153,8 @@ proc (struct quaidsStabilityMultiStartOut) = quaidsStabilityMultiStart(w, intcpt
     struct quaidsOut aOut;
     struct quaidsStabilityMultiStartOut ms;
 
+    /* D-C2.3: IV fits only (design section 5) */
+    _quaidsRejectExogenous(_quaidsExogMode(aCtl, "quaidsStabilityMultiStart"), "quaidsStabilityMultiStart");
     _quaidsStabCheckMultiInputs(w, intcpt, prices, totexp, instr, aCtl, weight);
     { critTol, coefTol, shareTol, minValid } = _quaidsStabConstants();
     ms = _quaidsStabMultiInit();

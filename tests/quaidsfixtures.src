@@ -796,3 +796,76 @@ proc (5) = _quaidsTVPRawSyntheticDGP(tobs, seed, state0, trueQdiag, trueH);
 
     retp(w, prices, totexp, trueStateArr, lx);
 endp;
+
+/*
+** _quaidsExogSyntheticDGP: D-C2.3 (exogenous-expenditure mode). A 5-good
+** system with EXOGENOUS log total expenditure (no u in the share errors)
+** and a residual scale `noise` (1e-9 for the near-noiseless exact-recovery
+** checks). The share errors have exactly zero column means, so the
+** sample-mean shares of the noiseless system are reproduced exactly.
+**   model = 1: LA-AIDS -- generated with the Stone index at the
+**              SAMPLE-MEAN shares (the index quaidsFit() uses when
+**              maxiter = 1). mean(w) solves mw = c - beta*s with
+**              s = pbar*mw', c = mean(alpha_t) + pbar*gamma + xbar*beta,
+**              so s = pbar*c'/(1 + pbar*beta') in closed form.
+**   model = 2: AIDS (translog a(p), alpha0 = 0)
+**   model = 3: QUAIDS (translog a(p) and b(p) = exp(p*beta'))
+** Returns w, intcpt, prices (absolute log prices), totexp, instr (one
+** column, correlated with totexp, unrelated to the share errors), and
+** trueParams in quaidsFit()'s exogenous bestB row order (CONSTANT |
+** X1-on-alpha | gamma (N x N) | beta | [lambda]) -- no u row.
+*/
+proc (6) = _quaidsExogSyntheticDGP(tobs, seed, model, noise);
+
+    local N, al, al1, ga, be, la, prices, instr, intcpt, v, totexp, e,
+        a_p, lx, b_p, lx2, w, trueParams, pbar, c, s, mw;
+
+    N = 5;
+
+    al = round(rndns(1,N-1,seed)*10)/10;
+    al = al~(1-sumc(al'));
+    al1 = .5*round(rndns(1,N-1,seed)*10)/10;
+    al1 = al1~(-sumc(al1'));
+    ga = round(rndns(N-1,N-1,seed)*10)/10;
+    ga = xpnd(vech(ga));
+    ga = ga|(-sumc(ga)');
+    ga = ga~(-sumc(ga'));
+    be = .5*round(rndns(1,N-1,seed)*10)/10;
+    be = be~(-sumc(be'));
+    la = .01*round(rndns(1,N-1,seed)*10)/10;
+    la = la~(-sumc(la'));
+    if model /= 3;
+        la = zeros(1,N);
+    endif;
+
+    prices = 1+rndns(tobs,N,seed);
+    instr = 5+5*rndns(tobs,1,seed);
+    intcpt = 2+2*rndns(tobs,1,seed);
+    v = .5*rndns(tobs,1,seed);
+    totexp = .85*instr + v;
+    e = noise*rndns(tobs,N-1,seed);
+    e = e - meanc(e)';
+    e = e~(-sumc(e'));
+
+    if model == 1;
+        pbar = meanc(prices)';
+        c = meanc(al + intcpt*al1)' + pbar*ga + meanc(totexp)*be;
+        s = (pbar*c')/(1 + pbar*be');
+        mw = c - be*s;
+        lx = totexp - prices*mw';
+        w = al + intcpt*al1 + prices*ga + lx*be + e;
+    else;
+        a_p = sumc( (prices.*(al+intcpt*al1) )') + .5*sumc(((prices*ga).*prices)');
+        lx = totexp - a_p;
+        b_p = prices*be';
+        lx2 = (lx^2)./exp(b_p);
+        w = al + prices*ga + lx*be + e + intcpt*al1 + lx2*la;
+    endif;
+
+    trueParams = al|al1|ga|be;
+    if model == 3;
+        trueParams = trueParams|la;
+    endif;
+
+    retp(w, intcpt, prices, totexp, instr, trueParams);
+endp;

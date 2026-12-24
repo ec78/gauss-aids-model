@@ -185,8 +185,12 @@ proc (3) = _quaidsRobustFittedW(b, intcptFull, prices, totexp, u, wMean, struct 
     /* 0.6.1: include the control-function term u*rho -- u is a regressor
        in every equation, so the residual whose outer product forms the
        meat must net it out. Pre-0.6.1 left it in the residual. */
-    rho = b[rows(b)-nu+1:rows(b), .];
-    W = W + u*rho;
+    /* D-C2.3: an exogenous-mode fit has no u row in b (the caller passes
+       scalar 0 for u), even when its first stage filled qOut.u. */
+    if rows(u) == rows(totexp);
+        rho = b[rows(b)-nu+1:rows(b), .];
+        W = W + u*rho;
+    endif;
 
     retp(W, lx, lx2);
 endp;
@@ -209,13 +213,23 @@ proc (1) = _quaidsRobustReduceB(bestB, nint, n, n1, struct quaidsControl aCtl);
     bAlpha = bestB[1:1+nint, 1:n1];
     bGamma = bestB[1+nint+1:1+nint+n1, 1:n1];
     bBeta = bestB[1+nint+n+1, 1:n1];
+    /* D-C2.3: an exogenous-mode bestB has no trailing u row; a range like
+       bestB[r+1:r, .] would be read backwards by GAUSS, so branch on it. */
     if aCtl.linear;
-        bU = bestB[1+nint+n+2:rows(bestB), 1:n1];
-        bReduced = bAlpha|bGamma|bBeta|bU;
+        if rows(bestB) >= 1+nint+n+2;
+            bU = bestB[1+nint+n+2:rows(bestB), 1:n1];
+            bReduced = bAlpha|bGamma|bBeta|bU;
+        else;
+            bReduced = bAlpha|bGamma|bBeta;
+        endif;
     else;
         bLambda = bestB[1+nint+n+2, 1:n1];
-        bU = bestB[1+nint+n+3:rows(bestB), 1:n1];
-        bReduced = bAlpha|bGamma|bBeta|bLambda|bU;
+        if rows(bestB) >= 1+nint+n+3;
+            bU = bestB[1+nint+n+3:rows(bestB), 1:n1];
+            bReduced = bAlpha|bGamma|bBeta|bLambda|bU;
+        else;
+            bReduced = bAlpha|bGamma|bBeta|bLambda;
+        endif;
     endif;
 
     retp(bReduced);
@@ -497,7 +511,11 @@ proc (struct quaidsRobustOut) = quaidsRobustFit(struct quaidsOut qOut, w, prices
         _quaidsNormalizeWeight(weight, nobs, "quaidsRobustFit");
     rootWt = sqrt(weight);
 
-    { fittedW, lx, lx2 } = _quaidsRobustFittedW(qOut.bestB, intcptFull, prices, totexp, qOut.u, meanc(w), aCtl);
+    if qOut.nu == 0;
+        { fittedW, lx, lx2 } = _quaidsRobustFittedW(qOut.bestB, intcptFull, prices, totexp, 0, meanc(w), aCtl);
+    else;
+        { fittedW, lx, lx2 } = _quaidsRobustFittedW(qOut.bestB, intcptFull, prices, totexp, qOut.u, meanc(w), aCtl);
+    endif;
     U = w[., 1:n1] - fittedW[., 1:n1];
 
     /* Price regressors, in the basis rOut.b reports. Homogeneous fits
@@ -521,7 +539,12 @@ proc (struct quaidsRobustOut) = quaidsRobustFit(struct quaidsOut qOut, w, prices
         nendog = 2;
     endif;
 
-    X = intcptFull~pricesHybrid[., 1:n1]~endog~qOut.u;
+    if qOut.nu == 0;
+        /* D-C2.3: exogenous-mode fit, no control-function column */
+        X = intcptFull~pricesHybrid[., 1:n1]~endog;
+    else;
+        X = intcptFull~pricesHybrid[., 1:n1]~endog~qOut.u;
+    endif;
     k = cols(X);
     /* 0.6.1: the small-sample correction uses the PER-EQUATION regressor
        count k, as in single-equation HC1/CR1 (Stata regress vce(robust)/
@@ -759,10 +782,11 @@ proc (struct quaidsRobustBootOut) = quaidsRobustBootstrapFit(w, intcpt, prices, 
     local nobs, n, nint, n1, wnam, bDim1, bDim2, bVecDim, nClusters, un, G,
         completed, failed, attempts, maxAttempts, gDraw, idx,
         wB, intcptB, pricesB, totexpB, instrB, weightB, status, bVec, bBoot, seBoot,
-        j, oneCluster, clusterScalar, isWeighted, rawWeightSum, effN;
+        j, oneCluster, clusterScalar, isWeighted, rawWeightSum, effN, instrScalar;
     struct quaidsOut qOut;
     struct quaidsRobustOut rOut;
     struct quaidsRobustBootOut rbOut;
+    struct quaidsControl aCtlB;
 
     if rows(B)*cols(B) /= 1 or B < 1 or round(B) /= B;
         errorlog "quaidsRobustBootstrapFit: B must be a positive integer scalar.";
@@ -831,6 +855,14 @@ proc (struct quaidsRobustBootOut) = quaidsRobustBootstrapFit(w, intcpt, prices, 
         rndseed seed;
     endif;
 
+    /* D-C2.3: in exogenous mode the base fit above printed the warning and
+       ran the endogeneity test once; the replicate refits are marked as
+       internal so they print nothing and run no auxiliary IV fit. instr may
+       be scalar 0 there. */
+    aCtlB = aCtl;
+    aCtlB._exogInner = 1;
+    instrScalar = rows(instr)*cols(instr) == 1;
+
     bBoot = zeros(B, bVecDim);
     completed = 0;
     failed = 0;
@@ -866,14 +898,18 @@ proc (struct quaidsRobustBootOut) = quaidsRobustBootstrapFit(w, intcpt, prices, 
         endif;
         pricesB = prices[idx, .];
         totexpB = totexp[idx, .];
-        instrB  = instr[idx, .];
+        if instrScalar;
+            instrB = instr;
+        else;
+            instrB  = instr[idx, .];
+        endif;
         if isWeighted;
             weightB = weight[idx];
         else;
             weightB = 0;
         endif;
 
-        { status, bVec } = _quaidsRobustBootOneRep(wB, intcptB, pricesB, totexpB, instrB, aCtl, nint, n, n1, isWeighted, weightB);
+        { status, bVec } = _quaidsRobustBootOneRep(wB, intcptB, pricesB, totexpB, instrB, aCtlB, nint, n, n1, isWeighted, weightB);
 
         if status == 1;
             completed = completed + 1;
@@ -952,4 +988,20 @@ proc 0 = printQuaidsRobustBootstrap(struct quaidsRobustBootOut rbOut);
        identical fix/comment in src/quaidselas.src for why this is needed. */
     format /rd 16, 8;
 
+endp;
+
+/*
+** _quaidsEndogRobustWithheld -- D-C2.3 private: the reason reported in
+** place of a robust (HC1/CR1) expenditure-endogeneity Wald. Up to 0.6.0,
+** quaidsRobustFit()'s covariance (rOut.v, and quaidsRobustCovariance())
+** was T times too large, so a robust Wald built on it was about T times
+** too small, with size and power near 0. 0.6.1 fixes that root bug, but
+** re-enabling the robust endogeneity Wald on the fixed covariance, with its
+** own external validation, is a separate pending step (D-C2.4 follow-up).
+** Until then it is not reported anywhere (quaidsWorkflowFit's
+** endogRobustStat/endogRobustPval, quaidsEndogeneityFit's
+** robustStat/robustPval).
+*/
+proc (1) = _quaidsEndogRobustWithheld();
+    retp("not reported: the quaidsRobustFit() covariance was mis-scaled (T times too large) before 0.6.1; the root bug is fixed in 0.6.1, re-enabling this test on the fixed covariance is pending; use the classical test");
 endp;

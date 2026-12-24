@@ -221,6 +221,10 @@ proc (struct quaidsCurvOut) = quaidsCurvatureFit(struct quaidsOut qOut, w, price
         ssrMM, sigma2, covA, vAll, bAll, seAll, vechDim, dofX, oldtrp;
     struct quaidsCurvOut cOut;
 
+    /* D-C2.3: curvature profiles the u coefficient from qOut.u; exogenous-
+       mode fits are not supported in 0.7.0 (design section 5) */
+    _quaidsRejectExogenous(_quaidsIsExogFit(qOut) or _quaidsExogMode(aCtl, "quaidsCurvatureFit"), "quaidsCurvatureFit");
+
     if qOut.homogenous /= 1;
         errorlog "quaidsCurvatureFit: qOut must come from a homogeneity+symmetry-constrained fit (aCtl.homogenous=1).";
         end;
@@ -761,6 +765,9 @@ proc (struct quaidsCurvBootOut) = quaidsCurvatureBootstrapFit(w, intcpt, prices,
     struct quaidsOut qOut;
     struct quaidsCurvOut cOut;
     struct quaidsCurvBootOut bootOut;
+
+    /* D-C2.3: no exogenous-expenditure mode in 0.7.0 (design section 5) */
+    _quaidsRejectExogenous(_quaidsExogMode(aCtl, "quaidsCurvatureBootstrapFit"), "quaidsCurvatureBootstrapFit");
 
     if aCtl.homogenous /= 1;
         errorlog "quaidsCurvatureBootstrapFit: aCtl.homogenous must be 1 (curvature imposition requires a homogeneity+symmetry-constrained fit).";

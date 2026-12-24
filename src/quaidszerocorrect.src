@@ -421,6 +421,9 @@ proc (struct quaidsZeroOut) = quaidsZeroFit(w, intcpt, prices, totexp, instr, st
         ggi, Vsym, viTest, u1, igSym, bVecFull, bSymDiagVecFull;
     struct quaidsZeroOut zOut;
 
+    /* D-C2.3: no exogenous-expenditure mode in 0.7.0 (design section 5) */
+    _quaidsRejectExogenous(_quaidsExogMode(aCtl, "quaidsZeroFit"), "quaidsZeroFit");
+
     nobs = rows(w);
     n = cols(prices);
     n1 = n - aCtl.homogenous;
