@@ -202,8 +202,8 @@ drafted:
 `dev/experiments/dc2_exogenous/README.md`. D-C2.2 protocol drafted:
 [endogeneity-test size/power protocol](DC2_ENDOGENEITY_SIZE_POWER_PROTOCOL.md)
 (2026-12-23, draft, not frozen; owner decisions Q1-Q10 taken 2026-12-23 as
-recommended; freeze waits for the E1 catalogue merge and an independent
-pre-freeze review). Next: D-C2.4 (size/power run), then
+recommended; designs confirmed unchanged on the merged E1 catalogue
+`55dd33e`; freeze waits for an independent pre-freeze review). Next: D-C2.4 (size/power run), then
 D-C2.5 (public integration, 0.7.0). D-C4.1 design:
 [distributional scenario engine design](SCENARIO_ENGINE_DESIGN.md)
 (2026-12-23); its owner questions Q1-Q9 were decided as recommended on

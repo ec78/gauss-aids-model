@@ -1,9 +1,10 @@
 # D-C2.2: frozen protocol for the size and power study of the expenditure-endogeneity test
 
 Status: **DRAFT v1, not frozen** (2026-12-23). Owner decisions §14 Q1-Q10
-taken 2026-12-23 (all as recommended; binding). Awaiting two freeze
-prerequisites (§13.1): the DGP catalogue (PR #21, roadmap E1)
-must be merged, and its designs cited here must be confirmed unchanged.
+taken 2026-12-23 (all as recommended; binding). The DGP catalogue
+(PR #21, roadmap E1) is merged as `55dd33e`, and the designs cited here
+are confirmed unchanged on it (§13.1). The remaining freeze prerequisite
+is the independent pre-freeze review (§12).
 The protocol becomes binding at the freeze commit (the merge of the freeze
 PR, §13). After that, any change to §2-§11 is a new protocol version,
 recorded in this Status line, with a new freeze manifest.
@@ -12,8 +13,7 @@ Design: `dev/EXOGENOUS_EXPENDITURE_MODE_DESIGN.md` (D-C2.1; section 7.3,
 owner decisions Q1-Q8 of section 12). Implementation: D-C2.3, merged on
 `master` (PR #22, `src/quaidsendog.src`; record
 `dev/experiments/dc2_exogenous/README.md`). DGPs: `dev/DGP_CATALOGUE.md`
-and `tests/quaidsdgp.src` (roadmap E1, PR #21, **open and still being
-revised**). Run stage: D-C2.4.
+and `tests/quaidsdgp.src` (roadmap E1, PR #21, merged to `master` as `55dd33e`). Run stage: D-C2.4.
 
 No study seed (§7) was run, read or scored to write this document. The
 only GAUSS run was the timing probe of §10.1, on catalogue seeds 1-2
@@ -518,7 +518,8 @@ D-C2.5 uses it.
 
 ### 13.1 Freeze prerequisites
 
-1. PR #21 (DGP catalogue, E1) merged to `master`. It is still being
+1. **Done.** PR #21 (DGP catalogue, E1) merged to `master` as `55dd33e`
+   (squash of head `3b2d4c3`). Before the merge it was still being
    revised: if the merged `_quaidsDGPSpec()` changes D01, D02, D06 or
    D10-D14 (or the generator's construction), §4 is re-checked and this
    draft is updated before the freeze. The fingerprints in
@@ -535,7 +536,15 @@ D-C2.5 uses it.
    This draft was updated to that layout: the power grid now uses
    `rhoMult` (field 26) instead of re-rounded `rhoScale` values (§2.1,
    §4.1, §4.3), with the same effective scales, and §3.2 step 3 cites
-   D21/D22. Repeat this check on the merged commit.
+   D21/D22.
+
+   **Check on the merged commit `55dd33e` (2026-12-23).** `tests/quaidsdgp.src`,
+   `tests/quaids_dgp_test.e` and `dev/DGP_CATALOGUE.md` are byte-identical
+   to `3b2d4c3`. The pin rows and `_quaidsDGPSpec()` branches of D01, D02,
+   D06 and D10-D14 are byte-identical to `4403090`. `tests/quaids_dgp_test.e`
+   run on the rebased branch (GAUSS 26.1.4) prints `ALL 372 CHECKS PASSED`,
+   including the fingerprint checks of all nine designs. No further change
+   to this protocol was needed.
 2. Owner decisions on §14 (taken 2026-12-23).
 3. Independent pre-freeze review (§12) with no open blocking finding.
 4. §7.1's seed search repeated on the then-current `master`.
