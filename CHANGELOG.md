@@ -93,6 +93,17 @@ documented as public API. The size and power study is D-C2.4.
   uncertainty, validation plan, and owner questions Q1-Q9 (all decided as recommended
   on 2026-12-23). First public slice planned for 0.7.0.
 
+### Development (dev-only, roadmap A1)
+
+- Drafted `dev/AIDS_DIRECT_LM_COVARIANCE_PROTOCOL.md` (draft v2.3 after the
+  independent pre-freeze review, findings F1-F22 answered in its section 16; not frozen,
+  no study seed run; owner accepted Q1-Q10 as recommended on 2026-12-23): the coverage protocol for the private AIDS direct-LM
+  symmetric MVP (two-step-corrected sandwich primary, full-procedure
+  bootstrap as the check), with prerequisite stages P1-P3 and owner
+  decisions Q1-Q10. Designs checked against the DGP catalogue at PR #21
+  merge `55dd33e` (D21 HET-AIDS, D22 CLUSTER-AIDS; revised D16, D17). No
+  `src/` change.
+
 ### Development (dev-only, D-C2.3)
 
 - The additions-only edits to frozen files (`src/quaids.sdf`, `quaids.src`,
