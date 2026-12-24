@@ -95,6 +95,11 @@ documented as public API. The size and power study is D-C2.4.
 
 ### Development (dev-only, roadmap A1)
 
+- Froze `dev/AIDS_DIRECT_LM_COVARIANCE_PROTOCOL.md` at v2.3 (owner approval,
+  2026-12-23): added the reviewed P3 freeze-time items from PR #29 (`1f5fd5f`)
+  to `dev/experiments/a1_covariance/` (`a1_seeds.py`, `test_a1_seeds.py`,
+  `seeds.csv`, `make_freeze_manifest.py`) and wrote `FREEZE_MANIFEST.json` and
+  its sidecar there. No study seed run; no `src/` change.
 - Drafted `dev/AIDS_DIRECT_LM_COVARIANCE_PROTOCOL.md` (draft v2.3 after the
   independent pre-freeze review, findings F1-F22 answered in its section 16; not frozen,
   no study seed run; owner accepted Q1-Q10 as recommended on 2026-12-23): the coverage protocol for the private AIDS direct-LM

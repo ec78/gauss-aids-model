@@ -112,14 +112,14 @@ Symmetry study verdict PROCEED. Private symmetric point-estimate MVP
 `_quaidsSymMvpFit()` approved and built 2026-12-18. No covariance. Owner
 decisions D1-D6 in `AIDS_DIRECT_LM_DESIGN.md` section 12 fix the order:
 covariance (D4), then comparison (D6), then QUAIDS no-result seeds (D5).
-A0 done (PR #18). A1 drafted (2026-12-23):
-[covariance protocol](AIDS_DIRECT_LM_COVARIANCE_PROTOCOL.md), draft v2.3 (pre-freeze review fixes, re-review verdict FREEZE, P2 check tolerances; section 16), not
-frozen; owner accepted all ten recommendations Q1-Q10 on 2026-12-23
-(including the 72 h run cap). Before the freeze:
-P1 done (D21 HET-AIDS and D22 CLUSTER-AIDS built to the protocol's
-requirements; #21 merged as `55dd33e`, fingerprints rechecked); next: an independent
-pre-freeze review; P2 (sandwich code) and P3
-(harness, analysis) are prerequisite stages before the A2 run.
+A0 done (PR #18). A1 **frozen** (2026-12-23, owner approval):
+[covariance protocol](AIDS_DIRECT_LM_COVARIANCE_PROTOCOL.md) v2.3; freeze
+manifest `experiments/a1_covariance/FREEZE_MANIFEST.json` (24 files, digest
+`095789d5853d68c2f64b87a74c46317102dbbe0cf2ae0a79b3918c201c30b61b`). Owner
+accepted Q1-Q10 on 2026-12-23 (including the 72 h run cap). P1 done (#21,
+`55dd33e`); the P3 freeze-time items are in the freeze. Before the A2 run:
+P2 (sandwich code, PR #30) and the rest of P3 (harness, analysis, PR #29),
+then the pre-run manifest (protocol section 10.1).
 
 | Stage | Content | Gate to next |
 | --- | --- | --- |

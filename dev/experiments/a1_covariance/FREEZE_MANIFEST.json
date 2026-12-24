@@ -1,0 +1,105 @@
+{
+ "stage": "A1 freeze manifest (protocol section 14)",
+ "protocol": "dev/AIDS_DIRECT_LM_COVARIANCE_PROTOCOL.md",
+ "hash_rule": "sha256 of file bytes after CRLF -> LF normalization (= git blob)",
+ "git_head": "56ddd7dedc48865c9e11c8d409b3aa384a517d6a",
+ "git_head_note": "informational; --verify compares file hashes and the sidecar only",
+ "versions": {
+  "python": "3.12.0",
+  "numpy": "2.5.1"
+ },
+ "sym_freeze_manifest_digest": "85860db9d4b0c8db24f9b4353755dbd09814e5ba8b1393b676575224fc3e71aa",
+ "frozen_facts": {
+  "estimator_entry": "_quaidsSymMvpFit(w, intcpt, prices, totexp, instr, aCtl), aCtl.linear = 1, aCtl.homogenous = 1",
+  "catalogue_commit": "55dd33e (PR #21 squash merge; head 3b2d4c3)",
+  "designs_k": {
+   "1": "D01",
+   "2": "D06",
+   "3": "D01 spec, field 2 (T) = 250",
+   "4": "D10",
+   "5": "D15",
+   "6": "D16",
+   "7": "D21",
+   "8": "D22 (binding: cluster form)",
+   "9": "D11 (stress)",
+   "10": "D17 (descriptive)"
+  },
+  "R": {
+   "k1-9": 1000,
+   "k10": 500
+  },
+  "seed_rule": "base + 10000*k + r; dev 90.0e6/90.5e6, conf 91e6/92e6/93e6, rev 94e6/95e6/96e6",
+  "gates": {
+   "C1": "sum covered in [930K, 970K] (S: K=35, E: K=55)",
+   "C2": "covered in [900, 990]",
+   "C3": "unavailable <= 20 of 1000",
+   "inclusive": true
+  },
+  "z": 1.959964,
+  "per_fit_wall_limit_s": 1800
+ },
+ "groups": {
+  "designs": [
+   "dev/DGP_CATALOGUE.md",
+   "dev/dgp_catalogue_calibrate.e",
+   "tests/quaids_dgp_test.e",
+   "tests/quaidsdgp.src"
+  ],
+  "estimator": [
+   "dev/prototypes/aids_direct_lm/quaidsdirect.src",
+   "dev/prototypes/aids_direct_lm/quaidsdirectmvp.src",
+   "dev/prototypes/aids_direct_lm/quaidsdirectmvp_test.e",
+   "dev/prototypes/aids_direct_lm/quaidsdirectsym.src",
+   "dev/prototypes/aids_direct_lm/symmetry/SYM_FREEZE_MANIFEST.json",
+   "dev/prototypes/aids_direct_lm/symmetry/SYM_FREEZE_MANIFEST.sha256"
+  ],
+  "p2_crosscheck_data": [
+   "tests/fixtures/published/blanciforti86_food32.csv"
+  ],
+  "p3_freeze_time": [
+   "dev/experiments/a1_covariance/a1_seeds.py",
+   "dev/experiments/a1_covariance/make_freeze_manifest.py",
+   "dev/experiments/a1_covariance/seeds.csv",
+   "dev/experiments/a1_covariance/test_a1_seeds.py"
+  ],
+  "protocol": [
+   "dev/AIDS_DIRECT_LM_COVARIANCE_PROTOCOL.md",
+   "dev/AIDS_DIRECT_LM_DESIGN.md"
+  ],
+  "shipped_included": [
+   "src/quaids.sdf",
+   "src/quaids.src",
+   "src/quaidselas.src",
+   "src/quaidsiv.src",
+   "src/quaidsrobust.src",
+   "src/quaidsslutzky.src",
+   "src/quaidsutil.src"
+  ]
+ },
+ "files": {
+  "dev/AIDS_DIRECT_LM_COVARIANCE_PROTOCOL.md": "ca5061d87c288715f6c05a052856185d49b14957c76f631c35550778dc48486d",
+  "dev/AIDS_DIRECT_LM_DESIGN.md": "6233ba85b2d0856f5d0b49dbcbf53926f02c45e59c5e40cf85ec9ea58497e7b3",
+  "dev/DGP_CATALOGUE.md": "316c1f3ee518c82bd4d94ff4e6399f3ce962fa42b637f2376d6e859fed5aee0e",
+  "dev/dgp_catalogue_calibrate.e": "e5e341c91ef6a2610db7b25db6f35ffcf2af85813e262b78fc6c8a178da8ddcf",
+  "dev/experiments/a1_covariance/a1_seeds.py": "2802e76174900d682ef336ca5083dc2ed07c68a9243ad89bd52eaaa1d92e196b",
+  "dev/experiments/a1_covariance/make_freeze_manifest.py": "fca48d1f9bda1ff194e4753b1f95f624732a798baca540d8bbe6acb38861bac0",
+  "dev/experiments/a1_covariance/seeds.csv": "645ca2a5b89e494fafff8a4148edb1d44277ccf3be47c1fbec3d1d75b396c3d2",
+  "dev/experiments/a1_covariance/test_a1_seeds.py": "68a4e7b6714ffc5f481edc53b28cb95919dbe715e091b482977cce7e91d66222",
+  "dev/prototypes/aids_direct_lm/quaidsdirect.src": "add3eb1b5be6bc2f8cc750b46cae3cd15167fe20450c0e0b339af2f0d5a55f19",
+  "dev/prototypes/aids_direct_lm/quaidsdirectmvp.src": "efdb278b8a1d57eb2eb2d00d0fadc80f312b05248d6cb7918fc56abbf837746f",
+  "dev/prototypes/aids_direct_lm/quaidsdirectmvp_test.e": "2de491a027faf0a9de33d8204657aad34a30974797619fc0fe08fb22bbf1d392",
+  "dev/prototypes/aids_direct_lm/quaidsdirectsym.src": "37bdaeca02feaabf03bc14b925e43011ba4f30eb71684f18d751e77fde75c215",
+  "dev/prototypes/aids_direct_lm/symmetry/SYM_FREEZE_MANIFEST.json": "85860db9d4b0c8db24f9b4353755dbd09814e5ba8b1393b676575224fc3e71aa",
+  "dev/prototypes/aids_direct_lm/symmetry/SYM_FREEZE_MANIFEST.sha256": "c2dafa4433c00ac7331b586880f9a3305afca59f1a25a3b79f2922480b1c0280",
+  "src/quaids.sdf": "1bd60ba2dcc56c5bf2eb8bc5472a2a7d3591367dbc6ec506d6c6551dfa1a6972",
+  "src/quaids.src": "115d0e0bd5d70103e913afcdceb51315daad441964049991c05c3276ac0ebcd1",
+  "src/quaidselas.src": "f957c56103653800f6bdc347fb24aa5854bd2e62cd4ca3b4cec505dc69493862",
+  "src/quaidsiv.src": "a2116024212210e54232ab7771b2861fbd18044a348442b987670261f074d735",
+  "src/quaidsrobust.src": "b8e44db344b67a5ee09ee1f88bfbe4cdbb5022c1f9e34b98442e8c73ed4cb2c0",
+  "src/quaidsslutzky.src": "8a0599390f7baddd69c75b13acf08cf15640f2a25ce4a1dcdd55f298ff1f15b6",
+  "src/quaidsutil.src": "8c35a998784e443753988d0ab5f461392e7ee9b23a0bb3ec895f76294c0030af",
+  "tests/fixtures/published/blanciforti86_food32.csv": "0278e4f0011ae41f6122502ca196342be6d53afee0039e503ed3f89d8bc6333d",
+  "tests/quaids_dgp_test.e": "03250d2b3c7886c1b76c24732568ac44ccaf4701a84a26f8ee4d415a442e7658",
+  "tests/quaidsdgp.src": "d08d424d7bde211cd6d50855f8f596b49bba28855f1ca82bf3eb5fed5a1efa3d"
+ }
+}
