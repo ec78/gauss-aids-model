@@ -1,5 +1,5 @@
 """Unit tests for the A2 analysis (a2_lib.py, a2_analyze.py) on synthetic
-results only (no GAUSS output is read). Protocol draft v2.1, sections 5, 7.3,
+results only (no GAUSS output is read). Protocol v2.3, sections 5, 7.3,
 9 and 10.2.
 
     python -I test_a2_analyze.py -v      (from this directory)
@@ -228,7 +228,7 @@ def pb_entry(k, r, n_ok, B=199, spread=None, skipped=False):
     for b in range(1, B + 1):
         ok = 1 if b <= n_ok else 0
         rows.append({"k": k, "r": r, "b": b, "ok": ok, "status": 0 if ok else 1, "pfErr": 0.01, "nRows": 100,
-                     "forced": 0, "wallPb": 0.1,
+                     "forced": 0, "rngPb": 1, "wallPb": 0.1,
                      "v": [(truth(j) + (spread(b) if spread else 0.0)) if ok else None for j in range(1, L.NT + 1)]})
     return {"hdr": {}, "rows": rows, "rng": 1, "skipped": skipped}
 
@@ -414,6 +414,367 @@ class SeedRule(unittest.TestCase):
                 s = L.seed("smoke", kind, k, 5)
                 self.assertTrue(97_000_000 <= s < 98_000_000)
                 self.assertNotIn(s, L.RESERVED)
+
+
+# ------------------------------------------------------------------------------
+# Review fixes (INDEPENDENT_REVIEW_P3.md, findings 1-18). Each test was written
+# against the reported behaviour first (it failed on cd0c11d) and passes after
+# the fix.
+# ------------------------------------------------------------------------------
+def all_designs_in_memory(mode, R=None):
+    """Every design, available replications only, for patched loaders."""
+    return {k: design(k, R or L.r_max(mode, k) if mode != "smoke" else 5, counts(1, 1), mode=mode) for k in L.DESIGNS}
+
+
+class Patched(unittest.TestCase):
+    """Patch the loaders so that a study-mode analysis can be run on small
+    in-memory data (no GAUSS output, no study seed)."""
+
+    def setUp(self):
+        self.d = tempfile.mkdtemp()
+        self.saved = (L.load_main, L.load_pb, A.determinism)
+
+    def tearDown(self):
+        L.load_main, L.load_pb, A.determinism = self.saved
+        shutil.rmtree(self.d)
+        L.r_max_override = None
+
+    def patch(self, mode, det_pass=True, pb=None):
+        data = {k: design(k, 3, counts(1, 1), mode=mode) for k in L.DESIGNS}
+        L.load_main = lambda out, m, designs=None, require_complete=True: data
+        L.load_pb = lambda out, m, require_complete=False: (pb or {})
+        A.determinism = lambda out, m="conf": {"n_reruns": 12, "pass": det_pass,
+                                               "differences": [] if det_pass else ["k 4 r 1 crit: 1 vs 2"]}
+        return data
+
+
+class Finding01DesignsSmokeOnly(Patched):
+    def test_designs_refused_outside_smoke(self):
+        # complete, passing-integrity study data are present; a subset must
+        # still be refused rather than labelled (cd0c11d returned FAIL)
+        for mode in ("dev", "conf", "rev"):
+            self.patch(mode)
+            with self.assertRaises(L.IntegrityError, msg=mode):
+                A.analyze(self.d, mode, designs=[1], det=(mode != "dev"))
+        self.assertEqual(A.main(["--mode", "conf", "--out", self.d, "--designs", "1", "--det"]), 2)
+        self.patch("smoke")
+        self.assertIn(1, A.analyze(self.d, "smoke", designs=[1], with_coverage=False)["designs"])
+
+
+class Finding05IntegrityRecorded(Patched):
+    def test_i1_failure_recorded_once_then_blocks(self):
+        self.patch("conf", det_pass=False)
+        with self.assertRaises(L.IntegrityError) as cm:
+            A.analyze(self.d, "conf", with_coverage=False, det=True)
+        self.assertIn("integrity failure 1 recorded", str(cm.exception))
+        rows = L.read_integrity(self.d, "conf")
+        self.assertEqual([(r["n"], r["state"], r["part"], r["k"], r["unit"]) for r in rows], [("1", "open", "analysis", "4", "I1")])
+        # a second analysis meets the open entry and adds nothing
+        with self.assertRaises(L.IntegrityError) as cm:
+            A.analyze(self.d, "conf", with_coverage=False, det=True)
+        self.assertIn("open integrity failure", str(cm.exception))
+        self.assertEqual(len(L.read_integrity(self.d, "conf")), 1)
+
+    def test_det_failures_count_in_the_run(self):
+        n = L.record_integrity(self.d, "det", "main", 1, "r1", "seed guard")
+        self.assertEqual(n, 1)
+        self.assertEqual(L.record_integrity(self.d, "detrev", "main", 1, "r1", "x"), 1)
+        self.assertEqual(len(L.read_integrity(self.d, "conf")), 1)     # det -> conf
+        self.assertEqual(len(L.read_integrity(self.d, "det")), 1)      # read through the same file
+        self.assertEqual(len(L.read_integrity(self.d, "rev")), 1)      # detrev -> rev
+        self.assertTrue(L.read_integrity(self.d, "conf")[0]["reason"].startswith("[det] "))
+
+    def test_two_failures_give_stopped_integrity(self):
+        self.patch("conf")
+        L.record_integrity(self.d, "conf", "manifest", 0, "-", "pre-run manifest mismatch")
+        rows = L.read_integrity(self.d, "conf")
+        rows[0]["state"] = "retired"
+        import csv
+        with open(os.path.join(self.d, "conf", "integrity.csv"), "w", newline="") as fh:
+            w = csv.DictWriter(fh, fieldnames=list(rows[0]))
+            w.writeheader()
+            w.writerows(rows)
+        L.record_integrity(self.d, "det", "main", 1, "r500", "seed guard")
+        res = A.analyze(self.d, "conf", with_coverage=False, det=True)
+        self.assertEqual(res["verdict"], "STOPPED-INTEGRITY")
+
+
+class Finding06DetRev(unittest.TestCase):
+    def test_detrev_seeds_are_the_revision_seeds(self):
+        tab = L.seed_table()
+        for k in L.DESIGNS:
+            for r in L.det_reps(k):
+                for kind in (1, 2):
+                    self.assertEqual(L.seed("detrev", kind, k, r), L.seed("rev", kind, k, r))
+                self.assertTrue(L.rep_allowed("detrev", k, r))
+                L.check_seeds_in_table("x", "detrev", k, r, data=L.seed("detrev", 1, k, r), wb=L.seed("detrev", 2, k, r))
+                self.assertIn(("rev_data", k, r, L.seed("detrev", 1, k, r)), tab)
+        self.assertFalse(L.rep_allowed("detrev", 1, 2))
+        self.assertEqual(L.DET_OF, {"conf": "det", "rev": "detrev"})
+
+    def test_determinism_compares_against_the_analysed_mode(self):
+        d = tempfile.mkdtemp()
+        saved = L.load_main
+        try:
+            files = {}
+            for mode in ("rev", "detrev", "conf", "det"):
+                x = make_rep(1, 1, lambda j: True, mode=mode)
+                p = os.path.join(d, f"{mode}.txt")
+                with open(p, "w", newline="\n") as fh:
+                    fh.write(block_text([x], 1, 1, 1, mode=mode))
+                files[mode] = {1: L.parse_block(p, mode)[1]}
+            L.load_main = lambda out, mode, **kw: files[mode]
+            self.assertTrue(A.determinism(d, "rev")["pass"])
+            x = make_rep(1, 1, lambda j: True, mode="detrev")
+            x["rep"]["crit"] = 7.0
+            p = os.path.join(d, "detrev_bad.txt")
+            with open(p, "w", newline="\n") as fh:
+                fh.write(block_text([x], 1, 1, 1, mode="detrev"))
+            files["detrev"] = {1: L.parse_block(p, "detrev")[1]}
+            r = A.determinism(d, "rev")
+            self.assertFalse(r["pass"])
+            self.assertTrue(any("crit" in s for s in r["differences"]))
+            self.assertTrue(A.determinism(d, "conf")["pass"])     # conf is checked against det, not detrev
+        finally:
+            L.load_main = saved
+            shutil.rmtree(d)
+
+
+class Finding07RunOrder(unittest.TestCase):
+    def setUp(self):
+        self.d = tempfile.mkdtemp()
+        os.makedirs(os.path.join(self.d, "conf", "pb"))
+
+    def tearDown(self):
+        shutil.rmtree(self.d)
+
+    def done(self, *parts):
+        with open(os.path.join(self.d, "conf", *parts), "w") as fh:
+            fh.write("HDR,x\nDONE\n")
+
+    def test_order(self):
+        oc = L.order_check
+        self.assertIsNone(oc("conf", self.d, "main", 1, "b1"))
+        self.assertIn("before blocks [1]", oc("conf", self.d, "main", 1, "b2"))
+        self.assertIn("design 2 before designs [1]", oc("conf", self.d, "main", 2, "b1"))
+        self.assertIn("before its main loop", oc("conf", self.d, "pb", 1, "r1"))
+        for b in range(1, 21):
+            self.done(f"k1_b{b}.txt")
+        self.assertIsNone(oc("conf", self.d, "pb", 1, "r1"))
+        self.assertIn("before PB r [1]", oc("conf", self.d, "pb", 1, "r2"))
+        # main of k 2 needs k 1's PB (r 1..25) too
+        self.assertIn("design 2 before designs [1]", oc("conf", self.d, "main", 2, "b1"))
+        for r in range(1, 26):
+            self.done("pb", f"k1_r{r}.txt")
+        self.assertIsNone(oc("conf", self.d, "main", 2, "b1"))
+        self.assertIn("I1 reruns come after the whole conf run", oc("det", self.d, "main", 1, "r1"))
+        self.assertIsNone(oc("smoke", self.d, "main", 5, "b1"))
+        self.assertIsNone(oc("dev", self.d, "pb", 2, "r3"))
+
+
+class Finding08RuntimeCap(unittest.TestCase):
+    def test_elapsed_wall_and_cap(self):
+        d = tempfile.mkdtemp()
+        try:
+            os.makedirs(os.path.join(d, "conf"))
+            with open(os.path.join(d, "conf", "budget.json"), "w") as fh:
+                json.dump({"cumulativeSeconds": 3600.0, "firstJob": "2027-01-02T08:00:00.1234567-05:00",
+                           "lastJobEnd": "2027-01-05T10:30:00.7654321-05:00"}, fh)
+            rc = A.runtime_cap(d, "conf")
+            self.assertAlmostEqual(rc["elapsed_wall_hours"], 74.5, places=3)
+            self.assertAlmostEqual(rc["summed_job_hours"], 1.0)
+            self.assertTrue(rc["over_cap"])
+            self.assertEqual(A.runtime_cap(d, "det")["elapsed_wall_hours"], rc["elapsed_wall_hours"])  # det shares the run's budget
+            md = A.tables_md({"mode": "conf", "verdict": "FAIL", "coverage_reported": False, "designs": {},
+                              "integrity_log": [], "runtime_cap": rc, "interim_projection_rule": A.INTERIM_RULE})
+            self.assertIn("over the cap: True", md)
+            self.assertIn("41.5 h", md)
+        finally:
+            shutil.rmtree(d)
+
+
+class Finding09MissingPB(unittest.TestCase):
+    def test_every_pb_replication_needs_a_file(self):
+        d = tempfile.mkdtemp()
+        try:
+            os.makedirs(os.path.join(d, "conf", "pb"))
+            sub = L.pb_subset("conf")
+            self.assertEqual(len(sub), 225)
+            for k, r in sub[:-1]:
+                L.write_pb_skip(os.path.join(d, "conf", "pb", f"k{k}_r{r}.txt"), "conf", k, r, 199)
+            self.assertEqual(len(L.load_pb(d, "conf")), 224)                # unchecked read
+            with self.assertRaises(L.IntegrityError):
+                L.load_pb(d, "conf", require_complete=True)
+            k, r = sub[-1]
+            L.write_pb_skip(os.path.join(d, "conf", "pb", f"k{k}_r{r}.txt"), "conf", k, r, 199)
+            self.assertEqual(len(L.load_pb(d, "conf", require_complete=True)), 225)
+        finally:
+            shutil.rmtree(d)
+
+    def test_analysis_requires_complete_pb_in_study_modes(self):
+        seen = {}
+        saved = (L.load_main, L.load_pb, A.determinism)
+        d = tempfile.mkdtemp()
+        try:
+            L.load_main = lambda out, m, designs=None, require_complete=True: {}
+
+            def lp(out, m, require_complete=False):
+                seen[m] = require_complete
+                return {}
+            L.load_pb = lp
+            A.determinism = lambda out, m="conf": {"n_reruns": 0, "pass": True, "differences": []}
+            for m in ("dev", "conf", "rev"):
+                A.analyze(d, m, with_coverage=(m != "dev"), det=(m != "dev"))
+            self.assertEqual(seen, {"dev": True, "conf": True, "rev": True})
+        finally:
+            L.load_main, L.load_pb, A.determinism = saved
+            shutil.rmtree(d)
+
+
+class Finding10PBRng(unittest.TestCase):
+    def test_pb_rng_enters_the_integrity_gate(self):
+        base = {"designs": {2: {"integrity": {"rng_all_unchanged": True}, "pb": {"rng_all_unchanged": False}}},
+                "all_binding_pass": True, "determinism": {"pass": True}}
+        with self.assertRaises(L.IntegrityError):
+            A.verdict(base, "conf", False, False, None)
+        self.assertEqual(A.integrity_problems(base)[0][0], 2)
+        base["designs"][2]["pb"]["rng_all_unchanged"] = True
+        self.assertEqual(A.verdict(base, "conf", False, False, None), "PASS")
+
+    def test_per_replicate_rng_flag(self):
+        reps = [make_rep(2, 1, lambda j: True)]
+        e = pb_entry(2, 1, 199, spread=lambda b: (b - 100) * 1e-3)
+        self.assertTrue(A.per_rep_boot(2, reps, {(2, 1): e})["rng_all_unchanged"])
+        e["rows"][3]["rngPb"] = 0          # an earlier process of a continued job
+        self.assertFalse(A.per_rep_boot(2, reps, {(2, 1): e})["rng_all_unchanged"])
+
+    def test_merge_ands_every_segment_rng_line(self):
+        d = tempfile.mkdtemp()
+        try:
+            hdr = "HDR," + ",".join(str(v) for v in (0, 2, 1, 3, L.seed("smoke", 3, 2, 1), 6, 1, 1, 0))
+
+            def pb(b):
+                return "PB," + ",".join(["2", "1", str(b), "1", "0", "0.01", "100", "0", "1", "0.1"] + ["0.5"] * 90)
+            s0 = os.path.join(d, "k2_pb_r1.s0.txt")
+            s1 = os.path.join(d, "k2_pb_r1.s1.txt")
+            s2 = os.path.join(d, "k2_pb_r1.s2.txt")
+            with open(s0, "w") as fh:
+                fh.write(hdr + "\n" + pb(1) + "\nRNG,0\nDONE\n")       # (an RNG line from a finished process)
+            with open(s1, "w") as fh:
+                fh.write(hdr.replace(",1,0", ",2,0") + "\n" + pb(2) + "\nRNG,1\nDONE\n")
+            with open(s2, "w") as fh:
+                fh.write(hdr.replace(",1,0", ",3,0") + "\n" + pb(3) + "\nRNG,1\nDONE\n")
+            out = os.path.join(d, "k2_r1.txt")
+            L.merge_segments(out, [s0, s1, s2])
+            _, rows, rng, _, _ = L.parse_pb(out, "smoke")
+            self.assertEqual((len(rows), rng), (3, 0))
+        finally:
+            shutil.rmtree(d)
+
+
+class Finding03CovImpl(unittest.TestCase):
+    def test_cov_impl_check(self):
+        d = tempfile.mkdtemp()
+        try:
+            with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "a2_interfaces.src"), encoding="utf-8") as fh:
+                src = fh.read()
+            real = "proc (1) = _a2CovImpl();\n    retp(1);"
+            self.assertIn(real, src)      # P2 is swapped in (SWAP_IN.md)
+            cases = {"standin": (src.replace(real, "proc (1) = _a2CovImpl();\n    retp(0);    /* A2_STANDIN */"), "markers"),
+                     "half": (src.replace(real, "proc (1) = _a2CovImpl();\n    retp(0);"), "returns 0"),
+                     "done": (src, None)}
+            for name, (text, want) in cases.items():
+                p = os.path.join(d, name + ".src")
+                with open(p, "w", encoding="utf-8") as fh:
+                    fh.write(text)
+                why = L.cov_impl_check(p)
+                if want is None:
+                    self.assertIsNone(why, name)
+                else:
+                    self.assertIn(want, why, name)
+        finally:
+            shutil.rmtree(d)
+
+
+class Finding11DevClosed(unittest.TestCase):
+    def test_dev_closed(self):
+        d = tempfile.mkdtemp()
+        try:
+            os.makedirs(os.path.join(d, "dev", "pb"))
+            self.assertEqual(len(L.dev_closed(d)), 11)          # 10 main loops + PB k 2
+            for k in L.DESIGNS:
+                with open(os.path.join(d, "dev", f"k{k}_b1.txt"), "w") as fh:
+                    fh.write("HDR\nDONE\n")
+            for r in range(1, 6):
+                with open(os.path.join(d, "dev", "pb", f"k2_r{r}.txt"), "w") as fh:
+                    fh.write("HDR\nDONE\n")
+            self.assertEqual(L.dev_closed(d), [])
+            L.record_integrity(d, "dev", "main", 3, "b1", "x")
+            self.assertEqual(L.dev_closed(d), ["dev integrity failure 1 is open"])
+        finally:
+            shutil.rmtree(d)
+
+
+class Nit14CsvExport(FilePipeline):
+    def test_export(self):
+        L.r_max_override = self.R
+        dest = os.path.join(self.d, "csv")
+        A.export_csv(self.d, "smoke", dest)
+        import csv
+        with open(os.path.join(dest, "k1_reps.csv"), encoding="utf-8") as fh:
+            rows = list(csv.reader(fh))
+        self.assertEqual(len(rows), 1 + self.R)
+        hdr = rows[0]
+        self.assertEqual(len(hdr), len(L.MAIN_COLS) + len(L.WB_COLS) - 2 + 90 * 10)
+        self.assertEqual(hdr[:2], ["k", "r"])
+        self.assertIn("seSwHc_90", hdr)
+        self.assertIn("wb_1", hdr)
+        self.assertEqual(float(rows[3][hdr.index("truth_7")]), truth(7))
+
+
+class Nit16Interim(unittest.TestCase):
+    def test_interim_prints_availability_and_runtime_only(self):
+        d = tempfile.mkdtemp()
+        try:
+            os.makedirs(os.path.join(d, "conf"))
+            reps = design(1, 50, counts(1, 1), mode="conf")
+            with open(os.path.join(d, "conf", "k1_b1.txt"), "w", newline="\n") as fh:
+                fh.write(block_text(reps, 1, 1, 50, mode="conf"))
+            with open(os.path.join(d, "conf", "runlog.csv"), "w") as fh:
+                fh.write("part,k,unit,segment,kind,result,seconds\nmain,1,b1,0,job,DONE,615\n")
+            r = A.interim(d, "conf")
+            self.assertEqual(sorted(r["availability_counts"]), ["n_abort", "n_timeout", "n_unavailable"])
+            self.assertAlmostEqual(r["projected_total_hours"], 41.5)
+            self.assertTrue(r["feasible"])
+            self.assertNotIn("coverage", json.dumps(r).replace("no coverage", ""))
+            self.assertNotIn("wrong_basin", json.dumps(r))
+        finally:
+            shutil.rmtree(d)
+
+
+class Nit18StopDetail(unittest.TestCase):
+    def test_detail(self):
+        d = tempfile.mkdtemp()
+        try:
+            x = make_rep(2, 1, lambda j: True)
+            full = block_text([x], 2, 1, 5).replace("DONE\n", "")
+            cases = {"mvp": full + "START,2,2,1\n",
+                     "cov": full + "START,2,2,1\nMARK,2,2,3\n",
+                     "wb": full + "START,2,2,1\nMARK,2,2,3\n" + block_text([make_rep(2, 2, lambda j: True)], 2, 1, 5)
+                     .split("\n", 1)[1].split("WB,")[0].replace("START,2,2,1\n", "") + "START,2,2,2\n"}
+            for want, text in cases.items():
+                p = os.path.join(d, want + ".txt")
+                with open(p, "w", newline="\n") as fh:
+                    fh.write(text)
+                self.assertEqual(L.stop_detail(p), want)
+                self.assertEqual(L.stop_point(p)[2], 1)
+            # MARK lines are dropped by the parser (whole units unaffected)
+            p = os.path.join(d, "blk.txt")
+            with open(p, "w", newline="\n") as fh:
+                fh.write(block_text([x], 2, 1, 1).replace("START,2,1,1\n", "START,2,1,1\nMARK,2,1,3\n"))
+            self.assertEqual(len(L.parse_block(p, "smoke")[1]), 1)
+        finally:
+            shutil.rmtree(d)
 
 
 if __name__ == "__main__":

@@ -1,4 +1,4 @@
-"""A2 manifests (protocol dev/AIDS_DIRECT_LM_COVARIANCE_PROTOCOL.md draft v2.1,
+"""A2 manifests (protocol dev/AIDS_DIRECT_LM_COVARIANCE_PROTOCOL.md v2.3,
 sections 10.1 step 4, 10.2 and 13.2). Modelled on
 dev/experiments/pr202_stability_d5/make_manifest.py.
 
@@ -21,10 +21,16 @@ with its frozen timeout values; a2_analyze.py and its unit tests; the A1
 freeze manifest digest (which covers seeds.csv, a1_seeds.py and the manifest
 script); git HEAD; GAUSS, Python and numpy versions.
 
-Refuses to write while a2_interfaces.src has an A2_STANDIN marker, while any
-listed file is missing, untracked or modified against HEAD, or before the A1
-freeze manifest verifies. Hash rule: SHA-256 of the bytes after CRLF -> LF
-(= the git blob). No timestamp.
+Refuses to write while a2_interfaces.src has an A2_STANDIN marker or
+_a2CovImpl() does not return 1, while any listed file is missing, untracked
+or modified against HEAD, before the A1 freeze manifest verifies, or before
+A2-dev is complete and closed (10.1 step 3: every dev block and the dev PB
+DONE, no open integrity entry). --verify-prerun also requires
+PRERUN_MANIFEST.json itself to be committed (10.1 step 4: "committed before
+step 5") and the A1 freeze digest it recorded to equal the current
+FREEZE_MANIFEST.sha256 (an A1 re-issue, 14, is not silently absorbed).
+Hash rule: SHA-256 of the bytes after CRLF -> LF (= the git blob). No
+timestamp.
 """
 import glob
 import hashlib
@@ -35,6 +41,9 @@ import re
 import subprocess
 import sys
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # -I omits the script directory
+import a2_lib as L  # noqa: E402
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, "..", "..", ".."))
 D = "dev/experiments/a2_covariance/"
@@ -44,7 +53,8 @@ PRERUN = os.path.join(HERE, "PRERUN_MANIFEST.json")
 
 HARNESS = [D + f for f in ("README.md", "SWAP_IN.md", "a2_includes.inc", "a2_interfaces.src", "a2_lib.src",
                            "a2_block.template.e", "a2_pb.template.e", "a2_preflight.e", "run_a2.ps1",
-                           "test_runner_smoke.ps1", "check_runner_smoke.py", "make_manifest.py", ".gitignore")]
+                           "test_runner_smoke.ps1", "check_runner_smoke.py", "make_manifest.py", "test_make_manifest.py",
+                           ".gitignore")]
 ANALYSIS = [D + "a2_lib.py", D + "a2_analyze.py"]
 ANALYSIS_TESTS = [D + "test_a2_analyze.py"]
 FROZEN_LIMITS = {"per_fit_seconds": 1800, "per_replication_seconds": 3600, "main_block_job_seconds": 50 * 3600,
@@ -95,11 +105,29 @@ def run_script_limits():
             "pb_job_seconds": int(got["pb_job_seconds"].group(1)) * int(got["pb_job_seconds"].group(2))}
 
 
+def out_dir():
+    return os.path.join(HERE, "out")
+
+
+def committed(rel):
+    """True iff the file is tracked and unmodified against HEAD."""
+    return git("ls-files", "--error-unmatch", rel)[0] == 0 and git("diff", "--quiet", "HEAD", "--", rel)[0] == 0
+
+
+def a1_digest():
+    p = os.path.join(ROOT, A1, "FREEZE_MANIFEST.sha256")
+    if not os.path.exists(p):
+        return None
+    with open(p, encoding="utf-8") as fh:
+        return fh.read().split()[0]
+
+
 def preconditions():
     bad = []
-    with open(os.path.join(HERE, "a2_interfaces.src"), encoding="utf-8") as fh:
-        if "A2_STANDIN" in fh.read():
-            bad.append("a2_interfaces.src still has A2_STANDIN markers (SWAP_IN.md)")
+    why = L.cov_impl_check(os.path.join(HERE, "a2_interfaces.src"))
+    if why:
+        bad.append(f"a2_interfaces.src: {why} (SWAP_IN.md)")
+    bad += [f"A2-dev not closed: {b}" for b in L.dev_closed(out_dir())]
     if not p2_files():
         bad.append("no P2 covariance file (quaidsdirectcov.src) in the tree")
     lim = run_script_limits()
@@ -114,14 +142,13 @@ def preconditions():
         for f in g:
             if not os.path.exists(os.path.join(ROOT, f)):
                 bad.append(f"missing: {f}")
-            elif git("ls-files", "--error-unmatch", f)[0] != 0 or git("diff", "--quiet", "HEAD", "--", f)[0] != 0:
+            elif not committed(f):
                 bad.append(f"untracked or modified against HEAD: {f}")
     return bad
 
 
 def build(version, reason=None, previous=None):
-    with open(os.path.join(ROOT, A1, "FREEZE_MANIFEST.sha256"), encoding="utf-8") as fh:
-        a1digest = fh.read().split()[0]
+    a1digest = a1_digest()
     gs = groups()
     man = {
         "stage": "A2 pre-run manifest (protocol 10.1 step 4)",
@@ -162,6 +189,10 @@ def verify_prerun():
     bad += [f"{f} (not listed)" for f in sorted(current - listed)]
     if run_script_limits() != {k: man["frozen_limits"][k] for k in run_script_limits()}:
         bad.append("run_a2.ps1 limits differ from the manifest")
+    if man.get("a1_freeze_manifest_digest") != a1_digest():
+        bad.append(f"A1 freeze digest {man.get('a1_freeze_manifest_digest')} recorded, current {a1_digest()} (an A1 re-issue)")
+    if not committed(D + os.path.basename(PRERUN)):
+        bad.append("PRERUN_MANIFEST.json is not committed (10.1 step 4)")
     for f in bad:
         print("CHANGED:", f)
     if bad:

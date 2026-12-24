@@ -1,5 +1,5 @@
 """A2 covariance study: shared reader, definitions and runner helpers (protocol
-dev/AIDS_DIRECT_LM_COVARIANCE_PROTOCOL.md draft v2.1, sections 5-10 and 13).
+dev/AIDS_DIRECT_LM_COVARIANCE_PROTOCOL.md v2.3, sections 5-10 and 13).
 Modelled on dev/experiments/pr202_stability_d5/d5_lib.py.
 
 Used by a2_analyze.py and run_a2.ps1; unit-tested by test_a2_analyze.py.
@@ -21,6 +21,15 @@ Runner helpers (exit 0 = OK, 1 = integrity problem, message on stdout):
   --main-ok <mode> <out_dir> <k> <r>  print the original fit's ok (1/0) for a PB job
   --pb-skip <file> <mode> <k> <r> <B> write the PB record of a replication whose
                                       original fit has ok = 0 (a PB miss, 5.2)
+  --order-check <mode> <out_dir> <part> <k> <unit>
+                                      10.2 run order (conf/rev/det/detrev): exit 1 with
+                                      the reason when the unit may not run yet
+  --record-integrity <out_dir> <mode> <part> <k> <unit> <reason>
+                                      append an open integrity failure to the
+                                      accounting file of the study run (10.2)
+  --cov-impl-check <a2_interfaces.src>
+                                      exit 0 iff no A2_STANDIN marker remains and
+                                      _a2CovImpl() returns 1 (review P3 finding 3)
 """
 import math
 import os
@@ -40,7 +49,7 @@ TGT_COLS = "k,r,j,est,truth,seSwHc,seSwCr,seNvHc,seNvCr,seIg,seH1Hc,seH1Cr".spli
 WB_COLS = "k,r,wbOk,wbStatus,wbPfErr,wbRows,rngWb,forcedWb,wallWb".split(",")
 WBV_COLS = ["k", "r"] + [f"v{j}" for j in range(1, 91)]
 PB_HDR_COLS = "mode,k,r,B,pbSeed,catalogueId,dgpImpl,b0,iso".split(",")
-PB_COLS = ["k", "r", "b", "ok", "status", "pfErr", "nRows", "forced", "wallPb"] + [f"v{j}" for j in range(1, 91)]
+PB_COLS = ["k", "r", "b", "ok", "status", "pfErr", "nRows", "forced", "rngPb", "wallPb"] + [f"v{j}" for j in range(1, 91)]
 EXCLUDED = {"wallData", "wallMvp", "wallCov", "wallWb", "wallPb"}
 
 
@@ -104,7 +113,12 @@ WRONG_BASIN = 1.0
 SLOW_FIT = 900.0
 
 # ------------------------------------------------------------------- seeds --
-MODES = {"smoke": 0, "dev": 1, "conf": 2, "det": 3, "rev": 4}
+MODES = {"smoke": 0, "dev": 1, "conf": 2, "det": 3, "rev": 4, "detrev": 5}
+# I1 determinism reruns (10.2) of a study run: det for conf, detrev for a
+# revision run (10.3) -- same seeds as the run they check.
+DET_OF = {"conf": "det", "rev": "detrev"}
+STUDY_OF = {"det": "conf", "detrev": "rev"}
+DET_MODES = ("det", "detrev")
 MODE_NAMES = {v: k for k, v in MODES.items()}
 # (data, WB, PB) bases, protocol 8.2; smoke = harness-test block (protocol
 # 8.1/8.3: 97,000,000 / 97,500,000 + 10,000 k + r, never in seeds.csv).
@@ -114,6 +128,7 @@ SEED_BASES = {
     "conf": (91_000_000, 92_000_000, 93_000_000),
     "det": (91_000_000, 92_000_000, 93_000_000),
     "rev": (94_000_000, 95_000_000, 96_000_000),
+    "detrev": (94_000_000, 95_000_000, 96_000_000),
 }
 RESERVED = range(90_000_000, 97_000_000)
 SEEDS_CSV = os.path.join(HERE, "..", "a1_covariance", "seeds.csv")
@@ -160,7 +175,7 @@ def pb_allowed(mode, k, r):
 def rep_allowed(mode, k, r):
     if mode not in MODES or k not in DESIGNS or r < 1:
         return False
-    if mode == "det":
+    if mode in DET_MODES:
         return r in det_reps(k)
     return r <= r_max(mode, k)
 
@@ -194,7 +209,7 @@ def check_seeds_in_table(path, mode, k, r, data=None, wb=None, pb=None):
             if s is not None and int(s) in RESERVED:
                 raise IntegrityError(f"{path}: smoke row uses a reserved study seed")
         return
-    pre = {"dev": "dev", "conf": "conf", "det": "conf", "rev": "rev"}[mode]
+    pre = {"dev": "dev", "conf": "conf", "det": "conf", "rev": "rev", "detrev": "rev"}[mode]
     tab = seed_table()
     want = []
     if data is not None:
@@ -240,7 +255,7 @@ def _units(lines):
     units, cur = [], None
     for ln in lines:
         tag = ln.split(",", 1)[0]
-        if tag in ("START", "DONE", "ISODONE", "HDR"):
+        if tag in ("START", "MARK", "DONE", "ISODONE", "HDR"):
             continue
         if tag == "MAIN":
             if cur is not None:
@@ -372,7 +387,8 @@ def parse_pb(path, mode, require_done=True):
             rows.append(row)
             toks.append(tt)
         elif tag == "RNG":
-            rng = num(tt[0])
+            v = num(tt[0])
+            rng = v if rng is None else min(rng, v)
         elif tag == "SKIP":
             skipped = True
         elif tag not in ("START", "DONE", "ISODONE"):
@@ -407,7 +423,7 @@ def load_main(out_dir, mode, designs=None, require_complete=True):
         if len(set(rs)) != len(rs):
             raise IntegrityError(f"{mode} k {k}: duplicate replications")
         if require_complete:
-            want = list(det_reps(k)) if mode == "det" else list(range(1, r_max(mode, k) + 1))
+            want = list(det_reps(k)) if mode in DET_MODES else list(range(1, r_max(mode, k) + 1))
             if rs != want:
                 raise IntegrityError(f"{mode} k {k}: {len(rs)} replications, expected {len(want)}")
     if require_complete:
@@ -418,7 +434,16 @@ def load_main(out_dir, mode, designs=None, require_complete=True):
     return res
 
 
-def load_pb(out_dir, mode):
+def pb_subset(mode):
+    """Every (k, r) of the mode's PB subset (6.3; dev k = 2, r <= 5)."""
+    return [(k, r) for k in DESIGNS for r in range(1, r_max(mode, k) + 1) if pb_allowed(mode, k, r)]
+
+
+def load_pb(out_dir, mode, require_complete=False):
+    """{(k, r): PB record}. With require_complete (review P3 finding 9),
+    every (k, r) of the PB subset must have its file -- a SKIP record for an
+    original ok = 0 is a file -- so that a missing PB replication cannot
+    silently shrink the PB population."""
     d = os.path.join(out_dir, mode, "pb")
     res = {}
     if os.path.isdir(d):
@@ -426,6 +451,11 @@ def load_pb(out_dir, mode):
             if PB_RE.match(name):
                 hdr, rows, rng, _, skipped = parse_pb(os.path.join(d, name), mode)
                 res[(int(hdr["k"]), int(hdr["r"]))] = {"hdr": hdr, "rows": rows, "rng": rng, "skipped": skipped}
+    if require_complete:
+        miss = [kr for kr in pb_subset(mode) if kr not in res]
+        if miss:
+            raise IntegrityError(f"{mode}: {len(miss)} PB replications of the subset have no file, "
+                                 f"first k {miss[0][0]} r {miss[0][1]}")
     return res
 
 
@@ -522,6 +552,22 @@ def merge_resume(partial, new):
         fh.write("\n".join(out) + "\n")
 
 
+def stop_detail(path):
+    """Which fit a job stopped in (review P3 nit 18): "pb", "wb", "cov" (the
+    covariance mark of the replication was written, its MAIN row was not)
+    or "mvp". Recorded in aborts.csv; a covariance abort is still recorded
+    as MVP status 91/92 (the replication has no result, 7.3)."""
+    u, ph, _ = stop_point(path)
+    if _pb_kind(path):
+        return "pb"
+    if ph == 2:
+        return "wb"
+    lines = _read_lines(path)
+    mark = any(ln.startswith("MARK,") and int(float(_split(ln)[1][1])) == u for ln in lines)
+    main = any(ln.startswith("MAIN,") and int(float(_split(ln)[1][1])) == u for ln in lines)
+    return "cov" if (mark and not main) else "mvp"
+
+
 def stop_point(path):
     """Where a job stopped: (unit, phase, inside) -- main file: unit = r,
     phase 1 = MVP + covariance, 2 = WB (the main-fit record of r is written
@@ -555,6 +601,7 @@ def merge_segments(out, segs, partial=False):
     first = _read_lines(segs[0])
     lines = [first[0]]
     pb = _pb_kind(segs[0])
+    rng_vals = []   # PB: every segment's RNG line, ANDed (review P3 finding 10)
     for i, s in enumerate(segs):
         sl = _read_lines(s)
         last = i == len(segs) - 1
@@ -570,13 +617,17 @@ def merge_segments(out, segs, partial=False):
                     b = int(float(_split(ln)[1][2]))
                     if nxt_start is None or b < nxt_start:
                         lines.append(ln)
-                elif ln.startswith("RNG,") and last and not partial:
-                    lines.append(ln)
+                elif ln.startswith("RNG,"):
+                    rng_vals.append(num(_split(ln)[1][0]))
         else:
             for u in _units(sl[1:]):
                 r = int(float(_split(u[0])[1][1]))
                 if u[-1].startswith("ENDREP,") and (nxt_start is None or r < nxt_start):
                     lines += u
+    if pb and not partial:
+        if not rng_vals:
+            raise IntegrityError(f"{segs[-1]}: no RNG line in any PB segment")
+        lines.append(f"RNG,{int(min(rng_vals))}")
     lines.append("DONE")
     with open(out, "w", encoding="utf-8", newline="\n") as fh:
         fh.write("\n".join(lines) + "\n")
@@ -600,6 +651,110 @@ def write_pb_skip(path, mode, k, r, B):
     with open(path, "w", encoding="utf-8", newline="\n") as fh:
         fh.write("HDR," + ",".join(str(int(v)) for v in hdr) + "\n")
         fh.write("SKIP,original fit ok = 0: no PB run, a PB miss (protocol 5.2)\nDONE\n")
+
+
+# ------------------------------------------------------------- run order --
+def _done(path):
+    if not os.path.exists(path):
+        return False
+    ls = _read_lines(path)
+    return bool(ls) and ls[-1] == "DONE"
+
+
+def n_blocks(mode, k):
+    return -(-r_max(mode, k) // 50)
+
+
+def main_complete(out_dir, mode, k):
+    return all(_done(os.path.join(out_dir, mode, f"k{k}_b{b}.txt")) for b in range(1, n_blocks(mode, k) + 1))
+
+
+def pb_complete(out_dir, mode, k):
+    return all(_done(os.path.join(out_dir, mode, "pb", f"k{kk}_r{r}.txt")) for kk, r in pb_subset(mode) if kk == k)
+
+
+def order_check(mode, out_dir, part, k, unit):
+    """Protocol 10.2 run order for a study run (review P3 finding 7):
+    designs in order k = 1..10, blocks (replications) ascending, PB after the
+    design's main loop; a design is complete when its main loop and its PB
+    are. det / detrev (I1) only after the whole run. Returns None when the
+    unit may run, else the reason. smoke and dev: no order rule."""
+    if mode in DET_MODES:
+        st = STUDY_OF[mode]
+        miss = [kk for kk in DESIGNS if not (main_complete(out_dir, st, kk) and pb_complete(out_dir, st, kk))]
+        return f"I1 reruns come after the whole {st} run; designs {miss} are not complete" if miss else None
+    if mode not in ("conf", "rev"):
+        return None
+    n = int(str(unit).lstrip("br"))
+    if part == "main":
+        prev = [kk for kk in range(1, k) if not (main_complete(out_dir, mode, kk) and pb_complete(out_dir, mode, kk))]
+        if prev:
+            return f"design {k} before designs {prev} are complete (main loop and PB)"
+        early = [b for b in range(1, n) if not _done(os.path.join(out_dir, mode, f"k{k}_b{b}.txt"))]
+        if early:
+            return f"block {n} of design {k} before blocks {early}"
+        return None
+    if not main_complete(out_dir, mode, k):
+        return f"PB of design {k} before its main loop is complete"
+    early = [r for kk, r in pb_subset(mode) if kk == k and r < n and not _done(os.path.join(out_dir, mode, "pb", f"k{k}_r{r}.txt"))]
+    if early:
+        return f"PB r {n} of design {k} before PB r {early[:5]}"
+    return None
+
+
+def read_integrity(out_dir, mode):
+    import csv
+    p = os.path.join(out_dir, STUDY_OF.get(mode, mode), "integrity.csv")
+    if not os.path.exists(p):
+        return []
+    with open(p, encoding="utf-8-sig") as fh:
+        return list(csv.DictReader(fh))
+
+
+def record_integrity(out_dir, mode, part, k, unit, reason):
+    """Append an open integrity failure (review P3 finding 5) to the study
+    run's accounting file (det -> conf, detrev -> rev), the same file the
+    runner writes, so that every failure -- I1, manifest, runner -- counts
+    towards the second-failure STOPPED-INTEGRITY rule (10.2). Returns n."""
+    import csv
+    acct = STUDY_OF.get(mode, mode)
+    d = os.path.join(out_dir, acct)
+    os.makedirs(d, exist_ok=True)
+    p = os.path.join(d, "integrity.csv")
+    rows = read_integrity(out_dir, acct)
+    n = len(rows) + 1
+    new = not os.path.exists(p)
+    with open(p, "a", encoding="utf-8", newline="") as fh:
+        w = csv.writer(fh, lineterminator="\r\n")
+        if new:
+            w.writerow(["n", "state", "part", "k", "unit", "reason"])
+        w.writerow([n, "open", part, k, unit, f"[{mode}] {reason}".replace('"', "'")])
+    return n
+
+
+def dev_closed(out_dir):
+    """A2-dev complete and closed (10.1 step 3, review P3 finding 11): every
+    dev block DONE, the dev PB (k = 2, r <= 5) DONE, and no open integrity
+    entry. Returns the list of problems (empty = closed)."""
+    bad = [f"dev k {k} main loop incomplete" for k in DESIGNS if not main_complete(out_dir, "dev", k)]
+    bad += [f"dev PB k {k} incomplete" for k in sorted({kk for kk, _ in pb_subset("dev")}) if not pb_complete(out_dir, "dev", k)]
+    bad += [f"dev integrity failure {r['n']} is open" for r in read_integrity(out_dir, "dev") if r["state"] == "open"]
+    return bad
+
+
+def cov_impl_check(path):
+    """Review P3 finding 3: None iff a2_interfaces.src has no A2_STANDIN
+    marker and _a2CovImpl() returns 1; else the reason."""
+    with open(path, encoding="utf-8") as fh:
+        t = fh.read()
+    if "A2_STANDIN" in t:
+        return "A2_STANDIN markers remain"
+    m = re.search(r"proc\s*\(1\)\s*=\s*_a2CovImpl\s*\(\s*\)\s*;\s*retp\(\s*(\d+)\s*\)\s*;", t)
+    if not m:
+        return "_a2CovImpl() is not the one-line retp(n) proc"
+    if m.group(1) != "1":
+        return f"_a2CovImpl() returns {m.group(1)}, not 1 (stand-in covariance)"
+    return None
 
 
 # --------------------------------------------------------------- intervals --
@@ -693,7 +848,25 @@ def _cli(argv):
             return 0
         if argv[:1] == ["--stop-point"] and len(argv) == 2:
             u, ph, inside = stop_point(argv[1])
-            print(f"{u} {ph} {inside}")
+            print(f"{u} {ph} {inside} {stop_detail(argv[1])}")
+            return 0
+        if argv[:1] == ["--order-check"] and len(argv) == 6:
+            why = order_check(argv[1], argv[2], argv[3], int(argv[4]), argv[5])
+            if why:
+                print(f"A2 ORDER: {why} (10.2) -- STOP.")
+                return 1
+            print("ORDER OK")
+            return 0
+        if argv[:1] == ["--record-integrity"] and len(argv) == 7:
+            n = record_integrity(argv[1], argv[2], argv[3], argv[4], argv[5], argv[6])
+            print(f"RECORDED integrity failure {n}")
+            return 0
+        if argv[:1] == ["--cov-impl-check"] and len(argv) == 2:
+            why = cov_impl_check(argv[1])
+            if why:
+                print(f"STAND-IN: {why}")
+                return 1
+            print("COVIMPL OK")
             return 0
         if argv[:1] == ["--merge-segments"] and len(argv) >= 3:
             merge_segments(argv[1], argv[2:])

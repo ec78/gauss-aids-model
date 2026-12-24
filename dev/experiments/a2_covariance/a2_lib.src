@@ -1,6 +1,6 @@
 /*
 ** a2_lib.src -- A2 covariance-study harness procs (protocol
-** dev/AIDS_DIRECT_LM_COVARIANCE_PROTOCOL.md draft v2.1, sections 5, 7, 8,
+** dev/AIDS_DIRECT_LM_COVARIANCE_PROTOCOL.md v2.3, sections 5, 7, 8,
 ** 10.2 and 13). Private, dev-only. Calls no prerequisite directly: the DGP and the
 ** covariance go through a2_interfaces.src.
 **
@@ -25,12 +25,16 @@ proc (1) = _a2ModeCode(mode);
         retp(3);
     elseif mode $== "rev";
         retp(4);
+    elseif mode $== "detrev";
+        retp(5);
     endif;
     retp(-1);
 endp;
 
 /* Base of the seed block for (mode, kind), kind 1 = data, 2 = WB, 3 = PB.
-   det reruns confirmatory replications, so it uses the conf blocks. */
+   det reruns confirmatory replications, so it uses the conf blocks; detrev
+   reruns revision replications (10.2 I1 for a revision run, 10.3), so it
+   uses the rev blocks. */
 proc (1) = _a2SeedBase(mode, kind);
     local b;
     if mode $== "smoke";
@@ -39,7 +43,7 @@ proc (1) = _a2SeedBase(mode, kind);
         b = 90000000|90500000|90500000;
     elseif mode $== "conf" or mode $== "det";
         b = 91000000|92000000|93000000;
-    elseif mode $== "rev";
+    elseif mode $== "rev" or mode $== "detrev";
         b = 94000000|95000000|96000000;
     else;
         retp(-1);
@@ -68,7 +72,7 @@ proc (1) = _a2RepAllowed(mode, k, r);
     if k < 1 or k > 10 or k /= round(k) or r < 1 or r /= round(r);
         retp(0);
     endif;
-    if mode $== "det";
+    if mode $== "det" or mode $== "detrev";
         if k == 1;
             retp(r == 1 or r == 500 or r == 1000);
         endif;
@@ -97,6 +101,18 @@ proc (1) = _a2Seed(mode, kind, k, r);
     retp(_a2SeedBase(mode, kind) + 10000*k + r);
 endp;
 
+/* Stand-in guard (review P3 finding 3): outside the smoke block a job runs
+   only with the real covariance and DGP (_a2CovImpl = _a2DGPImpl = 1).
+   Called first in both templates, before the seed guard and before any
+   data are generated. */
+proc (0) = _a2GuardImpl(mode);
+    if mode $/= "smoke" and (_a2CovImpl() /= 1 or _a2DGPImpl() /= 1);
+        print "A2 SEED GUARD: stand-in covariance or DGP (_a2CovImpl() = " $+ ftos(_a2CovImpl(), "%*.*lf", 1, 0)
+            $+ ", _a2DGPImpl() = " $+ ftos(_a2DGPImpl(), "%*.*lf", 1, 0) $+ ") outside the smoke block -- STOP.";
+        end;
+    endif;
+endp;
+
 /* Seed guard for a main-loop job, before any data are generated
    (protocol 8.3 and 10.2). A normal job is a block of 50 from its first
    replication (det: single replications); a continuation (cont = 1) starts
@@ -119,7 +135,7 @@ proc (0) = _a2GuardJob(mode, k, r0, r1, cont, iso, force);
     elseif ok and cont /= 0;
         ok = cont == 1 and sumc(force[., 1] .== r0) >= 1
             and floor((r0-1)/50) == floor((r1-1)/50);
-    elseif ok and mode $/= "det";
+    elseif ok and mode $/= "det" and mode $/= "detrev";
         ok = ((r0 - 1) % 50) == 0 and r1 - r0 < 50;
     endif;
     if ok and maxc(abs(vec(force))) /= 0;
@@ -154,7 +170,8 @@ proc (1) = _a2Forced(force, u, phase);
 endp;
 
 /* Harness-test hook (smoke block only; the job guard refuses it elsewhere):
-   at fit `phase` of unit u, kind 1 or 3 aborts the job, kind 2 hangs it. */
+   at fit `phase` of unit u (1 MVP or PB replicate, 2 WB, 3 the covariance
+   inside the MVP phase), kind 1 or 3 aborts the job, kind 2 hangs it. */
 proc (0) = _a2TestHook(hook, u, phase);
     local i, kind;
     kind = 0;
@@ -239,7 +256,13 @@ proc (1) = _a2Targets(b, mu);
     endo;
     ws = al + be*mu;
     eta = 1 + be./ws;
-    eu = -eye(n) + (ga - be*al')./ws;
+    /* gamma enters the elasticities as ga' -- the same orientation as P2's
+       _quaidsSymCovElas (unc = -I + (ga' - be*al')./w), so that estimate and
+       delta-method SE cannot diverge if bFull were ever asymmetric. The
+       structural targets above read ga[i, j] = bFull[2+i, j], matching the
+       SE index map (j-1)*9 + 2+i of SWAP_IN.md. Every fit studied here is
+       symmetric, so both orientations give the same numbers. */
+    eu = -eye(n) + (ga' - be*al')./ws;
     ec = eu + eta*ws';
     retp(al|dr|s|be|ro|eta|vecr(eu)|vecr(ec));
 endp;

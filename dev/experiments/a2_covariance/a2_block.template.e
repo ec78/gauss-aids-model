@@ -1,13 +1,15 @@
 /*
 ** a2_block.template.e -- A2 covariance study: one design, one block (or a
 ** continuation, or one isolated replication) of replications, one fresh
-** tgauss process (protocol dev/AIDS_DIRECT_LM_COVARIANCE_PROTOCOL.md draft
-** v2.1, sections 5.1-5.3, 7, 10.2 and 13.1). run_a2.ps1 copies this file to
+** tgauss process (protocol dev/AIDS_DIRECT_LM_COVARIANCE_PROTOCOL.md
+** v2.3, sections 5.1-5.3, 7, 10.2 and 13.1). run_a2.ps1 copies this file to
 ** jobs/ with the tokens replaced and runs it from this directory. Do not run
 ** the template itself.
 **
 ** Per replication r (columns: a2_lib.py MAIN_COLS / WB_COLS / TGT_COLS):
 **   START,k,r,1      -- the MVP fit (and covariance) starts (watchdog mark)
+**   MARK,k,r,3       -- the covariance starts (only when the MVP fit is ok;
+**                       not a watchdog mark, it shares the MVP fit's limit)
 **   MAIN,...         -- data, MVP fit (_quaidsSymMvpFit, the studied
 **                       estimator), covariance (_a2Cov, a2_interfaces.src),
 **                       caller-RNG checks, wall times
@@ -33,7 +35,7 @@
 **   __FORCE__  rows [r, phase, code]: phase 1 (MVP) or 2 (WB) of r is
 **              recorded as code (91/92) without the fit; {0 0 0} = none
 **   __HOOK__   harness test only (smoke block): rows [r, phase, kind]; at that
-**              fit, kind 1 = abort, 2 = hang, 3 = abort that the runner does
+**              fit (phase 1 MVP, 2 WB, 3 covariance), kind 1 = abort, 2 = hang, 3 = abort that the runner does
 **              not pass on to the isolated rerun; {0 0 0} = none
 */
 new;
@@ -49,7 +51,8 @@ a2Iso = __ISO__;
 a2Force = __FORCE__;
 a2Hook = __HOOK__;
 
-/* seed guard, before any data are generated */
+/* stand-in guard, then seed guard, before any data are generated */
+_a2GuardImpl(a2Mode);
 _a2GuardJob(a2Mode, a2K, a2R0, a2R1, a2Cont, a2Iso, a2Force);
 if maxc(abs(vec(a2Hook))) /= 0 and a2Mode $/= "smoke";
     print "A2 SEED GUARD: the test hook is allowed in the smoke block only -- STOP.";
@@ -119,6 +122,12 @@ do while r <= a2R1;
         rndseed 20261224;
         t0 = hsec;
         if okM == 1;
+            /* covariance mark (review P3 nit 18): an abort after this line and
+               before MAIN is in the covariance, not the MVP fit. Not a START
+               mark: the covariance shares the MVP fit's 1800 s (10.2). */
+            _a2Put(fh, "MARK", a2K|r|3);
+            call fflush(fh);
+            _a2TestHook(a2Hook, r, 3);
             { avHC, avCR, se } = _a2Cov(mOut, w, intcpt, prices, totexp, instr, aCtl, cid, mu);
             est = _a2Targets(mOut.bFull, mu);
             pfErr = _a2PfErr(mOut.bFull, tp);

@@ -117,9 +117,10 @@ A0 done (PR #18). A1 **frozen** (2026-12-23, owner approval):
 manifest `experiments/a1_covariance/FREEZE_MANIFEST.json` (24 files, digest
 `095789d5853d68c2f64b87a74c46317102dbbe0cf2ae0a79b3918c201c30b61b`). Owner
 accepted Q1-Q10 on 2026-12-23 (including the 72 h run cap). P1 done (#21,
-`55dd33e`); the P3 freeze-time items are in the freeze. Before the A2 run:
-P2 (sandwich code, PR #30) and the rest of P3 (harness, analysis, PR #29),
-then the pre-run manifest (protocol section 10.1).
+`55dd33e`); the P3 freeze-time items are in the freeze. P2 done (sandwich
+code, PR #30, `a0a2797`). Before the A2 run: the rest of P3 (harness and
+analysis with P2 swapped in, PR #29), then A2-dev and the pre-run manifest
+(protocol section 10.1).
 
 | Stage | Content | Gate to next |
 | --- | --- | --- |

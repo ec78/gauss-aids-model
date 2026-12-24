@@ -1,6 +1,6 @@
 /*
 ** a2_pb.template.e -- A2 covariance study: the per-replication bootstrap
-** (PB, protocol dev/AIDS_DIRECT_LM_COVARIANCE_PROTOCOL.md draft v2.1,
+** (PB, protocol dev/AIDS_DIRECT_LM_COVARIANCE_PROTOCOL.md v2.3,
 ** sections 5.2-5.3, 6.3 and 10.2) of one replication, one fresh tgauss
 ** process. run_a2.ps1 -Part pb copies this file to jobs/ with the tokens
 ** replaced. The runner starts it only when the replication's original fit
@@ -16,12 +16,15 @@
 ** skipped replicate, so replicate b always gets the identical resample: an
 ** isolated rerun (__ISO__ = b) replays the stream through b and fits only b;
 ** a continuation (__BFIRST__ = b > 1, b forced) replays 1..b-1 without
-** fitting (10.2, v2.1 N2).
+** fitting (10.2).
 **
 ** Output (refuses to overwrite) __OUTFILE__ (a2_lib.py PB_HDR_COLS, PB_COLS):
 **   HDR,<modeCode,k,r,B,pbSeed,catalogueId,dgpImpl,b0,iso>
-**   per b: START,k,r,b   then   PB,<k,r,b,ok,status,pfErr,nRows,forced,wallPb, 90 values>
-**   RNG,<rngOk>
+**   per b: START,k,r,b   then   PB,<k,r,b,ok,status,pfErr,nRows,forced,rngPb,wallPb, 90 values>
+**          (rngPb: the caller's rndseed state unchanged by this replicate's
+**          fit, checked per replicate so that every process of a continued
+**          job is covered after the merge; 10.2 I1)
+**   RNG,<1 iff every replicate fitted in this process had rngPb = 1>
 **   DONE (ISODONE for an isolated job)
 ** Status: as _quaidsDirectSymFit, 91 ABORT / 92 TIMEOUT for a reproduced
 ** abort or per-fit timeout (recorded without calling the fit).
@@ -39,6 +42,7 @@ a2Force = __FORCE__;
 a2Hook = __HOOK__;
 a2File = "__OUTFILE__";
 
+_a2GuardImpl(a2Mode);
 _a2GuardPB(a2Mode, a2K, a2R, a2B, a2B0, a2Iso, a2Force);
 if maxc(abs(vec(a2Hook))) /= 0 and a2Mode $/= "smoke";
     print "A2 SEED GUARD: the test hook is allowed in the smoke block only -- STOP.";
@@ -74,8 +78,7 @@ bLast = a2B;
 if a2Iso;
     bLast = a2Iso;
 endif;
-p1 = _a2RngProbe(20261225);
-rndseed 20261225;
+rngAll = 1;
 st = pbSeed;
 b = 1;
 do while b <= bLast;
@@ -87,6 +90,8 @@ do while b <= bLast;
     _a2Put(fh, "START", a2K|a2R|b);
     call fflush(fh);
     fc = _a2Forced(a2Force, b, 1);
+    p1 = _a2RngProbe(20261225);
+    rndseed 20261225;
     t0 = hsec;
     if fc == 0;
         _a2TestHook(a2Hook, b, 1);
@@ -98,6 +103,8 @@ do while b <= bLast;
         stB = fc;
     endif;
     wallPb = (hsec-t0)/100;
+    rngB = p1 == (rndn(3, 1)|rndu(2, 1));
+    rngAll = rngAll and rngB;
     if okB == 1;
         v = _a2Targets(dS.bFull, mu);
         pf = _a2PfErr(dS.bFull, tp);
@@ -105,12 +112,11 @@ do while b <= bLast;
         v = _a2Missing(90, 1);
         pf = miss(0, 0);
     endif;
-    _a2Put(fh, "PB", a2K|a2R|b|okB|stB|pf|rows(idx)|(fc /= 0)|wallPb|v);
+    _a2Put(fh, "PB", a2K|a2R|b|okB|stB|pf|rows(idx)|(fc /= 0)|rngB|wallPb|v);
     call fflush(fh);
     b = b+1;
 endo;
-rngOk = p1 == (rndn(3, 1)|rndu(2, 1));
-_a2Put(fh, "RNG", rngOk);
+_a2Put(fh, "RNG", rngAll);
 if a2Iso;
     call fputs(fh, "ISODONE\n");
 else;

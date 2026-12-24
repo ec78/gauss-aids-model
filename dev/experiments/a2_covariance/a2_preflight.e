@@ -1,6 +1,6 @@
 /*
 ** a2_preflight.e -- checks run before any A2 job (protocol
-** dev/AIDS_DIRECT_LM_COVARIANCE_PROTOCOL.md draft v2.1, sections 6.4, 7.1
+** dev/AIDS_DIRECT_LM_COVARIANCE_PROTOCOL.md v2.3, sections 6.4, 7.1
 ** and 7.2). run_a2.ps1 runs it at the start of every invocation and stops
 ** unless it prints ALL N CHECKS PASSED. No study seed is used: the truth
 ** does not depend on the data seed, and the data draws below use the

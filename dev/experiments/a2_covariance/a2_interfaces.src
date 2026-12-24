@@ -1,28 +1,25 @@
 /*
-** a2_interfaces.src -- THE ONLY FILE that calls the two A1 prerequisites
-** still in progress when this harness was written (2026-12-23):
+** a2_interfaces.src -- THE ONLY FILE that calls the two A1 prerequisites:
 **
 **   P1 / E1   the DGP catalogue, tests/quaidsdgp.src (PR #21, merged to
 **             master as 55dd33e, byte-identical to its head 3b2d4c3; has
-**             D21 HET-AIDS and D22 CLUSTER-AIDS) -- now REAL, no stand-in;
-**   P2        the sandwich covariance, the new private file
-**             dev/prototypes/aids_direct_lm/quaidsdirectcov.src (not
-**             written yet; protocol section 12 fixes its entry point
+**             D21 HET-AIDS and D22 CLUSTER-AIDS);
+**   P2        the sandwich covariance, the private file
+**             dev/prototypes/aids_direct_lm/quaidsdirectcov.src (PR #30,
+**             merged to master as a0a2797), entry point
 **             _quaidsSymMvpCov(mOut, w, intcpt, prices, totexp, instr,
-**             aCtl, clusterId)).
+**             aCtl, clusterId, lnx0) (protocol section 12).
 **
-** Protocol: dev/AIDS_DIRECT_LM_COVARIANCE_PROTOCOL.md (draft v2.1, PR #27
-** head 491446d). Every other harness file calls only the _a2* procs below,
-** so swapping a prerequisite in touches this file (and the include list
-** a2_includes.inc) only. SWAP_IN.md lists the exact edits.
+** Protocol: dev/AIDS_DIRECT_LM_COVARIANCE_PROTOCOL.md (v2.3, frozen
+** 2026-12-23; PR #27 head 9403595, merged as 8fc4eb9; A1 freeze manifest
+** 942f774). Every other harness file calls only the _a2* procs below, so a
+** prerequisite change touches this file (and the include list
+** a2_includes.inc) only. SWAP_IN.md records the swap-in of P2.
 **
-** STAND-IN STATUS (grep A2_STANDIN): the DGP side is the real catalogue.
-** The covariance (_a2Cov) is a
-** STAND-IN. Its standard errors are a constant placeholder, NOT a
-** covariance. Every output row carries covImpl = 0 while it is active,
-** a2_analyze.py refuses dev/conf/det analysis of such rows, and
-** make_manifest.py --prerun refuses to write while any A2_STANDIN marker is
-** left in this file.
+** Both prerequisites are real: _a2DGPImpl() = _a2CovImpl() = 1, and every
+** output row carries dgpImpl = covImpl = 1. Outside the smoke block the
+** job guard (_a2GuardImpl, a2_lib.src), run_a2.ps1, make_manifest.py and
+** a2_analyze.py refuse a value of 0.
 */
 
 /* ------------------------------------------------------------------ */
@@ -100,9 +97,9 @@ endp;
 /* Covariance, protocol sections 3-4 (P2).                              */
 /* ------------------------------------------------------------------ */
 
-/* 1 = P2's _quaidsSymMvpCov, 0 = the stand-in below. */
+/* 1 = P2's _quaidsSymMvpCov (PR #30), 0 = a stand-in. */
 proc (1) = _a2CovImpl();
-    retp(0);                                            /* A2_STANDIN */
+    retp(1);
 endp;
 
 /*
@@ -110,7 +107,7 @@ endp;
 **                                       instr, aCtl, cid, mu);
 **
 ** Contract the harness relies on (P2 must be mapped onto it here;
-** protocol draft v2.1 sections 3.7, 4, 7 and 12 P2). Called only when
+** protocol v2.3 sections 3.7, 4, 7 and 12 P2). Called only when
 ** mOut.ok = 1.
 **   swAvailHC scalar, 1 = V_SW (HC form) computed, finite, diag >= 0
 **   swAvailCR scalar, the same for the cluster form (0 when cid is the
@@ -133,15 +130,46 @@ endp;
 **   mu        ln x at P0 (the elasticity point)
 */
 proc (3) = _a2Cov(struct _quaidsSymMvpOut mOut, w, intcpt, prices, totexp, instr, struct quaidsControl aCtl, cid, mu);
-    local se, avHC, avCR;
+    local se, idx, i, j, avWant;
+    /* inside a proc the struct declaration is the local declaration
+       (CLAUDE.md); cOut is deliberately not on the local line */
+    struct _quaidsSymCovOut cOut;
 
-    /* ===== A2_STANDIN: placeholder, NOT a covariance ===== */
-    avHC = 1;
-    avCR = rows(cid) > 1;
-    se = .05*ones(90, 7);
-    if rows(cid) == 1;
-        se[., 2 4 7] = miss(zeros(90, 3), 0);
+    cOut = _quaidsSymMvpCov(mOut, w, intcpt, prices, totexp, instr, aCtl, cid, mu);
+
+    /* the harness derives the binding flag itself (CR on the clustered
+       design D22, k = 8; HC otherwise); P2's own swAvailable must agree
+       (review P3 nit 17) -- a disagreement is a harness error, which
+       run_a2.ps1 records as an integrity failure, never as an abort */
+    if rows(cid) > 1;
+        avWant = cOut.swAvailCR;
+    else;
+        avWant = cOut.swAvailHC;
     endif;
-    retp(avHC, avCR, se);
-    /* ===== end A2_STANDIN ===== */
+    if cOut.swAvailable /= avWant;
+        print "A2 HARNESS ERROR: _quaidsSymMvpCov swAvailable differs from the harness-derived flag -- STOP.";
+        end;
+    endif;
+    if rows(cOut.seFull) /= 45 or cols(cOut.seFull) /= 7 or rows(cOut.seElas) /= 55 or cols(cOut.seElas) /= 7;
+        print "A2 HARNESS ERROR: _quaidsSymMvpCov seFull / seElas are not 45 x 7 / 55 x 7 -- STOP.";
+        end;
+    endif;
+
+    /* structural targets in _a2Targets order: alpha(5), d(5), gamma upper
+       triangle row-wise (15), beta(5), rho(5); bFull row r, column j ->
+       vec(bFull) index (j-1)*9 + r (seFull is the SE of vec(bFull),
+       column-major, 9 rows x 5 columns) */
+    idx = {};
+    j = 1; do while j <= 5; idx = idx|((j-1)*9 + 1); j = j+1; endo;         /* alpha */
+    j = 1; do while j <= 5; idx = idx|((j-1)*9 + 2); j = j+1; endo;         /* d     */
+    i = 1;
+    do while i <= 5;
+        j = i; do while j <= 5; idx = idx|((j-1)*9 + 2 + i); j = j+1; endo; /* gamma */
+        i = i+1;
+    endo;
+    j = 1; do while j <= 5; idx = idx|((j-1)*9 + 8); j = j+1; endo;         /* beta  */
+    j = 1; do while j <= 5; idx = idx|((j-1)*9 + 9); j = j+1; endo;         /* rho   */
+    /* seElas = eta | vec(eps') | vec(epsc') = _a2Targets' eta | vecr(eu) | vecr(ec) */
+    se = cOut.seFull[idx, .] | cOut.seElas;
+    retp(cOut.swAvailHC, cOut.swAvailCR, se);
 endp;

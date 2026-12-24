@@ -1,6 +1,6 @@
 <#
 run_a2.ps1 -- A2 covariance-study runner (protocol
-dev/AIDS_DIRECT_LM_COVARIANCE_PROTOCOL.md draft v2.1, sections 8.3, 10 and 11).
+dev/AIDS_DIRECT_LM_COVARIANCE_PROTOCOL.md v2.3, sections 8.3, 10 and 11).
 Modelled on dev/experiments/pr202_stability_d5/run_d5.ps1 (+ run_d5_resume.ps1).
 
 One fresh tgauss process at a time. Main part: one job per (design k, block
@@ -18,7 +18,7 @@ k, replication r) from a2_pb.template.e. Designs in the order given
   -R      pb: replications (default: the mode's PB subset of each design)
   -B      pb replicates (199; smoke may use fewer)
 
-Frozen limits (10.2, v2.1): per fit 1800 s (each MVP fit with its
+Frozen limits (10.2, v2.3): per fit 1800 s (each MVP fit with its
 covariance, each WB fit, each PB replicate), enforced by a watchdog on the
 job's START marks; per main block job 50 x 3600 s; per PB job 199 x 1800 s;
 an isolated rerun 1800 s. Smoke only, for the harness tests:
@@ -71,7 +71,7 @@ Logs: out/<mode>/logs/; run log out/<mode>/runlog.csv
   powershell -ExecutionPolicy Bypass -File run_a2.ps1 -Mode smoke -K 2 -FirstBlock 1 -LastBlock 1
 #>
 param(
-    [Parameter(Mandatory = $true)][ValidateSet("smoke", "dev", "conf", "det", "rev")][string]$Mode,
+    [Parameter(Mandatory = $true)][ValidateSet("smoke", "dev", "conf", "det", "rev", "detrev")][string]$Mode,
     [ValidateSet("main", "pb")][string]$Part = "main",
     [int[]]$K = @(1, 2, 3, 4, 5, 6, 7, 8, 9, 10),
     [int]$FirstBlock = -1,
@@ -80,7 +80,7 @@ param(
     [int]$B = 199,
     [int]$PerFitSeconds = 1800,
     [string]$Hook = "",
-    [int]$Retire = 0,
+    [string]$Retire = "",
     [string]$Reason = "",
     [switch]$StudyRun,
     [switch]$SkipPreflight,
@@ -121,6 +121,10 @@ function Test-PBAllowed([string]$m, [int]$kk, [int]$rr) {
     return $false
 }
 function Get-DetReps([int]$kk) { if ($kk -eq 1) { return @(1, 500, 1000) } return @(1) }
+$isDet = $Mode -in "det", "detrev"
+# I1 reruns belong to the run they check (10.2): integrity accounting and the
+# runtime budget of det / detrev live in the conf / rev directory.
+$acctMode = switch ($Mode) { "det" { "conf" } "detrev" { "rev" } default { $Mode } }
 
 $outDir = Join-Path $here "$OutRoot\$Mode"
 $logDir = Join-Path $outDir "logs"
@@ -129,35 +133,59 @@ $partialDir = Join-Path $outDir "partial"
 $segDir = Join-Path $outDir "segments"
 $isoDir = Join-Path $outDir "iso"
 $runlog = Join-Path $outDir "runlog.csv"
-$integ = Join-Path $outDir "integrity.csv"
+$acctDir = Join-Path $here "$OutRoot\$acctMode"
+$integ = Join-Path $acctDir "integrity.csv"
 $aborts = Join-Path $outDir "aborts.csv"
 
 function Get-Integrity { if (Test-Path $integ) { return @(Import-Csv $integ) } return @() }
 
 # ---------------------------------------------------------------- retire --
-if ($Retire -gt 0) {
+# -Retire "k[,k...]" (review P3 finding 4): the designs affected by the fix
+# of ONE open integrity failure. Every open entry must be among them; all
+# their outputs (main, PB, partial, segments, isolated runs, aborts) move to
+# retired_<n>_k<k>/ with REASON.txt -- the superseded outputs are kept for
+# publication -- and each listed design is then rerun in full (10.2: "a
+# rerun of all replications of every affected design").
+if ($Retire -ne "") {
     if ($Reason.Trim() -eq "") { throw "-Retire needs -Reason" }
+    $ks = @($Retire.Split(",") | Where-Object { $_.Trim() -ne "" } | ForEach-Object { [int]$_ })
+    foreach ($x in $ks) { if ($x -lt 1 -or $x -gt 10) { throw "-Retire: design $x is not in 1..10" } }
     $rows = Get-Integrity
-    $open = @($rows | Where-Object { $_.state -eq "open" -and [int]$_.k -eq $Retire })
-    if ($open.Count -eq 0) { throw "no open integrity entry for design $Retire in $Mode" }
-    $dest = Join-Path $outDir ("retired_{0}_k{1}" -f $open[0].n, $Retire)
-    New-Item -ItemType Directory -Force $dest | Out-Null
-    foreach ($d in @($outDir, (Join-Path $outDir "pb"), $partialDir, $segDir, $isoDir)) {
-        if (Test-Path $d) { Get-ChildItem $d -File -Filter "k${Retire}_*" | Move-Item -Destination $dest }
+    $open = @($rows | Where-Object { $_.state -eq "open" })
+    if ($open.Count -eq 0) { throw "no open integrity entry in $acctMode" }
+    $notListed = @($open | Where-Object { $ks -notcontains [int]$_.k })
+    if ($notListed.Count -gt 0) { throw "open integrity entry $($notListed[0].n) (k $($notListed[0].k)) is not among the retired designs $($ks -join ',')" }
+    $n0 = $open[0].n
+    $ab = @(if (Test-Path $aborts) { Import-Csv $aborts })
+    foreach ($kr in $ks) {
+        $dest = Join-Path $outDir ("retired_{0}_k{1}" -f $n0, $kr)
+        New-Item -ItemType Directory -Force $dest | Out-Null
+        foreach ($d in @($outDir, (Join-Path $outDir "pb"), $partialDir, $segDir, $isoDir)) {
+            if (Test-Path $d) { Get-ChildItem $d -File -Filter "k${kr}_*" | Move-Item -Destination $dest }
+        }
+        $ab | Where-Object { [int]$_.k -eq $kr } | Export-Csv (Join-Path $dest "aborts_retired.csv") -NoTypeInformation
+        Set-Content (Join-Path $dest "REASON.txt") "integrity failure $n0 ($($open[0].reason)); designs retired together: $($ks -join ',')`r`nfix: $Reason"
     }
-    $ab = @(Import-Csv $aborts)
-    $ab | Where-Object { [int]$_.k -eq $Retire } | Export-Csv (Join-Path $dest "aborts_retired.csv") -NoTypeInformation
-    $keepAb = @($ab | Where-Object { [int]$_.k -ne $Retire })
-    Set-Content $aborts "part,k,r,unit,phase,code"
-    foreach ($a in $keepAb) { Add-Content $aborts "$($a.part),$($a.k),$($a.r),$($a.unit),$($a.phase),$($a.code)" }
-    Set-Content (Join-Path $dest "REASON.txt") "integrity failure $($open[0].n): $($open[0].reason)`r`nfix: $Reason"
-    foreach ($row in $rows) { if ($row.state -eq "open" -and [int]$row.k -eq $Retire) { $row.state = "retired" } }
+    Set-Content $aborts "part,k,r,unit,phase,code,detail"
+    foreach ($a in @($ab | Where-Object { $ks -notcontains [int]$_.k })) { Add-Content $aborts "$($a.part),$($a.k),$($a.r),$($a.unit),$($a.phase),$($a.code),$($a.detail)" }
+    foreach ($row in $rows) { if ($row.state -eq "open") { $row.state = "retired" } }
     $rows | Export-Csv $integ -NoTypeInformation
-    Write-Host "A2 design $Retire retired to $dest; rerun it in full."
+    Write-Host "A2 designs $($ks -join ',') retired (integrity failure $n0); rerun each in full."
     exit 0
 }
 
 # ------------------------------------------------------- pre-run gates --
+# A manifest mismatch once the study run has output is an integrity failure
+# (10.2, review P3 finding 5): recorded, and counted, before the stop.
+function Stop-Manifest([string]$why) {
+    $rl = Join-Path $acctDir "runlog.csv"
+    if ($acctMode -in "conf", "rev" -and (Test-Path $rl) -and @(Get-Content $rl).Count -gt 1) {
+        $o = & $py -I $a2lib --record-integrity (Join-Path $here $OutRoot) $Mode "manifest" 0 "-" $why
+        Write-Host "A2 INTEGRITY FAILURE ($o): $why -- STOP."
+        exit 3
+    }
+    throw "A2 GUARD: $why -- STOP."
+}
 $nFail = @(Get-Integrity).Count
 if ($nFail -ge 2) { throw "A2 STOP: $nFail integrity failures recorded in $Mode -- verdict STOPPED-INTEGRITY; the protocol needs a revision (10.2)." }
 $openRows = @(Get-Integrity | Where-Object { $_.state -eq "open" })
@@ -167,17 +195,19 @@ if ($Mode -ne "smoke") {
     if (Select-String -Path (Join-Path $here "a2_interfaces.src") -Pattern "A2_STANDIN" -Quiet) {
         throw "A2 GUARD: a2_interfaces.src still has A2_STANDIN markers (SWAP_IN.md) -- STOP."
     }
+    $ci = & $py -I $a2lib --cov-impl-check (Join-Path $here "a2_interfaces.src")
+    if ($LASTEXITCODE -ne 0) { throw "A2 GUARD: $ci (SWAP_IN.md) -- STOP." }
     $fm = Join-Path $here "..\a1_covariance\make_freeze_manifest.py"
     $v = & $py -I $fm --verify
-    if ($LASTEXITCODE -ne 0 -or -not ("$v" -match "MANIFEST OK")) { throw "A2 GUARD: A1 freeze manifest does not verify -- STOP." }
+    if ($LASTEXITCODE -ne 0 -or -not ("$v" -match "MANIFEST OK")) { Stop-Manifest "A1 freeze manifest does not verify" }
     $frozenSym = (Get-Content -Raw (Join-Path $here "..\a1_covariance\FREEZE_MANIFEST.json") | ConvertFrom-Json).sym_freeze_manifest_digest
     $v = & $py -I (Join-Path $here "..\..\prototypes\aids_direct_lm\sym_reissue_manifest.py") verify
     if ($LASTEXITCODE -ne 0 -or -not ("$v" -match "manifest OK") -or -not ("$v" -match [regex]::Escape("$frozenSym"))) {
-        throw "A2 GUARD: symmetry manifest does not verify against the digest in the A1 freeze manifest -- STOP."
+        Stop-Manifest "symmetry manifest does not verify against the digest in the A1 freeze manifest"
     }
     if ($Mode -ne "dev") {
         $v = & $py -I (Join-Path $here "make_manifest.py") --verify-prerun
-        if ($LASTEXITCODE -ne 0 -or -not ("$v" -match "PRERUN OK")) { throw "A2 GUARD: pre-run manifest does not verify -- STOP." }
+        if ($LASTEXITCODE -ne 0 -or -not ("$v" -match "PRERUN OK")) { Stop-Manifest "pre-run manifest does not verify ($v)" }
     }
 }
 if ($Mode -in "conf", "rev") {
@@ -188,10 +218,10 @@ if ($Mode -in "conf", "rev") {
     }
 }
 
-New-Item -ItemType Directory -Force $outDir, $logDir, $jobDir, $partialDir, $segDir, $isoDir | Out-Null
+New-Item -ItemType Directory -Force $outDir, $acctDir, $logDir, $jobDir, $partialDir, $segDir, $isoDir | Out-Null
 if (-not (Test-Path $runlog)) { Set-Content $runlog "part,k,unit,segment,kind,result,seconds" }
 if (-not (Test-Path $integ)) { Set-Content $integ "n,state,part,k,unit,reason" }
-if (-not (Test-Path $aborts)) { Set-Content $aborts "part,k,r,unit,phase,code" }
+if (-not (Test-Path $aborts)) { Set-Content $aborts "part,k,r,unit,phase,code,detail" }
 
 # ------------------------------------------------------------ preflight --
 if (-not $SkipPreflight) {
@@ -204,11 +234,16 @@ if (-not $SkipPreflight) {
 }
 
 # --------------------------------------------------------------- budget --
-$budgetFile = Join-Path $outDir "budget.json"
-function Add-Budget([double]$secs) {
-    $bud = @{ cumulativeSeconds = 0.0; firstJob = (Get-Date).ToString("o") }
+# 11.2: firstJob = start of the first job of the run; lastJobEnd = end of
+# the latest job; the cap is measured as lastJobEnd - firstJob (idle time,
+# preflight, Python steps, resumes and det reruns included); the summed job
+# seconds are kept next to it. det / detrev write the run's budget.json.
+$budgetFile = Join-Path $acctDir "budget.json"
+function Add-Budget([double]$secs, [datetime]$started) {
+    $bud = [ordered]@{ cumulativeSeconds = 0.0; firstJob = $started.ToString("o"); lastJobEnd = "" }
     if (Test-Path $budgetFile) { $j = Get-Content -Raw $budgetFile | ConvertFrom-Json; $bud.cumulativeSeconds = [double]$j.cumulativeSeconds; $bud.firstJob = $j.firstJob }
     $bud.cumulativeSeconds += $secs
+    $bud.lastJobEnd = (Get-Date).ToString("o")
     $bud | ConvertTo-Json | Set-Content $budgetFile
 }
 
@@ -218,7 +253,7 @@ foreach ($kk in $K) {
     if ($kk -lt 1 -or $kk -gt 10) { throw "A2 SEED GUARD: design $kk is not in 1..10 -- STOP." }
     $rmax = Get-RMax $Mode $kk
     if ($Part -eq "main") {
-        if ($Mode -eq "det") { foreach ($rr in (Get-DetReps $kk)) { $units += , @($kk, $rr, $rr, "r$rr") }; continue }
+        if ($isDet) { foreach ($rr in (Get-DetReps $kk)) { $units += , @($kk, $rr, $rr, "r$rr") }; continue }
         $nb = [math]::Ceiling($rmax / 50)
         $b0 = if ($FirstBlock -ge 0) { $FirstBlock } else { 1 }
         $b1 = if ($LastBlock -ge 0) { $LastBlock } else { $nb }
@@ -226,7 +261,7 @@ foreach ($kk in $K) {
         foreach ($bb in $b0..$b1) { $units += , @($kk, (50 * ($bb - 1) + 1), [math]::Min(50 * $bb, $rmax), "b$bb") }
     }
     else {
-        if ($Mode -eq "det") { throw "det has no pb part" }
+        if ($isDet) { throw "$Mode has no pb part" }
         if ($Mode -ne "smoke" -and $B -ne 199) { throw "A2 SEED GUARD: PB B must be 199 outside smoke -- STOP." }
         if ($B -lt 1 -or $B -gt 199) { throw "A2 SEED GUARD: B $B -- STOP." }
         $rs = $R
@@ -241,7 +276,7 @@ if ($units.Count -eq 0) { throw "nothing selected" }
 
 function Add-Integrity([int]$kk, [string]$unit, [string]$why) {
     $n = @(Get-Integrity).Count + 1
-    Add-Content $integ ('{0},open,{1},{2},{3},"{4}"' -f $n, $Part, $kk, $unit, ($why -replace '"', "'"))
+    Add-Content $integ ('{0},open,{1},{2},{3},"[{4}] {5}"' -f $n, $Part, $kk, $unit, $Mode, ($why -replace '"', "'"))
     Write-Host "A2 INTEGRITY FAILURE $n ($Mode $Part k $kk $unit): $why -- STOP."
     exit 3
 }
@@ -258,6 +293,7 @@ if ($Hook -ne "") { foreach ($h in $Hook.Split(";")) { $p = $h.Split(","); $hook
 function Invoke-Job([string]$text, [string]$outPath, [string]$tag, [int]$limit, [string]$kind, [int]$kk, [string]$unit, [int]$segNo) {
     $job = Join-Path $jobDir ("{0}_{1}_{2}.e" -f $Mode, $Part, $tag)
     [System.IO.File]::WriteAllText($job, $text)
+    $started = Get-Date
     $log = Join-Path $logDir ("{0}_{1}.log" -f $Part, $tag)
     $sw = [System.Diagnostics.Stopwatch]::StartNew()
     $p = Start-Process -FilePath $tgauss -ArgumentList @("-b", "-x", "`"$job`"") -WorkingDirectory $here `
@@ -290,9 +326,15 @@ function Invoke-Job([string]$text, [string]$outPath, [string]$tag, [int]$limit, 
     }
     $secs = [math]::Round($sw.Elapsed.TotalSeconds, 2)
     Add-Content $runlog "$Part,$kk,$unit,$segNo,$kind,$result,$secs"
-    Add-Budget $secs
+    Add-Budget $secs $started
     if ($result -eq "DONE") { Remove-Item $job }
     if (Select-String -Path $log -Pattern "SEED GUARD" -Quiet) { Add-Integrity $kk $unit "seed guard tripped in job $tag (log $log)" }
+    # a job that refused to start (existing output file, I/O error) or found a
+    # harness inconsistency is a harness error, never an in-fit abort
+    # (review P3 finding 2)
+    if (Select-String -Path $log -Pattern "refusing to overwrite|A2 I/O ERROR|A2 HARNESS ERROR" -Quiet) {
+        Add-Integrity $kk $unit "harness error in job $tag (log $log): $((Select-String -Path $log -Pattern 'refusing to overwrite|A2 I/O ERROR|A2 HARNESS ERROR' | Select-Object -First 1).Line)"
+    }
     return $result
 }
 
@@ -309,8 +351,14 @@ function Get-Text([int]$kk, [int]$a, [int]$z, [string]$outRel, [int]$cont, [int]
 New-Item -ItemType Directory -Force (Join-Path $outDir "pb") | Out-Null
 foreach ($u in $units) {
     $kk = $u[0]; $r0 = $u[1]; $r1 = $u[2]; $tag = $u[3]
-    if ($Mode -in "conf", "rev" -and $Part -eq "main" -and -not ($kk -eq 1 -and $tag -eq "b1") -and -not (Test-Path (Join-Path $outDir "interim.json"))) {
-        throw "A2 STOP: the interim look (a2_analyze.py --mode $Mode --interim --write-interim) must follow block 1 of k = 1 before anything else runs (10.2)."
+    if ($Mode -in "conf", "rev" -and -not ($Part -eq "main" -and $kk -eq 1 -and $tag -eq "b1") -and -not (Test-Path (Join-Path $outDir "interim.json"))) {
+        throw "A2 STOP: the interim look (a2_analyze.py --mode $Mode --interim --write-interim) must follow block 1 of k = 1 before anything else runs, PB included (10.2)."
+    }
+    # 10.2 run order (review P3 finding 7): designs in order, blocks and PB
+    # replications ascending, PB after the design's main loop, I1 after the run
+    if ($Mode -in "conf", "rev", "det", "detrev") {
+        $oc = & $py -I $a2lib --order-check $Mode (Join-Path $here $OutRoot) $Part $kk $tag
+        if ($LASTEXITCODE -ne 0) { throw "$oc" }
     }
     if ($Part -eq "main") { $finalRel = "$OutRoot/$Mode/k${kk}_$tag.txt" } else { $finalRel = "$OutRoot/$Mode/pb/k${kk}_$tag.txt" }
     $final = Join-Path $here $finalRel
@@ -357,20 +405,35 @@ foreach ($u in $units) {
         # locate the fit at which the job stopped, rerun it alone (10.2)
         if (-not (Test-Path (Join-Path $here $segRel))) { Add-Integrity $kk $tag "job $res without writing any output (log $logDir)" }
         $sp = (& $py -I $a2lib --stop-point (Join-Path $here $segRel)).Trim().Split(" ")
-        $us = [int]$sp[0]; $ph = [int]$sp[1]; $inside = [int]$sp[2]
+        $us = [int]$sp[0]; $ph = [int]$sp[1]; $inside = [int]$sp[2]; $detail = $sp[3]
         if ($us -gt $endU) { Add-Integrity $kk $tag "job stopped after its last unit without DONE (segment $segRel)" }
         if ($inside -ne 1) { Add-Integrity $kk $tag "job $res outside any fit at unit $us (harness error, not an in-fit abort; segment $segRel)" }
         $isoHook = @($hookRows | Where-Object { $_[2] -ne 3 })
-        $isoRel = "$OutRoot/$Mode/iso/k${kk}_${Part}_${tag}_u${us}_p$ph.$segNo.txt"
+        # a fresh file name for every attempt, also across runner invocations
+        # (segNo restarts at 0 on resume): an isolated rerun never meets the
+        # output of an earlier, interrupted attempt (review P3 finding 2)
+        $att = @(Get-ChildItem $isoDir -File -Filter "k${kk}_${Part}_${tag}_u${us}_p$ph.a*.txt" -ErrorAction SilentlyContinue).Count + 1
+        $isoRel = "$OutRoot/$Mode/iso/k${kk}_${Part}_${tag}_u${us}_p$ph.a$att.txt"
         if ($Part -eq "main") { $itext = Get-Text $kk $us $us $isoRel 0 $ph @() $isoHook }
         else { $itext = Get-Text $kk $r0 1 $isoRel 0 $us @() $isoHook }
-        $ires = Invoke-Job $itext (Join-Path $here $isoRel) "k${kk}_${tag}_iso_u${us}_p$ph" $perFit "iso" $kk $tag $segNo
+        $ires = Invoke-Job $itext (Join-Path $here $isoRel) "k${kk}_${tag}_iso_u${us}_p${ph}_a$att" $perFit "iso" $kk $tag $segNo
         if ($ires -eq "DONE") {
             Add-Integrity $kk $tag "job $res at unit $us phase $ph did not reproduce in an isolated rerun ($isoRel) -- non-reproducing $res"
         }
+        # Reproduction means the same outcome (review P3 finding 12, decided
+        # conservatively): an abort must abort again and a timeout must time
+        # out again, in the same fit (MVP / covariance / WB / PB replicate).
+        # A different kind or fit is non-reproducing: an integrity failure.
+        if ($ires -ne $res) {
+            Add-Integrity $kk $tag "job $res at unit $us phase $ph, but the isolated rerun ended $ires ($isoRel) -- a different outcome is non-reproducing"
+        }
+        if ((Test-Path (Join-Path $here $isoRel)) -and $Part -eq "main" -and $ph -eq 1) {
+            $idet = ((& $py -I $a2lib --stop-point (Join-Path $here $isoRel)).Trim().Split(" "))[3]
+            if ($idet -ne $detail) { Add-Integrity $kk $tag "job $res in the $detail of unit $us, the isolated rerun in the $idet -- non-reproducing" }
+        }
         $code = if ($ires -eq "TIMEOUT") { 92 } else { 91 }
-        Add-Content $aborts "$Part,$kk,$us,$tag,$ph,$code"
-        Write-Host "A2 $Mode $Part k $kk ${tag}: $res at unit $us phase $ph reproduced in isolation ($ires) -- recorded as status $code; continuing from unit $us"
+        Add-Content $aborts "$Part,$kk,$us,$tag,$ph,$code,$detail"
+        Write-Host "A2 $Mode $Part k $kk ${tag}: $res at unit $us phase $ph ($detail) reproduced in isolation ($ires) -- recorded as status $code; continuing from unit $us"
         $segNo += 1; $start = $us; $cont = 1
     }
     $mergeOut = & $py -I $a2lib --merge-segments $final @segs

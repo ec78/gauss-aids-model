@@ -1,13 +1,20 @@
 """A2 covariance study: analysis (protocol dev/AIDS_DIRECT_LM_COVARIANCE_PROTOCOL.md
-draft v2.1, sections 5.2-5.4, 7.3, 9, 10 and 13.2). Run once over all
+v2.3, sections 5.2-5.4, 7.3, 9, 10 and 13.2). Run once over all
 outputs. Modelled on dev/experiments/pr202_stability_d5/d5_analyze.py.
 
     python -I a2_analyze.py --mode conf --det [--review-blocking "<finding>"]
+    python -I a2_analyze.py --mode rev --det     (I1 from the detrev reruns, 10.3)
     python -I a2_analyze.py --mode conf --interim --write-interim   (10.2 interim look:
                                           integrity and runtime only, no coverage)
     python -I a2_analyze.py --mode dev --dev-closed   (dev coverage, only after A2-dev
                                           is closed; without the flag it is withheld)
     python -I a2_analyze.py --mode smoke [--out DIR] [--rmax N] [--designs 2,8]
+    python -I a2_analyze.py --mode conf --det --export-csv
+                                         (also writes the 13.1 CSVs: csv/k<k>_reps.csv,
+                                          csv/k<k>_pb.csv next to results.json)
+
+--designs and --rmax are harness-test options (smoke only): a study verdict
+is computed over every design or not at all (9: no design dropped).
 
 Rules, exactly as the protocol states them:
   * an interval is est +- 1.959964 SE; it covers when it contains the truth;
@@ -41,7 +48,13 @@ Rules, exactly as the protocol states them:
     STOPPED-INTEGRITY, WITHHELD-REVIEW; other modes are labelled
     NOT A STUDY RESULT.
 
-Outputs (--outdir, default <out>/<mode>/analysis/): results.json, tables.md.
+Outputs (--outdir, default <out>/<mode>/analysis/): results.json, tables.md
+(and csv/ with --export-csv). An I1 failure or a changed caller rndseed state
+is recorded in the run's integrity.csv (an integrity failure, 10.2) before
+the analysis stops. The 72 h cap (11.2) is reported from budget.json:
+cumulative wall time from the start of the first job of the run to the end
+of its last job (det / detrev reruns included), next to the summed job
+seconds; an overrun is reported and never changes the verdict.
 Stand-in covariance or DGP rows (covImpl / dgpImpl = 0) are refused in every
 mode except smoke.
 """
@@ -338,7 +351,7 @@ def per_rep_boot(k, reps, pb):
         if e["skipped"] or x is None or x["rep"]["ok"] != 1:
             no_iv.append({"r": r, "reason": "original fit ok = 0"})
             continue
-        rng_ok = rng_ok and e["rng"] == 1
+        rng_ok = rng_ok and e["rng"] == 1 and all(row.get("rngPb") == 1 for row in e["rows"])
         elig = [row for row in e["rows"] if row["ok"] == 1]
         nf = len(e["rows"]) - len(elig)
         if nf > L.PB_MAX_FAIL:
@@ -373,17 +386,18 @@ def check_agrees(res):
 
 
 # --------------------------------------------------------------- determinism --
-def determinism(out_dir):
-    """I1 (10.2): the det reruns reproduce the confirmatory rows on the
-    compared fields, and the caller's rndseed state was unchanged."""
-    det = L.load_main(out_dir, "det")
-    conf = L.load_main(out_dir, "conf")
+def determinism(out_dir, mode="conf"):
+    """I1 (10.2): the det reruns (detrev for a revision run, 10.3) reproduce
+    the analysed run's rows on the compared fields, and the caller's rndseed
+    state was unchanged."""
+    det = L.load_main(out_dir, L.DET_OF[mode])
+    conf = L.load_main(out_dir, mode)
     diffs = []
     for k, reps in det.items():
         cby = {x["rep"]["r"]: x for x in conf[k]}
         for x in reps:
             y = cby[x["rep"]["r"]]
-            d = [s for s in L.bit_identical(x, y) if not s.startswith("mode:")]   # det = 3, conf = 2 by construction
+            d = [s for s in L.bit_identical(x, y) if not s.startswith("mode:")]   # det 3 / detrev 5 vs 2 / 4 by construction
             if not (x["rep"]["rngMvp"] == 1 and x["rep"]["rngCov"] == 1 and x["rep"]["rngWb"] == 1):
                 d.append("caller rndseed state changed")
             diffs += [f"k {k} r {int(x['rep']['r'])} {s}" for s in d]
@@ -391,13 +405,33 @@ def determinism(out_dir):
 
 
 # ---------------------------------------------------------------- top level --
-def read_integrity(out_dir, mode):
-    import csv
-    p = os.path.join(out_dir, mode, "integrity.csv")
+read_integrity = L.read_integrity
+
+
+def runtime_cap(out_dir, mode, cap_hours=72.0):
+    """11.2: cumulative wall time from the start of the first job of the run
+    (det / detrev reruns share the run's budget.json) to the end of its last
+    job, against the 72 h cap; reported, never a verdict input."""
+    from datetime import datetime
+    p = os.path.join(out_dir, L.STUDY_OF.get(mode, mode), "budget.json")
     if not os.path.exists(p):
-        return []
+        return None
     with open(p, encoding="utf-8-sig") as fh:
-        return list(csv.DictReader(fh))
+        b = json.load(fh)
+    el = None
+    if b.get("firstJob") and b.get("lastJobEnd"):
+        def ts(s):
+            return datetime.fromisoformat(s[:26] + s[27:] if len(s) > 32 else s).timestamp()
+        try:
+            el = ts(b["lastJobEnd"]) - ts(b["firstJob"])
+        except ValueError:
+            el = None
+    out = {"first_job": b.get("firstJob"), "last_job_end": b.get("lastJobEnd"),
+           "elapsed_wall_hours": el / 3600 if el is not None else None,
+           "summed_job_hours": float(b.get("cumulativeSeconds", 0)) / 3600, "cap_hours": cap_hours}
+    out["over_cap"] = (out["elapsed_wall_hours"] > cap_hours) if el is not None else None
+    out["note"] = "the cap is enforced at the interim look only; an overrun after it is reported and does not change the verdict (11.2)"
+    return out
 
 
 def read_interim(out_dir, mode):
@@ -413,10 +447,14 @@ def analyze(out_dir, mode, designs=None, rmax=None, with_coverage=True, det=Fals
         if mode != "smoke":
             raise L.IntegrityError("--rmax is for the smoke (harness-test) block only")
         L.r_max_override = rmax
+    if designs is not None and mode != "smoke":
+        # review P3 finding 1: a partial analysis must not be able to emit a
+        # closed-set label (9: no design dropped)
+        raise L.IntegrityError("--designs is for the smoke (harness-test) block only; a study analysis covers every design")
     study = mode in ("conf", "rev")
     integ = read_integrity(out_dir, mode)
     interim = read_interim(out_dir, mode)
-    res = {"mode": mode, "protocol": "dev/AIDS_DIRECT_LM_COVARIANCE_PROTOCOL.md draft v2.1",
+    res = {"mode": mode, "protocol": "dev/AIDS_DIRECT_LM_COVARIANCE_PROTOCOL.md v2.3",
            "coverage_reported": with_coverage, "integrity_log": integ, "interim": interim, "designs": {}}
     stopped_integrity = len(integ) >= 2
     stopped_feasibility = study and interim is not None and not interim.get("feasible", False)
@@ -427,7 +465,8 @@ def analyze(out_dir, mode, designs=None, rmax=None, with_coverage=True, det=Fals
         raise L.IntegrityError(f"{mode}: an open integrity failure -- fix, retire and rerun before analysis")
     main = L.load_main(out_dir, mode, designs=designs,
                        require_complete=not (stopped_integrity or stopped_feasibility))
-    pb_all = L.load_pb(out_dir, mode) if mode != "det" else {}
+    pb_all = L.load_pb(out_dir, mode, require_complete=(mode not in ("smoke",) and not (stopped_integrity or stopped_feasibility))) \
+        if mode not in L.DET_MODES else {}
     for k, reps in main.items():
         if mode != "smoke":
             if any(int(x["rep"]["covImpl"]) == 0 for x in reps):
@@ -439,12 +478,37 @@ def analyze(out_dir, mode, designs=None, rmax=None, with_coverage=True, det=Fals
         res["designs"][k] = analyze_design(k, main[k], pb, with_coverage)
     res["stand_in_covariance"] = any(0 in d["integrity"]["cov_impl"] for d in res["designs"].values())
     if det:
-        res["determinism"] = determinism(out_dir)
+        res["determinism"] = determinism(out_dir, mode)
+    res["runtime_cap"] = runtime_cap(out_dir, mode)
+    res["interim_projection_rule"] = INTERIM_RULE
+    if mode in ("conf", "rev") and not (stopped_integrity or stopped_feasibility):
+        why = integrity_problems(res)
+        if why:
+            n = L.record_integrity(out_dir, mode, "analysis", why[0][0], "I1", "; ".join(w for _, w in why)[:500])
+            raise L.IntegrityError(f"integrity failure {n} recorded in {mode}/integrity.csv: {why[0][1]}")
     if with_coverage:
         binding = [k for k in L.BINDING if k in res["designs"]]
         res["all_binding_pass"] = len(binding) == len(L.BINDING) and all(res["designs"][k]["gates"]["pass"] for k in binding)
     res["verdict"] = verdict(res, mode, stopped_integrity, stopped_feasibility, review_blocking)
     return res
+
+
+def integrity_problems(res):
+    """10.2 I1 and the caller-RNG checks (main, covariance, WB and every PB
+    replicate, review P3 finding 10). [(k, reason)]; empty = held. A missing
+    determinism section is not listed here (the analysis is then simply not
+    final; verdict() refuses)."""
+    out = []
+    for k, d in res["designs"].items():
+        if not d["integrity"]["rng_all_unchanged"]:
+            out.append((k, f"k {k}: a main/covariance/WB fit changed the caller's rndseed state"))
+        if "pb" in d and not d["pb"]["rng_all_unchanged"]:
+            out.append((k, f"k {k}: a PB replicate changed the caller's rndseed state"))
+    det = res.get("determinism")
+    if det is not None and not det["pass"]:
+        k = int(det["differences"][0].split()[1]) if det["differences"] else 0
+        out.append((k, f"I1: {len(det['differences'])} differences, first: {det['differences'][0] if det['differences'] else ''}"))
+    return out
 
 
 def verdict(res, mode, stopped_integrity, stopped_feasibility, review_blocking):
@@ -458,7 +522,8 @@ def verdict(res, mode, stopped_integrity, stopped_feasibility, review_blocking):
         return "STOPPED-INTEGRITY"
     if stopped_feasibility:
         return "STOPPED-FEASIBILITY"
-    rng_ok = all(d["integrity"]["rng_all_unchanged"] for d in res["designs"].values())
+    rng_ok = all(d["integrity"]["rng_all_unchanged"] and d.get("pb", {}).get("rng_all_unchanged", True)
+                 for d in res["designs"].values())
     det = res.get("determinism")
     if det is None or not det["pass"] or not rng_ok:
         raise L.IntegrityError("the integrity requirements of 10.2 are not met (determinism I1 missing or failed, "
@@ -469,13 +534,16 @@ def verdict(res, mode, stopped_integrity, stopped_feasibility, review_blocking):
     return "PASS" if res["all_binding_pass"] else "FAIL"
 
 
+INTERIM_RULE = ("projected total hours = 41.5 h x (observed wall seconds per replication of the k = 1 block-1 job, "
+                "from runlog.csv, harness overhead included) / 12.3 s; 41.5 h = protocol 11.2's 43 h total minus "
+                "1.5 h of A2-dev, 12.3 s = 11.2's per-replication estimate at T = 3000. A harness reading of 11.2 "
+                "(the protocol states no formula); the projection is compared with the 72 h cap.")
+
+
 def interim(out_dir, mode="conf", cap_hours=72.0):
-    """10.2 interim look after block 1 of k = 1: integrity and runtime only.
-    Projection: protocol 11.2's confirmatory total (43 h minus 1.5 h of
-    A2-dev = 41.5 h at 12.3 s per T = 3000 replication), scaled by the
-    observed mean wall seconds per replication of the block job (runlog,
-    harness overhead included), plus nothing else; reported with the
-    cumulative wall time so far."""
+    """10.2 interim look after block 1 of k = 1: integrity and runtime only
+    (no coverage; no estimator-accuracy counts such as wrong-basin or
+    near-tie, review P3 nit 16). Projection: INTERIM_RULE."""
     reps = L.parse_block(os.path.join(out_dir, mode, "k1_b1.txt"), mode)[1]
     d = analyze_design(1, reps, None, with_coverage=False)
     import csv
@@ -489,7 +557,9 @@ def interim(out_dir, mode="conf", cap_hours=72.0):
     if os.path.exists(bud):
         with open(bud, encoding="utf-8-sig") as fh:
             cum = json.load(fh).get("cumulativeSeconds")
-    return {"design": 1, "R_seen": len(reps), "availability_counts": {a: b for a, b in d["availability"].items() if a.startswith("n_")},
+    av = d["availability"]
+    return {"design": 1, "R_seen": len(reps), "projection_rule": INTERIM_RULE,
+            "availability_counts": {a: av[a] for a in ("n_unavailable", "n_abort", "n_timeout")},
             "integrity": d["integrity"], "observed_seconds_per_replication": per,
             "projected_total_hours": proj, "cap_hours": cap_hours, "cumulative_seconds_so_far": cum,
             "feasible": bool(proj is not None and proj <= cap_hours)}
@@ -556,8 +626,56 @@ def tables_md(res):
     if "determinism" in res:
         dd = res["determinism"]
         out += ["", f"Determinism I1: {dd['n_reruns']} reruns, pass = {dd['pass']}"]
+    rc = res.get("runtime_cap")
+    if rc:
+        out += ["", "## Runtime against the 72 h cap (protocol 11.2)", "",
+                f"Elapsed wall time from the first job to the end of the last: {fmt(rc['elapsed_wall_hours'], 2)} h "
+                f"(summed job time {fmt(rc['summed_job_hours'], 2)} h); cap {rc['cap_hours']} h; over the cap: {rc['over_cap']}. "
+                f"{rc['note']}."]
+    out += ["", f"Interim projection rule: {res.get('interim_projection_rule', INTERIM_RULE)}"]
     out += ["", f"Integrity log entries: {len(res['integrity_log'])}"]
     return "\n".join(out) + "\n"
+
+
+def export_csv(out_dir, mode, dest):
+    """Protocol 13.1 CSVs (review P3 nit 14), next to results.json:
+    csv/k<k>_reps.csv, one row per replication: every MAIN and WB column,
+    then per target j the estimate, truth, the 7 SEs and the WB value
+    (columns <field>_<j>); csv/k<k>_pb.csv, one row per PB replicate: every
+    PB column (SKIP records as one row with status SKIP). Values are the
+    %.17g text of the run files. The tagged block files stay the primary
+    record; these are derived from them."""
+    import csv
+    os.makedirs(dest, exist_ok=True)
+    main = L.load_main(out_dir, mode, require_complete=False)
+    tf = [c for c in L.TGT_COLS if c not in ("k", "r", "j")]
+    for k, reps in sorted(main.items()):
+        cols = list(L.MAIN_COLS) + [c for c in L.WB_COLS if c not in ("k", "r")]
+        cols += [f"{c}_{j}" for j in range(1, L.NT + 1) for c in tf + ["wb"]]
+        with open(os.path.join(dest, f"k{k}_reps.csv"), "w", encoding="utf-8", newline="") as fh:
+            w = csv.writer(fh)
+            w.writerow(cols)
+            for x in reps:
+                tk = x["_tokens"]
+                row = list(tk["MAIN"]) + list(tk["WB"][2:])
+                for j in range(L.NT):
+                    tt = tk["TGT"][j]
+                    row += [tt[L.TGT_COLS.index(c)] for c in tf] + [tk["WBV"][2 + j]]
+                w.writerow(row)
+    d = os.path.join(out_dir, mode, "pb")
+    if os.path.isdir(d):
+        byk = {}
+        for name in sorted(os.listdir(d)):
+            if L.PB_RE.match(name):
+                hdr, _, _, toks, skipped = L.parse_pb(os.path.join(d, name), mode)
+                k, r = int(hdr["k"]), int(hdr["r"])
+                rows = [[str(k), str(r), ".", ".", "SKIP"] + ["."] * (len(L.PB_COLS) - 5)] if skipped else toks
+                byk.setdefault(k, []).extend(sorted(rows, key=lambda t: (int(float(t[1])), 0 if t[2] == "." else int(float(t[2])))))
+        for k, rows in byk.items():
+            with open(os.path.join(dest, f"k{k}_pb.csv"), "w", encoding="utf-8", newline="") as fh:
+                w = csv.writer(fh)
+                w.writerow(L.PB_COLS)
+                w.writerows(sorted(rows, key=lambda t: (int(float(t[1])), 0 if t[2] == "." else int(float(t[2])))))
 
 
 def _jsonable(o):
@@ -580,6 +698,7 @@ def main(argv=None):
     ap.add_argument("--interim", action="store_true")
     ap.add_argument("--write-interim", action="store_true")
     ap.add_argument("--review-blocking")
+    ap.add_argument("--export-csv", action="store_true")
     a = ap.parse_args(argv)
     try:
         if a.interim:
@@ -607,6 +726,8 @@ def main(argv=None):
         fh.write("\n")
     with open(os.path.join(od, "tables.md"), "w", newline="\n") as fh:
         fh.write(tables_md(res))
+    if a.export_csv:
+        export_csv(a.out, a.mode, os.path.join(od, "csv"))
     print(f"A2 analysis ({a.mode}): {len(res['designs'])} designs; verdict: {res['verdict']}; wrote {od}")
     return 0
 
