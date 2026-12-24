@@ -3,8 +3,8 @@
 **
 ** Tests for the PRIVATE covariance prototype quaidsdirectcov.src
 ** (_quaidsSymMvpCov), A1 covariance protocol stage P2
-** (dev/AIDS_DIRECT_LM_COVARIANCE_PROTOCOL.md draft v2.2, PR #27 head
-** e58f1e7, sections 3, 4, 7.2, 12).
+** (dev/AIDS_DIRECT_LM_COVARIANCE_PROTOCOL.md draft v2.3, merged to master
+** in 8fc4eb9 (PR #27), sections 3, 4, 7.2, 12).
 ** Two datasets (cov_reference/cov_datasets.src): Blanciforti86 (n = 4,
 ** T = 32, no shifter; called exactly as quaidsdirectmvp_test.e block
 ** "real", protocol F22) and catalogue design D01, seed 5 (n = 5,
@@ -16,7 +16,8 @@
 **      3.1, max |x - Z*pi - mOut.u| <= 1e-12 with pi recomputed by the
 **      normal equations, the route of _quaidsIVFirstStage (a QR/lstsq
 **      solve leaves about 2.6e-11 on Blanciforti86, because mOut.u itself
-**      carries the normal equations' rounding); -ln det(Sigma) reproduces
+**      carries the normal equations' rounding; v2.3 reports such an
+**      independent recompute, here olsqr, as INFO only); -ln det(Sigma) reproduces
 **      mOut.crit; bFull recovered from theta; availability flags;
 **      determinism.
 **   2. (protocol 12 P2 test 1) the DIFFERENT-AGENT replica,
@@ -33,7 +34,8 @@
 **      Jacobian and Sigma at the estimate (no finite-difference Jacobian
 **      in the reference), step 1e-3*max(1, |p_j|); the assembly fed the
 **      analytic Jacobian equals it entrywise (rtol 1e-6, atol 1e-12), and
-**      the proc's V_SW equals it in Frobenius norm (1e-6), HC and CR; the
+**      the proc's V_SW equals it in Frobenius norm (1e-6), HC and CR (its
+**      SEs entrywise at rtol 1e-6 printed as INFO, v2.3); the
 **      exact-Hessian sandwich is printed as INFO (descriptive);
 **      (b) V_SW == NV exactly with rho set to 0 (no first stage: the
 **      ordinary sandwich); (c) one observation per cluster: CR = HC times
@@ -339,6 +341,7 @@ do while ds <= 2;
     eC = _quaidsDirectResid(w, mOut.bRaw~zeros(ng, 1), mOut.intcptFull, prices, totexp, mOut.u, aCtl);
     eC = eC[., 1:n1];
     cErr = abs(-ln(det(eC'eC/nobs)) - mOut.crit);
+    print "INFO  " $+ lab $+ "Z check by an independent solve (olsqr), v2.3 INFO only: max |x - Z*pi - mOut.u| = " $+ ftos(maxc(abs(totexp - zT*olsqr(totexp, zT) - mOut.u)), "%*.*le", 1, 2);
     check(cErr <= 1e-10*maxc(1|abs(mOut.crit)) and cH.critDiff <= 1e-10*maxc(1|abs(mOut.crit)), lab $+ "-ln det(Sigma) at bRaw reproduces mOut.crit (" $+ ftos(cErr, "%*.*le", 1, 2) $+ ")");
     check(cH.uMaxDiff <= 1e-12 and cC.uMaxDiff <= 1e-12, lab $+ "the proc's own Z check <= 1e-12");
     check(cH.bFullErr <= 1e-14, lab $+ "bFull = M*T*theta + m0 reproduces mOut.bFull (1e-14)");
@@ -432,6 +435,7 @@ do while ds <= 2;
     check(mw <= 1 and mwCR <= 1, lab $+ "(a) assembly fed the analytic Jacobian = brute-force sandwich, HC and CR (rtol 1e-6, atol 1e-12; worst/bound " $+ ftos(maxc(mw|mwCR), "%*.*le", 1, 2) $+ ")");
     fr = maxc(frobRel(cC.vSW, vB)|frobRel(cC.vSWCR, vBCR));
     check(fr <= 1e-6, lab $+ "(a) proc V_SW (frozen FD Jacobian) = brute-force sandwich, HC and CR (Frobenius rel " $+ ftos(fr, "%*.*le", 1, 2) $+ " <= 1e-6)");
+    print "INFO  " $+ lab $+ "proc V_SW vs brute force, SEs entrywise rtol 1e-6 (v2.3 INFO): worst/bound HC " $+ ftos(mixWorst(sqrt(diag(cC.vSW)), sqrt(diag(vB)), 1e-6, 0), "%*.*le", 1, 2) $+ ", CR " $+ ftos(mixWorst(sqrt(diag(cC.vSWCR)), sqrt(diag(vBCR)), 1e-6, 0), "%*.*le", 1, 2);
     print "INFO  " $+ lab $+ "proc V_SW vs brute force, entrywise rtol 1e-6, atol 1e-12 (v2.1 literal, not gated): worst/bound HC " $+ ftos(mixWorst(cC.vSW, vB, 1e-6, 1e-12), "%*.*le", 1, 2) $+ ", CR " $+ ftos(mixWorst(cC.vSWCR, vBCR, 1e-6, 1e-12), "%*.*le", 1, 2);
     vB = stackV(cC, mOut, w, prices, totexp, instr, aCtl, 0, cC.cHC, 1, cH.jac);
     print "INFO  " $+ lab $+ "exact-Hessian sandwich (J differenced too) vs V_SW (HC), descriptive: Frobenius rel " $+ ftos(frobRel(vB, cC.vSW), "%*.*le", 1, 2) $+ ", max SE ratio-1 " $+ ftos(maxc(abs(sqrt(diag(vB)./diag(cC.vSW)) - 1)), "%*.*le", 1, 2);

@@ -112,7 +112,7 @@ documented as public API. The size and power study is D-C2.4.
   public API, no version bump): stacked-GMM sandwich with Gauss-Newton
   bread (HC and cluster forms), naive/inverse-information/0.6.1-HC1
   comparators, and delta-method elasticities at the population reference
-  point (A1 protocol draft v2.2, PR #27 `e58f1e7`). Checked against the
+  point (A1 protocol draft v2.3, merged in `8fc4eb9`). Checked against the
   P2 reviewer's different-agent numpy replica
   (`cov_reference/independent/`, the protocol's test 1) and, as a second
   check, the implementer's own numpy replica, on Blanciforti86 and

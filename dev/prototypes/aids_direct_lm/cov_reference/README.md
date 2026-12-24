@@ -2,8 +2,8 @@
 
 Reference material for `quaidsdirectcov_test.e`, the test of the private
 covariance `_quaidsSymMvpCov()` (`../quaidsdirectcov.src`). The protocol is
-`dev/AIDS_DIRECT_LM_COVARIANCE_PROTOCOL.md`, draft v2.2 at PR #27 head
-`e58f1e7`, section 12, stage P2. Nothing here is run at test time: the test
+`dev/AIDS_DIRECT_LM_COVARIANCE_PROTOCOL.md`, draft v2.3 as merged to master
+in `8fc4eb9` (PR #27), section 12, stage P2. Nothing here is run at test time: the test
 reads the committed CSV files, so it needs no Python.
 
 ## The two replicas

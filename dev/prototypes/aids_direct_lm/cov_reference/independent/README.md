@@ -61,5 +61,6 @@ python -I to_test_csv.py
 ```
 
 The protocol pin in the reviewer's text ("PR #27 v2.1") is the version the
-replica was written against. v2.2 (`e58f1e7`) changed only P2 check
-tolerances and none of §3, §4 or §7.2.
+replica was written against. v2.2 (`e58f1e7`) and v2.3 (merged to master in
+`8fc4eb9`) changed only P2 check text and tolerances (v2.3: the `Z`-check
+route), and none of §3, §4 or §7.2.

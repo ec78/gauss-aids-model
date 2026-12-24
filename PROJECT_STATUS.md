@@ -197,7 +197,7 @@ run `39940231413` passed. 0.5.0 added the public TVP diagnostics
 - **A1 prerequisite P2 (2026-12-23): covariance implementation, PR #30 on
   `ec78/p2-direct-lm-covariance`, not merged.** `_quaidsSymMvpCov()` in
   `dev/prototypes/aids_direct_lm/quaidsdirectcov.src` implements the A1
-  protocol draft v2.2 (PR #27 head `e58f1e7`) sections 3, 4 and 7.2: SW (HC,
+  protocol draft v2.3 (PR #27, merged to master in `8fc4eb9`) sections 3, 4 and 7.2: SW (HC,
   CR), NV, IG, H1, `V_full`, elasticities at P0 with delta-method SEs,
   flags `swAvailHC`/`swAvailCR`/`swAvailable`, and refusals when the data
   do not reproduce the fit's first stage or `mOut.crit`. Independent review:

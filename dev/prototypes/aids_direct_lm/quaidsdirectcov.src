@@ -4,9 +4,10 @@
 ** PRIVATE EXPERIMENTAL PROTOTYPE -- covariance of the private symmetric
 ** direct-LM MVP (_quaidsSymMvpFit, quaidsdirectmvp.src). Roadmap stage
 ** P2 of the A1 covariance protocol
-** (dev/AIDS_DIRECT_LM_COVARIANCE_PROTOCOL.md, draft v2.2 at PR #27 head
-** e58f1e7, owner decisions Q1-Q10 of 2026-12-23, pre-freeze review
-** responses F1-F22, v2.2 P2 check tolerances), sections 3, 4, 7.2 and
+** (dev/AIDS_DIRECT_LM_COVARIANCE_PROTOCOL.md, draft v2.3 as merged to
+** master in 8fc4eb9 (PR #27), owner decisions Q1-Q10 of 2026-12-23,
+** pre-freeze review responses F1-F22, v2.2 P2 check tolerances, v2.3
+** Z-check route), sections 3, 4, 7.2 and
 ** 12 (P2).
 **
 ** Status:
