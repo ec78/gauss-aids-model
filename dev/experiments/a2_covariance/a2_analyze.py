@@ -481,6 +481,7 @@ def analyze(out_dir, mode, designs=None, rmax=None, with_coverage=True, det=Fals
         res["determinism"] = determinism(out_dir, mode)
     res["runtime_cap"] = runtime_cap(out_dir, mode)
     res["interim_projection_rule"] = INTERIM_RULE
+    res["interim_projection_rule_review"] = INTERIM_RULE_REVIEW
     if mode in ("conf", "rev") and not (stopped_integrity or stopped_feasibility):
         why = integrity_problems(res)
         if why:
@@ -538,6 +539,9 @@ INTERIM_RULE = ("projected total hours = 41.5 h x (observed wall seconds per rep
                 "from runlog.csv, harness overhead included) / 12.3 s; 41.5 h = protocol 11.2's 43 h total minus "
                 "1.5 h of A2-dev, 12.3 s = 11.2's per-replication estimate at T = 3000. A harness reading of 11.2 "
                 "(the protocol states no formula); the projection is compared with the 72 h cap.")
+INTERIM_RULE_REVIEW = ("Accepted by the independent P3 re-review as a faithful reading of protocol 11.2, without a "
+                       "protocol revision: projected hours = 41.5 h x observed s per replication of k = 1 / 12.3 s, "
+                       "against the 72 h cap; feasible iff the observed time is at most 21.3 s per replication.")
 
 
 def interim(out_dir, mode="conf", cap_hours=72.0):
@@ -559,6 +563,7 @@ def interim(out_dir, mode="conf", cap_hours=72.0):
             cum = json.load(fh).get("cumulativeSeconds")
     av = d["availability"]
     return {"design": 1, "R_seen": len(reps), "projection_rule": INTERIM_RULE,
+            "projection_rule_review": INTERIM_RULE_REVIEW,
             "availability_counts": {a: av[a] for a in ("n_unavailable", "n_abort", "n_timeout")},
             "integrity": d["integrity"], "observed_seconds_per_replication": per,
             "projected_total_hours": proj, "cap_hours": cap_hours, "cumulative_seconds_so_far": cum,
@@ -633,6 +638,7 @@ def tables_md(res):
                 f"(summed job time {fmt(rc['summed_job_hours'], 2)} h); cap {rc['cap_hours']} h; over the cap: {rc['over_cap']}. "
                 f"{rc['note']}."]
     out += ["", f"Interim projection rule: {res.get('interim_projection_rule', INTERIM_RULE)}"]
+    out += ["", f"Interim projection rule review: {res.get('interim_projection_rule_review', INTERIM_RULE_REVIEW)}"]
     out += ["", f"Integrity log entries: {len(res['integrity_log'])}"]
     return "\n".join(out) + "\n"
 
