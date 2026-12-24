@@ -1,0 +1,1740 @@
+#include quaids.sdf
+
+/*
+** quaidsscenario.src -- distributional scenario engine (roadmap D-C4.3).
+**
+** Design: dev/SCENARIO_ENGINE_DESIGN.md (owner decisions Q1-Q9 of
+** 2026-12-23 are binding). This file is new and self-contained: it calls
+** the private helpers of quaidswelfare.src (_quaidsWelfareCVEV, through
+** its row form below), quaidselas.src (_quaidsElas), quaidsreplicate.src
+** (_quaidsReplicateOneRep) and quaidsworkflow.src (quaidsWorkflowFit), and
+** changes none of them. quaidsFit() is not changed.
+**
+**   Scenarios     quaidsScenarioPrice / AdValorem / Specific / NewPrices,
+**                 quaidsScenarioApply
+**   Households    quaidsHouseholdWelfareFit (exact CV/EV, first and second
+**                 order approximations, revenue and excess burden, flags)
+**   Incidence     quaidsWeightedQuantileGroups, quaidsSurveyDesignCreate,
+**                 quaidsWelfareIncidence (seDesign), quaidsWelfareIncidenceFit
+**                 (seParam and seDesign), printQuaidsIncidence
+**   Comparison    quaidsScenarioCompare, printQuaidsScenarioCompare
+**   Replication   quaidsScenarioReplicateFit, quaidsScenarioBootstrapFit
+**   Workflow      quaidsScenarioWorkflowFit, printQuaidsScenarioWorkflow
+**
+** Sign convention (unchanged from quaidsWelfareFit): positive = loss.
+**
+** Three uncertainty components are reported separately and never added
+** (Q3): seParam (delta method over vec(b), households and weights fixed),
+** seDesign (Taylor linearization with strata, PSU and finite-population
+** correction, parameters fixed), seRep (refit and reaggregate under
+** replicate or bootstrap weights; parameter and design jointly).
+**
+** The structs are defined here, not in quaids.sdf, because quaids.sdf is
+** under freeze manifests (the quaidsstability.src precedent).
+*/
+
+/* A price or tax scenario: a map from base log prices P0 to new log
+   prices P1 (quaidsScenarioApply). Build it with a quaidsScenario*()
+   builder, not by hand. */
+struct quaidsScenario {
+    string name;
+    string kind;            // "price" | "advalorem" | "specific" | "newprices"
+    matrix dlnp;            // price: 1 x n or H x n log change; newprices: new log prices
+    matrix t0;              // advalorem: base rates (1 x n or H x n)
+    matrix t1;              // advalorem: new rates
+    matrix tau0;            // specific: base per-unit taxes (price-level units)
+    matrix tau1;            // specific: new per-unit taxes
+    matrix rho;             // pass-through, scalar or 1 x n in [0, 1]
+};
+
+/* Household-level welfare (quaidsHouseholdWelfareFit). Invalid households
+   carry missing values in every per-household measure. */
+struct quaidsHHWelfareOut {
+    matrix n;
+    matrix nint;
+    matrix nobs;
+    string model;
+    string scenarioName;
+    string scenarioKind;
+    matrix cv;
+    matrix ev;
+    matrix cvShare;         // CV / x
+    matrix evShare;
+    matrix cv1;             // first order (Laspeyres)
+    matrix cv2;             // second order (Banks-Blundell-Lewbel 1996)
+    matrix revenue;         // change in tax paid (tax scenarios; missing otherwise)
+    matrix excessBurden;    // cv - revenue (tax scenarios; missing otherwise)
+    matrix u0;
+    matrix u1;
+    matrix w0;              // H x n fitted base shares
+    matrix valid;           // H x 1, 1 = valid
+    matrix invalidReason;   // 0 ok, 1 domain, 2 non-finite, 3 shares outside [0,1], 4 curvature
+    matrix nInvalid;
+    matrix nInvalidByReason; // 4 x 1, reasons 1..4
+    matrix curvatureChecked;
+    matrix P0;
+    matrix P1;
+    matrix totexp;
+};
+
+/* Survey design for the aggregation stage (quaidsSurveyDesignCreate). */
+struct quaidsSurveyDesign {
+    matrix weight;          // H x 1 expansion weights, > 0
+    matrix strata;          // scalar 0 or H x 1 codes
+    matrix psu;             // scalar 0 (each household its own PSU) or H x 1 codes
+    matrix fpc;             // scalar 0, H x 1 fractions in [0,1], or H x 1 stratum PSU counts
+    string singletonPSU;    // "error" (default) | "certainty" | "centered"
+};
+
+/* Incidence table: G group rows plus a final "All" row. Every statistic
+   matrix is (G+1) x 5 with columns statNames = Total, Mean, Ratio,
+   MeanRatio, LossShare. SE matrices exist for cv and ev only. */
+struct quaidsIncidenceOut {
+    string model;
+    string tier;
+    string scenarioName;
+    string scenarioKind;
+    matrix nGroups;
+    matrix groupCode;       // (G+1) x 1, missing on the All row
+    matrix groupLabel;      // legacy character matrix
+    matrix statNames;       // legacy character matrix, 5 x 1
+    matrix nSample;         // valid households in the group
+    matrix nExcluded;       // invalid households in the group
+    matrix popWeight;       // sum of weights of valid households
+    matrix weightShare;     // popWeight / popWeight(All)
+    matrix excludedWeightShare;
+    matrix cv;
+    matrix ev;
+    matrix cv1;
+    matrix cv2;
+    matrix revenue;
+    matrix excessBurden;
+    matrix cvSeParam;
+    matrix evSeParam;
+    matrix cvSeDesign;
+    matrix evSeDesign;
+    matrix cvSeRep;
+    matrix evSeRep;
+    matrix cvCiLow;
+    matrix cvCiHigh;
+    matrix evCiLow;
+    matrix evCiHigh;
+    string seParamSource;   // "bestV" | "robust" | "bootstrap" | "replicate" | "none"
+    matrix designStrata;
+    matrix designPSU;
+    matrix designFPC;
+    string singletonPSU;
+    matrix nStrata;
+    matrix nPSU;
+    string repMethod;       // "" when no replication was run
+    matrix nRequested;
+    matrix nCompleted;
+    matrix nFailed;
+    matrix repUsed;         // indices of the replicates/draws used
+    matrix repWarning;      // 1 when more than 10% of replicates failed
+};
+
+/* Workflow result (quaidsScenarioWorkflowFit). */
+struct quaidsScenarioWorkflowOut {
+    string model;
+    string tier;
+    string expenditureMode;
+    matrix converged;
+    matrix postValid;
+    matrix stabilityStatus;
+    string stabilityLabel;
+    matrix nobs;
+    matrix bestB;
+    matrix bestV;
+    matrix robustValid;
+    struct quaidsHHWelfareOut hw;
+    struct quaidsIncidenceOut inc;          // seParam from bestV
+    struct quaidsIncidenceOut incRobust;    // seParam from the robust covariance
+};
+
+
+/* ----------------------------------------------------------------------
+** Small private helpers
+** ---------------------------------------------------------------------- */
+
+proc (1) = _qsFinite(x);
+    retp((x .== x) .and (abs(x) .< 1e300));
+endp;
+
+proc (1) = _qsAllFinite(x);
+    retp(minc(minc(_qsFinite(x))) == 1);
+endp;
+
+/* Sets rows of x where keep == 0 to missing. */
+proc (1) = _qsSetMiss(x, keep);
+    local idx;
+    idx = indexcat(keep, 0);
+    if not scalmiss(idx);
+        x[idx, .] = miss(zeros(rows(idx), cols(x)), 0);
+    endif;
+    retp(x);
+endp;
+
+/* Element-wise a ./ d, missing where d == 0 (d conformable with a). */
+proc (1) = _qsDiv(a, d);
+    local z, q, i;
+    z = (d .== 0) .* ones(rows(a), cols(a));
+    q = a ./ (d + z);
+    if sumc(sumc(z)) > 0;
+        i = 1;
+        do while i <= cols(q);
+            q[., i] = _qsSetMiss(q[., i], 1 - z[., i]);
+            i = i + 1;
+        endo;
+    endif;
+    retp(q);
+endp;
+
+proc (1) = _qsModelName(struct quaidsControl aCtl);
+    if aCtl.maxiter == 1;
+        retp("LA-AIDS");
+    elseif aCtl.linear;
+        retp("AIDS");
+    endif;
+    retp("QUAIDS");
+endp;
+
+/* Support tier per dev/ROADMAP.md section 1.2. */
+proc (1) = _qsTier(model);
+    if model $== "LA-AIDS";
+        retp("Stable");
+    endif;
+    retp("Experimental");
+endp;
+
+proc (1) = _qsIsTax(kind);
+    retp((kind $== "advalorem") or (kind $== "specific"));
+endp;
+
+proc (1) = _qsCheckRho(rho, n, caller);
+    if not (rows(rho) == 1 and (cols(rho) == 1 or cols(rho) == n));
+        errorlog caller $+ ": pass-through rho must be a scalar (or 1 x n) in [0, 1].";
+        end;
+    endif;
+    if not _qsAllFinite(rho);
+        errorlog caller $+ ": pass-through rho must be a scalar (or 1 x n) in [0, 1].";
+        end;
+    endif;
+    if minc(rho') < 0 or maxc(rho') > 1;
+        errorlog caller $+ ": pass-through rho must be a scalar (or 1 x n) in [0, 1].";
+        end;
+    endif;
+    retp(1);
+endp;
+
+proc (struct quaidsScenario) = _qsScenarioInit(name, kind);
+    struct quaidsScenario sc;
+    sc.name = name;
+    sc.kind = kind;
+    sc.dlnp = 0;
+    sc.t0 = 0;
+    sc.t1 = 0;
+    sc.tau0 = 0;
+    sc.tau1 = 0;
+    sc.rho = 1;
+    retp(sc);
+endp;
+
+
+/*******************************************************************************
+**
+** QUAIDSSCENARIOPRICE, QUAIDSSCENARIOADVALOREM, QUAIDSSCENARIOSPECIFIC,
+** QUAIDSSCENARIONEWPRICES
+**
+** Purpose:  scenario builders (pure, no estimation). A scenario maps base
+**           log prices P0 (H x n, absolute) to new log prices P1:
+**             price      P1 = P0 + dlnp                 (dlnp 1 x n or H x n)
+**             advalorem  P1 = P0 + rho.*(ln(1+t1) - ln(1+t0))
+**                        (P0 tax-inclusive at rate t0; rates > -1;
+**                        subsidies are negative rates)
+**             specific   P1 = ln(exp(P0) + rho.*(tau1 - tau0))
+**                        (per-unit taxes in the units of exp(P0))
+**             newprices  P1 given directly (H x n or 1 x n)
+**
+** Format:   sc = quaidsScenarioPrice(name, dlnp);
+**           sc = quaidsScenarioAdValorem(name, t0, t1, rho=1);
+**           sc = quaidsScenarioSpecific(name, tau0, tau1, rho=1);
+**           sc = quaidsScenarioNewPrices(name, P1);
+**
+*******************************************************************************/
+
+proc (struct quaidsScenario) = quaidsScenarioPrice(name, dlnp);
+    struct quaidsScenario sc;
+    if not _qsAllFinite(dlnp);
+        errorlog "quaidsScenarioPrice: dlnp must be finite.";
+        end;
+    endif;
+    sc = _qsScenarioInit(name, "price");
+    sc.dlnp = dlnp;
+    retp(sc);
+endp;
+
+proc (struct quaidsScenario) = quaidsScenarioAdValorem(name, t0, t1, rho=1);
+    local ok;
+    struct quaidsScenario sc;
+    if cols(t0) /= cols(t1) or not (rows(t0) == rows(t1) or rows(t0) == 1 or rows(t1) == 1);
+        errorlog "quaidsScenarioAdValorem: t0 and t1 must be conformable (1 x n or H x n each).";
+        end;
+    endif;
+    if not (_qsAllFinite(t0) and _qsAllFinite(t1));
+        errorlog "quaidsScenarioAdValorem: tax rates must be finite and greater than -1 (t0, t1 > -1).";
+        end;
+    endif;
+    if minc(minc(t0)) <= -1 or minc(minc(t1)) <= -1;
+        errorlog "quaidsScenarioAdValorem: tax rates must be finite and greater than -1 (t0, t1 > -1).";
+        end;
+    endif;
+    ok = _qsCheckRho(rho, cols(t1), "quaidsScenarioAdValorem");
+    sc = _qsScenarioInit(name, "advalorem");
+    sc.t0 = t0;
+    sc.t1 = t1;
+    sc.rho = rho;
+    sc.dlnp = rho .* (ln(1 + t1) - ln(1 + t0));
+    retp(sc);
+endp;
+
+proc (struct quaidsScenario) = quaidsScenarioSpecific(name, tau0, tau1, rho=1);
+    local ok;
+    struct quaidsScenario sc;
+    if cols(tau0) /= cols(tau1) or not (rows(tau0) == rows(tau1) or rows(tau0) == 1 or rows(tau1) == 1);
+        errorlog "quaidsScenarioSpecific: tau0 and tau1 must be conformable (1 x n or H x n each).";
+        end;
+    endif;
+    if not (_qsAllFinite(tau0) and _qsAllFinite(tau1));
+        errorlog "quaidsScenarioSpecific: per-unit taxes must be finite.";
+        end;
+    endif;
+    ok = _qsCheckRho(rho, cols(tau1), "quaidsScenarioSpecific");
+    sc = _qsScenarioInit(name, "specific");
+    sc.tau0 = tau0;
+    sc.tau1 = tau1;
+    sc.rho = rho;
+    retp(sc);
+endp;
+
+proc (struct quaidsScenario) = quaidsScenarioNewPrices(name, P1);
+    struct quaidsScenario sc;
+    if not _qsAllFinite(P1);
+        errorlog "quaidsScenarioNewPrices: P1 must be finite.";
+        end;
+    endif;
+    sc = _qsScenarioInit(name, "newprices");
+    sc.dlnp = P1;
+    retp(sc);
+endp;
+
+/* Checks that m is 1 x n or H x n. */
+proc (1) = _qsConformable(m, H, n);
+    retp(cols(m) == n and (rows(m) == 1 or rows(m) == H));
+endp;
+
+/*******************************************************************************
+**
+** QUAIDSSCENARIOAPPLY
+**
+** Purpose:  new log prices P1 (H x n) of a scenario at base log prices P0.
+**
+** Format:   P1 = quaidsScenarioApply(sc, P0);
+**
+*******************************************************************************/
+
+proc (1) = quaidsScenarioApply(struct quaidsScenario sc, P0);
+    local H, n, lev, P1;
+
+    H = rows(P0);
+    n = cols(P0);
+    if not _qsAllFinite(P0);
+        errorlog "quaidsScenarioApply: P0 must be finite.";
+        end;
+    endif;
+
+    if sc.kind $== "price" or sc.kind $== "advalorem";
+        if not _qsConformable(sc.dlnp, H, n);
+            errorlog "quaidsScenarioApply: the scenario must be 1 x n or H x n, matching the columns (and rows) of P0.";
+            end;
+        endif;
+        P1 = P0 + sc.dlnp;
+    elseif sc.kind $== "specific";
+        if not (_qsConformable(sc.tau0, H, n) and _qsConformable(sc.tau1, H, n));
+            errorlog "quaidsScenarioApply: the scenario must be 1 x n or H x n, matching the columns (and rows) of P0.";
+            end;
+        endif;
+        lev = exp(P0) + sc.rho .* (sc.tau1 - sc.tau0);
+        if minc(minc(lev)) <= 0;
+            errorlog "quaidsScenarioApply: the specific tax makes a new price non-positive (exp(P0) + rho*(tau1 - tau0) <= 0).";
+            end;
+        endif;
+        P1 = ln(lev);
+    elseif sc.kind $== "newprices";
+        if not _qsConformable(sc.dlnp, H, n);
+            errorlog "quaidsScenarioApply: the scenario must be 1 x n or H x n, matching the columns (and rows) of P0.";
+            end;
+        endif;
+        P1 = sc.dlnp + 0*P0;
+    else;
+        errorlog "quaidsScenarioApply: unknown scenario kind; build scenarios with quaidsScenarioPrice/AdValorem/Specific/NewPrices.";
+        end;
+    endif;
+
+    retp(P1);
+endp;
+
+
+/* ----------------------------------------------------------------------
+** Vectorized household formulas
+** ---------------------------------------------------------------------- */
+
+/*
+** _quaidsWelfareCVEVRows: the closed form of _quaidsWelfareCVEV()
+** (src/quaidswelfare.src) evaluated for H households at once, each at its
+** own shifters Z (H x (1+nint), WITH the constant), base and new absolute
+** log prices P0/P1 (H x n) and log expenditure lnx (H x 1). Same operation
+** order as the point version (check I1). dom flags households where
+** ln x - a(p) or a QUAIDS denominator is within 1e-10 of zero; those rows
+** are computed with a shifted denominator and must be treated as invalid.
+*/
+proc (5) = _quaidsWelfareCVEVRows(b, nint, n, alpha0, Z, P0, P1, lnx, linear);
+    local H, AL, gama, beta, lambda, a0, a1, b0, b1, l0, l1, x, tol, lx0,
+        lx1, dom, den0, den1, u0, u1, q0, q1, cv, ev, bad;
+
+    H = rows(lnx);
+    AL = Z*b[1:1+nint, .];
+    gama = b[1+nint+1:1+nint+n, .];
+    beta = b[1+nint+n+1, .];
+
+    a0 = alpha0 + sumr(AL.*P0) + .5*sumr((P0*gama).*P0);
+    a1 = alpha0 + sumr(AL.*P1) + .5*sumr((P1*gama).*P1);
+    b0 = exp(P0*beta');
+    b1 = exp(P1*beta');
+    if linear;
+        l0 = zeros(H, 1);
+        l1 = zeros(H, 1);
+    else;
+        lambda = b[1+nint+n+2, .];
+        l0 = P0*lambda';
+        l1 = P1*lambda';
+    endif;
+
+    x = exp(lnx);
+    tol = 1e-10;
+
+    lx0 = lnx - a0;
+    lx1 = lnx - a1;
+    dom = (abs(lx0) .< tol) .or (abs(lx1) .< tol);
+    lx0 = lx0 + (abs(lx0) .< tol);
+    lx1 = lx1 + (abs(lx1) .< tol);
+
+    den0 = b0./lx0 + l0;
+    bad = abs(den0) .< tol;
+    dom = dom .or bad;
+    u0 = 1./(den0 + bad);
+    q1 = 1./u0 - l1;
+    bad = abs(q1) .< tol;
+    dom = dom .or bad;
+    cv = exp(a1 + b1./(q1 + bad)) - x;
+
+    den1 = b1./lx1 + l1;
+    bad = abs(den1) .< tol;
+    dom = dom .or bad;
+    u1 = 1./(den1 + bad);
+    q0 = 1./u1 - l0;
+    bad = abs(q0) .< tol;
+    dom = dom .or bad;
+    ev = x - exp(a0 + b0./(q0 + bad));
+
+    retp(cv, ev, u0, u1, dom);
+endp;
+
+/* Marshallian shares (H x n) at rows of (Z, P, lnx); same formula as
+   _quaidsSharesAt() in src/quaidsshares.src. */
+proc (1) = _qsSharesRows(b, nint, n, alpha0, Z, P, lnx, linear);
+    local AL, gama, beta, lambda, a_p, lx, w;
+    AL = Z*b[1:1+nint, .];
+    gama = b[1+nint+1:1+nint+n, .];
+    beta = b[1+nint+n+1, .];
+    a_p = alpha0 + sumr(AL.*P) + .5*sumr((P*gama).*P);
+    lx = lnx - a_p;
+    w = AL + P*gama + lx.*beta;
+    if not linear;
+        lambda = b[1+nint+n+2, .];
+        w = w + ((lx^2)./exp(P*beta')).*lambda;
+    endif;
+    retp(w);
+endp;
+
+/* Common input validation. Returns H, n, nint, Z (with constant) and P0
+   broadcast to H x n. */
+proc (5) = _qsCheckInputs(caller, b, intcpt, P0, totexp, struct quaidsControl aCtl);
+    local H, n, nint, Z, need;
+
+    H = rows(totexp);
+    if cols(totexp) /= 1 or not _qsAllFinite(totexp);
+        errorlog caller $+ ": totexp must be an H x 1 vector of finite log total expenditures.";
+        end;
+    endif;
+    n = cols(b);
+    if cols(P0) /= n;
+        errorlog caller $+ ": P0 must have one column per good (cols(b)).";
+        end;
+    endif;
+    if rows(intcpt)*cols(intcpt) == 1 and intcpt == 0 and H /= 1;
+        nint = 0;
+        Z = ones(H, 1);
+    elseif rows(intcpt)*cols(intcpt) == 1 and intcpt == 0 and H == 1;
+        nint = 0;
+        Z = 1;
+    else;
+        if rows(intcpt) /= H;
+            errorlog caller $+ ": totexp, intcpt and P0 must have the same number of rows (H; P0 may be 1 x n).";
+            end;
+        endif;
+        if not _qsAllFinite(intcpt);
+            errorlog caller $+ ": intcpt must be finite.";
+            end;
+        endif;
+        nint = cols(intcpt);
+        Z = ones(H, 1)~intcpt;
+    endif;
+    if not (rows(P0) == H or rows(P0) == 1);
+        errorlog caller $+ ": totexp, intcpt and P0 must have the same number of rows (H; P0 may be 1 x n).";
+        end;
+    endif;
+    if not _qsAllFinite(P0);
+        errorlog caller $+ ": P0 must be finite.";
+        end;
+    endif;
+    P0 = P0 + zeros(H, n);
+    need = 1 + nint + n + 1 + (aCtl.linear == 0);
+    if rows(b) < need;
+        errorlog caller $+ ": b has too few rows for the shifters in intcpt and the model in aCtl (intercepts, gamma, beta[, lambda]).";
+        end;
+    endif;
+    retp(H, n, nint, Z, P0);
+endp;
+
+
+/*******************************************************************************
+**
+** QUAIDSHOUSEHOLDWELFAREFIT
+**
+** Purpose:  exact CV/EV for every household at its own shifters, base
+**           prices and total expenditure, with the first-order (Laspeyres)
+**           and second-order (Banks-Blundell-Lewbel 1996) approximations,
+**           revenue and excess burden for tax scenarios, and validity
+**           flags. Silent.
+**
+** Format:   hw = quaidsHouseholdWelfareFit(b, intcpt, P0, sc, totexp, aCtl, onInvalid="flag", checkCurvature=0);
+**
+** Input:    b       -- coefficient matrix in qOut.bestB layout (with or
+**                      without the u row(s)).
+**           intcpt  -- H x nint shifters WITHOUT the constant, or scalar 0
+**                      (the estimation-sample convention of quaidsFit()).
+**           P0      -- H x n absolute log base prices (1 x n is broadcast).
+**           sc      -- struct quaidsScenario (quaidsScenarioNewPrices()
+**                      wraps an H x n matrix of new log prices).
+**           totexp  -- H x 1 log total expenditure.
+**           aCtl    -- quaidsControl (linear, alpha0, maxiter for the label).
+**           onInvalid -- "flag" (default: invalid households get missing
+**                      values and are counted) or "error" (stop).
+**           checkCurvature -- 1 flags households where the Slutsky matrix
+**                      is not negative semi-definite (O(H n^3)); default 0.
+**
+*******************************************************************************/
+
+proc (struct quaidsHHWelfareOut) = quaidsHouseholdWelfareFit(b, intcpt, P0, struct quaidsScenario sc, totexp, struct quaidsControl aCtl, onInvalid="flag", checkCurvature=0);
+    local H, n, nint, Z, P1, cv, ev, u0, u1, dom, x, W0, W1, r, cv1, cv2,
+        q, ih, er, ep, epc, M, eigVals, curv, isTax, revn, eb, nonfin, shBad,
+        reason, valid, nr, k;
+    struct quaidsHHWelfareOut hw;
+
+    if not (onInvalid $== "flag" or onInvalid $== "error");
+        errorlog "quaidsHouseholdWelfareFit: onInvalid must be \"flag\" or \"error\".";
+        end;
+    endif;
+
+    { H, n, nint, Z, P0 } = _qsCheckInputs("quaidsHouseholdWelfareFit", b, intcpt, P0, totexp, aCtl);
+    P1 = quaidsScenarioApply(sc, P0);
+    isTax = _qsIsTax(sc.kind);
+
+    { cv, ev, u0, u1, dom } = _quaidsWelfareCVEVRows(b, nint, n, aCtl.alpha0, Z, P0, P1, totexp, aCtl.linear);
+    x = exp(totexp);
+    W0 = _qsSharesRows(b, nint, n, aCtl.alpha0, Z, P0, totexp, aCtl.linear);
+    r = exp(P1 - P0) - 1;
+    cv1 = x .* sumr(W0 .* r);
+
+    /* Second order: one _quaidsElas() call per household (design 3.3). */
+    q = zeros(H, 1);
+    curv = zeros(H, 1);
+    ih = 1;
+    do while ih <= H;
+        if dom[ih] == 0 and _qsAllFinite(W0[ih, .]) and minc(abs(W0[ih, .])') > 1e-300;
+            { er, ep, epc } = _quaidsElas(b, Z[ih, .]', P0[ih, .]', totexp[ih], aCtl);
+            q[ih] = (W0[ih, .] .* r[ih, .]) * epc * r[ih, .]';
+            if checkCurvature;
+                M = W0[ih, .]' .* epc;
+                M = (M + M')/2;
+                if _qsAllFinite(M);
+                    eigVals = eigh(M);
+                    if maxc(eigVals) > 1e-9*maxc(maxc(abs(M)) | 1e-300);
+                        curv[ih] = 1;
+                    endif;
+                endif;
+            endif;
+        else;
+            q[ih] = miss(0, 0);
+        endif;
+        ih = ih + 1;
+    endo;
+    cv2 = x .* (sumr(W0 .* r) + .5*q);
+
+    if isTax;
+        W1 = _qsSharesRows(b, nint, n, aCtl.alpha0, Z, P1, totexp, aCtl.linear);
+        if sc.kind $== "advalorem";
+            revn = x .* sumr((sc.t1./(1 + sc.t1)) .* W1 - (sc.t0./(1 + sc.t0)) .* W0);
+        else;
+            revn = x .* sumr(sc.tau1 .* W1 ./ exp(P1) - sc.tau0 .* W0 ./ exp(P0));
+        endif;
+        eb = cv - revn;
+    else;
+        revn = miss(zeros(H, 1), 0);
+        eb = miss(zeros(H, 1), 0);
+    endif;
+
+    /* Reasons in reverse precedence so the first applicable one wins:
+       1 domain, 2 non-finite, 3 shares outside [0,1], 4 curvature. */
+    nonfin = 1 - (_qsFinite(cv) .and _qsFinite(ev) .and _qsFinite(cv1) .and _qsFinite(cv2));
+    if isTax;
+        nonfin = nonfin .or (1 - _qsFinite(revn));
+    endif;
+    shBad = (sumr((W0 .< 0) .or (W0 .> 1)) .> 0) .or (sumr(1 - _qsFinite(W0)) .> 0);
+    reason = 4*(curv .== 1);
+    reason = reason .* (1 - shBad) + 3*shBad;
+    reason = reason .* (1 - nonfin) + 2*nonfin;
+    reason = reason .* (1 - dom) + 1*dom;
+    valid = reason .== 0;
+
+    nr = zeros(4, 1);
+    k = 1;
+    do while k <= 4;
+        nr[k] = sumc(reason .== k);
+        k = k + 1;
+    endo;
+
+    if onInvalid $== "error" and sumc(valid) < H;
+        errorlog "quaidsHouseholdWelfareFit: at least one household is invalid and onInvalid = \"error\" (rerun with \"flag\" and inspect invalidReason).";
+        end;
+    endif;
+
+    hw.n = n;
+    hw.nint = nint;
+    hw.nobs = H;
+    hw.model = _qsModelName(aCtl);
+    hw.scenarioName = sc.name;
+    hw.scenarioKind = sc.kind;
+    hw.cv = _qsSetMiss(cv, valid);
+    hw.ev = _qsSetMiss(ev, valid);
+    hw.cvShare = _qsSetMiss(cv ./ x, valid);
+    hw.evShare = _qsSetMiss(ev ./ x, valid);
+    hw.cv1 = _qsSetMiss(cv1, valid);
+    hw.cv2 = _qsSetMiss(cv2, valid);
+    hw.revenue = _qsSetMiss(revn, valid);
+    hw.excessBurden = _qsSetMiss(eb, valid);
+    hw.u0 = _qsSetMiss(u0, valid);
+    hw.u1 = _qsSetMiss(u1, valid);
+    hw.w0 = W0;
+    hw.valid = valid;
+    hw.invalidReason = reason;
+    hw.nInvalid = H - sumc(valid);
+    hw.nInvalidByReason = nr;
+    hw.curvatureChecked = (checkCurvature /= 0);
+    hw.P0 = P0;
+    hw.P1 = P1;
+    hw.totexp = totexp;
+
+    retp(hw);
+endp;
+
+
+/*******************************************************************************
+**
+** QUAIDSWEIGHTEDQUANTILEGROUPS
+**
+** Purpose:  groups 1..k with (approximately) equal weight shares by y,
+**           from the weighted empirical CDF F(y) = sum_{y_j <= y} s_j / S.
+**           Cut point c_g = min{ y_h : F(y_h) >= g/k - 1e-12 }; group
+**           g_h = 1 + #{ g : y_h > c_g }, so ties at a cut point stay in
+**           the lower group. Cut points are fixed by the caller's sample;
+**           replication reuses the returned groups (owner decision Q4).
+**
+** Format:   grp = quaidsWeightedQuantileGroups(y, weight, k);
+**
+*******************************************************************************/
+
+proc (1) = quaidsWeightedQuantileGroups(y, weight, k);
+    local H, uy, srt, cw, ys, last, F, cuts, g, j, grp;
+
+    H = rows(y);
+    if cols(y) /= 1 or H < 1 or not _qsAllFinite(y);
+        errorlog "quaidsWeightedQuantileGroups: y must be an H x 1 vector of finite values.";
+        end;
+    endif;
+    if rows(weight) /= H or cols(weight) /= 1 or not _qsAllFinite(weight);
+        errorlog "quaidsWeightedQuantileGroups: weight must be an H x 1 vector of positive, finite values.";
+        end;
+    endif;
+    if minc(weight) <= 0;
+        errorlog "quaidsWeightedQuantileGroups: weight must be an H x 1 vector of positive, finite values.";
+        end;
+    endif;
+    uy = unique(y);
+    if rows(k)*cols(k) /= 1 or not _qsAllFinite(k);
+        errorlog "quaidsWeightedQuantileGroups: k must be an integer between 1 and the number of distinct values of y.";
+        end;
+    endif;
+    if k < 1 or k > rows(uy) or k /= round(k);
+        errorlog "quaidsWeightedQuantileGroups: k must be an integer between 1 and the number of distinct values of y.";
+        end;
+    endif;
+    if k == 1;
+        retp(ones(H, 1));
+    endif;
+
+    srt = sortc(y~weight, 1);
+    ys = srt[., 1];
+    cw = cumsumc(srt[., 2]);
+    if H > 1;
+        last = (ys[1:H-1] ./= ys[2:H]) | 1;
+    else;
+        last = 1;
+    endif;
+    F = selif(cw, last) / cw[H];
+
+    cuts = zeros(k-1, 1);
+    g = 1;
+    do while g <= k-1;
+        j = sumc(F .< (g/k - 1e-12)) + 1;
+        cuts[g] = uy[j];
+        g = g + 1;
+    endo;
+    grp = 1 + sumr(y .> cuts');
+    retp(grp);
+endp;
+
+
+/*******************************************************************************
+**
+** QUAIDSSURVEYDESIGNCREATE
+**
+** Purpose:  survey design for the aggregation stage. weight is required;
+**           set des.strata, des.psu, des.fpc and des.singletonPSU after
+**           creation. Defaults: one stratum, each household its own PSU,
+**           no finite-population correction, singletonPSU = "error".
+**
+**           fpc: scalar 0 (none), or H x 1 constant within strata, either
+**           a first-stage sampling fraction f_s (all values <= 1) or the
+**           stratum PSU population count N_s (f_s = n_s / N_s).
+**           singletonPSU: "error", "certainty" (contributes 0) or
+**           "centered" (deviation from the grand mean of PSU totals,
+**           R survey's lonely.psu = "adjust").
+**
+** Format:   des = quaidsSurveyDesignCreate(weight);
+**
+*******************************************************************************/
+
+proc (struct quaidsSurveyDesign) = quaidsSurveyDesignCreate(weight);
+    struct quaidsSurveyDesign des;
+    des.weight = weight;
+    des.strata = 0;
+    des.psu = 0;
+    des.fpc = 0;
+    des.singletonPSU = "error";
+    retp(des);
+endp;
+
+/*
+** _qsDesignPrep: validates des for H households and returns
+**   s       H x 1 weights
+**   psuIdx  H x 1 PSU index 1..C (PSUs are nested in strata)
+**   psuStr  C x 1 stratum index of each PSU
+**   nS      S x 1 sampled PSUs per stratum
+**   fS      S x 1 first-stage sampling fraction (0 without fpc)
+**   flags   1 x 5: hasStrata, hasPSU, hasFPC, nStrata, nPSU
+*/
+proc (6) = _qsDesignPrep(struct quaidsSurveyDesign des, H, caller);
+    local s, strata, psu, fpc, ustr, strIdx, nStr, psuIdx, psuStr, nS, fS,
+        off, sI, idx, up, fv, frac, hasStr, hasPSU, hasFPC, mode;
+
+    s = des.weight;
+    if rows(s) /= H or cols(s) /= 1 or not _qsAllFinite(s);
+        errorlog caller $+ ": the survey weight must be an H x 1 vector of positive, finite values.";
+        end;
+    endif;
+    if minc(s) <= 0;
+        errorlog caller $+ ": the survey weight must be an H x 1 vector of positive, finite values.";
+        end;
+    endif;
+
+    hasStr = not (rows(des.strata)*cols(des.strata) == 1);
+    if hasStr;
+        if rows(des.strata) /= H or cols(des.strata) /= 1 or not _qsAllFinite(des.strata);
+            errorlog caller $+ ": des.strata must be scalar 0 or an H x 1 vector of finite codes.";
+            end;
+        endif;
+        strata = des.strata;
+    else;
+        strata = ones(H, 1);
+    endif;
+    hasPSU = not (rows(des.psu)*cols(des.psu) == 1);
+    if hasPSU;
+        if rows(des.psu) /= H or cols(des.psu) /= 1 or not _qsAllFinite(des.psu);
+            errorlog caller $+ ": des.psu must be scalar 0 or an H x 1 vector of finite codes.";
+            end;
+        endif;
+        psu = des.psu;
+    else;
+        psu = seqa(1, 1, H);
+    endif;
+    hasFPC = not (rows(des.fpc)*cols(des.fpc) == 1);
+    if hasFPC;
+        if rows(des.fpc) /= H or cols(des.fpc) /= 1 or not _qsAllFinite(des.fpc);
+            errorlog caller $+ ": fpc is inconsistent (a fraction outside [0, 1], a PSU population count below the number of sampled PSUs, or not constant within a stratum).";
+            end;
+        endif;
+        fpc = des.fpc;
+    else;
+        fpc = zeros(H, 1);
+    endif;
+    mode = des.singletonPSU;
+    if not (mode $== "error" or mode $== "certainty" or mode $== "centered");
+        errorlog caller $+ ": des.singletonPSU must be \"error\", \"certainty\" or \"centered\".";
+        end;
+    endif;
+
+    ustr = unique(strata);
+    nStr = rows(ustr);
+    strIdx = indnv(strata, ustr);
+    psuIdx = zeros(H, 1);
+    psuStr = {};
+    nS = zeros(nStr, 1);
+    fS = zeros(nStr, 1);
+    frac = hasFPC and maxc(fpc) <= 1;
+    off = 0;
+    sI = 1;
+    do while sI <= nStr;
+        idx = indexcat(strIdx, sI);
+        up = unique(psu[idx]);
+        psuIdx[idx] = off + indnv(psu[idx], up);
+        psuStr = psuStr | (sI*ones(rows(up), 1));
+        nS[sI] = rows(up);
+        off = off + rows(up);
+        if hasFPC;
+            fv = fpc[idx];
+            if maxc(fv) /= minc(fv);
+                errorlog caller $+ ": fpc is inconsistent (a fraction outside [0, 1], a PSU population count below the number of sampled PSUs, or not constant within a stratum).";
+                end;
+            endif;
+            if frac;
+                if fv[1] < 0 or fv[1] > 1;
+                    errorlog caller $+ ": fpc is inconsistent (a fraction outside [0, 1], a PSU population count below the number of sampled PSUs, or not constant within a stratum).";
+                    end;
+                endif;
+                fS[sI] = fv[1];
+            else;
+                if fv[1] < nS[sI];
+                    errorlog caller $+ ": fpc is inconsistent (a fraction outside [0, 1], a PSU population count below the number of sampled PSUs, or not constant within a stratum).";
+                    end;
+                endif;
+                fS[sI] = nS[sI]/fv[1];
+            endif;
+        endif;
+        if nS[sI] == 1 and mode $== "error";
+            errorlog caller $+ ": a stratum has a single sampled PSU (des.singletonPSU = \"error\"); use \"certainty\" or \"centered\".";
+            end;
+        endif;
+        sI = sI + 1;
+    endo;
+
+    retp(s, psuIdx, psuStr, nS, fS, hasStr~hasPSU~hasFPC~nStr~off);
+endp;
+
+/* Sums the rows of Z by an integer index 1..C (C x cols(Z)). */
+proc (1) = _qsGroupSum(Z, idx, C);
+    local o, Zs, iss, H, brk, st, en, T, ic;
+    H = rows(Z);
+    o = sortind(idx);
+    Zs = Z[o, .];
+    iss = idx[o];
+    if H > 1;
+        brk = (iss[1:H-1] ./= iss[2:H]) | 1;
+    else;
+        brk = 1;
+    endif;
+    en = selif(seqa(1, 1, H), brk);
+    st = 1 | (en[1:rows(en)-1] + 1);
+    if rows(en) == 1;
+        st = 1;
+    endif;
+    T = zeros(C, cols(Z));
+    ic = 1;
+    do while ic <= rows(en);
+        T[iss[en[ic]], .] = sumc(Zs[st[ic]:en[ic], .])';
+        ic = ic + 1;
+    endo;
+    retp(T);
+endp;
+
+/*
+** _qsDesignVar: stratified with-replacement-at-first-stage linearization
+** variance of the columns of the linearized values Zl (H x m):
+**   V = sum_s (1 - f_s) n_s/(n_s - 1) sum_c (z_sc - zbar_s)^2
+** Singleton strata: "certainty" contributes 0; "centered" contributes
+** (1 - f_s) (z_s1 - zbar)^2, zbar = sum of all PSU totals / number of
+** PSUs (R survey's lonely.psu = "adjust").
+*/
+proc (1) = _qsDesignVar(Zl, psuIdx, psuStr, nS, fS, mode);
+    local C, T, V, grand, sI, Ts, d;
+    C = rows(psuStr);
+    T = _qsGroupSum(Zl, psuIdx, C);
+    V = zeros(1, cols(Zl));
+    grand = sumc(T)'/C;
+    sI = 1;
+    do while sI <= rows(nS);
+        Ts = T[indexcat(psuStr, sI), .];
+        if nS[sI] > 1;
+            d = Ts - meanc(Ts)';
+            V = V + (1 - fS[sI]) * nS[sI]/(nS[sI] - 1) * sumc(d^2)';
+        elseif mode $== "centered";
+            d = Ts - grand;
+            V = V + (1 - fS[sI]) * d^2;
+        endif;
+        sI = sI + 1;
+    endo;
+    retp(V);
+endp;
+
+/* Group codes -> (gIdx H x 1 in 1..G, codes G x 1, G). grp scalar 0 = no groups. */
+proc (3) = _qsPrepGroups(grp, H, caller);
+    local codes, gIdx;
+    if rows(grp)*cols(grp) == 1 and H /= 1;
+        if grp /= 0;
+            errorlog caller $+ ": grp must be scalar 0 or an H x 1 vector of finite group codes.";
+            end;
+        endif;
+        retp(zeros(H, 1), {}, 0);
+    endif;
+    if rows(grp) /= H or cols(grp) /= 1 or not _qsAllFinite(grp);
+        errorlog caller $+ ": grp must be scalar 0 or an H x 1 vector of finite group codes.";
+        end;
+    endif;
+    codes = unique(grp);
+    gIdx = indnv(grp, codes);
+    retp(gIdx, codes, rows(codes));
+endp;
+
+/* Domain indicators H x (G+1): groups, then All; not masked by validity. */
+proc (1) = _qsDomains(gIdx, G);
+    local H;
+    H = rows(gIdx);
+    if G == 0;
+        retp(ones(H, 1));
+    endif;
+    retp((gIdx .== seqa(1, 1, G)')~ones(H, 1));
+endp;
+
+/*
+** _qsStats: statistics of the columns of Y (H x M, invalid rows zeroed)
+** with weights s, domain indicators DA (H x (G+1), already masked by
+** validity, All last) and expenditure levels x. Returns (G+1) x 5M,
+** blocks of [Total Mean Ratio MeanRatio LossShare] per measure.
+*/
+proc (1) = _qsStats(Y, s, DA, x);
+    local nM, G1, N, Xd, out, m, yv, T, MR, Tall;
+    nM = cols(Y);
+    G1 = cols(DA);
+    N = DA's;
+    Xd = DA'(s.*x);
+    out = zeros(G1, 5*nM);
+    m = 1;
+    do while m <= nM;
+        yv = Y[., m];
+        T = DA'(s.*yv);
+        MR = DA'(s.*(yv./x));
+        Tall = T[G1];
+        out[., 5*(m-1)+1:5*m] = T~_qsDiv(T, N)~_qsDiv(T, Xd)~_qsDiv(MR, N)~_qsDiv(T, Tall*ones(G1, 1));
+        m = m + 1;
+    endo;
+    retp(out);
+endp;
+
+/* Linearized values H x 5(G+1) for one measure y (zeroed when invalid),
+   columns ordered stat-major: Total(G+1) | Mean | Ratio | MeanRatio | LossShare. */
+proc (1) = _qsLinearize(y, s, DA, x, st);
+    local G1, N, Xd, Tall, sy, stz, Zt, Zm, Zr, Zmr, Zl;
+    G1 = cols(DA);
+    N = DA's;
+    Xd = DA'(s.*x);
+    stz = missrv(st, 0);
+    Tall = stz[G1, 1];
+    sy = s.*y;
+    Zt = DA.*sy;
+    Zm = DA.*(s.*(y - stz[., 2]'))./(N' + (N' .== 0));
+    Zr = DA.*(s.*(y - stz[., 3]'.*x))./(Xd' + (Xd' .== 0));
+    Zmr = DA.*(s.*(y./x - stz[., 4]'))./(N' + (N' .== 0));
+    if Tall == 0;
+        Zl = zeros(rows(y), G1);
+    else;
+        Zl = (Zt - DA[., G1].*sy.*stz[., 5]')/Tall;
+    endif;
+    retp(Zt~Zm~Zr~Zmr~Zl);
+endp;
+
+/* seDesign (G+1) x 5 for one measure; missing where the statistic is missing. */
+proc (1) = _qsSeDesign(y, s, DA, x, st, psuIdx, psuStr, nS, fS, mode);
+    local G1, V, se, i;
+    G1 = cols(DA);
+    V = _qsDesignVar(_qsLinearize(y, s, DA, x, st), psuIdx, psuStr, nS, fS, mode);
+    se = reshape(sqrt(V), 5, G1)';
+    i = 1;
+    do while i <= 5;
+        se[., i] = _qsSetMiss(se[., i], _qsFinite(st[., i]));
+        i = i + 1;
+    endo;
+    retp(se);
+endp;
+
+/* Builds the incidence struct (points + seDesign) from household values. */
+proc (struct quaidsIncidenceOut) = _qsIncidenceCore(struct quaidsHHWelfareOut hw, struct quaidsSurveyDesign des, grp, caller);
+    local H, s, psuIdx, psuStr, nS, fS, fl, gIdx, codes, G, Dall, valid, DA,
+        x, Y, st, isTax, G1, lab;
+    struct quaidsIncidenceOut inc;
+
+    H = hw.nobs;
+    { s, psuIdx, psuStr, nS, fS, fl } = _qsDesignPrep(des, H, caller);
+    { gIdx, codes, G } = _qsPrepGroups(grp, H, caller);
+    G1 = G + 1;
+    Dall = _qsDomains(gIdx, G);
+    valid = hw.valid;
+    DA = Dall .* valid;
+    x = exp(hw.totexp);
+    isTax = _qsIsTax(hw.scenarioKind);
+
+    Y = missrv(hw.cv~hw.ev~hw.cv1~hw.cv2, 0) .* valid;
+    if isTax;
+        Y = Y~(missrv(hw.revenue~hw.excessBurden, 0) .* valid);
+    endif;
+    st = _qsStats(Y, s, DA, x);
+
+    inc.model = hw.model;
+    inc.tier = _qsTier(hw.model);
+    inc.scenarioName = hw.scenarioName;
+    inc.scenarioKind = hw.scenarioKind;
+    inc.nGroups = G;
+    if G > 0;
+        inc.groupCode = codes | miss(0, 0);
+        lab = (0$+"G"$+ftocv(codes, 1, 0)) | (0$+"All");
+    else;
+        inc.groupCode = miss(0, 0);
+        lab = 0$+"All";
+    endif;
+    inc.groupLabel = lab;
+    inc.statNames = (0$+"Total") | (0$+"Mean") | (0$+"Ratio") | (0$+"MeanRat") | (0$+"LossShr");
+    inc.nSample = sumc(DA);
+    inc.nExcluded = sumc(Dall .* (1 - valid));
+    inc.popWeight = DA's;
+    inc.weightShare = inc.popWeight / inc.popWeight[G1];
+    inc.excludedWeightShare = _qsDiv(Dall'(s.*(1 - valid)), Dall's);
+    inc.cv = st[., 1:5];
+    inc.ev = st[., 6:10];
+    inc.cv1 = st[., 11:15];
+    inc.cv2 = st[., 16:20];
+    if isTax;
+        inc.revenue = st[., 21:25];
+        inc.excessBurden = st[., 26:30];
+    else;
+        inc.revenue = miss(zeros(G1, 5), 0);
+        inc.excessBurden = miss(zeros(G1, 5), 0);
+    endif;
+
+    inc.cvSeDesign = _qsSeDesign(Y[., 1], s, DA, x, inc.cv, psuIdx, psuStr, nS, fS, des.singletonPSU);
+    inc.evSeDesign = _qsSeDesign(Y[., 2], s, DA, x, inc.ev, psuIdx, psuStr, nS, fS, des.singletonPSU);
+
+    inc.cvSeParam = miss(zeros(G1, 5), 0);
+    inc.evSeParam = miss(zeros(G1, 5), 0);
+    inc.seParamSource = "none";
+    inc.cvSeRep = miss(zeros(G1, 5), 0);
+    inc.evSeRep = miss(zeros(G1, 5), 0);
+    inc.cvCiLow = miss(zeros(G1, 5), 0);
+    inc.cvCiHigh = miss(zeros(G1, 5), 0);
+    inc.evCiLow = miss(zeros(G1, 5), 0);
+    inc.evCiHigh = miss(zeros(G1, 5), 0);
+    inc.designStrata = fl[1];
+    inc.designPSU = fl[2];
+    inc.designFPC = fl[3];
+    inc.nStrata = fl[4];
+    inc.nPSU = fl[5];
+    inc.singletonPSU = des.singletonPSU;
+    inc.repMethod = "";
+    inc.nRequested = 0;
+    inc.nCompleted = 0;
+    inc.nFailed = 0;
+    inc.repUsed = miss(0, 0);
+    inc.repWarning = 0;
+
+    retp(inc);
+endp;
+
+
+/*******************************************************************************
+**
+** QUAIDSWELFAREINCIDENCE
+**
+** Purpose:  aggregates household welfare hw by groups grp (scalar 0 = All
+**           only) with survey design des: population totals, means, ratio
+**           of totals to expenditure, mean of household ratios and share
+**           of the total loss, for exact CV/EV, both approximations and
+**           (tax scenarios) revenue and excess burden; seDesign for CV and
+**           EV. Invalid households are excluded and their weight share is
+**           reported. Silent.
+**
+** Format:   inc = quaidsWelfareIncidence(hw, des, grp);
+**
+*******************************************************************************/
+
+proc (struct quaidsIncidenceOut) = quaidsWelfareIncidence(struct quaidsHHWelfareOut hw, struct quaidsSurveyDesign des, grp);
+    struct quaidsIncidenceOut inc;
+    inc = _qsIncidenceCore(hw, des, grp, "quaidsWelfareIncidence");
+    retp(inc);
+endp;
+
+/* CV and EV statistics (G+1) x 10 under coefficient matrix b, households
+   in hw (validity fixed), weights s. Returns a missing-free flag too. */
+proc (2) = _qsCVEVStats(b, struct quaidsHHWelfareOut hw, Z, struct quaidsControl aCtl, s, DA);
+    local cv, ev, u0, u1, dom, Y, ok;
+    { cv, ev, u0, u1, dom } = _quaidsWelfareCVEVRows(b, hw.nint, hw.n, aCtl.alpha0, Z, hw.P0, hw.P1, hw.totexp, aCtl.linear);
+    Y = (cv~ev) .* hw.valid;
+    ok = _qsAllFinite(Y) and sumc(dom .* hw.valid) == 0;
+    Y = missrv(Y, 0);
+    retp(_qsStats(Y, s, DA, exp(hw.totexp)), ok);
+endp;
+
+/* Shifters with constant, from the caller's intcpt (scalar 0 allowed). */
+proc (1) = _qsZ(intcpt, H);
+    if rows(intcpt)*cols(intcpt) == 1 and H /= 1 and intcpt == 0;
+        retp(ones(H, 1));
+    elseif rows(intcpt)*cols(intcpt) == 1 and H == 1 and intcpt == 0;
+        retp(1);
+    endif;
+    retp(ones(H, 1)~intcpt);
+endp;
+
+/*
+** _qsSeParam: delta method for the CV/EV statistics, numerical Jacobian
+** with the step rule of quaidsWelfareFit() (same e, same backward
+** perturbation), V = J v J'. Returns (cvSe, evSe), each (G+1) x 5.
+*/
+proc (2) = _qsSeParam(b, v, struct quaidsHHWelfareOut hw, Z, struct quaidsControl aCtl, s, DA);
+    local G1, th0, ok, b0, ab0, dab0, e, be, nK, Jac, i, j, k, thk, okk, se, fin;
+    G1 = cols(DA);
+    { th0, ok } = _qsCVEVStats(b, hw, Z, aCtl, s, DA);
+    th0 = vec(th0);
+
+    b0 = vec(b);
+    ab0 = abs(b0);
+    dab0 = b0./(ab0 + (ab0 .== 0)) + (ab0 .== 0);
+    e = (1e-8)*maxc((ab0~(1e-2)*ones(rows(b0), 1))').*dab0;
+    be = b0+e;
+    e = be-b0;
+
+    nK = rows(b0);
+    Jac = zeros(rows(th0), nK);
+    fin = ones(rows(th0), 1);
+    k = 1;
+    i = 1;
+    do while i <= cols(b);
+        j = 1;
+        do while j <= rows(b);
+            be = b;
+            be[j, i] = b[j, i] - e[k];
+            { thk, okk } = _qsCVEVStats(be, hw, Z, aCtl, s, DA);
+            thk = vec(thk);
+            if not okk;
+                fin = zeros(rows(th0), 1);
+            endif;
+            Jac[., k] = missrv((thk - th0)/e[k], 0);
+            fin = fin .and _qsFinite((thk - th0)/e[k]);
+            j = j + 1;
+            k = k + 1;
+        endo;
+        i = i + 1;
+    endo;
+    se = sqrt(abs(sumr((Jac*v).*Jac)));
+    se = _qsSetMiss(se, fin .and _qsFinite(th0));
+    se = reshape(se, 10, G1)';
+    retp(se[., 1:5], se[., 6:10]);
+endp;
+
+/* v must be scalar 0 (none) or K x K with K = rows(b)*cols(b). */
+proc (1) = _qsVUsable(b, v, caller);
+    local K;
+    K = rows(b)*cols(b);
+    if rows(v)*cols(v) == 1;
+        if scalmiss(v) or v == 0;
+            retp(0);
+        endif;
+    endif;
+    if rows(v) /= K or cols(v) /= K;
+        errorlog caller $+ ": v must be scalar 0 or the K x K covariance of vec(b), K = rows(b)*cols(b).";
+        end;
+    endif;
+    if not _qsAllFinite(v);
+        retp(0);
+    endif;
+    retp(maxc(maxc(abs(v))) > 0);
+endp;
+
+proc (1) = _qsCheckVSource(vSource, caller);
+    if not (vSource $== "bestV" or vSource $== "robust" or vSource $== "bootstrap" or vSource $== "replicate" or vSource $== "none");
+        errorlog caller $+ ": vSource must be \"bestV\", \"robust\", \"bootstrap\", \"replicate\" or \"none\".";
+        end;
+    endif;
+    retp(1);
+endp;
+
+/* Adds seParam to an incidence struct built from hw. */
+proc (struct quaidsIncidenceOut) = _qsAddSeParam(struct quaidsIncidenceOut inc, b, v, struct quaidsHHWelfareOut hw, intcpt, struct quaidsControl aCtl, struct quaidsSurveyDesign des, grp, vSource, caller);
+    local H, Z, gIdx, codes, G, DA, cse, ese;
+    if not _qsVUsable(b, v, caller);
+        inc.seParamSource = "none";
+        retp(inc);
+    endif;
+    H = hw.nobs;
+    Z = _qsZ(intcpt, H);
+    { gIdx, codes, G } = _qsPrepGroups(grp, H, caller);
+    DA = _qsDomains(gIdx, G) .* hw.valid;
+    { cse, ese } = _qsSeParam(b, v, hw, Z, aCtl, des.weight, DA);
+    inc.cvSeParam = cse;
+    inc.evSeParam = ese;
+    inc.seParamSource = vSource;
+    retp(inc);
+endp;
+
+
+/*******************************************************************************
+**
+** QUAIDSWELFAREINCIDENCEFIT
+**
+** Purpose:  household welfare and incidence in one call, with seParam
+**           (delta method under the supplied covariance v of vec(b);
+**           households and weights held fixed) next to seDesign. v = 0
+**           (for example TVP coefficients) gives missing seParam.
+**           vSource declares where v came from ("bestV", "robust",
+**           "bootstrap", "replicate", "none"); it is echoed only. Robust v
+**           is valid from QUAIDS 0.6.1 on.
+**
+** Format:   inc = quaidsWelfareIncidenceFit(b, v, intcpt, P0, sc, totexp, aCtl, des, grp, vSource="bestV");
+**
+*******************************************************************************/
+
+proc (struct quaidsIncidenceOut) = quaidsWelfareIncidenceFit(b, v, intcpt, P0, struct quaidsScenario sc, totexp, struct quaidsControl aCtl, struct quaidsSurveyDesign des, grp, vSource="bestV");
+    local ok;
+    struct quaidsHHWelfareOut hw;
+    struct quaidsIncidenceOut inc;
+    ok = _qsCheckVSource(vSource, "quaidsWelfareIncidenceFit");
+    hw = quaidsHouseholdWelfareFit(b, intcpt, P0, sc, totexp, aCtl);
+    inc = _qsIncidenceCore(hw, des, grp, "quaidsWelfareIncidenceFit");
+    inc = _qsAddSeParam(inc, b, v, hw, intcpt, aCtl, des, grp, vSource, "quaidsWelfareIncidenceFit");
+    retp(inc);
+endp;
+
+
+/*******************************************************************************
+**
+** QUAIDSSCENARIOCOMPARE
+**
+** Purpose:  quaidsWelfareIncidenceFit() for each scenario of a struct
+**           array scList (build it by vertical concatenation,
+**           scList = sc1 | sc2 | sc3). Returns a struct array of
+**           quaidsIncidenceOut, one per scenario, in the same order.
+**
+** Format:   incArr = quaidsScenarioCompare(b, v, intcpt, P0, totexp, aCtl, scList, des, grp, vSource="bestV");
+**
+*******************************************************************************/
+
+proc (struct quaidsIncidenceOut) = quaidsScenarioCompare(b, v, intcpt, P0, totexp, struct quaidsControl aCtl, struct quaidsScenario scList, struct quaidsSurveyDesign des, grp, vSource="bestV");
+    local i;
+    struct quaidsIncidenceOut out;
+    struct quaidsIncidenceOut one;
+    i = 1;
+    do while i <= rows(scList);
+        one = quaidsWelfareIncidenceFit(b, v, intcpt, P0, scList[i], totexp, aCtl, des, grp, vSource);
+        if i == 1;
+            out = one;
+        else;
+            out = out | one;
+        endif;
+        i = i + 1;
+    endo;
+    retp(out);
+endp;
+
+
+/* ----------------------------------------------------------------------
+** Full replication: refit and reaggregate
+** ---------------------------------------------------------------------- */
+
+/*
+** _quaidsScenarioRepCore: shared loop of quaidsScenarioReplicateFit() and
+** quaidsScenarioBootstrapFit(). repW is H x R (each column a complete
+** expansion weight), scaleVec R x 1. refit = 0 is a TEST HOOK (design
+** check I6): the full-sample coefficients are reused for every replicate,
+** so seRep is the replicate design variance of the aggregates given b.
+** isBoot = 1 adds percentile intervals.
+*/
+proc (struct quaidsIncidenceOut) = _quaidsScenarioRepCore(w, intcpt, prices, totexp, instr, struct quaidsControl aCtl, struct quaidsScenario sc, P0, grp, struct quaidsSurveyDesign des, repW, scaleVec, method, refit, isBoot, caller);
+    local H, R, nendog, designCols, effNMin, gIdx, codes, G, G1, Dall, DA, Z,
+        th0, ok, i, status, bVec, bR, thR, okR, store, used, scl, completed,
+        failed, dev, V, cvSe, evSe, ci, lo, hi, s;
+    struct quaidsOut qFull;
+    struct quaidsControl aCtlR;
+    struct quaidsHHWelfareOut hw;
+    struct quaidsIncidenceOut inc;
+
+    H = rows(w);
+    if rows(P0) /= H;
+        errorlog caller $+ ": P0 must have one row per estimation observation (rows(P0) == rows(w)): the same weight drives the refit and the reaggregation.";
+        end;
+    endif;
+    if rows(des.weight) /= H;
+        errorlog caller $+ ": the survey weight must be an H x 1 vector of positive, finite values.";
+        end;
+    endif;
+
+    qFull = quaidsFit(w, intcpt, prices, totexp, instr, aCtl, des.weight);
+    if qFull.converged /= 1;
+        errorlog caller $+ ": the base (full-sample) quaidsFit() did not converge.";
+        end;
+    endif;
+
+    hw = quaidsHouseholdWelfareFit(qFull.bestB, intcpt, P0, sc, totexp, aCtl);
+    inc = _qsIncidenceCore(hw, des, grp, caller);
+    inc = _qsAddSeParam(inc, qFull.bestB, qFull.bestV, hw, intcpt, aCtl, des, grp, "bestV", caller);
+
+    if aCtl.linear;
+        nendog = 1;
+    else;
+        nendog = 2;
+    endif;
+    designCols = (1+qFull.nint) + qFull.n1 + nendog + qFull.nu;
+    effNMin = 2*designCols;
+    aCtlR = aCtl;
+    aCtlR._exogInner = 1;
+
+    { gIdx, codes, G } = _qsPrepGroups(grp, H, caller);
+    G1 = G + 1;
+    Dall = _qsDomains(gIdx, G);
+    DA = Dall .* hw.valid;
+    Z = _qsZ(intcpt, H);
+    th0 = vec(inc.cv~inc.ev);
+
+    R = cols(repW);
+    store = zeros(rows(th0), R);
+    used = zeros(R, 1);
+    scl = zeros(R, 1);
+    completed = 0;
+    failed = 0;
+    i = 1;
+    do while i <= R;
+        if refit;
+            { status, bVec } = _quaidsReplicateOneRep(w, intcpt, prices, totexp, instr, aCtlR, repW[., i], effNMin);
+        else;
+            status = 1;
+            bVec = vec(qFull.bestB)';
+        endif;
+        okR = 0;
+        if status == 1;
+            bR = reshape(bVec, cols(qFull.bestB), rows(qFull.bestB))';
+            { thR, okR } = _qsCVEVStats(bR, hw, Z, aCtl, repW[., i], DA);
+            thR = vec(thR[., 1:10]);
+            okR = okR and _qsAllFinite(thR[selif(seqa(1, 1, rows(th0)), _qsFinite(th0))]);
+        endif;
+        if okR;
+            completed = completed + 1;
+            store[., completed] = thR;
+            used[completed] = i;
+            scl[completed] = scaleVec[i];
+        else;
+            failed = failed + 1;
+        endif;
+        i = i + 1;
+    endo;
+
+    if completed < 1 + isBoot;
+        errorlog caller $+ ": too few replicates produced a converged, finite fit.";
+        end;
+    endif;
+    store = store[., 1:completed];
+    used = used[1:completed];
+    scl = scl[1:completed];
+    if isBoot;
+        scl = ones(completed, 1)/(completed - 1);
+    endif;
+
+    dev = missrv(store - th0, 0);
+    V = (dev.^2)*scl;
+    s = _qsSetMiss(sqrt(V), _qsFinite(th0));
+    s = reshape(s, 10, G1)';
+    inc.cvSeRep = s[., 1:5];
+    inc.evSeRep = s[., 6:10];
+
+    if isBoot;
+        ci = quantile(store', .025|.975);
+        lo = _qsSetMiss(ci[1, .]', _qsFinite(th0));
+        hi = _qsSetMiss(ci[2, .]', _qsFinite(th0));
+        lo = reshape(lo, 10, G1)';
+        hi = reshape(hi, 10, G1)';
+        inc.cvCiLow = lo[., 1:5];
+        inc.evCiLow = lo[., 6:10];
+        inc.cvCiHigh = hi[., 1:5];
+        inc.evCiHigh = hi[., 6:10];
+    endif;
+
+    inc.repMethod = method;
+    inc.nRequested = R;
+    inc.nCompleted = completed;
+    inc.nFailed = failed;
+    inc.repUsed = used;
+    inc.repWarning = failed > 0.1*R;
+    retp(inc);
+endp;
+
+
+/*******************************************************************************
+**
+** QUAIDSSCENARIOREPLICATEFIT
+**
+** Purpose:  full variance of the incidence statistics by refit and
+**           reaggregation: for each replicate weight column r, refit b_r
+**           with quaidsFit(..., weight = replicateWeights[., r]),
+**           recompute every household under b_r and reaggregate with that
+**           column; V = sum_r c_r (theta_r - theta)^2. Point values come
+**           from the full-sample fit with des.weight. Failed refits are
+**           dropped and counted (repWarning when > 10% fail). seParam
+**           (bestV) and seDesign are filled too.
+**
+** Format:   inc = quaidsScenarioReplicateFit(w, intcpt, prices, totexp, instr, aCtl, sc, P0, grp, des, replicateWeights, scaleFactor, method="custom");
+**
+*******************************************************************************/
+
+proc (struct quaidsIncidenceOut) = quaidsScenarioReplicateFit(w, intcpt, prices, totexp, instr, struct quaidsControl aCtl, struct quaidsScenario sc, P0, grp, struct quaidsSurveyDesign des, replicateWeights, scaleFactor, method="custom");
+    local H, R, scaleVec;
+    struct quaidsIncidenceOut inc;
+
+    H = rows(w);
+    if rows(replicateWeights) /= H;
+        errorlog "quaidsScenarioReplicateFit: replicateWeights must have one row per observation.";
+        end;
+    endif;
+    R = cols(replicateWeights);
+    if not _qsAllFinite(replicateWeights) or minc(minc(replicateWeights)) < 0;
+        errorlog "quaidsScenarioReplicateFit: replicateWeights must be finite and nonnegative.";
+        end;
+    endif;
+    if rows(scaleFactor)*cols(scaleFactor) == 1;
+        scaleVec = scaleFactor*ones(R, 1);
+    elseif rows(scaleFactor) == R and cols(scaleFactor) == 1;
+        scaleVec = scaleFactor;
+    else;
+        errorlog "quaidsScenarioReplicateFit: scaleFactor must be a positive scalar or an R x 1 vector matching replicateWeights' column count.";
+        end;
+    endif;
+    if not _qsAllFinite(scaleVec) or minc(scaleVec) <= 0;
+        errorlog "quaidsScenarioReplicateFit: scaleFactor must be a positive scalar or an R x 1 vector matching replicateWeights' column count.";
+        end;
+    endif;
+
+    inc = _quaidsScenarioRepCore(w, intcpt, prices, totexp, instr, aCtl, sc, P0, grp, des, replicateWeights, scaleVec, method, 1, 0, "quaidsScenarioReplicateFit");
+    retp(inc);
+endp;
+
+/*
+** _qsBootstrapWeights: B cluster-bootstrap draws as frequency-weight
+** replicates s_h * m_c(h): PSUs drawn with replacement within strata
+** (n_s draws from the n_s PSUs of stratum s; households are their own
+** PSU without des.psu). Uses rndu(); seed > 0 sets rndseed first.
+*/
+proc (1) = _qsBootstrapWeights(struct quaidsSurveyDesign des, H, B, seed, caller);
+    local s, psuIdx, psuStr, nS, fS, fl, C, repW, bI, mult, sI, idxP, nsI, dr, j;
+    { s, psuIdx, psuStr, nS, fS, fl } = _qsDesignPrep(des, H, caller);
+    C = rows(psuStr);
+    if seed > 0;
+        rndseed seed;
+    endif;
+    repW = zeros(H, B);
+    bI = 1;
+    do while bI <= B;
+        mult = zeros(C, 1);
+        sI = 1;
+        do while sI <= rows(nS);
+            idxP = indexcat(psuStr, sI);
+            nsI = rows(idxP);
+            dr = ceil(rndu(nsI, 1)*nsI);
+            j = 1;
+            do while j <= nsI;
+                mult[idxP[dr[j]]] = mult[idxP[dr[j]]] + 1;
+                j = j + 1;
+            endo;
+            sI = sI + 1;
+        endo;
+        repW[., bI] = s .* mult[psuIdx];
+        bI = bI + 1;
+    endo;
+    retp(repW);
+endp;
+
+
+/*******************************************************************************
+**
+** QUAIDSSCENARIOBOOTSTRAPFIT
+**
+** Purpose:  cluster bootstrap of the incidence statistics: B draws of
+**           PSUs with replacement within strata, each expressed as the
+**           frequency-weight replicate s_h * m_c(h) and run through the
+**           refit-and-reaggregate loop with c = 1/(nCompleted - 1);
+**           percentile intervals (2.5%, 97.5%) in <m>CiLow/<m>CiHigh.
+**
+** Format:   inc = quaidsScenarioBootstrapFit(w, intcpt, prices, totexp, instr, aCtl, sc, P0, grp, des, B, seed=0);
+**
+*******************************************************************************/
+
+proc (struct quaidsIncidenceOut) = quaidsScenarioBootstrapFit(w, intcpt, prices, totexp, instr, struct quaidsControl aCtl, struct quaidsScenario sc, P0, grp, struct quaidsSurveyDesign des, B, seed=0);
+    local H, repW;
+    struct quaidsIncidenceOut inc;
+    H = rows(w);
+    if rows(B)*cols(B) /= 1 or B < 2 or B /= round(B);
+        errorlog "quaidsScenarioBootstrapFit: B must be an integer of at least 2.";
+        end;
+    endif;
+    repW = _qsBootstrapWeights(des, H, B, seed, "quaidsScenarioBootstrapFit");
+    inc = _quaidsScenarioRepCore(w, intcpt, prices, totexp, instr, aCtl, sc, P0, grp, des, repW, ones(B, 1)/(B-1), "bootstrap", 1, 1, "quaidsScenarioBootstrapFit");
+    retp(inc);
+endp;
+
+
+/*******************************************************************************
+**
+** QUAIDSSCENARIOWORKFLOWFIT
+**
+** Purpose:  applied entry point: quaidsWorkflowFit() with des.weight as
+**           the estimator weight; refuses to continue when the fit did not
+**           converge (postValid /= 1); evaluates every household of the
+**           estimation sample at its own prices; returns hw and the
+**           incidence table with seParam from bestV (inc) and from the
+**           robust covariance (incRobust; HC1, or cluster-robust with
+**           clusterId). Silent; see printQuaidsScenarioWorkflow().
+**
+** Format:   scOut = quaidsScenarioWorkflowFit(w, intcpt, prices, totexp, instr, aCtl, sc, des, grp, clusterId=0);
+**
+*******************************************************************************/
+
+proc (struct quaidsScenarioWorkflowOut) = quaidsScenarioWorkflowFit(w, intcpt, prices, totexp, instr, struct quaidsControl aCtl, struct quaidsScenario sc, struct quaidsSurveyDesign des, grp, clusterId=0);
+    struct quaidsWorkflowOut wfOut;
+    struct quaidsScenarioWorkflowOut out;
+
+    if rows(des.weight) /= rows(w) or cols(des.weight) /= 1;
+        errorlog "quaidsScenarioWorkflowFit: the survey weight must be an H x 1 vector of positive, finite values.";
+        end;
+    endif;
+    wfOut = quaidsWorkflowFit(w, intcpt, prices, totexp, instr, aCtl, clusterId, des.weight);
+    if wfOut.postValid /= 1;
+        errorlog "quaidsScenarioWorkflowFit: the base fit did not converge (postValid /= 1); no scenario is evaluated.";
+        end;
+    endif;
+
+    out.model = wfOut.model;
+    out.tier = _qsTier(wfOut.model);
+    out.expenditureMode = wfOut.expenditureMode;
+    out.converged = wfOut.converged;
+    out.postValid = wfOut.postValid;
+    out.stabilityStatus = wfOut.stabilityStatus;
+    out.stabilityLabel = wfOut.stabilityLabel;
+    out.nobs = wfOut.nobs;
+    out.bestB = wfOut.bestB;
+    out.bestV = wfOut.bestV;
+
+    out.hw = quaidsHouseholdWelfareFit(wfOut.bestB, intcpt, prices, sc, totexp, aCtl);
+    out.inc = _qsIncidenceCore(out.hw, des, grp, "quaidsScenarioWorkflowFit");
+    out.incRobust = out.inc;
+    out.inc = _qsAddSeParam(out.inc, wfOut.bestB, wfOut.bestV, out.hw, intcpt, aCtl, des, grp, "bestV", "quaidsScenarioWorkflowFit");
+    out.robustValid = wfOut.postRobustValid == 1;
+    if out.robustValid;
+        out.incRobust = _qsAddSeParam(out.incRobust, wfOut.robustBestB, wfOut.robustBestV, out.hw, intcpt, aCtl, des, grp, "robust", "quaidsScenarioWorkflowFit");
+    endif;
+    retp(out);
+endp;
+
+
+/* ----------------------------------------------------------------------
+** Printing
+** ---------------------------------------------------------------------- */
+
+/* Group labels as a string array for sprintf. */
+proc (1) = _qsLabels(struct quaidsIncidenceOut inc);
+    local lab;
+    if inc.nGroups > 0;
+        lab = sprintf("G%.0f", inc.groupCode[1:inc.nGroups]) $| "All";
+    else;
+        lab = "All";
+    endif;
+    retp(lab);
+endp;
+
+proc (1) = _qsPrintMeasure(struct quaidsIncidenceOut inc, title, st, seP, seD, lab);
+    local q;
+    print "" $+ title;
+    print "" $+ sprintf("%-8s %13s %11s %11s %10s %10s %10s %9s", "Group", "Mean", "se(param)", "se(design)", "Ratio %", "se(param)", "se(design)", "LossShr");
+    q = sprintf("%-8s %13.4f %11.4f %11.4f %10.4f %10.4f %10.4f %9.4f", lab, st[., 2], seP[., 2], seD[., 2], 100*st[., 3], 100*seP[., 3], 100*seD[., 3], st[., 5]);
+    print q;
+    print;
+    retp(1);
+endp;
+
+/*******************************************************************************
+**
+** PRINTQUAIDSINCIDENCE
+**
+** Purpose:  prints an incidence table: CV and EV by group with seParam and
+**           seDesign side by side (never combined), the approximations
+**           next to the exact values, revenue and excess burden for tax
+**           scenarios, and seRep when replication was run.
+**
+** Format:   call printQuaidsIncidence(inc);
+**
+*******************************************************************************/
+
+proc 0 = printQuaidsIncidence(struct quaidsIncidenceOut inc);
+    local lab, ok, q;
+
+    lab = _qsLabels(inc);
+    print;
+    print "" $+ "DISTRIBUTIONAL WELFARE INCIDENCE -- scenario: " $+ inc.scenarioName $+ " (" $+ inc.scenarioKind $+ ")";
+    print "" $+ "Model: " $+ inc.model $+ "   tier: " $+ inc.tier $+ "   (positive = loss; nominal expenditure fixed)";
+    print "" $+ "seParam source: " $+ inc.seParamSource $+ "   design: strata " $+ ftos(inc.designStrata, "%*.*lf", 1, 0) $+ ", PSU " $+ ftos(inc.designPSU, "%*.*lf", 1, 0) $+ ", fpc " $+ ftos(inc.designFPC, "%*.*lf", 1, 0) $+ ", singleton PSU " $+ inc.singletonPSU;
+    print "" $+ "seParam and seDesign are separate components and are not added.";
+    print;
+    print "" $+ sprintf("%-8s %8s %14s %10s %10s", "Group", "n", "Population", "Share", "Excluded");
+    q = sprintf("%-8s %8.0f %14.2f %10.4f %10.4f", lab, inc.nSample, inc.popWeight, inc.weightShare, inc.excludedWeightShare);
+    print q;
+    print;
+    ok = _qsPrintMeasure(inc, "Compensating variation (CV): mean per household, loss as % of expenditure (ratio of totals)", inc.cv, inc.cvSeParam, inc.cvSeDesign, lab);
+    ok = _qsPrintMeasure(inc, "Equivalent variation (EV)", inc.ev, inc.evSeParam, inc.evSeDesign, lab);
+
+    print "" $+ "Approximations, loss as % of expenditure (ratio of totals)";
+    print "" $+ sprintf("%-8s %10s %12s %12s %11s %11s", "Group", "exact CV", "first order", "second ord.", "gap 1st", "gap 2nd");
+    q = sprintf("%-8s %10.4f %12.4f %12.4f %11.4f %11.4f", lab, 100*inc.cv[., 3], 100*inc.cv1[., 3], 100*inc.cv2[., 3], 100*(inc.cv1[., 3] - inc.cv[., 3]), 100*(inc.cv2[., 3] - inc.cv[., 3]));
+    print q;
+    print;
+
+    if _qsIsTax(inc.scenarioKind);
+        print "" $+ "Tax revenue change and excess burden (CV - revenue), means per household";
+        print "" $+ sprintf("%-8s %12s %12s %14s", "Group", "CV", "revenue", "excess burden");
+        q = sprintf("%-8s %12.4f %12.4f %14.4f", lab, inc.cv[., 2], inc.revenue[., 2], inc.excessBurden[., 2]);
+        print q;
+        print;
+    endif;
+
+    if inc.nRequested > 0;
+        print "" $+ "Replication (" $+ inc.repMethod $+ "): requested " $+ ftos(inc.nRequested, "%*.*lf", 1, 0) $+ ", completed " $+ ftos(inc.nCompleted, "%*.*lf", 1, 0) $+ ", failed " $+ ftos(inc.nFailed, "%*.*lf", 1, 0);
+        if inc.repWarning;
+            print "" $+ "WARNING: more than 10% of the replicates failed; seRep may be biased.";
+        endif;
+        print "" $+ sprintf("%-8s %13s %11s %10s %10s", "Group", "CV mean", "seRep", "Ratio %", "seRep");
+        q = sprintf("%-8s %13.4f %11.4f %10.4f %10.4f", lab, inc.cv[., 2], inc.cvSeRep[., 2], 100*inc.cv[., 3], 100*inc.cvSeRep[., 3]);
+        print q;
+        print;
+    endif;
+endp;
+
+/*******************************************************************************
+**
+** PRINTQUAIDSSCENARIOCOMPARE
+**
+** Purpose:  compact comparison of a struct array from
+**           quaidsScenarioCompare(): CV loss as % of expenditure (ratio of
+**           totals) and mean CV, groups as rows, scenarios as columns.
+**
+** Format:   call printQuaidsScenarioCompare(incArr);
+**
+*******************************************************************************/
+
+proc 0 = printQuaidsScenarioCompare(struct quaidsIncidenceOut incArr);
+    local K, lab, i, j, lineS, G1;
+    K = rows(incArr);
+    lab = _qsLabels(incArr[1]);
+    G1 = rows(lab);
+    print;
+    print "" $+ "SCENARIO COMPARISON -- model " $+ incArr[1].model $+ " (tier " $+ incArr[1].tier $+ ")";
+    print "" $+ "CV loss as % of expenditure (ratio of totals)";
+    lineS = sprintf("%-8s", "Group");
+    j = 1;
+    do while j <= K;
+        lineS = lineS $+ sprintf(" %12s", incArr[j].scenarioName);
+        j = j + 1;
+    endo;
+    print "" $+ lineS;
+    i = 1;
+    do while i <= G1;
+        lineS = sprintf("%-8s", lab[i]);
+        j = 1;
+        do while j <= K;
+            lineS = lineS $+ sprintf(" %12.4f", 100*incArr[j].cv[i, 3]);
+            j = j + 1;
+        endo;
+        print "" $+ lineS;
+        i = i + 1;
+    endo;
+    print;
+    print "" $+ "Mean CV per household";
+    i = 1;
+    do while i <= G1;
+        lineS = sprintf("%-8s", lab[i]);
+        j = 1;
+        do while j <= K;
+            lineS = lineS $+ sprintf(" %12.4f", incArr[j].cv[i, 2]);
+            j = j + 1;
+        endo;
+        print "" $+ lineS;
+        i = i + 1;
+    endo;
+    print;
+endp;
+
+/*******************************************************************************
+**
+** PRINTQUAIDSSCENARIOWORKFLOW
+**
+** Purpose:  prints the model tier banner (Experimental for iterated AIDS
+**           and QUAIDS), the convergence/stability echo and the incidence
+**           table of a quaidsScenarioWorkflowOut.
+**
+** Format:   call printQuaidsScenarioWorkflow(scOut);
+**
+*******************************************************************************/
+
+proc 0 = printQuaidsScenarioWorkflow(struct quaidsScenarioWorkflowOut scOut);
+    print;
+    print "" $+ "SCENARIO WORKFLOW -- model " $+ scOut.model $+ ", tier " $+ scOut.tier $+ ", expenditure " $+ scOut.expenditureMode;
+    if scOut.tier $== "Experimental";
+        print "" $+ "NOTE: " $+ scOut.model $+ " is Experimental: check convergence and diagnostics; welfare numbers are only as reliable as the fit.";
+    endif;
+    print "" $+ "Converged: " $+ ftos(scOut.converged, "%*.*lf", 1, 0) $+ "   stability: " $+ scOut.stabilityLabel $+ "   households: " $+ ftos(scOut.hw.nobs, "%*.*lf", 1, 0) $+ "   invalid: " $+ ftos(scOut.hw.nInvalid, "%*.*lf", 1, 0);
+    call printQuaidsIncidence(scOut.inc);
+    if scOut.robustValid;
+        print "" $+ "Robust parameter SE (seParam source: robust)";
+        call _qsPrintMeasure(scOut.incRobust, "Compensating variation (CV), robust seParam", scOut.incRobust.cv, scOut.incRobust.cvSeParam, scOut.incRobust.cvSeDesign, _qsLabels(scOut.incRobust));
+    endif;
+endp;
