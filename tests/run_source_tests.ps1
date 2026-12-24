@@ -123,8 +123,9 @@
 # -SkipDirectEvidence flag, same artifact SKIP / git-checkout FAIL rule).
 #
 # Roadmap stage E1 (DGP catalogue, tests/quaidsdgp.src, documented in
-# dev/DGP_CATALOGUE.md): quaids_dgp_test.e and the dgp_invalid_data.e /
-# dgp_unknown_id.e guards always run (no optional package, under 5 s).
+# dev/DGP_CATALOGUE.md): quaids_dgp_test.e and the dgp_invalid_data.e,
+# dgp_unknown_id.e and dgp_bad_spec.e guards always run (no optional
+# package, a few seconds).
 
 param(
     [string]$RepoRoot = (Resolve-Path (Join-Path $PSScriptRoot "..")).Path,
@@ -520,6 +521,10 @@ $guardTests = @(
     [pscustomobject]@{
         Script = "guard_error_cases\dgp_unknown_id.e"
         Expected = "_quaidsDGPSpec: unknown design id"
+    },
+    [pscustomobject]@{
+        Script = "guard_error_cases\dgp_bad_spec.e"
+        Expected = "_quaidsDGPCheckSpec: spec must be a 26x1 vector"
     }
 )
 

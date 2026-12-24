@@ -69,12 +69,17 @@ Record and open items: `dev/experiments/dc2_exogenous/README.md` section 5.
 Not done (by design): D-C2.4 size/power study; D-C2.5 docs,
 `public-api.json`, version 0.7.0.
 
-**Stage E1 (DGP catalogue), 2026-12-23, PR open for review:**
-`dev/DGP_CATALOGUE.md` + generator `tests/quaidsdgp.src` (20 designs
-D01-D20; truth fixed per design, data seed-deterministic and isolated from
-the global RNG stream; fingerprints pinned in `tests/quaids_dgp_test.e`).
-No estimator change, no evidence claim. Next E-stage users: A1 covariance
-protocol, D-C2 size/power, E4 re-measurement.
+**Stage E1 (DGP catalogue), 2026-12-23, PR #21:** independently reviewed;
+the owner approved merging once the review findings were fixed. Those fixes,
+and the optional follow-ups, are done on the branch.
+`dev/DGP_CATALOGUE.md` + generator `tests/quaidsdgp.src` (24 designs
+D01-D24, including heteroskedastic, clustered, L = 3 and
+curvature-violating designs; pseudo-true values for the misspecified fits;
+calibration script `dev/dgp_catalogue_calibrate.e`; truth fixed per design,
+data seed-deterministic and isolated from the global RNG stream;
+fingerprints pinned in `tests/quaids_dgp_test.e`). No estimator change, no
+evidence claim. Next E-stage users: A1 covariance protocol, D-C2.4
+size/power, E4 re-measurement.
 
 The 0.5.0-era items below are kept as history; where they conflict with
 the paragraph above or with `dev/ROADMAP.md`, those win.
