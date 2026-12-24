@@ -1,0 +1,157 @@
+# D-C2.4: run harness for the D-C2.2 endogeneity-test size and power study
+
+Protocol: `dev/DC2_ENDOGENEITY_SIZE_POWER_PROTOCOL.md` **v1**, frozen at
+`f0769df` (freeze manifest `dev/experiments/dc2_size_power_d2/`, digest
+`0017b9c0...d89219`). Section numbers below (sN) refer to it.
+
+**Branch rule (G-COMPAT, s8.2).** The run happens on a branch from the
+freeze commit `f0769df` whose only additions are files in this directory.
+This branch must **not** be merged into `master` before the run: `master`
+has later commits (for example PR #24's `src/quaidsscenario.src`), and the
+run commit must differ from `f0769df` only under
+`dev/experiments/dc2_size_power_d4/`.
+
+Status: **phase 1 (harness built, prerequisites 0, 1, 3, 4 and the step 5
+smoke run done on catalogue seeds 1-5).** No study seed (31,010,001 -
+33,801,000) has been generated, read or scored. The pre-run manifest
+(s11.3 step 2) is not written yet; the runner refuses a study run without
+it.
+
+## Files
+
+| File | Role |
+| --- | --- |
+| `dc2_includes.inc` | include list (`src/` as in `quaids_exogenous_published_test.e`, plus `tests/quaidsdgp.src`) |
+| `dc2_lib.src` | the harness: cells (s5), specs (s4), seeds and the seed guard (s7.2, s11.1), the V3 replay (s3.3, s11.2), one replication (s4.4), one cell |
+| `dc2_harness.e` | one cell per process; job read from `dc2_job.txt` (written by the runner) |
+| `run_dc2.ps1` | runner: smoke / study / det modes, guard check, stop rules of s9.3, projection of s10.2 |
+| `dc2_prereq.e` | prerequisite 4, GAUSS part: cell-layout self-checks and the two V3 checks of s11.2 |
+| `dc2_guard_check.e` | prerequisite 5, seed-guard part: a study-mode call with seed 1 |
+| `dc2_analyze.py` | analysis (s11.4): `--mode final`, `--mode interim`, `--mode det-check` |
+| `test_dc2_analyze.py` | its unit tests on synthetic CSVs with known rates |
+| `out_smoke/` | smoke output (seeds 1-5; refused by `dc2_analyze.py`) |
+| `out/` | study output (not created yet) |
+
+## Commands (from this directory)
+
+```powershell
+tgauss -b -x dc2_prereq.e                                   # prerequisite 4 (GAUSS)
+python -I test_dc2_analyze.py                               # prerequisite 4 (analysis)
+powershell -ExecutionPolicy Bypass -File run_dc2.ps1 -Mode smoke     # prerequisite 5
+powershell -ExecutionPolicy Bypass -File run_dc2.ps1 -GuardCheck     # prerequisite 5, seed guard
+python -I dc2_analyze.py --mode final --out out_smoke       # must print REFUSED (exit 2)
+
+# run phase only (after the pre-run manifest is committed):
+powershell -ExecutionPolicy Bypass -File run_dc2.ps1 -Mode study -StudyRun
+python -I dc2_analyze.py --mode interim                     # after cell 101 (the one interim look)
+powershell -ExecutionPolicy Bypass -File run_dc2.ps1 -Mode study -StudyRun
+powershell -ExecutionPolicy Bypass -File run_dc2.ps1 -Mode det -StudyRun
+python -I dc2_analyze.py --mode final
+```
+
+## How the harness implements the protocol
+
+- **One replication** (s4.4): `_quaidsDGPGenerate(spec, seed)` (the
+  checked generator: a validity stop ends the job, an integrity failure,
+  s9.2); the IV fit and V1 (`quaidsExogeneityTest`); V3 from the replay;
+  the exogenous-mode fit (V2 = `endogTestStat`/`endogTestPval`); the
+  harness rerun of `_quaidsAuxIVFit(qE, w, d, lnp, totexp, z, aE, 0)`,
+  exactly the call `_quaidsExogFinish()` makes; `quaidsWeakIVFit()`. Fits
+  run under `trap 1` and `screen off` (the exogenous-mode warning is not
+  printed 258,000 times).
+- **V3** (s3.3): `_dc2Replay` is a statement-by-statement copy of
+  `quaidsFit()`'s IV path (first stage, Stone start, iteration loop,
+  variance block; `src/quaids.src` lines 124-492, source line numbers in
+  comments), returning the homogeneity-stage covariance with and without
+  `O`. `_dc2SymRecover` applies the symmetry-MD covariance step (lines
+  643-703, `b_s` not recomputed) and the recovery (lines 739-796).
+  V3 = `_quaidsUWald(qOut.bestB, H0 covariance, n)`.
+- **Availability and reasons** (s9.1), precedence TRAPPED > NC-IV/NC-AUX >
+  NO-SYM > NOT-PD:
+  - V1: TRAPPED (IV fit), NC-IV (`converged /= 1`), NO-SYM
+    (`symValid /= 1`), NOT-PD (statistic missing).
+  - V3: V1's reason if V1 is unavailable; else TRAPPED if the replay
+    failed, NOT-PD if either step-2 inversion or the `u`-block inversion
+    of the O = 0 covariance fails.
+  - V2: TRAPPED (exogenous fit or auxiliary rerun), NC-AUX (rerun not
+    converged), NO-SYM (rerun `symValid /= 1`), NOT-PD (`endogTestValid /= 1`).
+  - **TRAPPED** is detected after the trapped call: `converged` is not a
+    finite 0/1 scalar, or `bestB` is not finite.
+  - `stat*`/`p*` are written as `NA` when the variant is unavailable, so
+    no p-value from a non-converged fit is in the files.
+- **G-ID** (s8.2), checked per replication; a violation is logged as
+  `INTEGRITY G-ID` in `run_log.txt` and the job ends (the runner stops):
+  V1 against an independent hand Wald (`inv` instead of `invpd`), within
+  1e-10 relative to max(1, |W|); the auxiliary rerun's statistic and
+  p-value bit-identical to `endogTestStat`/`endogTestPval`, and the same
+  availability, whenever either is available; LA-AIDS V1 = V2 within 1e-8
+  relative. Each cell's `HARNESS ... DONE` line in `run_log.txt` records
+  the maxima and, descriptively, the replay's max difference from
+  `homogV`/`bestV`.
+- **Seed guard** (s7.2, s11.1): before any data are generated, every seed
+  of the job must be the mode's: smoke seed = r in 1-5; study seed =
+  30,000,000 + 10,000c + r with 1 <= r <= R_c; det only cells 101, 136,
+  143, 201, 380 at r in {1, 500, 1000, 2000}, r <= R_c. Output roots are
+  fixed by mode (`out_smoke/` for smoke). `dc2_analyze.py` refuses any
+  path under `out_smoke/` and any row whose seed is not block P's for its
+  cell and r.
+- **Atomic cells and stop rules** (s9.3): one fresh `tgauss` per cell at
+  below-normal priority, written to `cNNN.csv.tmp` and renamed only after
+  the DONE line and the exact row count. An incomplete `.tmp` found at
+  start goes to `out/aborted/` (INTERRUPTION) and the cell is rerun from
+  r = 1; any other harness failure is an INTEGRITY stop. The runner stops
+  after cell 101 for the interim look, logs the s10.2 projection at every
+  cell boundary, stops for `-PowerR 500` if the projection exceeds 6 h
+  before cell 201 (recorded once), and pauses after 6 h of logged cell
+  time until `-ContinueAfterCap`. A study or det run also refuses to start
+  while any other `tgauss.exe` is running, without G-COMPAT, without
+  `MANIFEST OK`, or without a verifying pre-run manifest.
+- **Timing**: `secIV`, `secEX`, `secAux` come from `hsec` (0.01 s
+  resolution, midnight wrap handled); excluded from G-DET.
+
+## Phase 1 record (2026-12-24)
+
+GAUSS 26.1.4, Python 3.12.0 (scipy 1.18.0, pandas 3.0.3). Every GAUSS job
+was a single `tgauss` process at below-normal priority, while the A2
+covariance study was running on the same machine.
+
+- **Prerequisite 0, G-COMPAT:** `git diff --exit-code f0769df <head> -- .
+  ':(exclude)dev/experiments/dc2_size_power_d4/'` is empty on this
+  branch.
+- **Prerequisite 1:** `make_freeze_manifest.py --verify` prints
+  `MANIFEST OK (42 files)`, sidecar digest `0017b9c0...d89219`.
+- **Prerequisite 3:** `tests/run_source_tests.ps1` (result in the PR
+  description). It was run with `-SkipBootstrap -SkipTVPKalman
+  -SkipDirectEvidence` to keep the load on the shared machine low; the
+  protocol's named tests (`quaids_dgp_test.e`, the D-C2.3 tests) are not
+  in the skipped groups. The full run with no skip is still owed on the
+  run commit (G-COMPAT, checked again at the end).
+- **Prerequisite 4:** `dc2_prereq.e`: ALL 34 CHECKS PASSED. The replay
+  reproduces `homogB`, `homogV` and `bestV` with max abs difference 0 (bit
+  for bit) for LA-AIDS, iterated AIDS and QUAIDS on cells 101, 113, 125
+  (D13 / D02-rho0, T = 250), seeds 1-5. Blanciforti86, LA-AIDS,
+  `homogenous = 0`: V3 = 98.3790538649 against numpy 98.3790538654
+  (relative difference 5.5e-12; V1 = 24.9032733590). `test_dc2_analyze.py`:
+  22 tests OK (CP 0/R and R/R, the s8.1 fail thresholds 164/2000 and
+  45/2000, availability, bounds, G-SIZE, paired counts, refusals, interim
+  without p-values, G-DET).
+- **Prerequisite 5 (smoke):** 13 cells covering every block, model, T,
+  instrument level and both ends of the `rhoMult` grid (101, 104, 113, 125,
+  136, 141, 142, 143, 201, 205, 261, 321, 380), seeds 1-5: 39 columns, every
+  replication available for V1/V2/V3, G-ID maxima at most 1.1e-15 (V1 hand
+  Wald), 0 (auxiliary rerun), 0 (LA-AIDS V1 = V2), replay difference 0.
+  Only the "available" branch was exercised (no seed 1-5 fit failed); the
+  unavailable-reason branches are covered by the analysis unit tests, not
+  by a GAUSS run. Seed guard: the study-mode call with seed 1 printed
+  `DC2 SEED GUARD: REFUSED` and wrote no file. `dc2_analyze.py` refused
+  `out_smoke/` (exit 2) and a smoke file copied to a directory named
+  `out` (seed outside block P, exit 2).
+
+## Still to do (run phase)
+
+1. Independent harness review.
+2. `make_prerun_manifest.py` and `PRERUN_MANIFEST.json` (s11.3 step 2),
+   committed before the run.
+3. Full `tests/run_source_tests.ps1` (no skips) on the run commit.
+4. After the A2 study has finished: the study run, the interim look, G-DET,
+   the final analysis, `RESULTS.md` and `INDEPENDENT_REVIEW.md`.
