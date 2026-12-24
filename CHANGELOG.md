@@ -77,6 +77,11 @@ documented as public API. The size and power study is D-C2.4.
 
 ### Documentation (design only)
 
+- Added the roadmap stage D-C2.2 draft protocol
+  `dev/DC2_ENDOGENEITY_SIZE_POWER_PROTOCOL.md` (draft, not frozen; no code,
+  no study seed run): size and power study of the classical expenditure-
+  endogeneity test on DGP catalogue designs, with seed blocks, size band,
+  stop rules, runtime budget, freeze-manifest plan and owner questions Q1-Q10.
 - Added the roadmap stage D-C4.1 design `dev/SCENARIO_ENGINE_DESIGN.md`
   (design only, no code): a distributional scenario engine with exact
   household-level CV/EV, price and tax/subsidy scenarios, first- and
