@@ -579,6 +579,10 @@ $guardTests = @(
         Expected = 'quaidsHouseholdWelfareFit: at least one household is invalid and onInvalid = "error" (rerun with "flag" and inspect invalidReason).'
     },
     [pscustomobject]@{
+        Script = "guard_error_cases\scenario_b_extra_rows.e"
+        Expected = 'quaidsHouseholdWelfareFit: b has more rows than the shifters in intcpt and the model in aCtl imply (intercepts, shifters, gamma, beta[, lambda]); pass the intcpt b was estimated with.'
+    },
+    [pscustomobject]@{
         Script = "guard_error_cases\dgp_invalid_data.e"
         Expected = "_quaidsDGPGenerate: generated data are invalid"
     },

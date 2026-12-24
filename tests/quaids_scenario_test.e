@@ -414,6 +414,16 @@ print "" $+ "   TVP-style b, mean CV with alpha0 = 0: " $+ ftos(meanc(missrv(hwV
    quarter. alpha0 is a caller assumption that must match the deflator the
    coefficients were estimated with (0 for Stone-index fits). */
 call check(hwV5.nInvalid == 0 and abs(meanc(hwV5.cv)/meanc(hwV.cv) - 1) > .1, "TVP: alpha0 mismatch is silent (all households valid) but material (mean CV moves > 10%): alpha0 must match the estimation deflator");
+/* Review F2: the assumption is echoed and flagged, not enforced. */
+call check(hwV.alpha0 == 0 and hwV.stoneAlpha0 == 0 and hwV5.alpha0 == alpha0 and hwV5.stoneAlpha0 == 1, "F2: alpha0 echoed in quaidsHHWelfareOut; stoneAlpha0 = 1 only for a Stone-index (maxiter = 1) evaluation at alpha0 /= 0");
+incV5 = quaidsWelfareIncidence(hwV5, quaidsSurveyDesignCreate(hh[., 6]), 0);
+call check(incV5.alpha0 == alpha0 and incV5.stoneAlpha0 == 1, "F2: alpha0 and the flag carried into quaidsIncidenceOut (printQuaidsIncidence prints a note)");
+call printQuaidsIncidence(incV5);
+aQ5 = quaidsControlCreate();
+aQ5.alpha0 = alpha0;
+aQ5.linear = 0;
+hwQ5 = quaidsHouseholdWelfareFit(_qsfParams(2), hh[., 7:8], P0, _qsfScenario(2, hh), lnx, aQ5);
+call check(hwQ5.alpha0 == alpha0 and hwQ5.stoneAlpha0 == 0, "F2: no flag for an iterated (QUAIDS) evaluation at alpha0 /= 0");
 
 print;
 if nfail == 0;

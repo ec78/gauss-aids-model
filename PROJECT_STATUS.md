@@ -94,6 +94,24 @@ untouched). Finding: Stone-index fits (LA-AIDS, TVP) have no deflator
 constant, so their welfare must be evaluated at `aCtl.alpha0 = 0`; a
 mismatch is silent but material. Not done (by design, D-C4.5): public
 docs, `public-api.json`, version bump.
+Independent review (`INDEPENDENT_REVIEW_DC43.md`, eel worktree) fixes,
+owner-approved: F1 the bootstrap is now Rao-Wu rescaling with the FPC
+(n_s - 1 draws, weight s(1 - lambda + lambda n/(n-1) m), lambda =
+sqrt(1 - f); singleton strata held fixed), checked by a hand
+reconstruction and by E[seRep^2] = seDesign^2 for totals (Monte Carlo,
+with and without FPC); F2 `alpha0` is echoed in `quaidsHHWelfareOut`/
+`quaidsIncidenceOut` with a `stoneAlpha0` flag and a printed note for a
+Stone-index evaluation at alpha0 /= 0 (no auto-set, no guard); F3 `b`
+with more than one row beyond what intcpt and the model imply is
+rejected (guard `scenario_b_extra_rows.e`). Audit note: the first K5
+run, before the LA-AIDS generator correction (ee819a8), also passed
+(LA-AIDS max |z| 2.34). Known limitations: replicate-weight LA-AIDS
+refits are not true delete-PSU refits (zero-weight rows still enter
+quaidsFit()'s unweighted Stone index; also affects the shipped
+`quaidsReplicateWeightFit`; fixing it needs the frozen `quaids.src`).
+`package.json` now installs `quaidsscenario.src` while docs,
+`public-api.json` and the version wait for D-C4.5: **cut no release from
+master until D-C4.5 lands.**
 
 The 0.5.0-era items below are kept as history; where they conflict with
 the paragraph above or with `dev/ROADMAP.md`, those win.

@@ -72,6 +72,8 @@ struct quaidsHHWelfareOut {
     matrix nInvalid;
     matrix nInvalidByReason; // 4 x 1, reasons 1..4
     matrix curvatureChecked;
+    matrix alpha0;          // aCtl.alpha0 used in a(p)
+    matrix stoneAlpha0;     // 1 when aCtl.maxiter = 1 (Stone index, no alpha0 in the fit) and alpha0 /= 0
     matrix P0;
     matrix P1;
     matrix totexp;
@@ -92,6 +94,8 @@ struct quaidsSurveyDesign {
 struct quaidsIncidenceOut {
     string model;
     string tier;
+    matrix alpha0;          // echoed from the household results
+    matrix stoneAlpha0;     // 1 when a Stone-index evaluation uses alpha0 /= 0
     string scenarioName;
     string scenarioKind;
     matrix nGroups;
@@ -509,9 +513,19 @@ proc (5) = _qsCheckInputs(caller, b, intcpt, P0, totexp, struct quaidsControl aC
         end;
     endif;
     P0 = P0 + zeros(H, n);
+    /* b holds exactly the rows the shifters and model imply, optionally
+       plus one trailing row (review F3: a b estimated with two or more
+       shifters but passed with intcpt = 0 is rejected instead of having
+       its shifter rows read as gamma; one shifter with no trailing row
+       cannot be told apart from the trailing row and stays the caller's
+       responsibility). */
     need = 1 + nint + n + 1 + (aCtl.linear == 0);
     if rows(b) < need;
         errorlog caller $+ ": b has too few rows for the shifters in intcpt and the model in aCtl (intercepts, gamma, beta[, lambda]).";
+        end;
+    endif;
+    if rows(b) > need + 1;
+        errorlog caller $+ ": b has more rows than the shifters in intcpt and the model in aCtl imply (intercepts, shifters, gamma, beta[, lambda]); pass the intcpt b was estimated with.";
         end;
     endif;
     retp(H, n, nint, Z, P0);
@@ -634,6 +648,8 @@ proc (struct quaidsHHWelfareOut) = quaidsHouseholdWelfareFit(b, intcpt, P0, stru
     hw.nint = nint;
     hw.nobs = H;
     hw.model = _qsModelName(aCtl);
+    hw.alpha0 = aCtl.alpha0;
+    hw.stoneAlpha0 = (aCtl.maxiter == 1 and aCtl.alpha0 /= 0);
     hw.scenarioName = sc.name;
     hw.scenarioKind = sc.kind;
     hw.cv = _qsSetMiss(cv, valid);
@@ -1033,6 +1049,8 @@ proc (struct quaidsIncidenceOut) = _qsIncidenceCore(struct quaidsHHWelfareOut hw
 
     inc.model = hw.model;
     inc.tier = _qsTier(hw.model);
+    inc.alpha0 = hw.alpha0;
+    inc.stoneAlpha0 = hw.stoneAlpha0;
     inc.scenarioName = hw.scenarioName;
     inc.scenarioKind = hw.scenarioKind;
     inc.nGroups = G;
@@ -1301,25 +1319,36 @@ endp;
 ** counted when the refit fails or a statistic defined in the full sample
 ** is not finite under it.
 **
-** Bootstrap draws (isBoot = 1) are refitted on EXPLICITLY duplicated rows
-** (_qsBootRefit), not through a frequency weight: design check I7 found
-** that a weighted LA-AIDS fit is not the duplicated-row fit (quaidsFit()'s
-** Stone index uses unweighted sample-mean shares; max |dB| 4.5e-5 on the
-** fixture), while iterated AIDS and QUAIDS agree to 1e-13. The
-** reaggregation still uses the frequency weight s_h * m_c(h) on the
-** original households, which is exactly the duplicated-row sum.
+** Bootstrap draws (isBoot = 1; Rao-Wu weights s_h*(c0_h + c1_h*m_h), see
+** _qsBootstrapWeights) are refitted on EXPLICITLY duplicated rows
+** (_qsBootRefit), not through one weight per household: design check I7
+** found that a weighted LA-AIDS fit is not the duplicated-row fit
+** (quaidsFit()'s Stone index uses unweighted sample-mean shares; max |dB|
+** 4.5e-5 on the fixture), while iterated AIDS and QUAIDS agree to 1e-13.
+** The refit sample is every household with c0_h > 0 once (weight
+** s_h*c0_h) plus m_h copies of household h (weight s_h*c1_h each); its
+** weighted sums are exactly those of the replicate weight, which the
+** reaggregation uses on the original households. bootC = c0~c1 (H x 2);
+** 0 for replicate weights.
 */
-/* Refit on the sample with row h repeated mult[h] times, each copy with
-   its base weight sBase[h]. */
-proc (2) = _qsBootRefit(w, intcpt, prices, totexp, instr, struct quaidsControl aCtl, sBase, mult, effNMin);
-    local H, idx, k, sel, iI, iX, status, bVec;
+/* Refit on: rows with w0[h] > 0 once (weight w0[h]), plus row h repeated
+   mult[h] times with weight w1[h] per copy. */
+proc (2) = _qsBootRefit(w, intcpt, prices, totexp, instr, struct quaidsControl aCtl, w0, w1, mult, effNMin);
+    local H, idx, wt, k, sel, iI, iX, status, bVec;
     H = rows(w);
-    idx = {};
+    idx = selif(seqa(1, 1, H), w0 .> 0);
+    if scalmiss(idx);
+        idx = {};
+        wt = {};
+    else;
+        wt = w0[idx];
+    endif;
     k = 1;
     do while k <= maxc(mult);
         sel = selif(seqa(1, 1, H), mult .>= k);
         if not scalmiss(sel);
             idx = idx | sel;
+            wt = wt | w1[sel];
         endif;
         k = k + 1;
     endo;
@@ -1333,13 +1362,14 @@ proc (2) = _qsBootRefit(w, intcpt, prices, totexp, instr, struct quaidsControl a
     else;
         iX = instr[idx, .];
     endif;
-    { status, bVec } = _quaidsReplicateOneRep(w[idx, .], iI, prices[idx, .], totexp[idx], iX, aCtl, sBase[idx], effNMin);
+    { status, bVec } = _quaidsReplicateOneRep(w[idx, .], iI, prices[idx, .], totexp[idx], iX, aCtl, wt, effNMin);
     retp(status, bVec);
 endp;
 
-proc (struct quaidsIncidenceOut) = _qsRepLoop(struct quaidsIncidenceOut inc, struct quaidsHHWelfareOut hw, bBase, intcpt, grp, struct quaidsControl aCtl, repW, scaleVec, method, isBoot, refit, w, prices, totexp, instr, effNMin, sBase, caller);
+proc (struct quaidsIncidenceOut) = _qsRepLoop(struct quaidsIncidenceOut inc, struct quaidsHHWelfareOut hw, bBase, intcpt, grp, struct quaidsControl aCtl, repW, scaleVec, method, isBoot, refit, w, prices, totexp, instr, effNMin, bootC, caller);
     local H, R, gIdx, codes, G, G1, Dall, DA, Z, th0, i, status, bVec, bR,
-        thR, okR, store, used, scl, completed, failed, dev, V, ci, lo, hi, s;
+        thR, okR, store, used, scl, completed, failed, dev, V, ci, lo, hi, s,
+        mI;
     struct quaidsControl aCtlR;
 
     H = hw.nobs;
@@ -1361,7 +1391,9 @@ proc (struct quaidsIncidenceOut) = _qsRepLoop(struct quaidsIncidenceOut inc, str
     i = 1;
     do while i <= R;
         if refit and isBoot;
-            { status, bVec } = _qsBootRefit(w, intcpt, prices, totexp, instr, aCtlR, sBase, round(repW[., i]./sBase), effNMin);
+            /* PSU multiplicity m_h recovered from w* = w0 + w1*m */
+            mI = round((repW[., i] - bootC[., 1]) ./ (bootC[., 2] + (bootC[., 2] .== 0))) .* (bootC[., 2] .> 0);
+            { status, bVec } = _qsBootRefit(w, intcpt, prices, totexp, instr, aCtlR, bootC[., 1], bootC[., 2], mI, effNMin);
         elseif refit;
             { status, bVec } = _quaidsReplicateOneRep(w, intcpt, prices, totexp, instr, aCtlR, repW[., i], effNMin);
         else;
@@ -1431,9 +1463,10 @@ endp;
 ** expansion weight), scaleVec R x 1. refit = 0 is a TEST HOOK (design
 ** check I6): the full-sample coefficients are reused for every replicate,
 ** so seRep is the replicate design variance of the aggregates given b.
-** isBoot = 1 adds percentile intervals.
+** isBoot = 1 adds percentile intervals; bootC = c0~c1 of the Rao-Wu
+** weights in levels (s*c0, s*c1), 0 for replicate weights.
 */
-proc (struct quaidsIncidenceOut) = _quaidsScenarioRepCore(w, intcpt, prices, totexp, instr, struct quaidsControl aCtl, struct quaidsScenario sc, P0, grp, struct quaidsSurveyDesign des, repW, scaleVec, method, refit, isBoot, caller);
+proc (struct quaidsIncidenceOut) = _quaidsScenarioRepCore(w, intcpt, prices, totexp, instr, struct quaidsControl aCtl, struct quaidsScenario sc, P0, grp, struct quaidsSurveyDesign des, repW, scaleVec, method, refit, isBoot, bootC, caller);
     local H, nendog, designCols, effNMin;
     struct quaidsOut qFull;
     struct quaidsHHWelfareOut hw;
@@ -1467,7 +1500,7 @@ proc (struct quaidsIncidenceOut) = _quaidsScenarioRepCore(w, intcpt, prices, tot
     designCols = (1+qFull.nint) + qFull.n1 + nendog + qFull.nu;
     effNMin = 2*designCols;
 
-    inc = _qsRepLoop(inc, hw, qFull.bestB, intcpt, grp, aCtl, repW, scaleVec, method, isBoot, refit, w, prices, totexp, instr, effNMin, des.weight, caller);
+    inc = _qsRepLoop(inc, hw, qFull.bestB, intcpt, grp, aCtl, repW, scaleVec, method, isBoot, refit, w, prices, totexp, instr, effNMin, bootC, caller);
     retp(inc);
 endp;
 
@@ -1516,24 +1549,46 @@ proc (struct quaidsIncidenceOut) = quaidsScenarioReplicateFit(w, intcpt, prices,
         end;
     endif;
 
-    inc = _quaidsScenarioRepCore(w, intcpt, prices, totexp, instr, aCtl, sc, P0, grp, des, replicateWeights, scaleVec, method, 1, 0, "quaidsScenarioReplicateFit");
+    inc = _quaidsScenarioRepCore(w, intcpt, prices, totexp, instr, aCtl, sc, P0, grp, des, replicateWeights, scaleVec, method, 1, 0, 0, "quaidsScenarioReplicateFit");
     retp(inc);
 endp;
 
 /*
-** _qsBootstrapWeights: B cluster-bootstrap draws as frequency-weight
-** replicates s_h * m_c(h): PSUs drawn with replacement within strata
-** (n_s draws from the n_s PSUs of stratum s; households are their own
-** PSU without des.psu). Uses rndu(); seed > 0 sets rndseed first.
+** _qsBootstrapWeights: B Rao-Wu (1988) rescaling-bootstrap draws with the
+** finite population correction (review F1). In stratum s with n_s >= 2
+** sampled PSUs and sampling fraction f_s (0 without des.fpc), m_s = n_s - 1
+** PSUs are drawn with replacement; PSU c drawn m_c times gets
+**     w*_h = s_h * (1 - lambda_s + lambda_s * n_s/(n_s - 1) * m_c),
+**     lambda_s = sqrt(1 - f_s)
+** (lambda = sqrt(m_s (1 - f_s)/(n_s - 1)) with m_s = n_s - 1). For a total
+** the expected bootstrap variance about the full-sample value is then
+** exactly the linearization variance sum_s (1 - f_s) n_s/(n_s - 1)
+** sum_c (z_sc - zbar_s)^2; the naive scheme (n_s of n_s, no FPC) is short
+** by the factor (n_s - 1)/n_s and ignores f_s. A singleton stratum
+** (n_s = 1) is held fixed (w* = s_h): it contributes no variance, as with
+** des.singletonPSU = "certainty"; "centered" has no bootstrap analogue
+** here. Households are their own PSU without des.psu. Uses rndu(); seed > 0
+** sets rndseed first. Returns repW (H x B), mult (H x B, the PSU draw
+** count m_c(h); 0 in singleton strata), c0 = s .* (1 - lambda) and
+** c1 = s .* lambda n/(n - 1) (H x 1 each; c0 = s, c1 = 0 in singleton
+** strata), so repW = c0 + c1 .* mult.
 */
-proc (1) = _qsBootstrapWeights(struct quaidsSurveyDesign des, H, B, seed, caller);
-    local s, psuIdx, psuStr, nS, fS, fl, C, repW, bI, mult, sI, idxP, nsI, dr, j;
+proc (4) = _qsBootstrapWeights(struct quaidsSurveyDesign des, H, B, seed, caller);
+    local s, psuIdx, psuStr, nS, fS, fl, C, repW, multH, bI, mult, sI, idxP,
+        nsI, dr, j, lamS, a0S, a1S, c0, c1, hStr;
     { s, psuIdx, psuStr, nS, fS, fl } = _qsDesignPrep(des, H, caller);
     C = rows(psuStr);
+    lamS = sqrt(1 - fS);
+    a0S = (nS .>= 2) .* (1 - lamS) + (nS .< 2);
+    a1S = (nS .>= 2) .* lamS .* nS ./ (nS - 1 + (nS .< 2));
+    hStr = psuStr[psuIdx];
+    c0 = s .* a0S[hStr];
+    c1 = s .* a1S[hStr];
     if seed > 0;
         rndseed seed;
     endif;
     repW = zeros(H, B);
+    multH = zeros(H, B);
     bI = 1;
     do while bI <= B;
         mult = zeros(C, 1);
@@ -1541,18 +1596,21 @@ proc (1) = _qsBootstrapWeights(struct quaidsSurveyDesign des, H, B, seed, caller
         do while sI <= rows(nS);
             idxP = indexcat(psuStr, sI);
             nsI = rows(idxP);
-            dr = ceil(rndu(nsI, 1)*nsI);
-            j = 1;
-            do while j <= nsI;
-                mult[idxP[dr[j]]] = mult[idxP[dr[j]]] + 1;
-                j = j + 1;
-            endo;
+            if nsI >= 2;
+                dr = ceil(rndu(nsI - 1, 1)*nsI);
+                j = 1;
+                do while j <= nsI - 1;
+                    mult[idxP[dr[j]]] = mult[idxP[dr[j]]] + 1;
+                    j = j + 1;
+                endo;
+            endif;
             sI = sI + 1;
         endo;
-        repW[., bI] = s .* mult[psuIdx];
+        multH[., bI] = mult[psuIdx];
+        repW[., bI] = c0 + c1 .* multH[., bI];
         bI = bI + 1;
     endo;
-    retp(repW);
+    retp(repW, multH, c0, c1);
 endp;
 
 
@@ -1560,11 +1618,14 @@ endp;
 **
 ** QUAIDSSCENARIOBOOTSTRAPFIT
 **
-** Purpose:  cluster bootstrap of the incidence statistics: B draws of
-**           PSUs with replacement within strata (households are their own
-**           PSU without des.psu). Each draw is refitted on the explicitly
-**           duplicated rows (base weights kept; design check I7) and
-**           reaggregated with the frequency weight s_h * m_c(h);
+** Purpose:  Rao-Wu rescaling bootstrap of the incidence statistics with
+**           the finite population correction: B draws of n_s - 1 PSUs
+**           with replacement within each stratum, replicate weight
+**           s_h*(1 - lambda_s + lambda_s n_s/(n_s - 1) m_c(h)),
+**           lambda_s = sqrt(1 - f_s) (households are their own PSU without
+**           des.psu; singleton strata held fixed). Each draw is refitted
+**           on explicitly duplicated rows (design check I7; see _qsRepLoop)
+**           and reaggregated with the replicate weight;
 **           V = sum_r (theta_r - theta)^2 / (nCompleted - 1), centred at
 **           the full-sample value; percentile intervals (2.5%, 97.5%,
 **           GAUSS quantile()) in <m>CiLow/<m>CiHigh.
@@ -1574,15 +1635,15 @@ endp;
 *******************************************************************************/
 
 proc (struct quaidsIncidenceOut) = quaidsScenarioBootstrapFit(w, intcpt, prices, totexp, instr, struct quaidsControl aCtl, struct quaidsScenario sc, P0, grp, struct quaidsSurveyDesign des, B, seed=0);
-    local H, repW;
+    local H, repW, multH, c0, c1;
     struct quaidsIncidenceOut inc;
     H = rows(w);
     if rows(B)*cols(B) /= 1 or B < 2 or B /= round(B);
         errorlog "quaidsScenarioBootstrapFit: B must be an integer of at least 2.";
         end;
     endif;
-    repW = _qsBootstrapWeights(des, H, B, seed, "quaidsScenarioBootstrapFit");
-    inc = _quaidsScenarioRepCore(w, intcpt, prices, totexp, instr, aCtl, sc, P0, grp, des, repW, ones(B, 1)/(B-1), "bootstrap", 1, 1, "quaidsScenarioBootstrapFit");
+    { repW, multH, c0, c1 } = _qsBootstrapWeights(des, H, B, seed, "quaidsScenarioBootstrapFit");
+    inc = _quaidsScenarioRepCore(w, intcpt, prices, totexp, instr, aCtl, sc, P0, grp, des, repW, ones(B, 1)/(B-1), "bootstrap", 1, 1, c0~c1, "quaidsScenarioBootstrapFit");
     retp(inc);
 endp;
 
@@ -1689,13 +1750,24 @@ endp;
 **
 *******************************************************************************/
 
+/* One-line note for a Stone-index evaluation at alpha0 /= 0 (review F2):
+   quaidsFit() with maxiter = 1 has no alpha0 in its price index, so the
+   value is the caller's assumption. Not an error: a deliberate
+   normalization is allowed. */
+proc 0 = _qsPrintAlpha0Note(flag, a0);
+    if flag;
+        print "" $+ "NOTE: Stone-index estimates carry no alpha0; evaluated at alpha0 = " $+ ftos(a0, "%*.*lf", 1, 4) $+ " (alpha0 = 0 matches the Stone index quaidsFit() estimates with).";
+    endif;
+endp;
+
 proc 0 = printQuaidsIncidence(struct quaidsIncidenceOut inc);
     local lab, ok, q;
 
     lab = _qsLabels(inc);
     print;
     print "" $+ "DISTRIBUTIONAL WELFARE INCIDENCE -- scenario: " $+ inc.scenarioName $+ " (" $+ inc.scenarioKind $+ ")";
-    print "" $+ "Model: " $+ inc.model $+ "   tier: " $+ inc.tier $+ "   (positive = loss; nominal expenditure fixed)";
+    print "" $+ "Model: " $+ inc.model $+ "   tier: " $+ inc.tier $+ "   alpha0: " $+ ftos(inc.alpha0, "%*.*lf", 1, 4) $+ "   (positive = loss; nominal expenditure fixed)";
+    call _qsPrintAlpha0Note(inc.stoneAlpha0, inc.alpha0);
     print "" $+ "seParam source: " $+ inc.seParamSource $+ "   design: strata " $+ ftos(inc.designStrata, "%*.*lf", 1, 0) $+ ", PSU " $+ ftos(inc.designPSU, "%*.*lf", 1, 0) $+ ", fpc " $+ ftos(inc.designFPC, "%*.*lf", 1, 0) $+ ", singleton PSU " $+ inc.singletonPSU;
     print "" $+ "seParam and seDesign are separate components and are not added.";
     print;
@@ -1750,7 +1822,8 @@ proc 0 = printQuaidsScenarioCompare(struct quaidsIncidenceOut incArr);
     lab = _qsLabels(incArr[1]);
     G1 = rows(lab);
     print;
-    print "" $+ "SCENARIO COMPARISON -- model " $+ incArr[1].model $+ " (tier " $+ incArr[1].tier $+ ")";
+    print "" $+ "SCENARIO COMPARISON -- model " $+ incArr[1].model $+ " (tier " $+ incArr[1].tier $+ "), alpha0 " $+ ftos(incArr[1].alpha0, "%*.*lf", 1, 4);
+    call _qsPrintAlpha0Note(incArr[1].stoneAlpha0, incArr[1].alpha0);
     print "" $+ "CV loss as % of expenditure (ratio of totals)";
     lineS = sprintf("%-8s", "Group");
     j = 1;
