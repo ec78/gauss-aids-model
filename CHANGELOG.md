@@ -93,7 +93,7 @@ documented as public API. The size and power study is D-C2.4.
   symmetric MVP (two-step-corrected sandwich primary, full-procedure
   bootstrap as the check), with prerequisite stages P1-P3 and owner
   decisions Q1-Q10. Designs checked against the DGP catalogue at PR #21
-  head `3b2d4c3` (D21 HET-AIDS, D22 CLUSTER-AIDS; revised D16, D17). No
+  merge `55dd33e` (D21 HET-AIDS, D22 CLUSTER-AIDS; revised D16, D17). No
   `src/` change.
 
 ### Development (dev-only, D-C2.3)

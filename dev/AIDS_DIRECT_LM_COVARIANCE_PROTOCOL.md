@@ -4,23 +4,26 @@ Status: **DRAFT v1, owner-decided (2026-12-23). Not frozen.** Roadmap
 stage A1 (`dev/ROADMAP.md`, workstream A). The owner accepted all ten
 recommendations of §15 (Q1-Q10) on 2026-12-23, including the 72 h run
 cap; they are binding and recorded in §15's Decision column. Freezing
-still needs, in this order: PR #21 (DGP catalogue, stage E1) merged (its
-designs D21 and D22 meet §6.4; P1, §12), then
-an independent pre-freeze review of this document by an agent that did
-not write it, then the freeze manifest of §14. After the freeze, any
+still needs, in this order: an independent pre-freeze review of this document by an agent that did
+not write it, then the freeze manifest of §14. PR #21 (DGP catalogue, stage E1;
+designs D21 and D22 meet §6.4; P1, §12) is merged (`55dd33e`). After the freeze, any
 change to §2-§11 is a new protocol version, recorded in this Status line,
 with a new freeze manifest and the revision seed blocks (§8.2, §10.3).
 
-**Designs checked against PR #21 head `3b2d4c3` (not merged).** The
+**Designs checked against master `55dd33e`, the squash merge of PR #21
+(head `3b2d4c3`).** The
 catalogue now has **D21 HET-AIDS** and **D22 CLUSTER-AIDS**, built to §6.4
 and mapped to it requirement by requirement in `dev/DGP_CATALOGUE.md`
 §4.5; D22's cluster ids come from `_quaidsDGPClusters(spec)`. The PR's
 review revision also changed D16 (margin 1e-4 → 1e-3) and D17 (rescaled,
 guaranteed share floor 0.0043) and re-pinned D16-D18. D01, D06, D10, D11
 and D15, the other catalogue designs this protocol uses, are bit-identical
-to the initial catalogue. If #21 changes again before it merges, every
-design used here is rechecked against the merge commit before the
-freeze.
+to the initial catalogue. Fingerprint recheck on the merged commit
+(2026-12-23): `tests/quaidsdgp.src`, `tests/quaids_dgp_test.e` and
+`dev/DGP_CATALOGUE.md` have the same git blobs at `55dd33e` as at
+`3b2d4c3`, and `quaids_dgp_test.e` run on the merged tree reports ALL 372
+CHECKS PASSED, including the pinned truth and seed-1 data fingerprints of
+all 24 designs.
 
 Estimator: the private symmetric point-estimate MVP `_quaidsSymMvpFit()`
 (`dev/prototypes/aids_direct_lm/quaidsdirectmvp.src`;
@@ -312,7 +315,7 @@ result and never changes it.
 ### 6.1 Source
 
 All designs come from the E1 catalogue (`dev/DGP_CATALOGUE.md`,
-`tests/quaidsdgp.src`, PR #21) at its merge commit, called as
+`tests/quaidsdgp.src`, PR #21) at its merge commit `55dd33e`, called as
 `_quaidsDGPDraw(id, seed)` or, for the one protocol-defined variant,
 `_quaidsDGPGenerate(spec, seed)` with the named change. Truth is fixed
 per design (spec field 19, paramSeed 20261223); Monte Carlo is over the
@@ -640,7 +643,7 @@ decision input or a speed claim.
 
 | Stage | Content | Gate |
 | --- | --- | --- |
-| **P1** catalogue extension (E1) | Add D21 HET-AIDS and D22 CLUSTER-AIDS to `tests/quaidsdgp.src` and `dev/DGP_CATALOGUE.md` on PR #21 before it merges, satisfying §6.4; extend `quaids_dgp_test.e` (properties of §6.4, fingerprints pinned for the new designs). **Done at #21 head `3b2d4c3`** (catalogue §4.5), together with the #21 review revision, which re-pinned D16, D17 and D18 (D16 margin 1e-3, D17 rescaled, D18 `piz` 0.35) and added D23-D24; the fingerprints of D01-D15, D19 and D20 are unchanged, so D01, D06, D10, D11 and D15 are bit-identical, and D16 and D17 are used here in their revised form. Remaining: merge #21. | E1 review; owner approval. **The A1 freeze needs #21 merged.** |
+| **P1** catalogue extension (E1) | Add D21 HET-AIDS and D22 CLUSTER-AIDS to `tests/quaidsdgp.src` and `dev/DGP_CATALOGUE.md` on PR #21 before it merges, satisfying §6.4; extend `quaids_dgp_test.e` (properties of §6.4, fingerprints pinned for the new designs). **Done at #21 head `3b2d4c3`** (catalogue §4.5), together with the #21 review revision, which re-pinned D16, D17 and D18 (D16 margin 1e-3, D17 rescaled, D18 `piz` 0.35) and added D23-D24; the fingerprints of D01-D15, D19 and D20 are unchanged, so D01, D06, D10, D11 and D15 are bit-identical, and D16 and D17 are used here in their revised form. **Merged** as `55dd33e`; fingerprints rechecked there (Status line). | E1 review; owner approval. Done. |
 | **P2** covariance implementation | New private file `dev/prototypes/aids_direct_lm/quaidsdirectcov.src` (never `src/`, never an edit to a frozen file): `_quaidsSymMvpCov(mOut, w, intcpt, prices, totexp, instr, aCtl, clusterId)` returning a private struct with `V_SW` (HC and CR), `NV`, `IG`, `H1`, `swAvailable`, `V_full`, the elasticities at `P0` with their gradient, and SEs per method. Tests (CLAUDE.md: two independent checks): **(1)** a Python (numpy) replica of §3-§4, written by a different agent from this protocol's equations (not from the GAUSS code), on Blanciforti86 and one D01 draw (catalogue seed 5): every `V` within 1e-6 relative; **(2)** internal identities: the influence-function `V_SW` equals the stacked-GMM sandwich built from brute-force central differences of the stacked moments `[g; h]` in `(θ, π)` (1e-5 relative); `V_SW == NV` exactly when `ρ̂` is set to 0; cluster form with one observation per cluster equals the HC form up to `c_CR/c_HC`; `H1` equals `quaidsRobustFit()` on a shipped fit (1e-10); Jacobian and elasticity-gradient checks of §3.7; `û` bitwise equal to `mOut.u`. Guard scripts for a non-ok `mOut` and a bad `clusterId`. | Review; owner approval. |
 | **P3** harness and analysis | `dev/experiments/a2_covariance/`: GAUSS harness (per design and block; resumable; records every field of §13.1), `a1_seeds.py` (seed table and `--check`), `a2_analyze.py` (gates exactly as §9) with unit tests on synthetic coverage tables (including the boundary values 0.930, 0.970, 0.900, 0.990 and 2%), `make_freeze_manifest.py` (in `dev/experiments/a1_covariance/`), the run script with per-job timeouts. | Review; then the freeze. |
 
@@ -692,7 +695,7 @@ recorded. It covers:
   `symmetry/SYM_FREEZE_MANIFEST.json` (the re-issued A0 manifest, by
   digest);
 - the designs: `tests/quaidsdgp.src`, `tests/quaids_dgp_test.e` and
-  `dev/DGP_CATALOGUE.md` at #21's merge commit (with D21 and D22, the
+  `dev/DGP_CATALOGUE.md` at #21's merge commit `55dd33e` (with D21 and D22, the
   revised D16 and D17, and `dev/dgp_catalogue_calibrate.e`);
 - the shipped files the estimator `#include`s: `src/quaids.sdf`,
   `src/quaidsutil.src`, `src/quaidsiv.src`, `src/quaidselas.src`,
