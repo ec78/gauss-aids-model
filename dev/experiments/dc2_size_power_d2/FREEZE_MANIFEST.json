@@ -146,6 +146,7 @@
   "src/quaidsiv.src": "a2116024212210e54232ab7771b2861fbd18044a348442b987670261f074d735",
   "src/quaidsreplicate.src": "1cd9b3c94998dd49d8120825642e440a8ea3f565c9e6823c77aa7c7a1ce81323",
   "src/quaidsrobust.src": "b8e44db344b67a5ee09ee1f88bfbe4cdbb5022c1f9e34b98442e8c73ed4cb2c0",
+  "src/quaidsscenario.src": "6a4a9de723a1877da003c7f9d5115b95896dc24c4323cc454e5f1a41e27ad1c9",
   "src/quaidsshares.src": "276dd0f9a1e5c12e6f8e987e63e72d79a613dc3c707c1c1dcf67a7b6bcfa4980",
   "src/quaidsslutzky.src": "8a0599390f7baddd69c75b13acf08cf15640f2a25ce4a1dcdd55f298ff1f15b6",
   "src/quaidsstability.src": "3253c3e56b4825ddec3236856a4ed0b9f4644d043b97d54775c454aad96ab787",
@@ -173,5 +174,28 @@
   "tests/quaids_weakiv_test.e": "c8b640d145cc722e586848cec00b6092e03b7bf947c1babf8c69fa7a38eb71ae",
   "tests/quaidsdgp.src": "d08d424d7bde211cd6d50855f8f596b49bba28855f1ca82bf3eb5fed5a1efa3d",
   "tests/quaidsfixtures.src": "3c736a09ca1e15c48e56bef5b1e54077f6f13af1462ef8a407db33f0b504c3df"
- }
+ },
+ "reissues": [
+  {
+   "date": "2026-12-24",
+   "decision": "owner-approved additions-only re-issue (2026-12-24) so PR #24 can merge; precedent: A0 symmetry re-issue, PR #18",
+   "reason": "additions only: a new file under src/ that make_freeze_manifest.py --verify would report as not in the manifest; no frozen file, digest, seed, gate or design changes",
+   "previousManifestSha256": "0017b9c0a49a99ab384721500bb626907dd8dbe7bb22b7a81ab71d31a7d89219",
+   "previousManifestCopy": "dev/experiments/dc2_size_power_d2/FREEZE_MANIFEST.v1.json",
+   "checkedRevision": "5f04e44c58b226808b15295dd370c47d084c8c32",
+   "added": {
+    "src/quaidsscenario.src": {
+     "group": "src_tree",
+     "sha256": "6a4a9de723a1877da003c7f9d5115b95896dc24c4323cc454e5f1a41e27ad1c9",
+     "sourceCommit": "5f04e44c58b226808b15295dd370c47d084c8c32",
+     "source": "PR #24 (D-C4.3 distributional scenario engine) head",
+     "kind": "new file, additions only"
+    }
+   },
+   "groupsNote": "the v1 `groups` map is kept unchanged; each added entry records its group",
+   "gCompatNote": "protocol section 8.2 G-COMPAT is unchanged: the run commit is still a branch from the freeze commit, where the v1 manifest verifies",
+   "hashForm": "sha256 of committed blob bytes after CRLF -> LF (the make_freeze_manifest.py rule)",
+   "tool": "dev/experiments/dc2_size_power_d2/dc2_reissue_manifest.py"
+  }
+ ]
 }
