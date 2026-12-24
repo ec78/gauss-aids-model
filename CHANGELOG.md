@@ -75,6 +75,17 @@ documented as public API. The size and power study is D-C2.4.
   exogenous mode). Any other value selects columns as before, including a
   numeric column index.
 
+### Documentation (design only)
+
+- Added the roadmap stage D-C4.1 design `dev/SCENARIO_ENGINE_DESIGN.md`
+  (design only, no code): a distributional scenario engine with exact
+  household-level CV/EV, price and tax/subsidy scenarios, first- and
+  second-order approximations, survey-weighted incidence tables by groups
+  such as expenditure deciles, design-based standard errors with strata,
+  PSU and finite-population correction, replicate-weight and bootstrap
+  uncertainty, validation plan, and owner questions Q1-Q9 (all decided as recommended
+  on 2026-12-23). First public slice planned for 0.7.0.
+
 ### Development (dev-only, D-C2.3)
 
 - The additions-only edits to frozen files (`src/quaids.sdf`, `quaids.src`,
