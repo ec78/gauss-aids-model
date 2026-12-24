@@ -1,6 +1,6 @@
 /*
-** export_cov_inputs.e -- writes the inputs of the independent Python
-** replica (sym_cov_reference.py, this directory): for each P2 dataset the
+** export_cov_inputs.e -- writes the inputs of the two Python
+** replicas (independent/p2_independent_replica.py and sym_cov_reference.py): for each P2 dataset the
 ** data, the MVP's symmetric estimate bRaw and its first-stage residual
 ** u-hat = mOut.u, at %.17g (protocol v2 section 12 P2: the replica's inputs
 ** are fixed to GAUSS output, so optimizer differences cannot enter).

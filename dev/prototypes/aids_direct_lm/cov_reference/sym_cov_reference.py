@@ -1,7 +1,10 @@
-"""Independent numpy replica of the A1 covariance protocol, sections 3, 4 and 7.2.
+"""Implementer's numpy replica of the A1 covariance protocol, sections 3, 4 and 7.2.
 
-Written from dev/AIDS_DIRECT_LM_COVARIANCE_PROTOCOL.md (draft v1), not from
-the GAUSS code (quaidsdirectcov.src). It shares only the INPUT with GAUSS,
+A SECOND CHECK, not the protocol's different-agent replica (section 12, P2
+test 1): that one is independent/p2_independent_replica.py, written by the
+P2 reviewer (see README.md). This file was written by the P2 implementer
+(the author of quaidsdirectcov.src), from
+dev/AIDS_DIRECT_LM_COVARIANCE_PROTOCOL.md, not from the GAUSS code. It shares only the INPUT with GAUSS,
 fixed to GAUSS output as protocol v2 section 12 (P2) requires: the data, the
 MVP's symmetric estimate bRaw and u-hat = mOut.u, exported at %.17g by
 export_cov_inputs.e. Everything else is recomputed here in its own way:

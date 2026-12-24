@@ -112,10 +112,12 @@ documented as public API. The size and power study is D-C2.4.
   public API, no version bump): stacked-GMM sandwich with Gauss-Newton
   bread (HC and cluster forms), naive/inverse-information/0.6.1-HC1
   comparators, and delta-method elasticities at the population reference
-  point (A1 protocol draft v2). Checked against an independent numpy
-  stacked-GMM replica on Blanciforti86 and catalogue D01 seed 5
-  (`dev/prototypes/aids_direct_lm/quaidsdirectcov_test.e`, 3
-  `directlm_cov_*.e` guards). No coverage claim: that is the A2 study.
+  point (A1 protocol draft v2.2, PR #27 `e58f1e7`). Checked against the
+  P2 reviewer's different-agent numpy replica
+  (`cov_reference/independent/`, the protocol's test 1) and, as a second
+  check, the implementer's own numpy replica, on Blanciforti86 and
+  catalogue D01 seed 5 (`dev/prototypes/aids_direct_lm/quaidsdirectcov_test.e`,
+  6 `directlm_cov_*.e` guards). No coverage claim: that is the A2 study.
 
 ### Development (dev-only, D-C2.3)
 

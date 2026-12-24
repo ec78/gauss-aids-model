@@ -4,9 +4,10 @@
 ** PRIVATE EXPERIMENTAL PROTOTYPE -- covariance of the private symmetric
 ** direct-LM MVP (_quaidsSymMvpFit, quaidsdirectmvp.src). Roadmap stage
 ** P2 of the A1 covariance protocol
-** (dev/AIDS_DIRECT_LM_COVARIANCE_PROTOCOL.md, draft v2 at PR #27 head
-** 5f88055, owner decisions Q1-Q10 of 2026-12-23, pre-freeze review
-** responses F1-F22), sections 3, 4, 7.2 and 12 (P2).
+** (dev/AIDS_DIRECT_LM_COVARIANCE_PROTOCOL.md, draft v2.2 at PR #27 head
+** e58f1e7, owner decisions Q1-Q10 of 2026-12-23, pre-freeze review
+** responses F1-F22, v2.2 P2 check tolerances), sections 3, 4, 7.2 and
+** 12 (P2).
 **
 ** Status:
 **   - Not public API, not shipped, not loaded by `library quaids;`. Lives
@@ -30,10 +31,19 @@
 ** First stage (protocol 3.1, v2 F19): u-hat IS mOut.u. Z is built as
 ** _quaidsIVFirstStage builds it: z_t = [intcptFull_t, prices_t with
 ** columns 1..n1 relative to good n (column n left absolute, as
-** quaidsiv.src does), instr_t], kz columns. pi-hat = (Z'Z)^-1 Z'x is
-** recomputed only to check Z: max |x - Z*pi - mOut.u| is returned in
-** uMaxDiff (the P2 test requires <= 1e-12), and a call whose data give
-** more than 1e-8 is refused (the data are not the data of the fit).
+** quaidsiv.src does), instr_t], kz columns. pi-hat is recomputed only to
+** check Z, by the SAME normal-equations route as _quaidsIVFirstStage
+** (moment(), invpd(Z'Z), (Z'Z)^-1 Z'x, unweighted), so the check
+** measures Z rather than solver differences (another solver, e.g. QR,
+** leaves about 1e-11 on Blanciforti86 because mOut.u itself carries the
+** normal equations' rounding). max |x - Z*pi - mOut.u| is returned in
+** uMaxDiff (the P2 test requires <= 1e-12, protocol 3.1).
+**
+** Data-consistency refusals (implementation choices, not protocol
+** constants): uMaxDiff > 1e-8 (x, prices, instr or intcpt are not the
+** fit's), and |-ln det(Sigma-hat) - mOut.crit| > 1e-8*max(1, |mOut.crit|)
+** (w, bRaw or u are not the fit's; mOut.crit is the selected critExact).
+** critDiff returns that difference.
 **
 ** Stacked exactly identified M-estimator, moments
 **     g_t = J_t' Sigma^-1 e_t   (kS)      h_t = z_t u_t   (kz)
@@ -119,6 +129,7 @@ struct _quaidsSymCovOut {
     matrix piHat;               // kz x 1 first-stage coefficients (Z check only)
     matrix uMaxDiff;            // max |x - Z*piHat - mOut.u| (test: <= 1e-12)
     matrix sigma;               // n1 x n1 residual covariance at the estimate
+    matrix critDiff;            // |-ln det(sigma) - mOut.crit| (refused above 1e-8*max(1,|crit|))
     matrix jac;                 // (T*n1) x kS frozen residual Jacobian in theta (J_s diag(1/scaleSym))
     matrix bread;               // A (kS x kS), theta
     matrix cross;               // C (kS x kz), theta (residual-sign convention)
@@ -490,7 +501,7 @@ endp;
 */
 proc (struct _quaidsSymCovOut) = _quaidsSymMvpCov(struct _quaidsSymMvpOut mOut, w, intcpt, prices, totexp, instr, struct quaidsControl aCtl, clusterId, lnx0=1);
     local nobs, n, n1, ng, nIntFull, idx, tm, mm, m0, kS, theta, scaleSym,
-        thS, intcptFull, piHat, u, uChk, uDiff, z, zz, kz, jf, ehat, sigma, sigInv, rho,
+        thS, intcptFull, piHat, u, uChk, uDiff, critDiff, z, zz, kz, jf, ehat, sigma, sigInv, rho,
         gmat, aS, cS, qzz, aInvS, qInv, hmat, psiNV, psiSW, isCl, cHC, cCR,
         meat, nClu, ok, okCR, vSW, vSWCR, vNV, vNVCR, vIG, vH1Raw,
         vH1RawCR, xH1, uH1, pj, vH1, vH1CR, fmap, tau, gradFull, wv, eta,
@@ -575,6 +586,15 @@ proc (struct _quaidsSymCovOut) = _quaidsSymMvpCov(struct _quaidsSymMvpOut mOut, 
     ehat = ehat[., 1:n1];
     sigma = ehat'ehat/nobs;
     cOut.sigma = sigma;
+    critDiff = miss(0, 0);
+    if det(sigma) > 0;
+        critDiff = abs(-ln(det(sigma)) - mOut.crit);
+    endif;
+    if scalmiss(critDiff) or not (critDiff <= 1e-8*maxc(1|abs(mOut.crit)));
+        errorlog "_quaidsSymMvpCov: -ln det(Sigma) at mOut.bRaw does not reproduce mOut.crit; pass the data (w included) and the mOut of the same fit.";
+        end;
+    endif;
+    cOut.critDiff = critDiff;
     rho = mOut.bRaw[ng, .]';
     /* frozen residual Jacobian, mapped to theta once (v2 F10) */
     jf = _quaidsDirectSymJacobian(thS, 1e-6, w, intcptFull, prices, totexp, u, aCtl, ng, n1, scaleSym, idx)./scaleSym';

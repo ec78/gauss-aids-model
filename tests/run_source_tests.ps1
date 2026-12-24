@@ -116,8 +116,8 @@
 # directlm_mvp_*.e refusal guards; both always run with the prototype.
 # The private P2 covariance of that MVP (quaidsdirectcov.src, A1 covariance
 # protocol section 12) adds quaidsdirectcov_test.e (checked against the
-# committed numpy replica in dev/prototypes/aids_direct_lm/cov_reference/;
-# no Python at test time) and three directlm_cov_*.e refusal guards; both
+# committed numpy replicas in dev/prototypes/aids_direct_lm/cov_reference/;
+# no Python at test time) and six directlm_cov_*.e refusal guards; both
 # always run with the prototype.
 #
 # PR-202 D3 (solution-stability diagnostic, src/quaidsstability.src):
@@ -208,7 +208,7 @@ if ($hasDirectLM) {
     Write-Host "FAIL  private direct-LM prototype missing from a git checkout: $directLMDir"
     $directLMMissing = $true
 } else {
-    Write-Host "SKIP  private direct-LM prototype tests (quaidsdirect_test.e, quaidsdirectmvp_test.e, quaidsdirectcov_test.e, quaidsdirect_evidence_test.e, pr202_stability_d3 quaidsstability_equiv_test.e, 5 directlm_*.e, 4 directlm_mvp_*.e and 3 directlm_cov_*.e guards): $directLMDir not present (dev/ is not shipped in release artifacts)"
+    Write-Host "SKIP  private direct-LM prototype tests (quaidsdirect_test.e, quaidsdirectmvp_test.e, quaidsdirectcov_test.e, quaidsdirect_evidence_test.e, pr202_stability_d3 quaidsstability_equiv_test.e, 5 directlm_*.e, 4 directlm_mvp_*.e and 6 directlm_cov_*.e guards): $directLMDir not present (dev/ is not shipped in release artifacts)"
 }
 
 if (-not $SkipPubtable) {
@@ -583,6 +583,18 @@ if ($hasDirectLM) {
     [pscustomobject]@{
         Script = "..\dev\prototypes\aids_direct_lm\guard_error_cases\directlm_cov_data_mismatch.e"
         Expected = "_quaidsSymMvpCov: the data do not reproduce mOut's first stage"
+    },
+    [pscustomobject]@{
+        Script = "..\dev\prototypes\aids_direct_lm\guard_error_cases\directlm_cov_w_mismatch.e"
+        Expected = "_quaidsSymMvpCov: -ln det(Sigma) at mOut.bRaw does not reproduce mOut.crit"
+    },
+    [pscustomobject]@{
+        Script = "..\dev\prototypes\aids_direct_lm\guard_error_cases\directlm_cov_alpha0.e"
+        Expected = "_quaidsSymMvpCov: aCtl.alpha0 must be 0"
+    },
+    [pscustomobject]@{
+        Script = "..\dev\prototypes\aids_direct_lm\guard_error_cases\directlm_cov_one_cluster.e"
+        Expected = "_quaidsSymMvpCov: clusterId must be scalar 0 or a T x 1 vector of cluster labels"
     }
     )
 }

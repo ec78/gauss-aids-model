@@ -3,36 +3,50 @@
 **
 ** Tests for the PRIVATE covariance prototype quaidsdirectcov.src
 ** (_quaidsSymMvpCov), A1 covariance protocol stage P2
-** (dev/AIDS_DIRECT_LM_COVARIANCE_PROTOCOL.md draft v2, PR #27 head
-** 5f88055, sections 3, 4, 7.2, 12).
+** (dev/AIDS_DIRECT_LM_COVARIANCE_PROTOCOL.md draft v2.2, PR #27 head
+** e58f1e7, sections 3, 4, 7.2, 12).
 ** Two datasets (cov_reference/cov_datasets.src): Blanciforti86 (n = 4,
 ** T = 32, no shifter; called exactly as quaidsdirectmvp_test.e block
-** "real", protocol v2 F22) and catalogue design D01, seed 5 (n = 5,
-** T = 3000, one shifter). Checks, per dataset:
+** "real", protocol F22) and catalogue design D01, seed 5 (n = 5,
+** T = 3000, one shifter). Tolerances are the mixed form of section 3.7.
+** Checks, per dataset:
 **   1. inputs: the fit reproduces the exported bRaw, u-hat and data bit
-**      for bit (so the committed Python reference belongs to this
-**      estimate); the call leaves mOut unchanged; Z check of section 3.1
-**      (pi recomputed here, max |x - Z*pi - mOut.u| <= 1e-12); bFull
-**      recovered from theta; availability flags swAvailHC, swAvailCR,
-**      swAvailable; determinism.
-**   2. (protocol 12 P2 test 1) independent Python replica
-**      (cov_reference/sym_cov_reference.py: own parametrization, own
-**      analytic Jacobian, SW written in explicit stacked-GMM form; inputs
-**      fixed to GAUSS output bRaw, mOut.u, data): every V_full within
-**      1e-6 in Frobenius norm; every elasticity SE rtol 1e-6, atol 1e-12.
-**   3. (test 2) internal identities, mixed tolerances of section 3.7:
-**      (a) V_SW (HC, CR) = brute-force stacked-GMM sandwich from central
-**      differences of [g; h] in (theta, pi) with J and Sigma held at the
-**      estimate (rtol 1e-6, atol 1e-12); the exact-Hessian sandwich
-**      (J differenced too) printed as INFO, descriptive only;
+**      for bit (so the committed replica outputs belong to this
+**      estimate); the call leaves mOut unchanged; (2f) Z check of section
+**      3.1, max |x - Z*pi - mOut.u| <= 1e-12 with pi recomputed by the
+**      normal equations, the route of _quaidsIVFirstStage (a QR/lstsq
+**      solve leaves about 2.6e-11 on Blanciforti86, because mOut.u itself
+**      carries the normal equations' rounding); -ln det(Sigma) reproduces
+**      mOut.crit; bFull recovered from theta; availability flags;
+**      determinism.
+**   2. (protocol 12 P2 test 1) the DIFFERENT-AGENT replica,
+**      cov_reference/independent/ (written by the P2 reviewer; all
+**      analytic, Newey-McFadden form; README.md there): every V within
+**      Frobenius 1e-6, every SE of vec(bFull) and of the elasticities
+**      rtol 1e-6, atol 1e-12, elasticities 1e-10.
+**      Second check (not the protocol's test 1): the implementer's own
+**      replica cov_reference/sym_cov_reference.py, same tolerances on
+**      V_full and the elasticity SEs.
+**   3. (test 2) internal identities:
+**      (a) v2.2: the brute-force stacked-GMM sandwich from central
+**      differences of [g; h] in (theta, pi), J held at the ANALYTIC
+**      Jacobian and Sigma at the estimate (no finite-difference Jacobian
+**      in the reference), step 1e-3*max(1, |p_j|); the assembly fed the
+**      analytic Jacobian equals it entrywise (rtol 1e-6, atol 1e-12), and
+**      the proc's V_SW equals it in Frobenius norm (1e-6), HC and CR; the
+**      exact-Hessian sandwich is printed as INFO (descriptive);
 **      (b) V_SW == NV exactly with rho set to 0 (no first stage: the
 **      ordinary sandwich); (c) one observation per cluster: CR = HC times
-**      c_CR/c_HC; (e) frozen central-difference Jacobian vs an analytic
-**      Jacobian (rtol 1e-6, atol 1e-9), elasticity gradient vs central
+**      c_CR/c_HC; (e) frozen central-difference Jacobian vs analytic
+**      (v2.2: rtol 1e-6, atol 1e-8), elasticity gradient vs central
 **      differences (rtol 1e-6, atol 1e-10); plus IG = A^-1/T, restrictions
 **      exact in V_full, elasticity aggregation identities at P0.
 **   4. (test 2d) H1 equals the shipped quaidsRobustFit() (HC1 and CR1) on a
 **      shipped iterated-AIDS fit of Blanciforti86 (rtol 1e-10).
+**   5. availability-flag failure paths (section 3.7): _quaidsSymCovInv
+**      returns missing on a non-PD matrix and on one with a missing value;
+**      _quaidsSymCovValid returns 0 on a negative diagonal, a missing value
+**      and an Inf, 1 on a valid matrix.
 ** Refusals: guard_error_cases/directlm_cov_*.e (runner).
 ** No covariance-study seed (A1 blocks 90-96,000,000) is used.
 **
@@ -200,8 +214,8 @@ endp;
    keeps that rounding below the 1e-6/1e-12 tolerance, which h = 1e-6 does
    not on Blanciforti86. (With J differenced too, exact = 1, the step
    matters only at second order; descriptive output only.) */
-proc (1) = stackV(struct _quaidsSymCovOut cO, struct _quaidsSymMvpOut mO, w, prices, totexp, instr, struct quaidsControl aCtl, clusterId, cc, exact);
-    local nobs, n, n1, ng, idx, intcptFull, pr, z, j0, ee, sInv, par, kS, kk,
+proc (1) = stackV(struct _quaidsSymCovOut cO, struct _quaidsSymMvpOut mO, w, prices, totexp, instr, struct quaidsControl aCtl, clusterId, cc, exact, j0);
+    local nobs, n, n1, ng, idx, intcptFull, pr, z, ee, sInv, par, kS, kk,
         gm, j, hj, up, dn, mUp, mDn, m0, gi, s, v;
     nobs = rows(w);
     n = cols(prices);
@@ -212,7 +226,6 @@ proc (1) = stackV(struct _quaidsSymCovOut cO, struct _quaidsSymMvpOut mO, w, pri
     pr = prices;
     pr[., 1:n1] = prices[., 1:n1] - prices[., n];
     z = intcptFull~pr~instr;
-    j0 = cO.jac;
     ee = _quaidsDirectResid(w, mO.bRaw~zeros(ng, 1), intcptFull, prices, totexp, mO.u, aCtl);
     ee = ee[., 1:n1];
     sInv = inv(ee'ee/nobs);
@@ -322,7 +335,11 @@ do while ds <= 2;
     zT = mOut.intcptFull~(prices[., 1:n1] - prices[., n])~prices[., n]~instr;
     piT = invpd(zT'zT)*(zT'totexp);
     zErr = maxc(abs(totexp - zT*piT - mOut.u));
-    check(zErr <= 1e-12, lab $+ "Z check (3.1): max |x - Z*pi - mOut.u| = " $+ ftos(zErr, "%*.*le", 1, 2) $+ " <= 1e-12");
+    check(zErr <= 1e-12, lab $+ "(f) Z check (3.1), pi by the normal equations of _quaidsIVFirstStage: max |x - Z*pi - mOut.u| = " $+ ftos(zErr, "%*.*le", 1, 2) $+ " <= 1e-12");
+    eC = _quaidsDirectResid(w, mOut.bRaw~zeros(ng, 1), mOut.intcptFull, prices, totexp, mOut.u, aCtl);
+    eC = eC[., 1:n1];
+    cErr = abs(-ln(det(eC'eC/nobs)) - mOut.crit);
+    check(cErr <= 1e-10*maxc(1|abs(mOut.crit)) and cH.critDiff <= 1e-10*maxc(1|abs(mOut.crit)), lab $+ "-ln det(Sigma) at bRaw reproduces mOut.crit (" $+ ftos(cErr, "%*.*le", 1, 2) $+ ")");
     check(cH.uMaxDiff <= 1e-12 and cC.uMaxDiff <= 1e-12, lab $+ "the proc's own Z check <= 1e-12");
     check(cH.bFullErr <= 1e-14, lab $+ "bFull = M*T*theta + m0 reproduces mOut.bFull (1e-14)");
     check(cH.swAvailHC == 1 and cH.swAvailCR == 0 and cH.swAvailable == 1, lab $+ "flags, not clustered: swAvailHC 1, swAvailCR 0, swAvailable = HC");
@@ -334,10 +351,34 @@ do while ds <= 2;
     c2 = _quaidsSymMvpCov(mOut, w, intcpt, prices, totexp, instr, aCtl, clu);
     check(sameMat(c2.vSW, cC.vSW) and sameMat(c2.vSWCR, cC.vSWCR) and sameMat(c2.seElas, cC.seElas), lab $+ "deterministic (bitwise on a repeat call)");
 
-    /* ---- 2. independent Python replica ---- */
-    py = csvReadM(refDir $+ "cov_python_" $+ name $+ ".csv", 2);
+    /* ---- 2. protocol test 1: the different-agent (reviewer) replica ---- */
     fmap = cC.mMap*cC.tMap;
     nF = rows(fmap);
+    ip = csvReadM(refDir $+ "independent/cov_independent_" $+ name $+ ".csv", 2);
+    k = 1;
+    do while k <= 7;
+        vk = methodV(cC, k);
+        sel = selif(ip, ip[., 1] .== 1 .and ip[., 2] .== k);
+        vp = zeros(cC.kS, cC.kS);
+        r = 1;
+        do while r <= rows(sel);
+            vp[sel[r, 3], sel[r, 4]] = sel[r, 5];
+            r = r+1;
+        endo;
+        fr = frobRel(vp, vk);
+        check(fr <= 1e-6, lab $+ "independent replica (test 1): V method " $+ ftos(k, "%*.*lf", 1, 0) $+ ", Frobenius rel " $+ ftos(fr, "%*.*le", 1, 2) $+ " <= 1e-6");
+        sel = selif(ip, ip[., 1] .== 3 .and ip[., 2] .== k);
+        mw = mixWorst(cC.seElas[., k], sel[., 5], 1e-6, 1e-12);
+        sel = selif(ip, ip[., 1] .== 4 .and ip[., 2] .== k);
+        mw2 = mixWorst(cC.seFull[., k], sel[., 5], 1e-6, 1e-12);
+        check(mw <= 1 and mw2 <= 1, lab $+ "independent replica (test 1): SEs of bFull and elasticities, method " $+ ftos(k, "%*.*lf", 1, 0) $+ " (rtol 1e-6, atol 1e-12; worst/bound " $+ ftos(maxc(mw|mw2), "%*.*le", 1, 2) $+ ")");
+        k = k+1;
+    endo;
+    sel = selif(ip, ip[., 1] .== 2);
+    check(relElem(cC.elasVec, sel[., 5], 1) <= 1e-10, lab $+ "independent replica (test 1): elasticities at P0 (1e-10)");
+
+    /* ---- second check: the implementer's own replica (not test 1) ---- */
+    py = csvReadM(refDir $+ "cov_python_" $+ name $+ ".csv", 2);
     k = 1;
     do while k <= 7;
         vk = methodV(cC, k);
@@ -351,75 +392,57 @@ do while ds <= 2;
             r = r+1;
         endo;
         fr = frobRel(vp, vf);
-        check(fr <= 1e-6, lab $+ "Python replica: V_full method " $+ ftos(k, "%*.*lf", 1, 0) $+ ", Frobenius rel " $+ ftos(fr, "%*.*le", 1, 2) $+ " <= 1e-6");
+        check(fr <= 1e-6, lab $+ "implementer replica: V_full method " $+ ftos(k, "%*.*lf", 1, 0) $+ ", Frobenius rel " $+ ftos(fr, "%*.*le", 1, 2) $+ " <= 1e-6");
         sel = selif(py, py[., 1] .== 3 .and py[., 2] .== k);
         mw = mixWorst(cC.seElas[., k], sel[., 5], 1e-6, 1e-12);
-        check(mw <= 1, lab $+ "Python replica: elasticity SEs method " $+ ftos(k, "%*.*lf", 1, 0) $+ " (rtol 1e-6, atol 1e-12; worst/bound " $+ ftos(mw, "%*.*le", 1, 2) $+ ")");
+        check(mw <= 1, lab $+ "implementer replica: elasticity SEs method " $+ ftos(k, "%*.*lf", 1, 0) $+ " (rtol 1e-6, atol 1e-12; worst/bound " $+ ftos(mw, "%*.*le", 1, 2) $+ ")");
         k = k+1;
     endo;
     sel = selif(py, py[., 1] .== 2);
-    check(relElem(cC.elasVec, sel[., 5], 1) <= 1e-10, lab $+ "Python replica: elasticities at P0 (1e-10)");
+    check(relElem(cC.elasVec, sel[., 5], 1) <= 1e-10, lab $+ "implementer replica: elasticities at P0 (1e-10)");
 
     /* ---- 3. internal identities ---- */
-    /* Protocol v2 tolerances are gated literally on D01 (ds = 2). On
-       Blanciforti86 (ds = 1) the frozen proc's h = 1e-6 central differences
-       on parameters with scaleSym = 0.05 have a rounding floor of about
-       4e-9 absolute (eps*|resid|/(2h*scaleSym)), above v2's atol 1e-9; the
-       same FD error (2.7e-8 relative in V_SW) puts two tiny V entries just
-       outside 2a's rtol 1e-6/atol 1e-12. There, the literal v2 results are
-       printed as INFO and the gates are: Jacobian atol 1e-8; 2a's assembly
-       check with the analytic Jacobian through the same assembly code
-       (_quaidsSymCovPieces) at v2's tolerance; the proc's V_SW vs the brute
-       force in Frobenius norm (1e-6). Recorded in the P2 PR for protocol
-       v3. */
-    lit = ds == 2;
-
     /* (e) frozen central-difference residual Jacobian (in theta, as the
-       proc uses it) vs the analytic fitted-value Jacobian: J_resid = -J_f */
+       proc uses it) vs the analytic fitted-value Jacobian: J_resid = -J_f.
+       v2.2: rtol 1e-6, atol 1e-8 (the h = 1e-6 rounding floor is about
+       4e-9 on Blanciforti86, where scaleSym = 0.05). */
     jAna = anaJac(mOut.bRaw, mOut.intcptFull, prices, totexp, mOut.u, cH.tMap);
-    mw = mixWorst(cH.jac, -jAna, 1e-6, 1e-9);
+    mw = mixWorst(cH.jac, -jAna, 1e-6, 1e-8);
     jAbs = maxc(maxc(abs(cH.jac + jAna)));
-    if lit;
-        check(mw <= 1, lab $+ "(e) frozen Jacobian vs analytic (v2: rtol 1e-6, atol 1e-9; worst/bound " $+ ftos(mw, "%*.*le", 1, 2) $+ ", max abs " $+ ftos(jAbs, "%*.*le", 1, 2) $+ ")");
-    else;
-        print "INFO  " $+ lab $+ "(e) v2 literal: frozen Jacobian vs analytic rtol 1e-6, atol 1e-9: worst/bound " $+ ftos(mw, "%*.*le", 1, 2) $+ ", max abs " $+ ftos(jAbs, "%*.*le", 1, 2);
-        mw = mixWorst(cH.jac, -jAna, 1e-6, 1e-8);
-        check(mw <= 1, lab $+ "(e) frozen Jacobian vs analytic (rtol 1e-6, atol 1e-8 = FD rounding floor; worst/bound " $+ ftos(mw, "%*.*le", 1, 2) $+ ")");
-    endif;
+    check(mw <= 1, lab $+ "(e) frozen Jacobian vs analytic (rtol 1e-6, atol 1e-8; worst/bound " $+ ftos(mw, "%*.*le", 1, 2) $+ ", max abs " $+ ftos(jAbs, "%*.*le", 1, 2) $+ ")");
 
-    /* V_SW assembled from the analytic Jacobian by the same code */
+    /* (a) V_SW assembled from the analytic Jacobian by the proc's own
+       assembly code (_quaidsSymCovPieces, _quaidsSymCovMeat) */
     eA = _quaidsDirectResid(w, mOut.bRaw~zeros(ng, 1), mOut.intcptFull, prices, totexp, mOut.u, aCtl);
     eA = eA[., 1:n1];
     zA = mOut.intcptFull~(prices[., 1:n1] - prices[., n])~prices[., n]~instr;
     { gA, aA, cA } = _quaidsSymCovPieces(-jAna, eA, inv(cH.sigma), mOut.bRaw[ng, .]', zA);
     psiA = (gA + (zA.*mOut.u)*(inv(cH.qzz)*cA'))*inv(aA);
-    vA = cH.cHC*psiA'psiA/(nobs^2);
+    { meat, nCl } = _quaidsSymCovMeat(psiA, 0);
+    vA = cH.cHC*meat/(nobs^2);
     { meat, nCl } = _quaidsSymCovMeat(psiA, clu);
     vACR = cC.cCR*meat/(nobs^2);
-    print "INFO  " $+ lab $+ "V_SW frozen-FD vs analytic Jacobian: Frobenius rel " $+ ftos(frobRel(cH.vSW, vA), "%*.*le", 1, 2);
 
-    /* (a) brute-force stacked-GMM sandwich, J and Sigma held fixed */
-    vB = stackV(cC, mOut, w, prices, totexp, instr, aCtl, 0, cC.cHC, 0);
-    vBCR = stackV(cC, mOut, w, prices, totexp, instr, aCtl, clu, cC.cCR, 0);
-    mw = mixWorst(cC.vSW, vB, 1e-6, 1e-12);
-    mwCR = mixWorst(cC.vSWCR, vBCR, 1e-6, 1e-12);
-    if lit;
-        check(mw <= 1, lab $+ "(a) V_SW (HC) = brute-force stacked-GMM sandwich, J fixed (v2: rtol 1e-6, atol 1e-12; worst/bound " $+ ftos(mw, "%*.*le", 1, 2) $+ ")");
-        check(mwCR <= 1, lab $+ "(a) V_SW (CR) = brute-force stacked-GMM sandwich, J fixed (v2: rtol 1e-6, atol 1e-12; worst/bound " $+ ftos(mwCR, "%*.*le", 1, 2) $+ ")");
-    else;
-        print "INFO  " $+ lab $+ "(a) v2 literal: proc V_SW vs brute force rtol 1e-6, atol 1e-12: worst/bound HC " $+ ftos(mw, "%*.*le", 1, 2) $+ ", CR " $+ ftos(mwCR, "%*.*le", 1, 2);
-        mw = mixWorst(vA, vB, 1e-6, 1e-12);
-        mwCR = mixWorst(vACR, vBCR, 1e-6, 1e-12);
-        check(mw <= 1 and mwCR <= 1, lab $+ "(a) assembly with the analytic Jacobian = brute-force sandwich, HC and CR (v2: rtol 1e-6, atol 1e-12; worst/bound " $+ ftos(maxc(mw|mwCR), "%*.*le", 1, 2) $+ ")");
-        check(frobRel(cC.vSW, vB) <= 1e-6 and frobRel(cC.vSWCR, vBCR) <= 1e-6, lab $+ "(a) proc V_SW = brute-force sandwich, HC and CR (Frobenius rel " $+ ftos(maxc(frobRel(cC.vSW, vB)|frobRel(cC.vSWCR, vBCR)), "%*.*le", 1, 2) $+ " <= 1e-6)");
-    endif;
-    vB = stackV(cC, mOut, w, prices, totexp, instr, aCtl, 0, cC.cHC, 1);
+    /* (a) brute-force stacked-GMM sandwich, J held at the ANALYTIC
+       Jacobian (no FD Jacobian in the reference) and Sigma fixed */
+    vB = stackV(cC, mOut, w, prices, totexp, instr, aCtl, 0, cC.cHC, 0, -jAna);
+    vBCR = stackV(cC, mOut, w, prices, totexp, instr, aCtl, clu, cC.cCR, 0, -jAna);
+    mw = mixWorst(vA, vB, 1e-6, 1e-12);
+    mwCR = mixWorst(vACR, vBCR, 1e-6, 1e-12);
+    check(mw <= 1 and mwCR <= 1, lab $+ "(a) assembly fed the analytic Jacobian = brute-force sandwich, HC and CR (rtol 1e-6, atol 1e-12; worst/bound " $+ ftos(maxc(mw|mwCR), "%*.*le", 1, 2) $+ ")");
+    fr = maxc(frobRel(cC.vSW, vB)|frobRel(cC.vSWCR, vBCR));
+    check(fr <= 1e-6, lab $+ "(a) proc V_SW (frozen FD Jacobian) = brute-force sandwich, HC and CR (Frobenius rel " $+ ftos(fr, "%*.*le", 1, 2) $+ " <= 1e-6)");
+    print "INFO  " $+ lab $+ "proc V_SW vs brute force, entrywise rtol 1e-6, atol 1e-12 (v2.1 literal, not gated): worst/bound HC " $+ ftos(mixWorst(cC.vSW, vB, 1e-6, 1e-12), "%*.*le", 1, 2) $+ ", CR " $+ ftos(mixWorst(cC.vSWCR, vBCR, 1e-6, 1e-12), "%*.*le", 1, 2);
+    vB = stackV(cC, mOut, w, prices, totexp, instr, aCtl, 0, cC.cHC, 1, cH.jac);
     print "INFO  " $+ lab $+ "exact-Hessian sandwich (J differenced too) vs V_SW (HC), descriptive: Frobenius rel " $+ ftos(frobRel(vB, cC.vSW), "%*.*le", 1, 2) $+ ", max SE ratio-1 " $+ ftos(maxc(abs(sqrt(diag(vB)./diag(cC.vSW)) - 1)), "%*.*le", 1, 2);
     check(relDiff(cC.vSW, cC.vNV) > 1e-6, lab $+ "the two-step correction is not zero when rho /= 0");
 
     mZ = mOut;
     mZ.bRaw[ng, .] = zeros(1, n1);
     mZ.bFull = _quaidsDirectFull(mZ.bRaw, nIntFull);
+    eZ = _quaidsDirectResid(w, mZ.bRaw~zeros(ng, 1), mOut.intcptFull, prices, totexp, mOut.u, aCtl);
+    eZ = eZ[., 1:n1];
+    mZ.crit = -ln(det(eZ'eZ/nobs));
     c0 = _quaidsSymMvpCov(mZ, w, intcpt, prices, totexp, instr, aCtl, clu);
     check(maxc(maxc(abs(c0.cross))) == 0, lab $+ "rho = 0: C is exactly zero");
     check(sameMat(c0.vSW, c0.vNV) and sameMat(c0.vSWCR, c0.vNVCR), lab $+ "rho = 0 (no first stage): V_SW equals NV exactly (HC and CR)");
@@ -479,6 +502,21 @@ do while ds <= 2;
 
     ds = ds+1;
 endo;
+
+/* ---- 5. availability-flag failure paths (protocol 3.7) ---- */
+check(scalmiss(_quaidsSymCovInv({ 1 2, 2 1 })), "flags: _quaidsSymCovInv returns missing on a non-PD matrix");
+vm = { 2 0, 0 1 };
+vm[2, 2] = miss(0, 0);
+check(scalmiss(_quaidsSymCovInv(vm)), "flags: _quaidsSymCovInv returns missing on a matrix with a missing value");
+check(not scalmiss(_quaidsSymCovInv({ 2 1, 1 2 })), "flags: _quaidsSymCovInv inverts a PD matrix");
+check(_quaidsSymCovValid({ 1 0, 0 -1e-12 }) == 0, "flags: _quaidsSymCovValid is 0 on a negative diagonal");
+vm = { 1 0, 0 1 };
+vm[1, 2] = miss(0, 0);
+check(_quaidsSymCovValid(vm) == 0, "flags: _quaidsSymCovValid is 0 with a missing value");
+vm = { 1 0, 0 1 };
+vm[2, 1] = __INFP;
+check(_quaidsSymCovValid(vm) == 0, "flags: _quaidsSymCovValid is 0 with an Inf");
+check(_quaidsSymCovValid({ 1 .5, .5 1 }) == 1, "flags: _quaidsSymCovValid is 1 on a valid matrix");
 
 if nfail == 0;
     print "ALL " $+ ftos(ncheck, "%*.*lf", 1, 0) $+ " CHECKS PASSED";
