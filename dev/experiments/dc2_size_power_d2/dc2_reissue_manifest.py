@@ -25,16 +25,17 @@ Usage (from any directory; needs git on PATH):
 
 All three hash committed blobs at REV (default HEAD) with CRLF normalized to
 LF, the rule of make_freeze_manifest.py, so they are checkout-independent.
-`check` and `verify` need a REV that contains the added files (PR #24 head
-5f04e44 or any merge of it); on a revision without them they fail with
-"missing", as make_freeze_manifest.py --verify would.
+`check` and `verify` need a REV that contains the added files (master from
+the PR #24 squash merge c81dc7d on); on a revision without them they fail
+with "missing", as make_freeze_manifest.py --verify would.
 
 `check` (read only; reads the v1 manifest: FREEZE_MANIFEST.json before the
 re-issue, the kept FREEZE_MANIFEST.v1.json after it):
   * the v1 manifest matches V1_DIGEST;
   * every v1 entry hashes at REV to its frozen digest;
-  * each ADDED file is under src/, absent from v1, present at REV, and its
-    blob at REV equals its blob at the approved source commit;
+  * each ADDED file is under src/, absent from v1, present at REV, and at
+    REV has the pinned git blob id and the pinned LF SHA-256 (no source
+    commit is read; the commits in ADDED are provenance only);
   * the src/ tree at REV is exactly the v1 src/ entries plus ADDED (another
     new src file fails);
   * no-shadowing guard: no name DEFINED in an added file (`proc ... = name`,
@@ -75,9 +76,17 @@ V1_COPY = os.path.join(HERE, "FREEZE_MANIFEST.v1.json")
 REL_DIR = "dev/experiments/dc2_size_power_d2"
 
 V1_DIGEST = "0017b9c0a49a99ab384721500bb626907dd8dbe7bb22b7a81ab71d31a7d89219"
-# added file -> (manifest group it belongs to, approved source commit)
+# Approved additions, pinned by content: the git blob id and the SHA-256 of
+# the LF bytes (the make_freeze_manifest.py rule). The commits are
+# provenance only and are never read: PR #24 head 5f04e44 is not reachable
+# from master after the squash merge c81dc7d, so a fresh clone lacks it.
 ADDED = {
-    "src/quaidsscenario.src": ("src_tree", "5f04e44c58b226808b15295dd370c47d084c8c32"),
+    "src/quaidsscenario.src": dict(
+        group="src_tree",
+        blob="d28b383dba277288a41c24bf4b94355ef91f9c17",
+        sha256="6a4a9de723a1877da003c7f9d5115b95896dc24c4323cc454e5f1a41e27ad1c9",
+        provenance={"approvedAt": "5f04e44c58b226808b15295dd370c47d084c8c32 (PR #24 head)",
+                    "mergedAs": "c81dc7d (PR #24 squash merge to master)"}),
 }
 SOURCE_NOTE = "PR #24 (D-C4.3 distributional scenario engine) head"
 
@@ -112,6 +121,13 @@ def blob(rev, rel):
 def digest_at(rev, rel):
     b = blob(rev, rel)
     return "missing" if b is None else sha(b)
+
+
+def blob_id_at(rev, rel):
+    try:
+        return git("rev-parse", f"{rev}:{rel}").strip()
+    except subprocess.CalledProcessError:
+        return "missing"
 
 
 def src_tree_at(rev):
@@ -159,13 +175,15 @@ def check(rev="HEAD", verbose=True, v1=None):
         say(f"{'OK  ' if ok else 'FAIL'} {rel}: {now[:12]} {'unchanged' if ok else 'CHANGED'}")
         if not ok:
             problems.append(f"{rel}: changed since the freeze ({now[:12]} != {digest[:12]})")
-    for rel, (group, src_rev) in sorted(ADDED.items()):
-        now, want = digest_at(rev, rel), digest_at(src_rev, rel)
-        ok = rel.startswith("src/") and rel not in v1["files"] and now != "missing" and now == want
-        say(f"{'OK  ' if ok else 'FAIL'} added {rel} ({group}): {rev} {now[:12]}; "
-            f"approved blob at {src_rev[:7]} {want[:12]}")
+    for rel, pin in sorted(ADDED.items()):
+        now, bid = digest_at(rev, rel), blob_id_at(rev, rel)
+        ok = (rel.startswith("src/") and rel not in v1["files"]
+              and now == pin["sha256"] and bid == pin["blob"])
+        say(f"{'OK  ' if ok else 'FAIL'} added {rel} ({pin['group']}): {rev} blob {bid[:12]} sha256 {now[:12]}; "
+            f"approved blob {pin['blob'][:12]} sha256 {pin['sha256'][:12]}")
         if not ok:
-            problems.append(f"{rel}: added file missing at {rev} or not the approved blob at {src_rev[:7]}")
+            problems.append(f"{rel}: added file missing at {rev} or not the approved blob "
+                            f"{pin['blob'][:12]} (sha256 {pin['sha256'][:12]})")
     expected = sorted({r for r in v1["files"] if r.startswith("src/")} | set(ADDED))
     actual = src_tree_at(rev)
     extra = [r for r in actual if r not in expected]
@@ -199,8 +217,9 @@ def reissue(decision, date, rev):
         print("\n".join(problems))
         sys.exit("REFUSED: re-issue preconditions fail")
     entries = {}
-    for rel, (group, src_rev) in sorted(ADDED.items()):
-        entries[rel] = dict(group=group, sha256=digest_at(src_rev, rel), sourceCommit=src_rev,
+    for rel, pin in sorted(ADDED.items()):
+        entries[rel] = dict(group=pin["group"], sha256=pin["sha256"],
+                            sourceCommit=pin["provenance"]["approvedAt"].split()[0],
                             source=SOURCE_NOTE, kind="new file, additions only")
         man["files"][rel] = entries[rel]["sha256"]
     man["files"] = dict(sorted(man["files"].items()))
