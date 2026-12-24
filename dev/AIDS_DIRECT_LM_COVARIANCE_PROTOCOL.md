@@ -1,23 +1,24 @@
 # A1: protocol for the covariance study of the private AIDS direct-LM symmetric estimator
 
-Status: **DRAFT v2.3, owner-decided, revised after the independent pre-freeze
-review and its re-review (verdict FREEZE, 2026-12-23); v2.2 adjusts two
-P2 implementation-check tolerances and v2.3 states the `Z`-check route
-(§16). Not frozen.** Roadmap
-stage A1 (`dev/ROADMAP.md`, workstream A). The owner accepted all ten
-recommendations of §15 (Q1-Q10) on 2026-12-23, including the 72 h run
-cap; they are binding and recorded in §15's Decision column. The
-independent pre-freeze review (verdict FREEZE AFTER FIXES, findings
-F1-F22) is answered in §16; v2 applies its fixes as text edits only (no
-design, seed, band or owner decision changed). Freezing still needs, in
-this order (the reviewer has confirmed that F1-F12 are closed): the
-P3 freeze-time items of §12 (`a1_seeds.py`, its `--check` test,
-`seeds.csv`, `make_freeze_manifest.py`) written and reviewed, the
-seed-inventory search repeated on the then-current master and open PRs
-(§8.1), `quaidsdirectmvp_test.e` passing on the freeze commit (§10.1),
-then the freeze manifest of §14. PR #21 (DGP catalogue, stage E1;
-designs D21 and D22 meet §6.4; P1, §12) is merged (`55dd33e`). After the freeze, any
-change to §2-§11 is a new protocol version, recorded in this Status line,
+Status: **FROZEN v2.3, 2026-12-23** (owner approval of the freeze,
+2026-12-23; PR #27 merged as `8fc4eb9`). The binding record is
+`dev/experiments/a1_covariance/FREEZE_MANIFEST.json` and its sidecar
+(§14); this file cannot quote the manifest digest, which is recorded in
+the freeze PR and `dev/ROADMAP.md`. Roadmap stage A1 (`dev/ROADMAP.md`,
+workstream A). The owner accepted all ten recommendations of §15
+(Q1-Q10) on 2026-12-23, including the 72 h run cap; they are binding and
+recorded in §15's Decision column. The independent pre-freeze review
+(verdict FREEZE AFTER FIXES, findings F1-F22) is answered in §16; its
+re-review and Addenda 2-3 gave the verdict FREEZE. v2 applied the fixes as
+text edits only; v2.2 adjusted two P2 implementation-check tolerances and
+v2.3 stated the `Z`-check route (§16). Before the freeze: the P3
+freeze-time items of §12 (`a1_seeds.py`, its `--check` test, `seeds.csv`,
+`make_freeze_manifest.py`) were reviewed (PR #29 at `1f5fd5f`), the
+seed-inventory search of §8.1 was repeated on master `8fc4eb9` and the
+open PRs (result in the freeze PR), and `quaidsdirectmvp_test.e` passed on
+the freeze commit (§10.1). PR #21 (DGP catalogue, stage E1; designs D21
+and D22 meet §6.4; P1, §12) is merged (`55dd33e`). Any change to §2-§11
+from here on is a new protocol version, recorded in this Status line,
 with a new freeze manifest and the revision seed blocks (§8.2, §10.3).
 
 **Designs checked against master `55dd33e`, the squash merge of PR #21
