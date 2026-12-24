@@ -1,13 +1,20 @@
 # A1: protocol for the covariance study of the private AIDS direct-LM symmetric estimator
 
-Status: **DRAFT v0 for owner review (2026-12-23). Not frozen.** Roadmap
-stage A1 (`dev/ROADMAP.md`, workstream A). Freezing needs, in this order:
-the owner's answers to §15, an independent review of this document by an
-agent that did not write it, PR #21 (DGP catalogue, stage E1) merged with
-the two designs prerequisite P1 adds (§12), and the freeze manifest of
-§14. After the freeze, any change to §2-§11 is a new protocol version, recorded in this
-Status line, with a new freeze manifest and the revision seed blocks
-(§8.2, §10.3).
+Status: **DRAFT v1, owner-decided (2026-12-23). Not frozen.** Roadmap
+stage A1 (`dev/ROADMAP.md`, workstream A). The owner accepted all ten
+recommendations of §15 (Q1-Q10) on 2026-12-23, including the 72 h run
+cap; they are binding and recorded in §15's Decision column. Freezing
+still needs, in this order: PR #21 (DGP catalogue, stage E1) merged with
+the heteroskedastic and clustered designs that meet §6.4 (P1, §12), then
+an independent pre-freeze review of this document by an agent that did
+not write it, then the freeze manifest of §14. After the freeze, any
+change to §2-§11 is a new protocol version, recorded in this Status line,
+with a new freeze manifest and the revision seed blocks (§8.2, §10.3).
+
+**Design ids pending.** D21 HETERO-AIDS and D22 CLUSTER-AIDS are this
+protocol's provisional names. The PR #21 author has been asked to add
+designs meeting §6.4; once their catalogue ids are known, the references
+here are updated to them before the freeze.
 
 Estimator: the private symmetric point-estimate MVP `_quaidsSymMvpFit()`
 (`dev/prototypes/aids_direct_lm/quaidsdirectmvp.src`;
@@ -143,7 +150,7 @@ do not depend on `π`), so `C` is exact up to the term
 `(∂J_t'/∂π) Σ̂⁻¹ e_t`, which has mean zero and is dropped. `A` is the
 Gauss-Newton (outer-product-of-derivatives) form; the term
 `Σ_t (∂J_t'/∂θ) Σ̂⁻¹ e_t` of the exact Hessian is dropped for the same
-reason (owner question Q9).
+reason (decision Q9).
 
 ### 3.4 Influence function and covariance (HC form)
 
@@ -221,7 +228,7 @@ estimation.
 | --- | --- | --- |
 | **NV** naive sandwich | `c_HC (1/T²) Σ_t (A⁻¹ĝ_t)(A⁻¹ĝ_t)'` (cluster form on D22) | Shows the size of the two-step correction: `u` treated as known. |
 | **IG** inverse information | `(1/T) A⁻¹` | The textbook ML covariance; ignores both the first stage and heteroskedasticity. |
-| **H1** 0.6.1 robust HC1 form | the shipped `quaidsRobustFit()` formula (0.6.1, `src/quaidsrobust.src`): per-equation OLS bread `X'X` with `X = [intcptFull, relative prices, lx(θ̂), û]` at the MVP endpoint, HC1 meat with `k = ng` (CR1 on D22), symmetry not imposed; mapped to `θ` as `P V P'`, where `P` is the matrix of the unweighted projection `_quaidsDirectSymProj` | Owner question Q3. It conditions on the estimated price index and on `û`, so it is not a valid covariance for this estimator; it is reported to quantify what the shipped robust SE would miss if applied to MVP output. |
+| **H1** 0.6.1 robust HC1 form | the shipped `quaidsRobustFit()` formula (0.6.1, `src/quaidsrobust.src`): per-equation OLS bread `X'X` with `X = [intcptFull, relative prices, lx(θ̂), û]` at the MVP endpoint, HC1 meat with `k = ng` (CR1 on D22), symmetry not imposed; mapped to `θ` as `P V P'`, where `P` is the matrix of the unweighted projection `_quaidsDirectSymProj` | Decision Q3. It conditions on the estimated price index and on `û`, so it is not a valid covariance for this estimator; it is reported to quantify what the shipped robust SE would miss if applied to MVP output. |
 
 `quaidsRobustFit()` takes a `quaidsOut`, which the MVP does not produce.
 H1 is therefore a reimplementation of the same formula inside the A1 code,
@@ -306,7 +313,7 @@ data seed, conditional on that truth. The fit is always
 `quaidsFit`-style input: `w`, `intcpt = d`, `prices` (absolute log
 prices), `totexp`, `instr = z`. The catalogue has no heteroskedastic or
 clustered design; P1 adds D21 and D22 to PR #21 before it merges (§12;
-owner question Q1).
+decision Q1). The final catalogue ids are pending (Status line).
 
 ### 6.2 Design table
 
@@ -334,7 +341,7 @@ boundary inference.
 **Not used, with reasons.** D02, D05, D07, D18 (fit as QUAIDS), D20:
 QUAIDS, out of scope. D03 (N = 3): not needed for the claim's N = 5 scope;
 owner may add it (cheap). D04 (N = 10): 170 s per MVP fit in the probe
-(§11.1), about 47 h for R = 1000; excluded (owner question Q6). D08, D09
+(§11.1), about 47 h for R = 1000; excluded (decision Q6). D08, D09
 (price variation): no inference question beyond D01 that the claim needs;
 E4/D-C1. D12: near unidentified, nothing to measure. D13, D14: D-C2's
 endogeneity-test designs. D18, D19: misspecified; coverage of a
@@ -412,7 +419,7 @@ For every target `τ` and covariance method `m`:
 `τ̂ ± 1.959964·SE_m(τ̂)`. A replication **covers** `τ` when the interval
 contains the true value. A replication where the estimator returned no
 result (`ok == 0`) or the sandwich is unavailable (`swAvailable == 0`)
-**counts as a miss for every target** (owner question Q4). Conditional
+**counts as a miss for every target** (decision Q4). Conditional
 coverage (over available replications only) is reported next to it.
 
 ## 8. Seeds
@@ -669,17 +676,21 @@ freeze. If a later shipped change touches a hashed `src/` file before A2
 runs, the F4 rule applies (a documented additions-only re-issue after an
 independent check, as in A0), or A2 waits.
 
-## 15. Owner questions
+## 15. Owner questions and decisions
 
-| ID | Question | Options | Recommendation |
-| --- | --- | --- | --- |
-| **Q1** | Heteroskedastic and clustered designs: the catalogue has none. | (a) Add D21/D22 to PR #21 before it merges (P1). (b) Merge #21 as is and add them in a later E1 revision. (c) Drop them from A1. | **(a).** #21 is still open, and one merge gives the freeze a single catalogue commit. (c) leaves the claim without the robustness it is meant to have. |
-| **Q2** | Bootstrap design. | (a) WB on every design plus PB (B = 199) on D06, A1-T250 (100 reps) and D01 (25 reps). (b) PB on every design (about 200x the cost of WB: weeks). (c) WB only. | **(a).** WB gives bootstrap coverage at one fit per replication; PB on the cheap small-T designs checks WB and gives the SE ratio. |
-| **Q3** | Report the 0.6.1 robust HC1 form? | (a) Descriptive comparator H1 (§4). (b) Not at all. (c) Gate it too. | **(a).** It is not valid for this estimator (it conditions on the price index and on `û`), so gating it would test a known-wrong method; reporting it shows how far off a shipped robust SE would be on MVP output. |
-| **Q4** | How a missing result counts. | (a) As a miss for every target (§7.3), with a 2% availability gate. (b) Conditional coverage only. | **(a).** A user gets no interval in that case; conditional coverage is reported next to it. |
-| **Q5** | Replications and bands. | R = 1000; C1 mean in [0.930, 0.970]; C2 every target in [0.900, 0.990]; C3 ≤ 2% missing. Alternatives: R = 2000 with C1 [0.935, 0.965] (about 2x runtime). | **As drafted.** The bands are wide enough that MC error alone essentially never fails them, and tight enough to catch a 3-point average or a 5-point single-target miss. |
-| **Q6** | D04 (N = 10). | (a) Exclude (claim limited to N = 5). (b) Descriptive, R = 100 (about +7 h). (c) Binding, R = 1000 (about +47 h). | **(a)** now; N = 10 waits for D-C1 with an analytic Jacobian. |
-| **Q7** | Runtime cap. | 72 h wall, resumable blocks, one study at a time. | **As drafted.** |
-| **Q8** | Cluster count on D22. | (a) G = 100 only. (b) Also a G = 30 variant (fewer clusters, where CR1 is known to undercover; +4 h). | **(a)** for the binding claim; add (b) as descriptive if the owner wants the small-G picture before D-C1. |
-| **Q9** | Bread. | (a) Gauss-Newton `A` (§3.3). (b) Exact Hessian by finite differences of the gradient. | **(a).** They agree under correct specification, `A` reuses the frozen Jacobian code and is PD by construction; the exact Hessian adds second-difference noise. |
-| **Q10** | Elasticity evaluation point. | (a) Population reference point `P0` (§7.2). (b) Sample means per replication. | **(a).** The target is then fixed across replications; (b) would mix estimation and evaluation-point noise into "coverage". |
+All ten recommendations were accepted by the owner on 2026-12-23. The
+Decision column is binding; the Recommendation column is kept as the
+rationale.
+
+| ID | Question | Options | Recommendation | Decision (binding) |
+| --- | --- | --- | --- | --- |
+| **Q1** | Heteroskedastic and clustered designs: the catalogue has none. | (a) Add D21/D22 to PR #21 before it merges (P1). (b) Merge #21 as is and add them in a later E1 revision. (c) Drop them from A1. | **(a).** #21 is still open, and one merge gives the freeze a single catalogue commit. (c) leaves the claim without the robustness it is meant to have. | **Decided (a)**, 2026-12-23: D21/D22 requirements go to PR #21 before it merges. |
+| **Q2** | Bootstrap design. | (a) WB on every design plus PB (B = 199) on D06, A1-T250 (100 reps) and D01 (25 reps). (b) PB on every design (about 200x the cost of WB: weeks). (c) WB only. | **(a).** WB gives bootstrap coverage at one fit per replication; PB on the cheap small-T designs checks WB and gives the SE ratio. | **Decided (a)**, 2026-12-23. |
+| **Q3** | Report the 0.6.1 robust HC1 form? | (a) Descriptive comparator H1 (§4). (b) Not at all. (c) Gate it too. | **(a).** It is not valid for this estimator (it conditions on the price index and on `û`), so gating it would test a known-wrong method; reporting it shows how far off a shipped robust SE would be on MVP output. | **Decided (a)**, 2026-12-23: H1 descriptive only. |
+| **Q4** | How a missing result counts. | (a) As a miss for every target (§7.3), with a 2% availability gate. (b) Conditional coverage only. | **(a).** A user gets no interval in that case; conditional coverage is reported next to it. | **Decided (a)**, 2026-12-23. |
+| **Q5** | Replications and bands. | R = 1000; C1 mean in [0.930, 0.970]; C2 every target in [0.900, 0.990]; C3 ≤ 2% missing. Alternatives: R = 2000 with C1 [0.935, 0.965] (about 2x runtime). | **As drafted.** The bands are wide enough that MC error alone essentially never fails them, and tight enough to catch a 3-point average or a 5-point single-target miss. | **Decided as drafted**, 2026-12-23: R = 1000, C1-C3 bands of §9. |
+| **Q6** | D04 (N = 10). | (a) Exclude (claim limited to N = 5). (b) Descriptive, R = 100 (about +7 h). (c) Binding, R = 1000 (about +47 h). | **(a)** now; N = 10 waits for D-C1 with an analytic Jacobian. | **Decided (a)**, 2026-12-23: D04 excluded; claim limited to N = 5. |
+| **Q7** | Runtime cap. | 72 h wall, resumable blocks, one study at a time. | **As drafted.** | **Decided as drafted**, 2026-12-23: 72 h wall cap. |
+| **Q8** | Cluster count on D22. | (a) G = 100 only. (b) Also a G = 30 variant (fewer clusters, where CR1 is known to undercover; +4 h). | **(a)** for the binding claim; add (b) as descriptive if the owner wants the small-G picture before D-C1. | **Decided (a)**, 2026-12-23: G = 100 only. |
+| **Q9** | Bread. | (a) Gauss-Newton `A` (§3.3). (b) Exact Hessian by finite differences of the gradient. | **(a).** They agree under correct specification, `A` reuses the frozen Jacobian code and is PD by construction; the exact Hessian adds second-difference noise. | **Decided (a)**, 2026-12-23: Gauss-Newton bread. |
+| **Q10** | Elasticity evaluation point. | (a) Population reference point `P0` (§7.2). (b) Sample means per replication. | **(a).** The target is then fixed across replications; (b) would mix estimation and evaluation-point noise into "coverage". | **Decided (a)**, 2026-12-23: population reference point P0. |
