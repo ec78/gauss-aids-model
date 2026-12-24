@@ -72,3 +72,19 @@ PT 1 (true Q): maxrel err of RTS Fisher score vs analytic dLL/dq: all periods 9.
 PT 2 (shipped start): all periods 3.53e+02, t>=k+1 2.91e-02
 PT 3 (perturbed true Q): all periods 6.02e+02, t>=k+1 2.11e-02
 TIME per call: plain 4.7e-03 s, gradient filter 2.36e-02 s, RTS score (filter+smoother+loop) 7.5e-03 s
+
+== p_first_job.e (n1=2, t200, seed 1001, oracle H, q1; first probe job, earlier 5-column variant format: mode|alg|switchOff|covt|ls; gradMethod default)
+T1_UNIT plain= 5.3999999994412068e-03 grad= 2.4100000000558792e-02 smooth= 1.4000000003725290e-03
+T1_WHOLE sec= 2.8259999999962746e+00 rc= 0.0000000000000000e+00 ll= 1.5047988480357571e+03 llTrue= 1.4994295778256349e+03
+v1 mode=0 alg=. sw0=0 cov=1 ls=. | rc=0 it=20 lfn=792 grad=0 | cmlmt=3.228s | dLL=0 dQrel=0
+v2 mode=0 alg=. sw0=0 cov=0 ls=. | rc=0 it=20 lfn=792 grad=0 | cmlmt=3.558s | dLL=0 dQrel=0
+v3 mode=1 alg=. sw0=0 cov=1 ls=. | rc=0 it=20 lfn=162 grad=162 | cmlmt=3.505s | dLL=1.13687e-12 dQrel=5.48547e-07
+v4 mode=2 alg=. sw0=0 cov=1 ls=. | rc=0 it=20 lfn=162 grad=105 | cmlmt=2.543s | dLL=1.13687e-12 dQrel=5.48547e-07
+v5 mode=2 alg=. sw0=0 cov=0 ls=. | rc=0 it=20 lfn=162 grad=105 | cmlmt=2.251s | dLL=1.13687e-12 dQrel=5.48547e-07
+v6 mode=0 alg=1 sw0=1 cov=0 ls=. | rc=0 it=17 lfn=346 grad=0 | cmlmt=1.335s | dLL=-1.81899e-12 dQrel=2.28314e-06
+v7 mode=2 alg=1 sw0=1 cov=0 ls=. | rc=0 it=17 lfn=66 grad=25 | cmlmt=0.767s | dLL=-1.81899e-12 dQrel=5.04208e-07
+v8 mode=0 alg=3 sw0=1 cov=0 ls=. | rc=0 it=12 lfn=685 grad=0 | cmlmt=3.262s | dLL=-1.59162e-12 dQrel=2.30856e-06
+v9 mode=2 alg=3 sw0=1 cov=0 ls=. | rc=0 it=14 lfn=160 grad=120 | cmlmt=2.533s | dLL=0 dQrel=5.61994e-07
+error : quadratic program iterations halted due to lack of precision
+v10 mode=0 alg=2 sw0=1 cov=0 ls=. | rc=0 it=17 lfn=346 grad=0 | cmlmt=1.407s | dLL=-24215.7 dQrel=1.37247e+56
+v11 mode=0 alg=4 sw0=1 cov=0 ls=. | rc=2 it=501 lfn=9371 grad=0 | cmlmt=39.522s | dLL=-0.000703056 dQrel=0.0121393

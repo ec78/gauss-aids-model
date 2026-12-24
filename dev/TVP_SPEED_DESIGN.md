@@ -1,8 +1,10 @@
 # TVP-AIDS speed design (roadmap stage T1)
 
 Status: **design accepted; owner decisions Q1-Q6 taken 2026-12-23, all as
-recommended (section 5.1, binding).** Awaiting the independent pre-freeze
-review of the protocol. Roadmap workstream
+recommended (section 5.1, binding).** The independent pre-freeze review of
+`ad591e3` returned "freeze after fixes". Its design findings (F7-F10, F14)
+are applied below and listed in section 6, and the owner accepted all of
+its recommendations. Roadmap workstream
 C, stage T1 (owner decision O3: pursue a material TVP-AIDS speed-up).
 Companion: the draft frozen protocol
 [`TVP_SPEED_PROTOCOL.md`](TVP_SPEED_PROTOCOL.md). **No `src/` change is
@@ -47,7 +49,13 @@ evaluation is one full diffuse Kalman filter pass.
 | final filter pass (`tvpFinal`) | <= 0.005 |
 | delta-method covariance, summary stats, residual diagnostics, `ssPrint` | <= 0.005 together |
 | RTS smoother (`_quaidsTVPSmoothFit`) | 0.001-0.005 |
-| whole `quaidsTVPFit()` | 2.8-3.8 |
+| whole `quaidsTVPFit()` | 2.8-3.8 (see note) |
+
+Note (F10): the whole-`quaidsTVPFit()` time and the CMLMT time come from
+separate fits, so run-to-run load noise can put the former below the
+latter. The paired figures, whole then CMLMT, were:
+- first probe job: 2.83 s and 3.23 s;
+- second job: 3.77 s and 3.53 s.
 
 Unit costs at the start (10-call means, this load): plain evaluation
 4-5 ms (n1=2, t200), 10-11 ms (t500), 7-10 ms (n1=3, t200), 13 ms (n1=3
@@ -57,8 +65,10 @@ The `Q` update is <= 0.2 ms (S0).
 **Why there are so many evaluations.** `ssControlCreate()` passes
 `cmlmtControlCreate()` defaults: `Algorithm = .` and `Switch = .`.
 CMLMT then resolves the switch to `(3 ~ 1)`: it starts with **Newton**,
-using a finite-difference Hessian, and may switch to BFGS later. With a
-numerical gradient, each Newton iteration costs about `k^2` plain
+using a finite-difference Hessian, and switches between Newton and BFGS
+when progress stalls. The numerical gradient is CMLMT's default
+`gradMethod = .`, which `cmlmtgrad` treats as **central** differences
+(F7). With that numerical gradient, each Newton iteration costs about `k^2` plain
 evaluations: about 40 per iteration at `k = 7` (792 evaluations in 20
 iterations) and about 83 at `k = 12` (1665 in 20). The iteration count
 is already small (8-24 on the DGP cells). The cost per iteration is the
@@ -92,7 +102,7 @@ re-evaluation). Every probe fit returned `rc = 0`.
 | n13 t200 oracle q1 | 13.46 s (1665) | 3.04x (685) | 1.97x (298/217) | 11.0x (79/34) |
 | n13 t200 static q1 | 5.37 s (1344) | 2.24x (715) | 1.25x (179/136) | 3.92x (88/36) |
 | max \|ΔLL\| over the six cells | 0 | 6.4e-11 | 6.8e-12 | 7.7e-12 |
-| max Q rel. difference | 0 | 7.1e-6 | 1.6e-6 | 3.1e-6 |
+| max Q rel. difference | 0 | 7.1e-6 | 3.1e-6 | 3.1e-6 |
 
 **Boundary anchor probe (decisive).** The anchor is the P6 cell
 (`quaidsExampleData(500, 204)`, `n1 = 3`, static H, shipped start q1,
@@ -111,14 +121,18 @@ iterations** (76% of the 2000 cap) and 41406 objective calls, in 699 s,
 reaching LL -6841.86537: +1.15e-4 against the best, so CONV-GLOBAL.
 Machine load was heavier in this job: the plain evaluation took 21 ms
 against 13 ms in the q1 job. The evaluation-count comparison is
-load-free. Newton uses about 83 calls per iteration at `k = 12`, so
-roughly 87,000 calls over 1050 iterations, against 41,406 for A: about
-2x fewer. The wall-clock gain on this anchor start is therefore modest,
-and the iteration count is close to the cap.
+load-free for A (41,406 calls). Phase C did not record SHIP's
+evaluation count on the anchor. A **rough estimate** (F8) follows from
+Phase C's 0.706 s per iteration at about 13 ms per evaluation: roughly
+50-55 calls per iteration, about 55,000 calls, so about 1.3-1.4x more
+than A. Many of those iterations were probably BFGS steps under CMLMT's
+bidirectional switch, so the DGP cells' Newton rate does not apply. The
+gain on this anchor start is therefore modest at best, and the iteration
+count is close to the cap.
 
 So A reaches the anchor's best-found endpoint from both probed starts:
 about 3x faster than Phase C's Newton time from q1, and roughly at par in
-wall time (about 2x by evaluation count) from q10. These are single runs
+wall time (roughly 1.3-1.4x fewer evaluations, estimated) from q10. These are single runs
 under different load, so they are indicative only. Because A used 1524
 of 2000 iterations from q10, the anchor cap is a real risk for gate EA
 (owner question Q6). A+B,
@@ -127,17 +141,33 @@ analytic gradient makes essentially no progress in 2000 iterations. The
 cause was not diagnosed in T1. A plausible mechanism is that the exact
 gradient in `p = sqrt(q)` is near zero for the boundary elements, and
 together with the BFGS identity start the line search takes tiny steps.
-The forward-difference gradient's truncation error happens to break this.
-This is a hypothesis, not a tested finding.
+The numerical (central-difference, F7) gradient's truncation error may
+break this. This is a hypothesis, not a tested finding.
 
 
-Other settings probed on n12 t200 oracle q1 (all at the same endpoint
-within 2.3e-12 LL): Brent line search 1.07x slower than STEPBT under
-BFGS; Strong-Wolfe line search 11x more evaluations (rejected); CMLMT
-`Algorithm = 0` (modified BFGS) same evaluations as BFGS but slower in
-wall time; central-difference gradient no change; pure Newton with no
-switch 685 evaluations (no gain); DFP **failed** (quadratic-program
-precision error, LL far off); BHHH **capped** at 500 iterations.
+Other settings probed. Evidence for all of these is in
+`experiments/tvp_speed_t1/probe_summary.txt`; the first probe job is
+`p_first_job.e`, with its log summary at the end of that file (F9).
+- **On n12 t200 oracle q1** (all at the same endpoint within 2.3e-12 LL,
+  except DFP and BHHH):
+  - Strong-Wolfe line search: 11x more evaluations (rejected);
+  - CMLMT `Algorithm = 0` (modified BFGS): the same evaluations as BFGS,
+    but slower in wall time;
+  - `gradMethod = 0` (central): bit-identical to the default, trivially,
+    because central *is* the default (F7);
+  - pure Newton with no switch: 685 evaluations, no gain;
+  - DFP **failed** (quadratic-program precision error, LL far off);
+  - BHHH **capped** at 500 iterations.
+- **Brent line search instead of STEPBT under BFGS: mixed.** The
+  CMLMT-time ratio, Brent over STEPBT, was 0.96 on n12 oracle q1
+  (Brent slightly faster), 1.08 on n12 static, 1.54 on n12 t500, 0.95 on
+  n12 q10, 0.98 on n13 oracle and 1.41 on n13 static. This corrects
+  v0's "1.07x slower" (F9). Not pursued.
+- **Parked as a separate candidate (F7): BFGS with forward differences**
+  (`gradMethod = 1`). The reviewer's rerun on n12 t200 static took 237
+  evaluations against 377 (1.58 s against 2.37 s), so it is about 1.5x
+  fewer evaluations again. It is a different endpoint path, not a T2
+  tweak, and it is parked alongside A+B.
 
 ### 2.1 Candidate A: CMLMT algorithm change (BFGS, no switch)
 
@@ -149,8 +179,9 @@ precision error, LL far off); BHHH **capped** at 500 iterations.
   `gauss-state-space` session.
 - **Expected gain:** 1.2-3.0x on the DGP cells (geometric mean 1.7x at
   `n1 = 2` and 2.6x at `n1 = 3`). The gain grows with `k`: a numerical
-  BFGS iteration costs about `k + line search` evaluations, against
-  Newton's `k^2`. The smallest gain is at t500, where Newton needed only 8
+  BFGS iteration costs about `2k + line search` evaluations with the
+  default central-difference gradient (F7). That fits the probes: 20 per
+  iteration at `k = 7` and 27 at `k = 12`, against Newton's `k^2`. The smallest gain is at t500, where Newton needed only 8
   iterations.
 - **Endpoint risk:** low to moderate. All DGP probe cells match to
   <= 6.4e-11 LL. On the boundary anchor (726-1050 Newton iterations in
@@ -162,6 +193,17 @@ precision error, LL far off); BHHH **capped** at 500 iterations.
   bit. This needs a version bump and a CHANGELOG "Changed" entry in T2.
   The iteration count and `mleRetcode` path differ. `covPar` is not
   exposed by `quaidsTVPOut`.
+- **Blast radius (F14):** the change in `_quaidsTVPMLEFit()` reaches
+  three public procedures, with no new field or default (Q3 holds):
+  - `quaidsTVPFit()`;
+  - `quaidsTVPMultiStartDiagnostics()` (per-start retcodes, LL
+    comparisons and status labels);
+  - `quaidsTVPDiagnostics()` (through `tvOut`).
+
+  `ssPrint`'s console output from `ssFitTVP()` also changes. All these
+  values change within tolerance. Pre-T2 endpoints stay reproducible
+  only from the 0.6.1 tag. Protocol section 8's ship rule requires the
+  matching tests and CHANGELOG wording.
 
 ### 2.2 Candidate B: `ind`-aware sslib objective (upstream)
 
@@ -319,3 +361,26 @@ The owner accepted every recommendation below:
   endpoints and reported for speed, at Phase C's caps unchanged. Raising
   the cap only for the candidate would bias the comparison. If the
   anchor caps, A fails, and that is published.*
+
+## 6. Pre-freeze review corrections (2026-12-23)
+
+The independent pre-freeze review of PR #28 at `ad591e3`
+(`INDEPENDENT_PREFREEZE_REVIEW_T1.md`, reviewer workspace) returned
+"freeze after fixes". It reproduced the probe numbers and confirmed the
+choice of Candidate A. The design-side findings were applied as follows:
+- **F7:** both arms use central differences (CMLMT's default). The BFGS
+  cost is `2k + line search` per iteration. The A+B stall hypothesis was
+  restated. BFGS with forward differences is parked as a separate
+  candidate.
+- **F8:** the q10 anchor evaluation comparison is relabelled a rough
+  estimate, about 1.3-1.4x, replacing the unsupported "about 2x".
+- **F9:** the evidence for the remaining probe claims (pure Newton, DFP,
+  BHHH) is now committed (`p_first_job.e` and its summary in
+  `probe_summary.txt`). The Brent claim is corrected to "mixed".
+- **F10:** B's max Q relative difference is 3.1e-6, not 1.6e-6. The
+  whole-fit versus CMLMT timing note was added.
+- **F14:** the blast radius now names the three public procedures.
+
+No owner decision (Q1-Q6) changed, and the choice of Candidate A
+stands. The protocol-side findings (F1-F6 and F11-F15) are recorded in
+protocol section 12.

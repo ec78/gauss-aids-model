@@ -58,8 +58,9 @@ diffuse disturbance smoother, so it is not feasible now. Chosen
 candidate: BFGS. The draft protocol `dev/TVP_SPEED_PROTOCOL.md` (fresh
 seeds 7001-7008, a threshold of geometric mean at least 1.5x per `n1`,
 and the Phase C gates) was approved by the owner on 2026-12-23 (design Q1-Q6, protocol
-P1-P6, all as recommended). The independent pre-freeze review comes
-next. Not frozen. No `src/` change.
+P1-P6, all as recommended). The independent pre-freeze review
+("freeze after fixes", F1-F15) has been applied as pre-freeze edits (protocol
+v0.1, section 12). Not frozen. No `src/` change.
 
 **D-C2.3 (exogenous-expenditure mode) implemented, 2026-12-23, PR open on
 branch `ec78/exogenous-expenditure-mode-dc2`, not merged.** It adds

@@ -17,6 +17,10 @@ P6 anchor only. No T2 seed (7001-7999) was touched.
   variant lists in `vb.txt`/`vc.txt`). Run from this directory.
 - `p_score.e`: the smoother-based (Fisher identity) Q-score probe.
   Replace `@N1@` with 2 before running.
+- `p_first_job.e`: the first probe job (n12 t200 oracle q1, earlier
+  5-column variant format with the gradient method left at its default),
+  which holds the pure-Newton, DFP and BHHH variants. Its log summary is
+  at the end of `probe_summary.txt`.
 - `summarize.py`: condenses the job logs. `probe_summary.txt` holds every
   probe result cited in the design.
 

@@ -182,8 +182,8 @@ T1 (2026-12-23): profile, probes and choice in
 [TVP speed design](TVP_SPEED_DESIGN.md) (candidate: CMLMT BFGS,
 quaids-only, no repin). Draft protocol
 [TVP_SPEED_PROTOCOL.md](TVP_SPEED_PROTOCOL.md) was owner-approved 2026-12-23
-(Q1-Q6, P1-P6 as recommended). The independent pre-freeze review comes
-next (not frozen).
+(Q1-Q6, P1-P6 as recommended). Pre-freeze review findings F1-F15
+applied (protocol v0.1; not frozen).
 
 | Stage | Content | Gate |
 | --- | --- | --- |
