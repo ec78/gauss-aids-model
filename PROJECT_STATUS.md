@@ -57,8 +57,9 @@ but stalled on the anchor. A smoother-based Q score needs an exact
 diffuse disturbance smoother, so it is not feasible now. Chosen
 candidate: BFGS. The draft protocol `dev/TVP_SPEED_PROTOCOL.md` (fresh
 seeds 7001-7008, a threshold of geometric mean at least 1.5x per `n1`,
-and the Phase C gates) awaits independent review and owner approval. No
-`src/` change.
+and the Phase C gates) was approved by the owner on 2026-12-23 (design Q1-Q6, protocol
+P1-P6, all as recommended). The independent pre-freeze review comes
+next. Not frozen. No `src/` change.
 
 **D-C2.3 (exogenous-expenditure mode) implemented, 2026-12-23, PR open on
 branch `ec78/exogenous-expenditure-mode-dc2`, not merged.** It adds

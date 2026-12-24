@@ -1,6 +1,8 @@
 # TVP-AIDS speed design (roadmap stage T1)
 
-Status: **design draft for owner review** (2026-12-23). Roadmap workstream
+Status: **design accepted; owner decisions Q1-Q6 taken 2026-12-23, all as
+recommended (section 5.1, binding).** Awaiting the independent pre-freeze
+review of the protocol. Roadmap workstream
 C, stage T1 (owner decision O3: pursue a material TVP-AIDS speed-up).
 Companion: the draft frozen protocol
 [`TVP_SPEED_PROTOCOL.md`](TVP_SPEED_PROTOCOL.md). **No `src/` change is
@@ -271,6 +273,21 @@ and the release gate. The shipped arm is defined by the frozen file hashes
 (protocol section 9), not by `src/` at T2 time.
 
 ## 5. Owner questions
+
+### 5.1 Owner decisions (2026-12-23, binding)
+
+The owner accepted every recommendation below:
+
+| item | decision |
+|---|---|
+| Q1 | Candidate A (CMLMT BFGS, `algorithm = 1`, `switch = 0`; quaids-only, no repin) is the single T2 candidate. |
+| Q2 | A+B is parked until T2 closes. Any revival is a diagnosis-first exploratory stage (anchor stall), with no upstream sslib request until it passes the anchor. |
+| Q3 | The algorithm stays internal: no new `quaidsTVPControl` field and no public API change in T2. |
+| Q4 | Threshold: a per-`n1` geometric mean of per-cell median speed ratios of at least 1.5x, and no cell below 1.0x. |
+| Q5 | `n1 = 4` (Stage C) is conditional on the S0 memory rule (at least 4 GB free). A claim covers only the `n1` values that ran. |
+| Q6 | The anchor gate EA is binding for endpoints and reported for speed, at Phase C's caps unchanged (2000 iterations at `n1 = 3`, 500 at `n1 = 4`). |
+
+### 5.2 Questions as posed (for the record)
 
 - **Q1. Approve Candidate A** (CMLMT BFGS, no switch; quaids-only, no
   repin) as the single T2 candidate? *Recommendation: yes.*

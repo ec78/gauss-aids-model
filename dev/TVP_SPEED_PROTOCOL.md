@@ -1,7 +1,8 @@
 # TVP-AIDS speed stage T2: frozen protocol for the CMLMT BFGS candidate
 
-Status: **DRAFT v0, not frozen.** For independent review and owner
-approval (roadmap stage T1 gate). This draft becomes binding only on its
+Status: **DRAFT v0, not frozen; owner-approved content.** The owner
+approved section 11 items P1-P6 as drafted on 2026-12-23 (binding; see
+section 11). The independent pre-freeze review comes next. This draft becomes binding only on its
 freeze commit, the merge of the PR that adds the freeze manifest (section
 9), after owner approval of section 11. From then on, any change to
 sections 2-8 is a new protocol version, recorded in this Status line,
@@ -263,6 +264,22 @@ Per-job logs are gitignored and kept locally (Phase C/S0 convention).
 `RESULTS.md` states the outcome per `n1`, plainly, including a failure.
 
 ## 11. Owner approval items (before the freeze)
+
+**Decision (owner, 2026-12-23, binding):** P1-P6 are approved as drafted.
+The alternatives listed below are rejected:
+- P1: BFGS (`algorithm = 1`, `switch = 0`), quaids-only, no repin;
+- P2: the threshold is on CMLMT-call seconds, not on the evaluation-count
+  ratio;
+- P3: the fresh-seed grid, with `n1 = 4` conditional on memory;
+- P4: EA is binding for endpoints at Phase C's caps, and reported for
+  speed;
+- P5: two-sided equivalence;
+- P6: the 300-minute budget and the section 5 load controls.
+
+Together with design decisions Q2-Q3 (A+B parked; algorithm internal),
+these are the final settings for the freeze. A change after the
+independent review is a protocol edit before the freeze, recorded here.
+
 
 - **P1.** The candidate (design Q1): BFGS (`algorithm = 1`,
   `switch = 0`), quaids-only, no repin.
