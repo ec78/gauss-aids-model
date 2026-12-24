@@ -186,7 +186,12 @@ $gaussTests = @(
     "quaids_exogenous_test.e",
     "quaids_exogenous_published_test.e",
     "quaids_weakiv_test.e",
-    "quaids_endogeneity_test.e"
+    "quaids_endogeneity_test.e",
+    "quaids_scenario_test.e",
+    "quaids_incidence_test.e",
+    "quaids_scenario_approx_test.e",
+    "quaids_scenario_workflow_test.e",
+    "quaids_scenario_recovery_test.e"
 )
 
 # Private direct-LM prototype: present in a source checkout only (see header).
@@ -222,6 +227,9 @@ if (-not $SkipCurvature) {
 if (-not $SkipBootstrap) {
     $gaussTests += "quaids_curvature_bootstrap_test.e"
     $gaussTests += "quaids_robust_bootstrap_test.e"
+    # D-C4.3: refit-and-reaggregate replication of the scenario engine
+    # (one quaidsFit() per replicate or bootstrap draw).
+    $gaussTests += "quaids_scenario_replicate_test.e"
 }
 
 $sslibTests = @()
@@ -519,6 +527,66 @@ $guardTests = @(
     [pscustomobject]@{
         Script = "guard_error_cases\curvature_exogenous_unsupported.e"
         Expected = 'quaidsCurvatureFit: exogenous-expenditure mode is not supported by this procedure'
+    },
+    [pscustomobject]@{
+        Script = "guard_error_cases\scenario_p0_columns.e"
+        Expected = 'quaidsHouseholdWelfareFit: P0 must have one column per good (cols(b)).'
+    },
+    [pscustomobject]@{
+        Script = "guard_error_cases\scenario_row_mismatch.e"
+        Expected = 'quaidsHouseholdWelfareFit: totexp, intcpt and P0 must have the same number of rows (H; P0 may be 1 x n).'
+    },
+    [pscustomobject]@{
+        Script = "guard_error_cases\scenario_advalorem_rate.e"
+        Expected = 'quaidsScenarioAdValorem: tax rates must be finite and greater than -1 (t0, t1 > -1).'
+    },
+    [pscustomobject]@{
+        Script = "guard_error_cases\scenario_passthrough.e"
+        Expected = 'quaidsScenarioAdValorem: pass-through rho must be a scalar (or 1 x n) in [0, 1].'
+    },
+    [pscustomobject]@{
+        Script = "guard_error_cases\scenario_specific_nonpositive.e"
+        Expected = 'quaidsScenarioApply: the specific tax makes a new price non-positive (exp(P0) + rho*(tau1 - tau0) <= 0).'
+    },
+    [pscustomobject]@{
+        Script = "guard_error_cases\incidence_bad_weight.e"
+        Expected = 'quaidsWelfareIncidence: the survey weight must be an H x 1 vector of positive, finite values.'
+    },
+    [pscustomobject]@{
+        Script = "guard_error_cases\incidence_singleton_psu.e"
+        Expected = 'quaidsWelfareIncidence: a stratum has a single sampled PSU (des.singletonPSU = "error"); use "certainty" or "centered".'
+    },
+    [pscustomobject]@{
+        Script = "guard_error_cases\incidence_bad_fpc.e"
+        Expected = 'quaidsWelfareIncidence: fpc is inconsistent (a fraction outside [0, 1], a PSU population count below the number of sampled PSUs, or not constant within a stratum).'
+    },
+    [pscustomobject]@{
+        Script = "guard_error_cases\incidence_bad_groups.e"
+        Expected = 'quaidsWelfareIncidence: grp must be scalar 0 or an H x 1 vector of finite group codes.'
+    },
+    [pscustomobject]@{
+        Script = "guard_error_cases\quantile_bad_k.e"
+        Expected = 'quaidsWeightedQuantileGroups: k must be an integer between 1 and the number of distinct values of y.'
+    },
+    [pscustomobject]@{
+        Script = "guard_error_cases\scenario_replicate_rows.e"
+        Expected = 'quaidsScenarioReplicateFit: P0 must have one row per estimation observation (rows(P0) == rows(w)): the same weight drives the refit and the reaggregation.'
+    },
+    [pscustomobject]@{
+        Script = "guard_error_cases\scenario_replicate_scale.e"
+        Expected = 'quaidsScenarioReplicateFit: scaleFactor must be a positive scalar or an R x 1 vector matching replicateWeights'' column count.'
+    },
+    [pscustomobject]@{
+        Script = "guard_error_cases\scenario_workflow_nonconverged.e"
+        Expected = 'quaidsScenarioWorkflowFit: the base fit did not converge (postValid /= 1); no scenario is evaluated.'
+    },
+    [pscustomobject]@{
+        Script = "guard_error_cases\scenario_oninvalid_error.e"
+        Expected = 'quaidsHouseholdWelfareFit: at least one household is invalid and onInvalid = "error" (rerun with "flag" and inspect invalidReason).'
+    },
+    [pscustomobject]@{
+        Script = "guard_error_cases\scenario_b_extra_rows.e"
+        Expected = 'quaidsHouseholdWelfareFit: b has more rows than the shifters in intcpt and the model in aCtl imply (intercepts, shifters, gamma, beta[, lambda]); pass the intcpt b was estimated with.'
     },
     [pscustomobject]@{
         Script = "guard_error_cases\dgp_invalid_data.e"

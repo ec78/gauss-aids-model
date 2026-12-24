@@ -1,0 +1,153 @@
+/*
+** quaidsscenariofixtures.src -- D-C4.3 scenario-engine fixture readers
+** and the noisy recovery fixture (design section 7.1).
+**
+** A new file, not an addition to tests/quaidsfixtures.src: that file is
+** hashed in several freeze manifests (the dev experiment manifests and the direct-LM
+** symmetry manifest), and the design allows frozen-file edits only when
+** unavoidable.
+**
+** The household sample, true parameters and scenarios are read from the
+** committed CSV files in tests/fixtures/scenario/ (contract:
+** tests/fixtures/scenario/README.md), so the GAUSS tests, the Python
+** reference (R1) and the R survey reference (R2) use bit-identical inputs.
+** Paths are relative to tests/ (every test runs from there).
+*/
+
+/* Household matrix, 2000 x 17:
+   1 hh_id, 2 stratum, 3 psu, 4 psu_lonely, 5 fpc, 6 weight, 7 z1, 8 z2,
+   9-12 lnp1..lnp4, 13 lnx, 14-17 d5_1..d5_4 */
+proc (1) = _qsfHouseholds();
+    retp(csvReadM("fixtures/scenario/scenario_households.csv", 2));
+endp;
+
+/* True coefficient matrix: model 1 = aids (8 x 4), 2 = quaids (9 x 4). */
+proc (1) = _qsfParams(model);
+    local p;
+    p = csvReadM("fixtures/scenario/scenario_params.csv", 2);
+    if model == 1;
+        retp(p[1:8, 4:7]);
+    endif;
+    retp(p[9:17, 4:7]);
+endp;
+
+proc (1) = _qsfAlpha0();
+    local c;
+    c = csvReadM("fixtures/scenario/scenario_config.csv", 2);
+    retp(c[1, 2]);
+endp;
+
+/* Scenario k = 1..5 of scenario_spec.csv (rows 4k-3..4k; columns
+   4 dlnp, 5 t0, 6 t1, 7 tau0, 8 tau1, 9 rho). S5 uses the household
+   columns d5_1..d5_4. */
+proc (struct quaidsScenario) = _qsfScenario(k, hh);
+    local s, r;
+    struct quaidsScenario sc;
+    s = csvReadM("fixtures/scenario/scenario_spec.csv", 2);
+    r = s[4*k-3:4*k, .];
+    if k == 1;
+        sc = quaidsScenarioPrice("S1", r[., 4]');
+    elseif k == 2;
+        sc = quaidsScenarioPrice("S2", r[., 4]');
+    elseif k == 3;
+        sc = quaidsScenarioAdValorem("S3", r[., 5]', r[., 6]', r[1, 9]);
+    elseif k == 4;
+        sc = quaidsScenarioSpecific("S4", r[., 7]', r[., 8]', r[1, 9]);
+    else;
+        sc = quaidsScenarioPrice("S5", hh[., 14:17]);
+    endif;
+    retp(sc);
+endp;
+
+/* The main survey design of the fixture (strata, psu, fpc counts). */
+proc (struct quaidsSurveyDesign) = _qsfDesign(hh);
+    struct quaidsSurveyDesign des;
+    des = quaidsSurveyDesignCreate(hh[., 6]);
+    des.strata = hh[., 2];
+    des.psu = hh[., 3];
+    des.fpc = hh[., 5];
+    retp(des);
+endp;
+
+/* Delete-one-PSU jackknife within strata (JKn), no fpc: replicate r drops
+   PSU r; households of the other PSUs of its stratum get s * n_s/(n_s-1),
+   other strata keep s. Scale c_r = (n_s-1)/n_s. Same rule as
+   generate_r_survey_reference.R. Returns { repW (H x C), scale (C x 1) }. */
+proc (2) = _qsfJKnWeights(hh);
+    local s, str, psu, up, C, repW, scl, r, ps, inS, ns;
+    s = hh[., 6];
+    str = hh[., 2];
+    psu = hh[., 3];
+    up = unique(psu);
+    C = rows(up);
+    repW = zeros(rows(hh), C);
+    scl = zeros(C, 1);
+    r = 1;
+    do while r <= C;
+        ps = str[indexcat(psu, up[r])];
+        inS = str .== ps[1];
+        ns = rows(unique(psu[indexcat(inS, 1)]));
+        repW[., r] = s .* (1 - inS) + s .* inS .* (psu ./= up[r]) * ns/(ns - 1);
+        scl[r] = (ns - 1)/ns;
+        r = r + 1;
+    endo;
+    retp(repW, scl);
+endp;
+
+/*
+** quaidsScenarioFixture: noisy estimation data on the fixture households
+** for recovery (K5) and the end-to-end tests. model 1 = LA-AIDS data
+** (Stone index with the sample-mean shares, the price index quaidsFit()
+** uses when aCtl.maxiter = 1), 2 = QUAIDS data (translog, alpha0 from the
+** config). Expenditure is exogenous; instr = lnx + noise is a valid,
+** strong instrument. Returns { w, intcpt, prices, totexp, instr, bTrue }.
+**
+** alpha0 convention: a Stone-index fit has no constant in its deflator
+** (quaidsFit() reads aCtl.alpha0 only when maxiter > 1), so its
+** intercepts are on the alpha0 = 0 scale. The LA-AIDS bTrue therefore
+** carries the constant-row intercepts alpha - alpha0*beta of the fixture's
+** translog parameters, and LA-AIDS welfare is evaluated with
+** aCtl.alpha0 = 0 (the quaidsControlCreate() default). QUAIDS bTrue is the
+** fixture's translog matrix, evaluated with aCtl.alpha0 = alpha0.
+*/
+proc (6) = quaidsScenarioFixture(model, noise, seed);
+    local hh, H, Z, P, lnx, b, alpha0, AL, G, be, la, wbar, it, lx, w, e,
+        instr, a_p;
+    hh = _qsfHouseholds();
+    H = rows(hh);
+    Z = ones(H, 1)~hh[., 7:8];
+    P = hh[., 9:12];
+    lnx = hh[., 13];
+    alpha0 = _qsfAlpha0();
+    if model == 1;
+        b = _qsfParams(1);
+        b[1, .] = b[1, .] - alpha0*b[8, .];
+    else;
+        b = _qsfParams(2);
+    endif;
+    AL = Z*b[1:3, .];
+    G = b[4:7, .];
+    be = b[8, .];
+
+    e = noise*rndns(H, 3, seed);
+    e = e - meanc(e)';
+    e = e~(-sumr(e));
+    instr = lnx + .2*rndns(H, 1, seed);
+
+    if model == 1;
+        wbar = meanc(AL + P*G + (lnx - alpha0).*be)';
+        it = 1;
+        do while it <= 50;
+            lx = lnx - P*wbar';
+            w = AL + P*G + lx.*be + e;
+            wbar = meanc(w)';
+            it = it + 1;
+        endo;
+    else;
+        la = b[9, .];
+        a_p = alpha0 + sumr(AL.*P) + .5*sumr((P*G).*P);
+        lx = lnx - a_p;
+        w = AL + P*G + lx.*be + ((lx^2)./exp(P*be')).*la + e;
+    endif;
+    retp(w, hh[., 7:8], P, lnx, instr, b);
+endp;
