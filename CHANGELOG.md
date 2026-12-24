@@ -172,6 +172,18 @@ documented as public API. The size and power study is D-C2.4.
   additions-only drift left un-re-issued is accepted in the same step and
   recorded separately. Record: `dev/experiments/dc2_exogenous/README.md`.
 
+### Development (dev-only, D-C2.2 freeze manifest re-issue)
+
+- The D-C2.2 endogeneity size/power freeze manifest
+  (`dev/experiments/dc2_size_power_d2/`) has been re-issued, additions only
+  (owner-approved 2026-12-24, A0 precedent), so PR #24 can merge: it adds
+  `src/quaidsscenario.src` at the PR #24 head blob (SHA-256 `6a4a9de7…`).
+  The 42 original entries and digests are unchanged. The v1 manifest is
+  kept as `FREEZE_MANIFEST.v1.json` (`0017b9c0…d89219`); the new digest is
+  `7d6ffde6…a089`. The new tool `dc2_reissue_manifest.py` checks and
+  verifies it. No protocol, seed, gate or design change; the study run
+  branches from the freeze commit (G-COMPAT), so it is unaffected.
+
 ## 0.6.1 - 2026-12-23
 
 Patch release. Fixes a shipped bug in the robust and cluster-robust

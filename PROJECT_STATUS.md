@@ -95,6 +95,17 @@ Record and open items: `dev/experiments/dc2_exogenous/README.md` section 5.
 Not done (by design): D-C2.4 size/power study; D-C2.5 docs,
 `public-api.json`, version 0.7.0.
 
+**D-C2.2 freeze manifest re-issue (2026-12-24, owner-approved, PR #32):**
+additions only, following the A0 precedent, so PR #24 (scenario engine) can
+merge without failing the D-C2.2 pre-run check
+(`make_freeze_manifest.py --verify` hashes all of `src/`). It adds only
+`src/quaidsscenario.src` at the PR #24 head blob (`6a4a9de7…`). The 42 v1
+entries are unchanged. v1 is kept as `FREEZE_MANIFEST.v1.json`
+(`0017b9c0…d89219`), and the new digest is `7d6ffde6…a089`
+(`dc2_reissue_manifest.py check`/`verify`). The protocol is not edited.
+The study runs on a branch from the freeze commit (§8.2 G-COMPAT), so the
+run is unaffected. Merge PR #24 and PR #32 back to back.
+
 **Stage E1 (DGP catalogue), 2026-12-23, PR #21:** independently reviewed;
 the owner approved merging once the review findings were fixed. Those fixes,
 and the optional follow-ups, are done on the branch.

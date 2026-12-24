@@ -53,7 +53,9 @@ file names it, the D-C2.2 harness `#include`s only the src/ files it needs
 v1 manifest byte for byte, appends the ADDED entries and the record, and
 rewrites the sidecar.
 
-`verify` checks the sidecar against the manifest, the kept v1 copy against
+`verify` reads the manifest, its sidecar and the kept v1 copy from the
+committed blobs at REV (the same revision it hashes; never the working
+tree), checks the sidecar against the manifest, the kept v1 copy against
 the recorded digest, that the re-issued manifest equals v1 plus only the
 recorded additions, and then reruns `check` at REV.
 """
@@ -135,12 +137,15 @@ def load_v1():
     return path, read_lf(path)
 
 
-def check(rev="HEAD", verbose=True):
+def check(rev="HEAD", verbose=True, v1=None):
     problems = []
     say = print if verbose else (lambda *a, **k: None)
-    path, v1_bytes = load_v1()
+    if v1 is None:
+        path, v1_bytes = load_v1()
+    else:
+        path, v1_bytes = v1
     rev_sha = git("rev-parse", rev).strip()
-    say(f"v1 manifest: {os.path.relpath(path, ROOT)}")
+    say(f"v1 manifest: {path if v1 is not None else os.path.relpath(path, ROOT)}")
     say(f"compared revision: {rev} = {rev_sha}")
     if sha(v1_bytes) != V1_DIGEST:
         problems.append(f"v1 manifest digest {sha(v1_bytes)} != {V1_DIGEST}")
@@ -223,20 +228,26 @@ def reissue(decision, date, rev):
 
 
 def verify(rev="HEAD"):
+    # The manifest, its sidecar and the kept v1 copy are read from the same
+    # committed revision whose blobs are hashed, never from the working tree.
     bad = []
-    man_bytes = read_lf(MANIFEST)
-    with open(SIDECAR, "rb") as fh:
-        side = fh.read().split()[0].decode()
+    man_bytes = blob(rev, f"{REL_DIR}/FREEZE_MANIFEST.json")
+    side_bytes = blob(rev, f"{REL_DIR}/FREEZE_MANIFEST.sha256")
+    v1_bytes = blob(rev, f"{REL_DIR}/FREEZE_MANIFEST.v1.json")
+    if man_bytes is None or side_bytes is None:
+        print(f"manifest FAILED: FREEZE_MANIFEST.json or its sidecar is not committed at {rev}")
+        return ["missing manifest or sidecar"]
+    side = side_bytes.split()[0].decode()
     if sha(man_bytes) != side:
         bad.append("manifest does not match its sidecar")
     man = json.loads(man_bytes)
     recs = man.get("reissues", [])
-    if not os.path.exists(V1_COPY) or len(recs) != 1:
-        bad.append("expected exactly one reissues record and the kept FREEZE_MANIFEST.v1.json")
+    if v1_bytes is None or len(recs) != 1:
+        bad.append(f"expected exactly one reissues record and the kept FREEZE_MANIFEST.v1.json at {rev}")
     else:
-        v1 = json.loads(read_lf(V1_COPY))
+        v1 = json.loads(v1_bytes)
         rec = recs[0]
-        if sha(read_lf(V1_COPY)) != rec["previousManifestSha256"] or rec["previousManifestSha256"] != V1_DIGEST:
+        if sha(v1_bytes) != rec["previousManifestSha256"] or rec["previousManifestSha256"] != V1_DIGEST:
             bad.append("kept v1 copy does not match the recorded digest")
         for k, val in v1.items():
             if k != "files" and man.get(k) != val:
@@ -250,7 +261,8 @@ def verify(rev="HEAD"):
             bad.append(f"additions {sorted(added)} differ from the recorded/approved {sorted(recorded)}")
         if set(man) - set(v1) != {"reissues"}:
             bad.append(f"new top-level keys other than reissues: {sorted(set(man) - set(v1) - {'reissues'})}")
-    problems = check(rev, verbose=False)[0]
+    problems = check(rev, verbose=False,
+                     v1=(f"{rev}:{REL_DIR}/FREEZE_MANIFEST.v1.json", v1_bytes) if v1_bytes is not None else None)[0]
     bad += problems
     for rel, digest in sorted(man["files"].items()):
         if digest_at(rev, rel) != digest:
