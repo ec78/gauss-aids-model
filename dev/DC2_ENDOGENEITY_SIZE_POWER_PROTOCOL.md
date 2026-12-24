@@ -1,14 +1,17 @@
 # D-C2.2: frozen protocol for the size and power study of the expenditure-endogeneity test
 
-Status: **DRAFT v1, not frozen** (2026-12-23). Owner decisions §14 Q1-Q10
-taken 2026-12-23 (all as recommended; binding). The DGP catalogue
-(PR #21, roadmap E1) is merged as `55dd33e`, and the designs cited here
-are confirmed unchanged on it (§13.1). The independent pre-freeze review
-(§12) returned "freeze after fixes" (findings 1-18); this draft applies
-them (§15). Freezing waits for the reviewer's confirmation of the fixes.
-The protocol becomes binding at the freeze commit (the merge of the freeze
-PR, §13). After that, any change to §2-§11 is a new protocol version,
-recorded in this Status line, with a new freeze manifest.
+Status: **v1 FROZEN (2026-12-23), pending the owner's approval of the
+freeze merge.** Owner decisions §14 Q1-Q10 taken 2026-12-23 (all as
+recommended; binding). The DGP catalogue (PR #21, roadmap E1) is merged
+as `55dd33e`, and the designs cited here are confirmed unchanged on it
+(§13.1). The independent pre-freeze review (§12) returned "freeze after
+fixes" (findings 1-18, applied in §15); its confirmation round returned
+"freeze", and its items N1-N4 are applied (§15). Freeze manifest:
+`dev/experiments/dc2_size_power_d2/FREEZE_MANIFEST.json` and its sidecar
+digest `FREEZE_MANIFEST.sha256` (§13.2). The protocol is binding from the
+freeze commit, which is the merge of PR #26 after owner approval. After
+that, any change to §2-§11 is a new protocol version, recorded in this
+Status line, with a new freeze manifest.
 
 Design: `dev/EXOGENOUS_EXPENDITURE_MODE_DESIGN.md` (D-C2.1; section 7.3,
 owner decisions Q1-Q8 of section 12). Implementation: D-C2.3, merged on
@@ -157,8 +160,14 @@ recommended.
 
 All line numbers refer to `src/quaids.src` at `55dd33e`; the freeze
 manifest (§13.2) fixes the file, so they hold for the run. `Ji` and `gg`
-are not in `qOut`, so the harness copies `quaidsFit()`'s construction of
-`J`, `S`, `gg`, `D`, `zzi` and `O` from the final iterate of the IV fit.
+are not in `qOut`, so the harness rebuilds `J`, `S`, `gg`, `D`, `zzi` and
+`O` exactly as `quaidsFit()` leaves them. That is not a function of
+`qOut.bestB` alone: the variance block uses `gg`, `gw`, `lx`, `b_p` and
+`endog` from the **last pass of the iteration loop** (built from the
+previous iterate), and `J`'s `_beta`/`lambda` from the final `b`. The
+harness therefore replays the IV first stage (`_quaidsIVFirstStage`, for
+`m1`/`zzi`), the iteration loop and the variance block from the same
+start (lines ~240-492 at `55dd33e`).
 V3 uses definition (b) of the pre-freeze review (finding 1): **only the
 covariance changes; the point estimate is V1's `bestB`.** Steps:
 
@@ -344,7 +353,8 @@ Model index `m` (1 LA-AIDS, 2 iterated AIDS, 3 QUAIDS), sample-size index
 | 20261009, 20261026, 20261027, 20261103, 20261221-20261223 | internal fixed seeds (direct-LM starts, catalogue `paramSeed`, test `rndseed`) |
 | 70,000,000-79,999,999 (formula `70e6 + cell*1e6 + slot*1e5 + hyp*1e4 + stream*1e3 + r`) | TVP boundary inference B2 |
 | 80,000,000-89,999,999 (same formula, `80e6 + ...`) | TVP boundary inference B3, B3 v2, v3, v3.1 |
-| 90,000,000-96,999,999 | open PR #27 (A1 covariance protocol) blocks |
+| 90,000,000-96,999,999 | open PRs #27 and #29 (A1 covariance protocol) blocks |
+| 7001-7999 (7901-7910 used) | open PR #28 (TVP speed-up T1) |
 
 The search covered every number following "seed", "seeds" or `rndseed`
 in Markdown, GAUSS and Python files, plus every seed formula found in a
@@ -468,9 +478,11 @@ Availability is defined **per replication and variant**. The test is
   is positive definite) and the auxiliary fit has `symValid = 1` (read
   from the harness rerun, §4.4). This is what `quaidsFit()` and
   `quaidsWorkflowFit()` report to users: they show `endogTestStat`
-  whenever the auxiliary fit converged, whatever the exogenous fit did. The
-  exogenous fit's own `converged` is recorded (`convEX`) and reported, but
-  is not an availability condition.
+  whenever the auxiliary fit converged, whatever the exogenous fit did.
+  The one exception: `NO-SYM` replications (auxiliary `symValid = 0`),
+  which users **do** see, are excluded from V2 and counted in
+  `reasonV2`. The exogenous fit's own `converged` is recorded (`convEX`)
+  and reported, but is not an availability condition.
 
 **`symValid = 0`.** When the symmetry step's `invpd` fails, `quaidsFit()`
 silently returns the homogeneity-only estimate as `bestB`/`bestV`
@@ -543,9 +555,12 @@ a G-ID violation, or a G-DET difference. It is not a test result.
   `run_log.txt`. The reduced cells use `r = 1..500` of the same seeds;
   size R never drops. If the projection with power R = 500 still exceeds
   the cap, stop for a revision. If 6 h pass during the run, the current
-  cell is finished, the run stops, and the remaining cells run only after
-  the owner approves continuing (recorded in `run_log.txt`). Runtime is
-  not an efficacy signal, so continuing with the same seeds is not a
+  cell is finished and the run pauses. **Continuing is the default**: the
+  owner decides only *when* the remaining cells run, not *whether*
+  (recorded in `run_log.txt`). If they are never run, every unfinished
+  gated cell is "not assessable" (so the affected model fails G-SIZE), and
+  unfinished power cells are reported as not run. Runtime is not an
+  efficacy signal, so continuing with the same seeds is not a
   revision. No R change beyond the one above is allowed.
 - **No efficacy peeking**, no rerun for any reason other than integrity,
   and no gate loosened after any study output exists.
@@ -578,9 +593,12 @@ the study) and are not reported.
 of model `m` (0.008 / 0.016 / 0.023 s) times `T/3000`, with a floor of
 0.003 s, times 2.5 for the harness (V3, the auxiliary rerun, the weak-IV
 record and CSV writing). Instrument level and `rhoMult` do not change it.
-Predicted cell time is `R_c * p`. The predicted total is about **2 h**,
-against the **6 h cap**. (§14 Q5 quoted about 1.5 h, before the auxiliary
-rerun of finding 6 was added; the decision, 2000 / 1000, is unchanged.)
+Predicted cell time is `R_c * p`. The formula gives about 25 min for the
+size cells (101-143), about 60 min for the power cells and **about
+1.4 h** in total (cell 101: 15 s), against the **6 h cap**. The
+in-run projection uses the ratio of elapsed to predicted time, so the
+x2.5 multiplier cancels there. (§14 Q5's figure of about 1.5 h is
+consistent with this; the decision, 2000 / 1000, is unchanged.)
 
 **Projection during the run** (§9.3): projected total = elapsed time +
 (predicted time of the remaining cells) x (elapsed time / predicted time
@@ -616,8 +634,9 @@ are listed.
 ### 11.2 Harness rules
 
 - V3 follows §3.3 exactly. The harness code that builds `J`, `S`, `gg`,
-  `D`, `zzi` and `O` is a copy of `quaidsFit()`'s construction (lines
-  440-492 at `55dd33e`). It is hashed in the pre-run manifest.
+  `D`, `zzi` and `O` is a copy of `quaidsFit()`'s first stage, iteration
+  loop and variance block (lines ~240-492 at `55dd33e`; §3.3), replayed
+  from the same start. It is hashed in the pre-run manifest.
 - Before the run (§11.3), two checks: (1) the **positive control** of
   §3.3 (with `O`, the harness reproduces `qOut.homogV` and `qOut.bestV` to
   1e-10 for LA-AIDS, iterated AIDS and QUAIDS on D13 / D02-rho0, T = 250,
@@ -703,9 +722,14 @@ D-C2.5 uses it.
    to this protocol was needed.
 2. Owner decisions on §14 (taken 2026-12-23).
 3. Independent pre-freeze review (§12) with no open blocking finding.
-   Review done 2026-12-23 ("freeze after fixes"); fixes applied in §15;
-   reviewer confirmation pending.
-4. §7.1's seed search repeated on the then-current `master`.
+   **Done** 2026-12-23: "freeze after fixes", fixes applied in §15; the
+   confirmation round returned "freeze", and N1-N4 are applied (§15).
+4. §7.1's seed search repeated on the then-current `master`. **Done
+   2026-12-23** on `master` `55dd33e` and open PRs #24, #25, #27, #28 and
+   #29: no seed in 31M-34M, 41M-44M or 51M-54M occurs in `dev/`,
+   `tests/`, `examples/`, `src/` or `scripts/`. PR #28 adds TVP seeds
+   7001-7999, and PRs #27/#29 the A1 blocks 90M-96.99M, both now listed in
+   §7.1 and both disjoint from P, X and R.
 
 ### 13.2 Contents
 
@@ -787,6 +811,17 @@ design, a seed block or the size band.
 | 16 | Nit | **Fixed.** 777, 12345, 4321 (PR #24) and PR #27's 90M-96M are added to §7.1. The search is repeated at the freeze (§13.1 item 4). |
 | 17 | Nit | **Fixed.** The hash wording is corrected (§13.2). |
 | 18 | Nit | **Fixed.** The operating-characteristics table is added to §8.1; the rule is unchanged (Q3). |
+
+Confirmation round (PR #26 head `1b0d754`): verdict **freeze**; findings
+1-18 closed or acceptably answered. New items, applied in the freeze
+commit:
+
+| # | Response |
+| --- | --- |
+| N1 | **Fixed.** Continuing after the 6 h cap is the default; the owner decides only when, not whether. Unfinished gated cells are "not assessable" and unfinished power cells are reported as not run (§9.3). |
+| N2 | **Fixed.** The V3 harness replays the IV first stage, the iteration loop and the variance block (lines ~240-492), because the variance block uses last-pass quantities that cannot be rebuilt from `bestB` (§3.3, §11.2). |
+| N3 | **Fixed.** The headline is now what the formula gives: about 1.4 h (25 min size, 60 min power) (§10.2). |
+| N4 | **Fixed.** §9.1 states that V2 `NO-SYM` replications are shown to users but excluded and counted in `reasonV2`. |
 
 ## References
 
