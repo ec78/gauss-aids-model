@@ -232,19 +232,31 @@ D-C2.3's.
 
 ## 7. Re-issue record
 
-The first re-issue (commit `d223630`, at `d51b384`) was reverted (`29d64be`)
-after the independent review, because the review fixes edit
-`src/quaids.sdf` and `src/quaidsutil.src` again. The tool then re-issued
-once more from the original manifests, on the final, fully tested code:
+History before the rebase: the first re-issue (`d223630`, at `d51b384`)
+was reverted (`29d64be`) after the independent review, because the review
+fixes edit `src/quaids.sdf` and `src/quaidsutil.src` again. It was
+re-issued at `29d64be` (`498d895`), and that is the PR #22 head `ed2f09a`,
+kept as branch `backup/dc23-pre-rebase-ed2f09a`.
 
-- run at commit `29d64be`, committed as `498d895`:
-  `python -I dev/experiments/dc2_exogenous/reissue_frozen_manifests.py reissue --decision "Q1 ..." --date 2026-12-23`;
-- `tests/run_source_tests.ps1` passed in full, with no skips, on that code
-  immediately before.
+**Rebase onto 0.6.1 (current record).** Master moved by one commit,
+`d9461ee` (v0.6.1, the `quaidsRobustFit()` covariance fix). That commit
+changes no frozen file and no manifest. The branch was rebuilt on
+`d9461ee`:
 
-`check` passed for every entry: each base hashes to its recorded digest,
-there are zero deleted lines, and the no-shadowing screen found no
-collisions. The base commits are:
+- one code commit, `699072c`, with the same D-C2.3 content plus the
+  rebase fixes in section 5;
+- then, on master's original manifests, run at `699072c` and committed
+  as `14f5729`:
+  `python -I dev/experiments/dc2_exogenous/reissue_frozen_manifests.py reissue --decision "Q1 ..." --date 2026-12-23`.
+
+**No base moved.** `check` passed for every entry: each base hashes to
+its recorded digest, there are zero deleted lines, and the no-shadowing
+screen found no collisions. The kept previous issues (`*.pre-dc23.json`,
+`SYM_FREEZE_MANIFEST.v2.json`) are byte-identical to the pre-rebase ones.
+The new frozen-file hashes equal the `498d895` re-issue's. Only `gitHead`
+and the chained manifest/sidecar digests that follow from it differ.
+
+The base commits are:
 
 - `quaids.sdf`: `e9dea8f`
 - `quaids.src`: `5ca377b`
@@ -256,21 +268,21 @@ The anderson and D1 manifests use the older bases listed in section 6.
 
 | Manifest | Entries re-issued | Digest before -> after | Previous copy kept as |
 | --- | --- | --- | --- |
-| anderson | 4 (sdf, quaids.src, quaidsutil.src, fixtures) | `ee4e3596` -> `1f131e6e` | `FREEZE_MANIFEST.pre-dc23.json` |
-| D1 | 4 (same) | `0c02d897` -> `9c2f9720` | `MANIFEST.pre-dc23.json` |
-| SYM | 4 (same) | `6e4d9b4c` -> `b26953d4` | `SYM_FREEZE_MANIFEST.v2.json` (A0's v1 kept) |
-| D2 | 6 (4 + D1 and SYM manifests, chained) | `6ca9796f` -> `a46b8d37` | `FREEZE_MANIFEST.pre-dc23.json` |
-| PRERUN | 8 (5 incl. quaidsstability.src + D2 manifest, sidecar, `d2_freeze_manifest_digest`) | `106ea616` -> `67d2eb62` | `PRERUN_MANIFEST.pre-dc23.json` |
-| D5 | 8 (5 + D2 manifest, sidecar, PRERUN manifest) | `3bcb1d32` -> `ae22d24f` | `MANIFEST.pre-dc23.json` |
+| anderson | 4 (sdf, quaids.src, quaidsutil.src, fixtures) | `ee4e3596` -> `9c8b281b` | `FREEZE_MANIFEST.pre-dc23.json` |
+| D1 | 4 (same) | `0c02d897` -> `1cd0bf37` | `MANIFEST.pre-dc23.json` |
+| SYM | 4 (same) | `6e4d9b4c` -> `85860db9` | `SYM_FREEZE_MANIFEST.v2.json` (A0's v1 kept) |
+| D2 | 6 (4 + D1 and SYM manifests, chained) | `6ca9796f` -> `b8a04adc` | `FREEZE_MANIFEST.pre-dc23.json` |
+| PRERUN | 8 (5 incl. quaidsstability.src + D2 manifest, sidecar, `d2_freeze_manifest_digest`) | `106ea616` -> `abcf7651` | `PRERUN_MANIFEST.pre-dc23.json` |
+| D5 | 8 (5 + D2 manifest, sidecar, PRERUN manifest) | `3bcb1d32` -> `3e8da47b` | `MANIFEST.pre-dc23.json` |
 
 Each manifest's `reissues` list records every entry it changed: old and
 new digest, frozen base, line counts and kind. A0's
 `sym_reissue_manifest.py check` reads only the v1 manifest and refuses a
 second re-issue, so it was not reused for this one.
 
-Verification at `498d895`:
+Verification at `14f5729`:
 
-- this tool's `verify`: OK for all six manifests (3,782 entries);
+- this tool's `verify`: OK for all six manifests;
 - `sym_reissue_manifest.py verify`: OK;
 - `pr202_stability_d5/reissue_manifest.py --verify`: MANIFEST OK (3,624);
 - `pr202_stability_d2/make_freeze_manifest.py --verify`: MANIFEST OK (33).
@@ -279,11 +291,10 @@ Verification at `498d895`:
 mismatches in this Windows (CRLF) checkout. That tool hashes raw
 working-copy bytes. All 7 entries match after CRLF -> LF, so they are
 checkout line-ending artefacts that predate this stage: they include
-`src/quaidsslutzky.src`, which D-C2.3 does not touch. They are not drift.
+`src/quaidsslutzky.src`, `quaidsiv.src` and `quaidselas.src`, which
+D-C2.3 does not touch. They are not drift.
 
-**A rebase onto master after 0.6.1 is tagged** changes every manifest's
-`gitHead` reference and may touch frozen files: in particular, a fix to
-`quaidsrobust.src` is not frozen, but any 0.6.1 edit to a frozen file
-changes its base. After the rebase, rerun `check`. If it fails because
-the bases moved, revert this re-issue commit and run `reissue` again on
-the rebased code, as was done here.
+Any later rebase changes every manifest's `gitHead` reference. If it also
+edits a frozen file, rerun `check`. If `check` fails because a base moved,
+revert the re-issue commit and run `reissue` again on the rebased code, as
+was done here.
