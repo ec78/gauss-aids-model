@@ -1,0 +1,290 @@
+"""Additions-only re-issue of the D-C2.2 freeze manifest (owner-approved,
+2026-12-24), modelled on dev/prototypes/aids_direct_lm/sym_reissue_manifest.py
+(the A0 symmetry re-issue, PR #18).
+
+EXPERIMENT ONLY. make_freeze_manifest.py (itself a frozen file) hashes the
+whole src/ tree and its --verify reports any file under src/ that is not in
+the manifest ("new file under src/, not in manifest"). PR #24 (D-C4.3
+scenario engine) adds src/quaidsscenario.src and changes no frozen file, so
+after it merges the pre-run check of protocol section 11.3 step 1 would
+fail on master. This tool adds exactly the files in ADDED to the manifest's
+`files` map, and nothing else:
+
+  * every v1 entry and its digest is kept byte for byte (the v1 lines of the
+    JSON are unchanged; `groups` and every other v1 key are unchanged);
+  * the v1 manifest is kept as FREEZE_MANIFEST.v1.json (digest 0017b9c0...);
+  * a `reissues` record (date, decision, reason, previous digest, added
+    files with digest and source commit) is appended;
+  * make_freeze_manifest.py and the protocol are not edited (both are
+    frozen files; the protocol has no re-issue clause to record).
+
+Usage (from any directory; needs git on PATH):
+  python -I dc2_reissue_manifest.py check   [--rev REV]
+  python -I dc2_reissue_manifest.py reissue --decision TEXT --date YYYY-MM-DD [--rev REV]
+  python -I dc2_reissue_manifest.py verify  [--rev REV]
+
+All three hash committed blobs at REV (default HEAD) with CRLF normalized to
+LF, the rule of make_freeze_manifest.py, so they are checkout-independent.
+`check` and `verify` need a REV that contains the added files (PR #24 head
+5f04e44 or any merge of it); on a revision without them they fail with
+"missing", as make_freeze_manifest.py --verify would.
+
+`check` (read only; reads the v1 manifest: FREEZE_MANIFEST.json before the
+re-issue, the kept FREEZE_MANIFEST.v1.json after it):
+  * the v1 manifest matches V1_DIGEST;
+  * every v1 entry hashes at REV to its frozen digest;
+  * each ADDED file is under src/, absent from v1, present at REV, and its
+    blob at REV equals its blob at the approved source commit;
+  * the src/ tree at REV is exactly the v1 src/ entries plus ADDED (another
+    new src file fails);
+  * no-shadowing guard: no name DEFINED in an added file (`proc ... = name`,
+    `struct name {`, `#define name`, `fn name`, `keyword name`) occurs as a
+    word, case-insensitively, anywhere in the frozen set (all v1 entries at
+    REV). This catches both a redefinition of a frozen name and a frozen
+    reference to an added name. It is a lexical screen, not a parser.
+
+Limits (as in the A0 tool). The screen does not see names built by macros
+or behaviour reached through global state. For src/quaidsscenario.src the
+manual review is: it is not in package.json's frozen-file set, no frozen
+file names it, the D-C2.2 harness `#include`s only the src/ files it needs
+(section 11.2), and none of its 58 defined names occurs in the frozen set.
+
+`reissue` runs `check`, refuses if FREEZE_MANIFEST.v1.json exists, keeps the
+v1 manifest byte for byte, appends the ADDED entries and the record, and
+rewrites the sidecar.
+
+`verify` checks the sidecar against the manifest, the kept v1 copy against
+the recorded digest, that the re-issued manifest equals v1 plus only the
+recorded additions, and then reruns `check` at REV.
+"""
+import argparse
+import hashlib
+import json
+import os
+import re
+import subprocess
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.normpath(os.path.join(HERE, "..", "..", ".."))
+MANIFEST = os.path.join(HERE, "FREEZE_MANIFEST.json")
+SIDECAR = os.path.join(HERE, "FREEZE_MANIFEST.sha256")
+V1_COPY = os.path.join(HERE, "FREEZE_MANIFEST.v1.json")
+REL_DIR = "dev/experiments/dc2_size_power_d2"
+
+V1_DIGEST = "0017b9c0a49a99ab384721500bb626907dd8dbe7bb22b7a81ab71d31a7d89219"
+# added file -> (manifest group it belongs to, approved source commit)
+ADDED = {
+    "src/quaidsscenario.src": ("src_tree", "5f04e44c58b226808b15295dd370c47d084c8c32"),
+}
+SOURCE_NOTE = "PR #24 (D-C4.3 distributional scenario engine) head"
+
+DEF_PATTERNS = (
+    re.compile(r"^\s*proc\b[^=\n]*=\s*([A-Za-z_]\w*)", re.I | re.M),
+    re.compile(r"^\s*struct\s+([A-Za-z_]\w*)\s*\{", re.I | re.M),
+    re.compile(r"^\s*#define\s+([A-Za-z_]\w*)", re.I | re.M),
+    re.compile(r"^\s*(?:fn|keyword)\s+([A-Za-z_]\w*)", re.I | re.M),
+)
+
+
+def sha(b):
+    return hashlib.sha256(b).hexdigest()
+
+
+def lf(b):
+    return b.replace(b"\r\n", b"\n")
+
+
+def git(*args, binary=False):
+    out = subprocess.run(["git", *args], cwd=ROOT, capture_output=True, check=True)
+    return out.stdout if binary else out.stdout.decode("utf-8")
+
+
+def blob(rev, rel):
+    try:
+        return lf(git("show", f"{rev}:{rel}", binary=True))
+    except subprocess.CalledProcessError:
+        return None
+
+
+def digest_at(rev, rel):
+    b = blob(rev, rel)
+    return "missing" if b is None else sha(b)
+
+
+def src_tree_at(rev):
+    return sorted(p for p in git("ls-tree", "-r", "--name-only", rev, "--", "src/").splitlines() if p)
+
+
+def read_lf(path):
+    with open(path, "rb") as fh:
+        return lf(fh.read())
+
+
+def dump(man):
+    # identical to make_freeze_manifest.py's dump(), so v1 lines are unchanged
+    return (json.dumps(man, indent=1, sort_keys=False) + "\n").encode("utf-8")
+
+
+def defined_names(text):
+    return sorted({m.group(1) for p in DEF_PATTERNS for m in p.finditer(text)})
+
+
+def load_v1():
+    path = V1_COPY if os.path.exists(V1_COPY) else MANIFEST
+    return path, read_lf(path)
+
+
+def check(rev="HEAD", verbose=True):
+    problems = []
+    say = print if verbose else (lambda *a, **k: None)
+    path, v1_bytes = load_v1()
+    rev_sha = git("rev-parse", rev).strip()
+    say(f"v1 manifest: {os.path.relpath(path, ROOT)}")
+    say(f"compared revision: {rev} = {rev_sha}")
+    if sha(v1_bytes) != V1_DIGEST:
+        problems.append(f"v1 manifest digest {sha(v1_bytes)} != {V1_DIGEST}")
+    v1 = json.loads(v1_bytes)
+    if v1.get("reissues"):
+        problems.append("v1 manifest already carries a reissues record")
+    say(f"{'OK  ' if not problems else 'FAIL'} v1 digest {sha(v1_bytes)}")
+    for rel, digest in sorted(v1["files"].items()):
+        now = digest_at(rev, rel)
+        ok = now == digest
+        say(f"{'OK  ' if ok else 'FAIL'} {rel}: {now[:12]} {'unchanged' if ok else 'CHANGED'}")
+        if not ok:
+            problems.append(f"{rel}: changed since the freeze ({now[:12]} != {digest[:12]})")
+    for rel, (group, src_rev) in sorted(ADDED.items()):
+        now, want = digest_at(rev, rel), digest_at(src_rev, rel)
+        ok = rel.startswith("src/") and rel not in v1["files"] and now != "missing" and now == want
+        say(f"{'OK  ' if ok else 'FAIL'} added {rel} ({group}): {rev} {now[:12]}; "
+            f"approved blob at {src_rev[:7]} {want[:12]}")
+        if not ok:
+            problems.append(f"{rel}: added file missing at {rev} or not the approved blob at {src_rev[:7]}")
+    expected = sorted({r for r in v1["files"] if r.startswith("src/")} | set(ADDED))
+    actual = src_tree_at(rev)
+    extra = [r for r in actual if r not in expected]
+    gone = [r for r in expected if r not in actual]
+    ok = not extra and not gone
+    say(f"{'OK  ' if ok else 'FAIL'} src/ tree at {rev}: {len(actual)} files = v1 src/ entries + added"
+        + (f"; unexpected: {', '.join(extra)}" if extra else "")
+        + (f"; missing: {', '.join(gone)}" if gone else ""))
+    for r in extra:
+        problems.append(f"{r}: new file under src/, not an approved addition")
+    for r in gone:
+        problems.append(f"{r}: expected under src/ at {rev}, missing")
+    corpus = "\n".join((blob(rev, r) or b"").decode("utf-8", errors="replace") for r in v1["files"])
+    for rel in sorted(ADDED):
+        b = blob(rev, rel)
+        names = defined_names(b.decode("utf-8", errors="replace")) if b is not None else []
+        hits = [n for n in names if re.search(r"(?<![\w])" + re.escape(n) + r"(?![\w])", corpus, re.I)]
+        say(f"{'OK  ' if not hits else 'FAIL'} no-shadowing screen {rel}: {len(names)} defined names; "
+            f"already in the frozen set: {', '.join(hits) or 'none'}")
+        if hits:
+            problems.append(f"{rel}: defined name(s) {', '.join(hits)} occur in the frozen set (possible shadowing)")
+    say("note: hashes, the src/ tree and a lexical screen only; see Limits in the docstring")
+    return problems, v1, v1_bytes
+
+
+def reissue(decision, date, rev):
+    if os.path.exists(V1_COPY):
+        sys.exit(f"REFUSED: {V1_COPY} exists; the manifest was already re-issued")
+    problems, man, v1_bytes = check(rev)
+    if problems:
+        print("\n".join(problems))
+        sys.exit("REFUSED: re-issue preconditions fail")
+    entries = {}
+    for rel, (group, src_rev) in sorted(ADDED.items()):
+        entries[rel] = dict(group=group, sha256=digest_at(src_rev, rel), sourceCommit=src_rev,
+                            source=SOURCE_NOTE, kind="new file, additions only")
+        man["files"][rel] = entries[rel]["sha256"]
+    man["files"] = dict(sorted(man["files"].items()))
+    man["reissues"] = [dict(
+        date=date, decision=decision,
+        reason=("additions only: a new file under src/ that make_freeze_manifest.py --verify would "
+                "report as not in the manifest; no frozen file, digest, seed, gate or design changes"),
+        previousManifestSha256=V1_DIGEST,
+        previousManifestCopy=f"{REL_DIR}/FREEZE_MANIFEST.v1.json",
+        checkedRevision=git("rev-parse", rev).strip(),
+        added=entries,
+        groupsNote="the v1 `groups` map is kept unchanged; each added entry records its group",
+        gCompatNote=("protocol section 8.2 G-COMPAT is unchanged: the run commit is still a branch "
+                     "from the freeze commit, where the v1 manifest verifies"),
+        hashForm="sha256 of committed blob bytes after CRLF -> LF (the make_freeze_manifest.py rule)",
+        tool=f"{REL_DIR}/dc2_reissue_manifest.py")]
+    data = dump(man)
+    with open(V1_COPY, "wb") as fh:
+        fh.write(v1_bytes)
+    with open(MANIFEST, "wb") as fh:
+        fh.write(data)
+    with open(SIDECAR, "w", encoding="utf-8", newline="\n") as fh:
+        fh.write(f"{sha(data)}  FREEZE_MANIFEST.json\n")
+    print(f"re-issued; new manifest digest {sha(data)}; v1 kept as FREEZE_MANIFEST.v1.json ({V1_DIGEST})")
+
+
+def verify(rev="HEAD"):
+    bad = []
+    man_bytes = read_lf(MANIFEST)
+    with open(SIDECAR, "rb") as fh:
+        side = fh.read().split()[0].decode()
+    if sha(man_bytes) != side:
+        bad.append("manifest does not match its sidecar")
+    man = json.loads(man_bytes)
+    recs = man.get("reissues", [])
+    if not os.path.exists(V1_COPY) or len(recs) != 1:
+        bad.append("expected exactly one reissues record and the kept FREEZE_MANIFEST.v1.json")
+    else:
+        v1 = json.loads(read_lf(V1_COPY))
+        rec = recs[0]
+        if sha(read_lf(V1_COPY)) != rec["previousManifestSha256"] or rec["previousManifestSha256"] != V1_DIGEST:
+            bad.append("kept v1 copy does not match the recorded digest")
+        for k, val in v1.items():
+            if k != "files" and man.get(k) != val:
+                bad.append(f"key {k!r} differs from v1")
+        for rel, h in v1["files"].items():
+            if man["files"].get(rel) != h:
+                bad.append(f"v1 entry {rel} changed or removed in the re-issued manifest")
+        added = {r: h for r, h in man["files"].items() if r not in v1["files"]}
+        recorded = {r: e["sha256"] for r, e in rec["added"].items()}
+        if added != recorded or set(added) != set(ADDED):
+            bad.append(f"additions {sorted(added)} differ from the recorded/approved {sorted(recorded)}")
+        if set(man) - set(v1) != {"reissues"}:
+            bad.append(f"new top-level keys other than reissues: {sorted(set(man) - set(v1) - {'reissues'})}")
+    problems = check(rev, verbose=False)[0]
+    bad += problems
+    for rel, digest in sorted(man["files"].items()):
+        if digest_at(rev, rel) != digest:
+            bad.append(f"hash mismatch {rel} at {rev}")
+    for b in dict.fromkeys(bad):
+        print(b)
+    print(f"manifest {'OK' if not bad else 'FAILED'} against committed blobs at {rev} "
+          f"({len(man['files'])} files; sidecar {side})")
+    return bad
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    c = sub.add_parser("check")
+    c.add_argument("--rev", default="HEAD")
+    r = sub.add_parser("reissue")
+    r.add_argument("--decision", required=True)
+    r.add_argument("--date", required=True)
+    r.add_argument("--rev", default="HEAD")
+    v = sub.add_parser("verify")
+    v.add_argument("--rev", default="HEAD")
+    a = ap.parse_args()
+    if a.cmd == "check":
+        problems = check(a.rev)[0]
+        for p in problems:
+            print(p)
+        print("check " + ("FAILED" if problems else "OK: re-issue preconditions hold"))
+        return 1 if problems else 0
+    if a.cmd == "reissue":
+        reissue(a.decision, a.date, a.rev)
+        return 0
+    return 1 if verify(a.rev) else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
