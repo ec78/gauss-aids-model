@@ -96,6 +96,7 @@ Notation per household `h`: `z_h = (1, z1, z2)`, `alpha_i(z) = z' b[1:3, i]`,
    `c_g = min{ y_h : F(y_h) >= g/k - 1e-12 }` for `g = 1..k-1`; household
    group `g_h = 1 + #{ g in 1..k-1 : y_h > c_g }` (ties at a cut point stay
    in the lower group).
+   With heavy ties a group can be empty (not the case in this fixture).
 7. **Group statistics**, group `g` (indicator `d_h`; `g = 0` is "All",
    `d_h = 1` for every household), for each measure `y` in
    `cv, ev, cv1, cv2, revenue, excessburden`:

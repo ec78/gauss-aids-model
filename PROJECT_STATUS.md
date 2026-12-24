@@ -81,6 +81,20 @@ fingerprints pinned in `tests/quaids_dgp_test.e`). No estimator change, no
 evidence claim. Next E-stage users: A1 covariance protocol, D-C2.4
 size/power, E4 re-measurement.
 
+**Stage D-C4.3 (distributional scenario engine), 2026-12-23, PR #24:**
+`src/quaidsscenario.src` per `dev/SCENARIO_ENGINE_DESIGN.md` (household
+CV/EV and CV1/CV2, price/ad valorem/specific scenarios, weighted quantile
+groups, incidence with seParam (delta method) and seDesign (strata, PSU,
+FPC linearization), multi-scenario compare, replicate/bootstrap
+replication, workflow entry point). Checked against the independent
+Python reference R1 (PR #25, merged into the branch) and R `survey` (R2,
+`tests/fixtures/scenario/generate_r_survey_reference.R`). Fixture
+generator `tests/quaidsscenariofixtures.src` (frozen `quaidsfixtures.src`
+untouched). Finding: Stone-index fits (LA-AIDS, TVP) have no deflator
+constant, so their welfare must be evaluated at `aCtl.alpha0 = 0`; a
+mismatch is silent but material. Not done (by design, D-C4.5): public
+docs, `public-api.json`, version bump.
+
 The 0.5.0-era items below are kept as history; where they conflict with
 the paragraph above or with `dev/ROADMAP.md`, those win.
 
