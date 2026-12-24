@@ -10,8 +10,8 @@
   tests\gauss26_cfg_override. Every invocation resumes from
   results\run_state.json at the next unstarted job (resumption after an
   environmental stop is mandatory, protocol section 7); a job that was
-  started and interrupted is rerun whole and its endpoints are compared
-  with whatever the interrupted attempt wrote.
+  started and did not finish (driver killed, crash, reboot) is an
+  integrity stop, recovered only by -IntegrityRerun (review B1).
 
   Before every stage: P0 (protocol section 6): --verify and
   --prerun-verify of make_freeze_manifest.py, HEAD and the clean-tree
@@ -39,7 +39,9 @@
                   results\calibration_run (or -ResultsDir), then writes the
                   calibration record calibration\calibration_*.csv/run_log and
                   calibration\REFERENCE_BASELINE.json. Gates are reported,
-                  not binding. Requires the approved harness commit.
+                  not binding. Refused unless the committed harness review record
+                  names an Approved commit that is an ancestor of HEAD with
+                  nothing under this directory changed since (review C1).
    -IntegrityRerun <stage> -Reason <text>
                   protocol section 7 integrity rerun after an integrity stop
                   (GAUSS error or an endpoint mismatch) once the harness is
@@ -213,7 +215,7 @@ function Stop-Study($st, [string]$kind, [string]$reason) {
 
 # ---------------------------------------------------------------- GAUSS jobs
 # One tgauss job under an outer timeout; stdout goes straight to $outFile so
-# an interrupted job leaves its partial output behind (resume comparison).
+# an interrupted job leaves its partial output behind (kept as evidence).
 function Invoke-GaussJob([string]$scriptPath, [string]$workDir, [int]$timeoutSec, [string]$outFile) {
     $errFile = "$outFile.err"
     $psi = [System.Diagnostics.ProcessStartInfo]::new()
@@ -280,17 +282,20 @@ function Get-Condition($s) {
     return ($c -join "+")
 }
 # Waits while a load condition holds (60 s steps, up to 10 minutes), then an
-# environmental stop. Returns the clean sample and the wait record. Waiting
-# time is not counted in the budget.
+# environmental stop. Returns the clean sample and the wait record. Only the
+# waiting is excluded from the budget (protocol section 7: "time spent waiting
+# under item 2"): from the first reading that shows a load condition until the
+# condition clears. The load check itself (about 8 s per job) is counted.
 function Wait-Load($st, [string]$jobId, $attempt, [string]$kind) {
-    $wStart = Get-Date
-    try { return (Wait-LoadInner $st $jobId $attempt $kind) } finally { $script:SessionWait += ((Get-Date) - $wStart).TotalSeconds }
+    $script:WaitStart = $null
+    try { return (Wait-LoadInner $st $jobId $attempt $kind) } finally { if ($script:WaitStart) { $script:SessionWait += ((Get-Date) - $script:WaitStart).TotalSeconds } }
 }
 function Wait-LoadInner($st, [string]$jobId, $attempt, [string]$kind) {
     $waited = 0; $waits = 0
     while ($true) {
         $s = Get-LoadSample
         $cond = Get-Condition $s
+        if ($cond -and -not $script:WaitStart) { $script:WaitStart = Get-Date }
         if (-not $cond) {
             if ($st.env_stop) {
                 $es = $st.env_stop
@@ -388,10 +393,33 @@ function Invoke-Python([string[]]$a) {
     $out = & python -B -I @a 2>&1 | Out-String
     return [pscustomobject]@{ rc = $LASTEXITCODE; text = $out }
 }
-function Test-CleanTree([string]$allowedPrefix) {
-    Push-Location $repoRoot
-    try { $lines = @(& git status --porcelain --untracked-files=all --ignored) } finally { Pop-Location }
-    return @($lines | Where-Object { $_ -and ($_.Substring(3).Trim('"') -notlike "$allowedPrefix*") })
+# Paths of `git status --porcelain -z` output: entries are NUL-separated
+# "XY path"; a rename or copy (R or C in XY) is followed by an entry holding
+# the original path. Both paths of a rename are returned (review nit 10), with
+# no quoting (-z never quotes).
+function Get-PorcelainPaths([string]$z) {
+    $e = @($z -split "`0")
+    $out = @()
+    $i = 0
+    while ($i -lt $e.Count) {
+        $x = $e[$i]
+        if ($x.Length -ge 4) {
+            $out += [pscustomobject]@{ status = $x.Substring(0, 2); path = $x.Substring(3) }
+            if ($x.Substring(0, 2) -match '[RC]' -and $i + 1 -lt $e.Count) { $i++; $out += [pscustomobject]@{ status = $x.Substring(0, 2); path = $e[$i] } }
+        }
+        $i++
+    }
+    return $out
+}
+# P0 clean tree (S1): the protocol's `git status --porcelain --untracked-files=all
+# --ignored` (here with -z) lists nothing outside $allowedPrefix. Returns the
+# offending paths. $z is for tests only.
+function Test-CleanTree([string]$allowedPrefix, $z = $null) {
+    if ($null -eq $z) {
+        Push-Location $repoRoot
+        try { $z = (@(& git status --porcelain -z --untracked-files=all --ignored) -join "`n") } finally { Pop-Location }
+    }
+    return @(Get-PorcelainPaths $z | Where-Object { $_.path -notlike "$allowedPrefix*" } | ForEach-Object { "$($_.status) $($_.path)" })
 }
 function Invoke-P0([string]$stg, $st) {
     Start-BudgetClock $st
@@ -515,15 +543,28 @@ function Get-EndpointParts([string]$t) {
     foreach ($tag in @("T2_QFIT_SHIP", "T2_QFIT_BFGS", "T2_BFINAL_SHIP", "T2_BFINAL_BFGS")) { $v = Get-Block $t $tag; if ($null -ne $v) { $parts += "$tag`n$v" } }
     return $parts
 }
-# Every part an earlier (possibly interrupted) attempt wrote must equal the
-# new attempt's. For an interrupted attempt (no T2_DONE) the last part may be
-# cut off mid-line and is not compared.
+# Two finished attempts of one cell (first attempt and load-outlier redo) have
+# byte-identical endpoints iff their endpoint parts are equal, in order. (An
+# interrupted attempt is never compared: it is an integrity stop, see B1 in
+# Assert-NoInterruptedJob.)
 function Test-EndpointsMatch([string]$oldText, [string]$newText) {
     $o = @(Get-EndpointParts $oldText); $n = @(Get-EndpointParts $newText)
-    if ($oldText -notmatch '(?m)^T2_DONE' -and $o.Count -gt 0) { $o = @($o | Select-Object -First ($o.Count - 1)) }
-    foreach ($p in $o) { if (-not ($n -contains $p)) { return $false } }
-    if ($oldText -match '(?m)^T2_DONE' -and $o.Count -ne $n.Count) { return $false }
+    if ($o.Count -eq 0 -or $o.Count -ne $n.Count) { return $false }
+    for ($i = 0; $i -lt $o.Count; $i++) { if ($o[$i] -cne $n[$i]) { return $false } }
     return $true
+}
+# Protocol section 7 (harness review B1): a job that was started and did not
+# finish (the driver was killed, crashed, or the machine went down) is an
+# integrity event, never a silent rerun -- a rerun would draw a new timing for
+# that cell after its partial log (which shows each fit's CMLMT seconds as it
+# runs) could have been seen. Recovery is only -IntegrityRerun <stage>, which
+# reruns the stage in full and counts toward the two-failure limit. An
+# interruption between jobs (no job in progress) resumes normally.
+function Assert-NoInterruptedJob($st) {
+    $ip = $st.job_in_progress
+    if (-not $ip) { return }
+    Add-LoadRow "interrupted_job" $ip.id $ip.attempt $ip.kind $null $null $null "" $null $null $null "started job did not finish (log $($ip.log)); integrity stop"
+    Stop-Study $st "integrity" "[$(($ip.id -split '-')[0])] job $($ip.id) attempt $($ip.attempt) ($($ip.kind)) was started and did not finish (log $($ip.log)). A started job is never rerun silently; recover with -IntegrityRerun <stage> -Reason <text> (protocol section 7)."
 }
 
 # ---------------------------------------------------------------- categories and gates (protocol section 6)
@@ -616,7 +657,7 @@ function Get-StageCells([string]$stg, $st) {
 # Load-outlier rule (protocol section 5 items 3-4): an outlier cell is redone
 # once as a whole new job; its endpoints must be byte-identical to the first
 # attempt's; the redo's timing enters r (analyze_t2.py uses each cell's
-# highest attempt). An interrupted redo is rerun whole on resume.
+# highest attempt). An interrupted redo is an integrity stop (B1).
 function Invoke-OutlierCheck($c, $st) {
     $job = $script:jobIndex[$c.id]
     if ($null -eq $c.outlier_first) {
@@ -630,18 +671,9 @@ function Invoke-OutlierCheck($c, $st) {
     if (-not $c.outlier_first -or $c.redone -or $mode -eq "calibration") { return }
     Write-RunLog "[$($c.stage)] $($c.id) load outlier (reference probe $($c.ref_first) s > $OUTLIER_FACTOR x baseline $($c.baseline) s): redo as a whole new job"
     $att = [int]$c.attempt_used + 1
-    $prev = $null
-    $ip = $st.job_in_progress
-    if ($ip -and $ip.id -eq $c.id -and $ip.kind -eq "redo" -and [int]$ip.run_index -eq [int]$st.run_index) {
-        $att = [int]$ip.attempt + 1
-        $pp = Join-Path $resultsDir $ip.log
-        if (Test-Path $pp) { $prev = Get-Content -Raw $pp }
-        Add-LoadRow "resume_rerun" $c.id $att "redo" $null $null $null "" $null $null $null "interrupted redo attempt $($ip.attempt)"
-    }
     $res = Invoke-CellAttempt $job $st $att "redo"
     $first = Get-Content -Raw (Join-Path $resultsDir $c.log)
     if (-not (Test-EndpointsMatch $first $res.text)) { Stop-Study $st "integrity" "[$($c.stage)] $($c.id) load-outlier redo endpoints are not byte-identical to the first attempt" }
-    if ($prev -and -not (Test-EndpointsMatch $prev $res.text)) { Stop-Study $st "integrity" "[$($c.stage)] $($c.id) redo rerun endpoints differ from the interrupted redo's output" }
     $c.redone = $true; $c.ref_redo = (F $res.ref); $c.outlier_redo = ($res.ref -gt $OUTLIER_FACTOR * (N $c.baseline)); $c.attempt_used = $att; $c.log = $res.log
     $st.job_in_progress = $null
     Save-State $st
@@ -704,31 +736,22 @@ function Invoke-EA([string]$stg, $st) {
     if (-not $ea -and $mode -ne "calibration") { Stop-Study $st "gate" "[$stg] EA anchor gate FAILED" }
 }
 
-# Runs (or resumes) one cell: skips it if done; reruns an interrupted attempt whole.
+# Runs one cell: skips it if done; a started-but-unfinished job is an integrity stop.
 function Invoke-Cell($job, $st) {
     if (@($st.jobs_done) -contains "$($st.run_index)|$($job.id)") { return }
-    $attempt = 1; $kind = "first"; $prev = $null
-    $ip = $st.job_in_progress
-    if ($ip -and $ip.id -eq $job.id -and [int]$ip.run_index -eq [int]$st.run_index) {
-        $attempt = [int]$ip.attempt + 1; $kind = "resume"
-        $pp = Join-Path $resultsDir $ip.log
-        $prev = if (Test-Path $pp) { Get-Content -Raw $pp } else { "" }
-        Write-RunLog "[$($job.stage)] $($job.id) attempt $($ip.attempt) was interrupted; rerunning it whole as attempt $attempt"
-        Add-LoadRow "resume_rerun" $job.id $attempt $kind $null $null $null "" $null $null $null "interrupted attempt $($ip.attempt) ($($ip.kind))"
-    }
+    Assert-NoInterruptedJob $st
+    $attempt = 1; $kind = "first"
     $res = Invoke-CellAttempt $job $st $attempt $kind
-    if ($prev -and -not (Test-EndpointsMatch $prev $res.text)) { Stop-Study $st "integrity" "[$($job.stage)] $($job.id) rerun endpoints differ from the interrupted attempt's output" }
     $c = New-CellRecord $job $res $attempt
     $c.run_index = $st.run_index
-    if ($kind -eq "resume") { $c.resumed_from = $ip.attempt }
     $st.cells[$job.id] = $c
     if (-not $st.stage_jobs.ContainsKey($job.stage)) { $st.stage_jobs[$job.stage] = @() }
     if (-not (@($st.stage_jobs[$job.stage]) -contains $job.id)) { $st.stage_jobs[$job.stage] = @(@($st.stage_jobs[$job.stage]) + $job.id) }
     $st.job_in_progress = $null
     $st.jobs_done = @(@($st.jobs_done) + "$($st.run_index)|$($job.id)")
     Save-State $st
-    Add-LoadRow "job" $job.id $attempt $kind $res.sample $res.waits $res.wait_s "" $res.ref $null $null "wall $($res.wall) s"
-    Write-RunLog "[$($job.stage)] $($job.id) attempt $attempt ($kind) done: wall $($res.wall) s; rc SHIP/BFGS $($c.rc_S)/$($c.rc_B); E2=$($c.e2) E3=$($c.det); budget used $([math]::Round((Get-UsedMin $st),1)) min"
+    Add-LoadRow "job" $job.id $attempt $kind $res.sample $res.waits $res.wait_s "" $res.ref $null $null ""
+    Write-RunLog "[$($job.stage)] $($job.id) attempt $attempt ($kind) done: rc SHIP/BFGS $($c.rc_S)/$($c.rc_B); E2=$($c.e2) E3=$($c.det); budget used $([math]::Round((Get-UsedMin $st),1)) min"
     # Immediate per-cell gates (E2; E3 and E4 on DGP cells unless SHIP is
     # CONV-FAILC3; the rc half of E1). The category half of E1 needs the group.
     if ($mode -ne "calibration") {
@@ -774,10 +797,26 @@ function Invoke-N4Decision($st) {
 }
 
 # ---------------------------------------------------------------- stages
+function Test-StageNeedsGauss([string]$stg, $st) {
+    if (-not (@($st.stages_started) -contains $stg)) { return $true }
+    foreach ($j in @(Get-StageJobs $stg $st)) { if (-not (@($st.jobs_done) -contains "$($st.run_index)|$($j.id)")) { return $true } }
+    # A cell whose outlier check has not run yet (crash right after its job)
+    # needs GAUSS only if the check would call for a redo.
+    $b = Get-Baseline $stg $st
+    foreach ($c in @(Get-StageCells $stg $st)) {
+        $out = $c.outlier_first
+        if ($null -eq $out) { $out = ($null -ne $b -and (N $c.ref_first) -gt $OUTLIER_FACTOR * $b.value) }
+        if ($out -eq $true -and -not $c.redone -and $mode -ne "calibration") { return $true }
+    }
+    return $false
+}
 function Invoke-Stage([string]$stg, $st) {
     if (@($st.stages_done) -contains $stg) { return }
     if (-not $st.stages_started) { $st.stages_started = @() }
-    Invoke-P0 $stg $st
+    # A stage whose jobs have all finished (the driver died after its last job,
+    # before closing it) is closed without P0 or any GAUSS job, so that after
+    # ANCHOR3 the N4 decision really is the first action (review nit 2).
+    if (Test-StageNeedsGauss $stg $st) { Invoke-P0 $stg $st } else { Write-RunLog "[$stg] all jobs already finished; closing the stage without P0 (no GAUSS job left)" }
     if (-not (@($st.stages_started) -contains $stg)) { $st.stages_started = @(@($st.stages_started) + $stg); Save-State $st }
     Initialize-SeedMaps $stg $st
     $jobs = @(Get-StageJobs $stg $st)
@@ -812,6 +851,33 @@ function Write-InterimLook($st) {
 }
 
 # ---------------------------------------------------------------- calibration (protocol section 9 step 4)
+# Calibration runs only on the independently reviewed harness (review C1): the
+# committed harness review record names exactly one "Approved commit", that
+# commit is an ancestor of HEAD, and nothing under the T2 directory changed
+# between it and HEAD except the record itself (not even calibration\).
+# Returns the approved SHA; refuses (throws) otherwise.
+function Get-ApprovedHarness {
+    $rel = "$T2REL/reviews/INDEPENDENT_HARNESS_REVIEW_T2.md"
+    $p = Join-Path $repoRoot $rel
+    if (-not (Test-Path $p)) { throw "calibration refused: $rel (the harness review record) does not exist" }
+    Push-Location $repoRoot
+    try {
+        & git ls-files --error-unmatch -- $rel 2>&1 | Out-Null; $tracked = ($LASTEXITCODE -eq 0)
+        & git diff --quiet HEAD -- $rel; $clean = ($LASTEXITCODE -eq 0)
+        if (-not $tracked -or -not $clean) { throw "calibration refused: $rel must be committed and unmodified" }
+        $m = @([regex]::Matches((Get-Content -Raw $p), '(?m)^Approved commit:\s*`?([0-9a-f]{40})`?\s*$'))
+        if ($m.Count -ne 1) { throw "calibration refused: $rel must contain exactly one line 'Approved commit: <40-hex SHA>' (found $($m.Count))" }
+        $sha = $m[0].Groups[1].Value
+        & git cat-file -e "$sha^{commit}" 2>&1 | Out-Null
+        if ($LASTEXITCODE -ne 0) { throw "calibration refused: approved commit $sha not found" }
+        & git merge-base --is-ancestor $sha HEAD
+        if ($LASTEXITCODE -ne 0) { throw "calibration refused: approved commit $sha is not an ancestor of HEAD" }
+        $changed = @(& git diff --name-only $sha HEAD -- $T2REL | Where-Object { $_ -and $_ -ne $rel -and $_ -notlike "$T2REL/calibration/*" })
+        # S2: only calibration/ and the record itself may change after the approved commit.
+        if ($changed.Count -gt 0) { throw "calibration refused: changed under $T2REL since the approved commit $sha (re-review first): $($changed -join ', ')" }
+        return $sha
+    } finally { Pop-Location }
+}
 function Invoke-CalibrationRun($st) {
     Invoke-P0 "CAL" $st
     foreach ($c in $CAL_CELLS) {
@@ -834,7 +900,7 @@ function Invoke-CalibrationRun($st) {
     $out = Join-Path $calDir "REFERENCE_BASELINE.json"
     if (Test-Path $out) { Write-RunLog "calibration: $out exists; not overwritten (median of this run: $med s)"; return }
     New-Item -ItemType Directory -Force $calDir | Out-Null
-    [ordered]@{ median_ref_s = $med; n_jobs = $refs.Count; ref_s = $refs; seeds = @($CAL_SEEDS); n_eval = $REF_NEVAL; harness_head = $st.run_head; note = "protocol section 5 item 3 baseline: median reference-probe time over the calibration jobs (first attempts)" } |
+    [ordered]@{ median_ref_s = $med; n_jobs = $refs.Count; ref_s = $refs; seeds = @($CAL_SEEDS); n_eval = $REF_NEVAL; harness_head = $st.run_head; approved_commit = $st.approved_commit; note = "protocol section 5 item 3 baseline: median reference-probe time over the calibration jobs (first attempts)" } |
         ConvertTo-Json -Depth 4 | Out-File -Encoding ascii $out
     foreach ($f in @("runs.csv", "gates.csv", "load.csv", "run_log.txt")) {
         $src = Join-Path $resultsDir $f
@@ -888,9 +954,15 @@ if ($IntegrityRerun) {
     Write-RunLog "INTEGRITY RERUN of stage $IntegrityRerun (run index $($st.run_index)): $Reason. Failed outputs kept (run index $($st.run_index - 1)). The logged N4 decision, if any, stands (S4)."
 }
 if ($st.stopped) { Write-RunLog "study already halted ($($st.stop_kind)): $($st.stop_reason)"; exit 2 }
+Assert-NoInterruptedJob $st
 if ($st.env_stop) { Write-RunLog "resuming after the environmental stop of $($st.env_stop.started) (mandatory resumption)" }
 
-if ($mode -eq "calibration") { Invoke-CalibrationRun $st; Write-RunLog "calibration run finished"; exit 0 }
+if ($mode -eq "calibration") {
+    $st.approved_commit = Get-ApprovedHarness
+    Save-State $st
+    Write-RunLog "calibration on the approved harness commit $($st.approved_commit)"
+    Invoke-CalibrationRun $st; Write-RunLog "calibration run finished"; exit 0
+}
 
 $stages = if ($mode -eq "smoke") { @($SmokeStages -split ',' | ForEach-Object { $_.Trim() }) } else { $STAGE_ORDER }
 foreach ($s in $STAGE_ORDER) {

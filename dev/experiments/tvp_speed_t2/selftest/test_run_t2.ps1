@@ -77,6 +77,7 @@ Check ($log -match "N4 decision: INCLUDED; free memory 16 GB \(single reading\)"
 Check ([regex]::Matches($log, "\[ANCHOR3\] stage complete[^\n]*\n[^\n]*N4 decision").Count -eq 1) "s1 N4 decision logged immediately after ANCHOR3 completes"
 Check ($log -match "INTERIM LOOK after N2") "s1 interim look after N2"
 Check (-not ($log -match "(?i)ratio|speed")) "s1 run_log prints no speed ratio"
+Check (-not ($log -match "wall \d")) "s1 run_log prints no wall times (review nit 9)"
 $an = Invoke-Analyze $sc
 Check ($an.code -eq 0 -and ([regex]::Matches($an.out, "MATERIAL GAIN").Count -eq 3)) "s1 analysis: MATERIAL GAIN for n1 = 2, 3, 4 (fake r = 2)"
 $r2 = Invoke-Driver $sc "$ALL"
@@ -141,7 +142,7 @@ Check (@(Import-Csv (Join-Path $sc.rd "runs.csv") | Where-Object { $_.cell_id -e
 $an = Invoke-Analyze $sc
 Check ($an.code -eq 0) "s4 analysis runs after the resume"
 
-# ---------------------------------------------------------------- 5. crash mid-job: interrupted job rerun whole, endpoints compared
+# ---------------------------------------------------------------- 5. crash mid-job: integrity stop, never a silent rerun (review B1)
 $idK = "N2-n12-t120-s7-Horacle-q10"
 $sc = New-Scenario "s5_crash" @{ kill_driver = @{ $idK = 3 } }
 $r = Invoke-Driver $sc "N2"
@@ -149,18 +150,34 @@ $st = Get-St $sc
 Check ($r.code -ne 0 -and $st.job_in_progress.id -eq $idK) "s5 driver killed mid-job; job_in_progress recorded"
 $r = Invoke-Driver $sc "N2"
 $st = Get-St $sc
-Check ($r.code -eq 0 -and $st.cells.$idK.attempt_used -eq 2 -and $st.cells.$idK.resumed_from -eq 1) "s5 resume reruns the interrupted job whole as attempt 2"
-Check ((Get-Content -Raw (Join-Path $sc.rd "run_log.txt")) -match "was interrupted; rerunning it whole") "s5 resume logged with its reason"
-# Rerun whose endpoints differ from the interrupted attempt's partial output: integrity stop, then one integrity rerun.
-$sc = New-Scenario "s5b_crash_mismatch" @{ kill_driver = @{ $idK = 3 }; resume_diff = @($idK) }
+Check ($r.code -eq 2 -and $st.stopped -eq $true -and $st.stop_kind -eq "integrity" -and $st.stop_reason -match "was started and did not finish") "s5 next run: a started job that died is an integrity stop (section 7), not rerun"
+Check (@(Import-Csv (Join-Path $sc.rd "runs.csv") | Where-Object { $_.cell_id -eq $idK }).Count -eq 0 -and -not $st.cells.$idK) "s5 no timing of the interrupted job is recorded"
+Check (@(Import-Csv (Join-Path $sc.rd "load.csv") | Where-Object { $_.event -eq "interrupted_job" -and $_.job_id -eq $idK }).Count -eq 1) "s5 load.csv records the interrupted job"
+$r = Invoke-Driver $sc "N2"
+Check ($r.code -eq 2 -and (Get-St $sc).stop_kind -eq "integrity") "s5 a plain rerun stays stopped"
+$r = Invoke-Driver $sc "N2" @("-IntegrityRerun", "N2", "-Reason", "selftest crash recovery")
+$st = Get-St $sc
+Check ($r.code -eq 0 -and $st.run_index -eq 2 -and $st.integrity_failures -eq 1 -and (Test-Path (Join-Path $sc.rd "STOP_integrity_1.txt"))) "s5 recovery only through -IntegrityRerun: stage N2 rerun in full as run index 2"
+Check (@(Import-Csv (Join-Path $sc.rd "runs.csv") | Where-Object { $_.run_index -eq "2" }).Count -eq 18) "s5 run index 2 holds the whole stage"
+# A second interruption after the integrity rerun reaches the integrity limit.
+$sc = New-Scenario "s5b_crash_twice" @{ kill_driver = @{ $idK = 3 }; kill_calls = @{ $idK = @(1, 2) } }
 $r = Invoke-Driver $sc "N2"
 $r = Invoke-Driver $sc "N2"
+$r = Invoke-Driver $sc "N2" @("-IntegrityRerun", "N2", "-Reason", "selftest first recovery")
 $st = Get-St $sc
-Check ($r.code -eq 2 -and $st.stop_kind -eq "integrity") "s5b endpoints differing from the interrupted attempt: integrity stop"
-$r = Invoke-Driver $sc "N2" @("-IntegrityRerun", "N2", "-Reason", "selftest harness fix")
+Check ($r.code -ne 0 -and $st.job_in_progress.id -eq $idK -and $st.run_index -eq 2) "s5b killed again during the integrity rerun"
+$r = Invoke-Driver $sc "N2"
+Check ($r.code -eq 2 -and (Get-St $sc).stop_kind -eq "integrity") "s5b second interruption: integrity stop"
+$r = Invoke-Driver $sc "N2" @("-IntegrityRerun", "N2", "-Reason", "selftest second recovery")
+Check ($r.code -eq 2 -and (Get-St $sc).stop_kind -eq "integrity-limit") "s5b a second integrity rerun is refused: integrity-limit stop"
+# Driver killed during an outlier redo: also an integrity stop, the first attempt is not reused.
+$sc = New-Scenario "s5c_crash_in_redo" @{ ref = @{ $idOut = @(2.0, 1.0) }; slow_first = @($idOut); kill_driver = @{ $idOut = 3 }; kill_calls = @{ $idOut = @(2) } }
+$r = Invoke-Driver $sc "N2"
 $st = Get-St $sc
-Check ($r.code -eq 0 -and $st.run_index -eq 2 -and $st.integrity_failures -eq 1 -and (Test-Path (Join-Path $sc.rd "STOP_integrity_1.txt"))) "s5b integrity rerun: stage N2 rerun in full as run index 2, failed outputs kept"
-Check (@(Import-Csv (Join-Path $sc.rd "runs.csv") | Where-Object { $_.run_index -eq "2" }).Count -eq 18) "s5b run index 2 holds the whole stage"
+Check ($r.code -ne 0 -and $st.job_in_progress.id -eq $idOut) "s5c driver killed during the outlier redo"
+$r = Invoke-Driver $sc "N2"
+$st = Get-St $sc
+Check ($r.code -eq 2 -and $st.stop_kind -eq "integrity" -and $st.stop_reason -match "was started and did not finish") "s5c interrupted redo: integrity stop"
 
 # ---------------------------------------------------------------- 6. gate stop (E2)
 $idG = "N3-n13-t200-s1001-Horacle-q1"
@@ -186,6 +203,7 @@ $st = Get-St $sc
 Check ($r.code -eq 0 -and $st.n4_decision.included -eq $true -and (@($st.stages_done) -join ",") -eq $ALL) "s7 on resume ANCHOR3 is closed (gates, EA), the decision taken automatically, N4 and ANCHOR4 run"
 $log = Get-Content -Raw (Join-Path $sc.rd "run_log.txt")
 Check (-not ($log -match "ANCHOR3-n13-t500-s204-Hstatic-q0.1 attempt 2")) "s7 no ANCHOR3 job rerun"
+Check ([regex]::Matches($log, "\[ANCHOR3\] P0 preflight start").Count -eq 1 -and $log -match "\[ANCHOR3\] all jobs already finished; closing the stage without P0") "s7 ANCHOR3 closed without a second P0 (no GAUSS job left; review nit 2)"
 
 # ---------------------------------------------------------------- 8. budget stop
 $sc = New-Scenario "s8_budget" @{} 16 'function Get-JobProjectionSec($job) { if ($job.stage -eq "N3") { return 400 * 60.0 } return 0.0 }'
@@ -214,7 +232,7 @@ $st = Get-St $sc
 Check ($r.code -eq 2 -and $st.stop_kind -eq "integrity") "s10 GAUSS error (no T2_DONE): integrity stop"
 
 # ---------------------------------------------------------------- 12. calibration mode (record and baseline)
-$sc = New-Scenario "s12_calibration" @{ ref = @{ "CAL-n12-t200-s7901-Horacle-q1" = @(3.0) } } 16 'function Test-CleanTree([string]$p) { return @() }'
+$sc = New-Scenario "s12_calibration" @{ ref = @{ "CAL-n12-t200-s7901-Horacle-q1" = @(3.0) } } 16 ('function Test-CleanTree([string]$p) { return @() }' + "`n" + 'function Get-ApprovedHarness { return "0123456789abcdef0123456789abcdef01234567" }')
 $a = @("-NoProfile", "-ExecutionPolicy", "Bypass", "-File", $driver, "-Calibration", "-ResultsDir", $sc.rd, "-GaussExe", $fake, "-TestHooks", $sc.hooks)
 $o = & powershell @a 2>&1 | Out-String
 $code = $LASTEXITCODE
@@ -226,6 +244,35 @@ Check ((Test-Path (Join-Path $rec "calibration_runs.csv")) -and (Test-Path (Join
 $cr = @(Import-Csv (Join-Path $sc.rd "runs.csv"))
 Check (@($cr | ForEach-Object { [int]$_.seed_used } | Sort-Object -Unique) -join "," -eq "7901,7902,7903,7904,7905,7906,7907,7908,7909,7910") "s12 calibration used seeds 7901-7910 only"
 Check (@($cr | Where-Object { $_.kind -eq "redo" }).Count -eq 0) "s12 calibration never redoes (3.0 s probe is reported only)"
+Check ($bl.approved_commit -eq "0123456789abcdef0123456789abcdef01234567" -and (Get-St $sc).approved_commit -eq $bl.approved_commit) "s12 calibration records the approved harness commit (review C1)"
+# Without an approved review record calibration is refused before any job.
+$sc = New-Scenario "s12b_calibration_unapproved" @{} 16 'function Test-CleanTree([string]$p) { return @() }'
+$a = @("-NoProfile", "-ExecutionPolicy", "Bypass", "-File", $driver, "-Calibration", "-ResultsDir", $sc.rd, "-GaussExe", $fake, "-TestHooks", $sc.hooks)
+$o = & powershell @a 2>&1 | Out-String
+$code = $LASTEXITCODE
+$o | Out-File -Encoding utf8 (Join-Path $sc.dir "driver_console.txt")
+Check ($code -ne 0 -and $o -match "calibration refused" -and -not (Test-Path (Join-Path $sc.rd "runs.csv"))) "s12b calibration without an approved harness review record is refused, no job run (review C1)"
+
+# ---------------------------------------------------------------- 13. clean-tree check sees renames and ignored files (review nit 10)
+$sc = New-Scenario "s13_cleantree" @{} 16 ('$out = Join-Path $env:T2_SELFTEST_DIR "clean.txt"' + "`n" +
+    '$a = Test-CleanTree "dev/experiments/tvp_speed_t2/results/" ("R  other/y" + [char]0 + "dev/experiments/tvp_speed_t2/results/x" + [char]0 + "!! dev/experiments/tvp_speed_t2/results/ok.csv" + [char]0 + "!! build/junk.obj" + [char]0)' + "`n" +
+    '@($a) -join "|" | Out-File -Encoding ascii $out; exit 0')
+$env:T2_SELFTEST_DIR = $sc.dir
+$r = Invoke-Driver $sc "N2"
+$cl = if (Test-Path (Join-Path $sc.dir "clean.txt")) { (Get-Content -Raw (Join-Path $sc.dir "clean.txt")).Trim() } else { "" }
+Check ($cl -match "other/y" -and $cl -match "build/junk.obj" -and -not ($cl -match "ok\.csv")) "s13 a rename out of the results area and an ignored file outside it are flagged; ignored results files are not (got '$cl')"
+
+# ---------------------------------------------------------------- 14. budget counts the load check, excludes only waits (review nit 1)
+$cnt14 = Join-Path $root "s14_count.txt"
+$sc = New-Scenario "s14_budget_check" @{} 16 ('function Get-LoadSample { Add-Content "' + $cnt14 + '" "1"; Start-Sleep -Seconds 3; return [pscustomobject]@{ other_gauss = $false; cpu_pct = 5.0; free_gb = 16.0 } }')
+$r = Invoke-Driver $sc "N2"
+$nChk = @(Get-Content $cnt14).Count
+$st = Get-St $sc
+# One invocation, so the budget should equal the wall span since the budget
+# clock started (no waits here); excluding the checks would leave it short by 3 s x nChk.
+$span = ((Get-Item (Join-Path $sc.rd "run_state.json")).LastWriteTime - [datetime]::Parse($st.budget_start)).TotalSeconds
+$short = $span - [double]$st.budget_used_s
+Check ($r.code -eq 0 -and $nChk -ge 3 -and $short -lt 0.5 * 3 * $nChk) "s14 $nChk clean load checks of 3 s each are counted in the budget (span $([math]::Round($span,1)) s, budget short by $([math]::Round($short,1)) s)"
 
 # ---------------------------------------------------------------- 11. mode refusals
 $o = & powershell -NoProfile -ExecutionPolicy Bypass -File $driver -TestHooks (Join-Path $root "s1_happy\hooks.ps1") 2>&1 | Out-String

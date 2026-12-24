@@ -87,9 +87,11 @@ class Synth:
         self.stage("N3", **kw)
         self.anchor("ANCHOR3", 3)
         self.state["n4_decision"] = {"included": n4, "free_gb": 8 if n4 else 2, "reasons": "" if n4 else "free memory 2 GB < 4 GB"}
+        self.state["stages_done"] = ["N2", "N3", "ANCHOR3"]
         if n4:
             self.stage("N4", **kw)
             self.anchor("ANCHOR4", 4)
+            self.state["stages_done"] += ["N4", "ANCHOR4"]
 
     def write(self, d):
         for name, header, rows in (("runs.csv", RUNS_HEADER, self.runs), ("gates.csv", GATES_HEADER, self.gates)):
@@ -352,6 +354,25 @@ class AnalyzeTests(unittest.TestCase):
         self.assertIn("route (a)", md)
 
     def test_env_stop_route_b_owner_decision(self):
+        A_git = A.git_committed
+        A.git_committed = lambda p: True       # the record is committed (tested separately below)
+        try:
+            self._route_b()
+        finally:
+            A.git_committed = A_git
+
+    def test_route_b_requires_committed_record(self):
+        """Review nit 5: an uncommitted OWNER_NO_RESUME.md does not open route (b)."""
+        s = Synth()
+        s.stage("N2")
+        s.state["env_stop"] = {"started": "2026-12-30T10:00:00", "job_id": "N3-x", "condition": "free<1GB", "attempts": []}
+        with open(os.path.join(self.d, "OWNER_NO_RESUME.md"), "w") as fh:
+            fh.write("Decision date: 2026-12-31" + chr(10))
+        s.write(self.d)
+        self.assertEqual(A.analyse(self.d), 4)     # temp dir: not a git work tree, so not committed
+        self.assertFalse(os.path.exists(os.path.join(self.d, "cells.csv")))
+
+    def _route_b(self):
         s = Synth()
         s.stage("N2")
         s.state["env_stop"] = {"started": "2026-12-30T10:00:00", "job_id": "N3-x", "condition": "free<1GB", "attempts": []}
@@ -376,6 +397,8 @@ class AnalyzeTests(unittest.TestCase):
         c = self.cells()[cid]
         self.assertEqual(c["attempt"], "2")
         self.assertAlmostEqual(float(c["r"]), 2.0)
+        self.assertAlmostEqual(float(c["r_first_attempt"]), 5.0)     # review nit 3: reported only
+        self.assertIn("First-attempt timing of redone cells", md)
         self.assertEqual(c["flagged"], "False")
         self.assertIn("Load-outlier redos: 1", md)
 
@@ -408,6 +431,57 @@ class AnalyzeTests(unittest.TestCase):
         self.assertEqual(rc, 0, md)
         self.assertEqual(self.outcome(md, 3), A.OUT_MATERIAL)
         self.assertIn("N3 2", md)
+
+    # ---- review C2: the analysis step only
+    def test_running_study_refuses(self):
+        s = Synth()
+        s.full(n4=False)
+        s.state["stages_done"] = ["N2", "N3"]        # ANCHOR3 not done: still running
+        s.write(self.d)
+        self.assertEqual(A.analyse(self.d), 6)
+        self.assertFalse(os.path.exists(os.path.join(self.d, "cells.csv")))
+        with open(os.path.join(self.d, "analysis.md"), encoding="utf-8") as fh:
+            md = fh.read()
+        self.assertIn("STUDY STILL RUNNING", md)
+        self.assertNotIn("geometric mean", md)
+
+    def test_running_study_after_n2_refuses_even_with_runs(self):
+        s = Synth()
+        s.stage("N2")
+        s.state["stages_done"] = ["N2"]
+        s.write(self.d)
+        self.assertEqual(A.analyse(self.d), 6)
+
+    def test_n4_included_but_not_run_is_running(self):
+        s = Synth()
+        s.full(n4=True)
+        s.state["stages_done"] = ["N2", "N3", "ANCHOR3", "N4"]
+        s.write(self.d)
+        self.assertEqual(A.analyse(self.d), 6)
+
+    def test_halted_study_is_analysed(self):
+        s = Synth()
+        s.stage("N2")
+        s.state.update(stopped=True, stop_kind="gate", stop_reason="x", stages_done=["N2"])
+        rc, md = self.run_on(s)
+        self.assertEqual(rc, 0)
+
+    def test_smoke_is_unrestricted(self):
+        s = Synth()
+        s.stage("N2")
+        s.write(self.d)
+        self.assertEqual(A.analyse(self.d, smoke=True), 0)
+
+    # ---- review nit 7
+    def test_zero_bfgs_median_is_a_clear_error(self):
+        s = Synth()
+        s.full(n4=False)
+        cid = cell_id("N2", 2, 200, 7001, 1, "1")
+        for r in s.runs:
+            if r["cell_id"] == cid and r["arm"] == "BFGS":
+                r["cmlmt_s"] = 0.0
+        s.write(self.d)
+        self.assertEqual(A.analyse(self.d), 7)
 
     def test_gate_mismatch_detected(self):
         s = Synth()

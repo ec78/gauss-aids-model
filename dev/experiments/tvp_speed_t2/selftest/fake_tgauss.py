@@ -11,8 +11,10 @@ script's file name without .e) comes from the JSON file named by T2_FAKE_SPEC:
   dll        {id: x}                         BFGS LL = SHIP LL + x (gate failure test)
   error      [id, ...]                       omit T2_DONE (GAUSS error)
   inadmissible ["n1:tobs:seed", ...]          screen reports these seeds inadmissible
-  kill_driver {id: n_runs}                   first call: print n_runs fits, then terminate the
-                                             driver (pid T2_DRIVER_PID) to simulate a crash
+  kill_driver {id: n_runs}                   print n_runs fits, then terminate the driver
+                                             (pid T2_DRIVER_PID) to simulate a crash, on the
+                                             calls listed in kill_calls {id: [call, ...]}
+                                             (default [1])
   resume_diff [id, ...]                      second call: change one endpoint (iterations)
   load_flag_after id                         after this job, create the file T2_FAKE_LOAD_FLAG
 Call counts persist in <spec>.counts.json.
@@ -94,7 +96,7 @@ def main():
         arms, reps = [0, 1], [1, 1]
     kill = spec.get("kill_driver", {}).get(jid)
     for i, (a, r) in enumerate(zip(arms, reps)):
-        if kill is not None and call == 1 and i == kill:
+        if kill is not None and call in spec.get("kill_calls", {}).get(jid, [1]) and i == kill:
             out.flush()
             os.kill(int(os.environ["T2_DRIVER_PID"]), signal.SIGTERM)
             return 1

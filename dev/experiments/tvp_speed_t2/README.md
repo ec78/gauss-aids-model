@@ -24,8 +24,8 @@ seed 1001, and all driver control flow was tested with a fake `tgauss`
 | `t2_equiv.e` | P0 equivalence: arm SHIP == `quaidsTVPFit()` (Qfit, bFinal, mleRetcode) and == a direct `_quaidsTVPMLEFit()` (iterations, final_params, retcode), exactly, on the Stage 6 fixture and the calibration cell (seed 7901) |
 | `run_t2.ps1` | driver (stage order, P0, load controls, outlier redo, environmental stop/resume, gates, budget, N4 decision); `-DryRun`, `-Smoke`, `-Calibration`, `-IntegrityRerun` |
 | `analyze_t2.py` | analysis: recomputes every gate from `runs.csv`, cross-checks the driver's `gates.csv`, computes `r` and the outcome per `n1`; writes `cells.csv` and `analysis.md` |
-| `test_analyze_t2.py` | unit tests of `analyze_t2.py` on synthetic results (26 tests) |
-| `selftest/` | `fake_tgauss.py`/`.cmd` (synthetic stand-in for tgauss) and `test_run_t2.ps1` (60 control-flow checks of the driver, calibration mode included) |
+| `test_analyze_t2.py` | unit tests of `analyze_t2.py` on synthetic results (33 tests) |
+| `selftest/` | `fake_tgauss.py`/`.cmd` (synthetic stand-in for tgauss) and `test_run_t2.ps1` (72 control-flow checks of the driver, calibration mode included) |
 
 ## Running
 
@@ -87,11 +87,18 @@ mandatory: rerun the same command once the condition clears).
   (> 1.5 x baseline) is redone once as a whole new job (attempt + 1, kind
   `redo`); its endpoints must equal the first attempt's (else an integrity
   stop); the redo's timing is used; a redo that is itself an outlier
-  flags the cell.
-- **Interrupted jobs:** the state records the job in progress and its
-  log, which receives tgauss's stdout directly. On resume the job is rerun
-  whole (kind `resume`) and every complete endpoint line of the
-  interrupted attempt must equal the new one's.
+  flags the cell. `flagged` uses section 5's reading (the redo is also an
+  outlier); `outlier_first` and `redone` are in `cells.csv` as well, and
+  `analysis.md` reports the first attempt's `r` of every redone cell
+  (`r_first_attempt`, reported only, section 5 item 4).
+- **Interrupted jobs (review B1):** the state records the job in
+  progress and its log, which receives tgauss's stdout directly. A job
+  that was started and did not finish (driver killed, crash, reboot, also
+  during a redo) is never rerun silently: the next invocation makes it an
+  integrity stop (section 7; `load.csv` event `interrupted_job`), and the
+  only way on is `-IntegrityRerun <stage> -Reason <text>`, which reruns
+  the whole stage under a new run index (at most once). No timing of the
+  interrupted attempt is recorded.
 - **Gates (section 6):** E2, E3, E4 (where SHIP is not CONV-FAILC3) and
   the rc half of E1 halt at the job; the category half of E1 waits for the
   dataset group (its three starts, run consecutively), whose best-found LL
@@ -101,7 +108,8 @@ mandatory: rerun the same command once the condition clears).
   driver's `gates.csv`.
 - **Stops (section 7):** gate stops (P0, E1-E4, EA, outer timeout,
   exhausted reserves) and integrity stops (GAUSS error or no `T2_DONE`,
-  wrong number of fits, endpoint mismatch on a redo or resume) write
+  wrong number of fits, endpoint mismatch on a redo, a started job that
+  did not finish) write
   `results/STOP.txt` and exit 2. `-IntegrityRerun <stage> -Reason <text>`
   (only after an integrity stop, at most once: the second integrity
   failure stops the study) keeps the failed outputs, raises the run index
@@ -109,18 +117,35 @@ mandatory: rerun the same command once the condition clears).
   run index. The harness fix itself re-issues the pre-run manifest
   (section 9), which P0 checks.
 - **Budget:** 300 minutes from the first P0 (Stage N2's preflight),
-  counting only driver time outside load checks and waits; time between
+  counting all driver time except waiting under section 7 item 2 (from
+  the first load reading that shows a condition until it clears; the
+  load check itself, about 8 s per job, is counted, review nit 1); time between
   invocations (an environmental stop, or after a crash) is not counted.
   Before every job: used + projected > 300 min is a budget stop.
 - **P0 clean tree (S1):** `git status --porcelain --untracked-files=all
   --ignored` must list nothing outside `dev/experiments/tvp_speed_t2/results/`.
   HEAD must be the pre-run-manifest commit or a descendant, and equal to
-  the commit recorded at the first preflight. All harness Python runs as
+  the commit recorded at the first preflight. The check reads `-z` output,
+  so both paths of a rename or copy are tested (review nit 10). All harness Python runs as
   `python -B -I`, so no `__pycache__` appears.
 - **Interim look:** after N2 the driver writes `results/interim_look.txt`
   (cells, gates, redos, environmental stops, budget used and the
   worst-case projection of N3 + ANCHOR3). The driver never prints a
-  timing ratio; `runs.csv` holds the raw seconds for `analyze_t2.py`.
+  timing ratio or a job's wall time in `run_log.txt` (review nit 9);
+  `runs.csv` holds the raw seconds for `analyze_t2.py`.
+- **No ratio before the analysis step (review C2, route b):** in study
+  mode `analyze_t2.py` computes nothing while the study is still running
+  (exit 6, `analysis.md` says so): it runs only once the study is
+  finished (N2, N3, ANCHOR3 and the N4 decision done, and N4 and ANCHOR4
+  done if included), halted (a gate, integrity or budget stop), or under
+  an environmental stop with route (a) or (b). `-Smoke` results are not
+  restricted.
+- **Calibration needs an approved harness (review C1, S2):** `-Calibration`
+  refuses unless `reviews/INDEPENDENT_HARNESS_REVIEW_T2.md` is committed
+  and unmodified, has exactly one `Approved commit: <40-hex SHA>` line,
+  that commit is an ancestor of HEAD, and nothing under this directory
+  other than `calibration/` and the record changed since. The approved
+  commit goes into `run_state.json` and `REFERENCE_BASELINE.json`.
 - **Outcomes (section 8):** per `n1`; EXCLUDED only from a logged N4
   decision; NOT EQUIVALENT on any failed gate; INCOMPLETE if any expected
   cell (72 / 36 + 3 / 12 + 3) or EA is missing; else MATERIAL GAIN if the
@@ -129,7 +154,9 @@ mandatory: rerun the same command once the condition clears).
   is unresumed, `analyze_t2.py` reads only `run_state.json` and exits 4,
   unless route (a) (a logged failed resume attempt at least 14 days after
   the stop began) or route (b) (`results/OWNER_NO_RESUME.md` with
-  `Decision date: YYYY-MM-DD`) applies.
+  `Decision date: YYYY-MM-DD`, tracked and committed unmodified, review
+  nit 5) applies. A zero or missing median CMLMT time stops the analysis
+  with a clear message (exit 7) instead of a `None` ratio (review nit 7).
 
 ## Choices the protocol leaves to the harness (for the harness review)
 
@@ -155,10 +182,16 @@ mandatory: rerun the same command once the condition clears).
 4. **Anchor cells** also get E1 and E2 (section 8 says that every cell of
    the `n1` passes E1-E4); E4 is n/a there (no true Q). EA is evaluated per
    anchor stage.
-5. **P0 at resume.** P0 runs at the start of every stage step, so a resume
-   in the middle of a stage reruns P0 before the next job.
+5. **P0 at resume.** P0 runs at the start of every stage step that still
+   has a GAUSS job to run, so a resume in the middle of a stage reruns P0
+   before the next job. A stage whose jobs are all finished (a crash
+   after ANCHOR3's last job) is closed without P0, so the N4 decision
+   really is the first action (review nit 2).
 6. **`n1 = 4` when the study halts before the N4 decision** is reported
-   INCOMPLETE (no claim), with the reason.
+   INCOMPLETE (no claim), with the reason. Likewise a P0 gate stop at a
+   later stage is reported INCOMPLETE for that stage's `n1` (no cell of it
+   failed a gate; section 8's NOT EQUIVALENT is kept for failed cell
+   gates). Neither reading ships anything (review nit 6).
 7. **Calibration cells** (`-Calibration`): one job per seed, 7901 n1=2 t200
    oracle 1x (the `t2_equiv.e` cell), 7902 static, 7903 t500, 7904 10x,
    7905 0.1x, 7906-7909 the `n1 = 3` analogues, 7910 n1=2 t500 10x. Gates

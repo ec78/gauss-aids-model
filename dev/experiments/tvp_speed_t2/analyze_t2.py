@@ -20,8 +20,20 @@ the stop began) or route (b) (results/OWNER_NO_RESUME.md with a line
 reads no results file other than run_state.json, prints no timing and
 exits 4.
 
+Analysis step only (protocol section 7; review C2): in study mode this script
+refuses -- reading nothing but run_state.json, printing no timing -- unless
+the study is finished (N2, N3 and ANCHOR3 done, and N4 and ANCHOR4 done or
+N4 EXCLUDED), halted (a gate, integrity or budget stop), or an environmental
+stop was declared unresumable under route (a) or (b). This keeps route (b)
+(no timing read since N2 began, S3) available. Smoke and test runs
+(--smoke, or a smoke state) are unrestricted.
+
+Route (b) also requires results/OWNER_NO_RESUME.md to be tracked by git,
+committed, and unmodified against HEAD (review nit 5).
+
 Exit codes: 0 analysed; 4 environmental stop pending; 5 driver/analysis
-gate mismatch.
+gate mismatch; 6 study still running (analysis step not reached);
+7 a cell's ratio is undefined (zero BFGS median CMLMT seconds).
 """
 import argparse
 import csv
@@ -31,6 +43,7 @@ import os
 import re
 import sys
 import json
+import subprocess
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 
@@ -107,12 +120,44 @@ def parse_time(s):
     return dt.datetime.strptime(str(s)[:19], "%Y-%m-%dT%H:%M:%S")
 
 
+class AnalysisError(Exception):
+    """A result the frozen analysis cannot compute (exit 7)."""
+
+
+def git_committed(path):
+    """True iff path is tracked by git, has a commit, and is unmodified against HEAD."""
+    d, f = os.path.split(os.path.abspath(path))
+    run = lambda *a: subprocess.run(["git", "-C", d, *a], capture_output=True, text=True)
+    if run("ls-files", "--error-unmatch", "--", f).returncode != 0:
+        return False
+    if not run("log", "-1", "--format=%H", "--", f).stdout.strip():
+        return False
+    return run("diff", "--quiet", "HEAD", "--", f).returncode == 0
+
+
+STUDY_ORDER = ["N2", "N3", "ANCHOR3", "N4", "ANCHOR4"]
+
+
+def study_state(state):
+    """'finished', 'halted' or 'running' (protocol section 7, review C2)."""
+    if state.get("stopped"):
+        return "halted"
+    done = state.get("stages_done") or []
+    if isinstance(done, str):
+        done = [done]
+    n4 = state.get("n4_decision")
+    if all(s in done for s in STUDY_ORDER[:3]) and n4 is not None:
+        if not n4.get("included") or all(s in done for s in STUDY_ORDER[3:]):
+            return "finished"
+    return "running"
+
+
 def fmt(x, f="{:.4f}"):
     return "" if x is None else f.format(x)
 
 
 # ---- environmental-stop rule (section 7, R1/S3) --------------------------
-def env_stop_status(state, rdir):
+def env_stop_status(state, rdir, committed=None):
     """Returns (pending, route, detail). pending True = resumption mandatory,
     no analysis. route 'a' or 'b' when INCOMPLETE on that ground applies."""
     es = state.get("env_stop")
@@ -127,7 +172,7 @@ def env_stop_status(state, rdir):
             return False, "a", (f"route (a): the stop began {es['started']}; a resume attempt on {a['time']} "
                                 f"(at least {ENV_DEADLINE_DAYS} days later) found the condition '{a.get('condition')}' still holding")
     p = os.path.join(rdir, "OWNER_NO_RESUME.md")
-    if os.path.exists(p):
+    if os.path.exists(p) and (committed or git_committed)(p):
         with open(p, encoding="utf-8-sig") as fh:
             m = re.search(r"^Decision date:\s*(\d{4}-\d{2}-\d{2})\s*$", fh.read(), re.M)
         if m and dt.datetime.strptime(m.group(1), "%Y-%m-%d").date() >= started.date():
@@ -150,10 +195,14 @@ def latest_rows(runs):
             continue
         by_cell.setdefault(r["cell_id"], []).append(r)
     out = {}
+    first = {}
     for cid, rows in by_cell.items():
         att = max(int(r["attempt"]) for r in rows)
         out[cid] = [r for r in rows if int(r["attempt"]) == att]
-    return out, top
+        a0 = min(int(r["attempt"]) for r in rows)
+        if a0 != att:
+            first[cid] = [r for r in rows if int(r["attempt"]) == a0]
+    return out, top, first
 
 
 def category(rc, ll, ll_true, best, tol):
@@ -200,7 +249,9 @@ def build_cells(rows_by_cell, smoke):
             ms = median([fnum(r["cmlmt_s"]) for r in arms["SHIP"]])
             mb = median([fnum(r["cmlmt_s"]) for r in arms["BFGS"]])
             c["med_cmlmt_S"], c["med_cmlmt_B"] = ms, mb
-            c["r"] = ms / mb if mb else None
+            if not mb or not ms:
+                raise AnalysisError(f"{cid}: median CMLMT seconds SHIP {ms} / BFGS {mb}; the ratio r is undefined")
+            c["r"] = ms / mb
             cs = median([fnum(r["chain_s"]) for r in arms["SHIP"]])
             cb = median([fnum(r["chain_s"]) for r in arms["BFGS"]])
             c["r_chain"] = cs / cb if cb else None
@@ -353,7 +404,7 @@ def outcomes(cells, state, expected, env_route, env_detail):
 
 CELL_COLS = ["cell_id", "stage", "n1", "tobs", "harm", "seed_study", "seed_used", "qmult", "attempt", "cat_S", "cat_B",
              "rc_S", "rc_B", "it_S", "it_B", "ll_S", "ll_B", "ll_true", "best", "tol", "E1", "E2", "E3", "E4", "E4_note",
-             "Q_agree", "B_agree", "med_cmlmt_S", "med_cmlmt_B", "r", "r_eval", "r_chain", "ref_s", "outlier_first",
+             "Q_agree", "B_agree", "med_cmlmt_S", "med_cmlmt_B", "r", "r_first_attempt", "r_eval", "r_chain", "ref_s", "outlier_first",
              "redone", "outlier_redo", "flagged"]
 
 
@@ -377,12 +428,31 @@ def analyse(rdir, smoke=False):
                      "No results file was read and no outcome is computed.\n")
         print(f"ENVIRONMENTAL STOP PENDING: {detail}. No results read.")
         return 4
+    if not smoke and state.get("mode") in ("study", None) and not route:
+        phase = study_state(state)
+        if phase == "running":
+            msg = ("STUDY STILL RUNNING: the analysis step is reached only when the study is finished, halted, or "
+                   "an environmental stop was declared unresumable (protocol section 7). No results file was read.")
+            with open(md_path, "w", encoding="utf-8", newline="\n") as fh:
+                fh.write("# T2 analysis (generated by analyze_t2.py -- do not edit)\n\n" + msg + "\n")
+            print(msg)
+            return 6
     expected = EXPECTED_CELLS_SMOKE if smoke else EXPECTED_CELLS
     runs = read_csv(os.path.join(rdir, "runs.csv"))
     gates = read_csv(os.path.join(rdir, "gates.csv"))
     load = read_csv(os.path.join(rdir, "load.csv"))
-    rows_by_cell, top = latest_rows(runs)
-    cells = build_cells(rows_by_cell, smoke)
+    rows_by_cell, top, first_rows = latest_rows(runs)
+    try:
+        cells = build_cells(rows_by_cell, smoke)
+        for cid, rows in first_rows.items():
+            # Section 5 item 4: the first attempt's timing of a redone cell is reported only.
+            ms = median([fnum(r["cmlmt_s"]) for r in rows if r["arm"] == "SHIP"])
+            mb = median([fnum(r["cmlmt_s"]) for r in rows if r["arm"] == "BFGS"])
+            if cid in cells and ms and mb:
+                cells[cid]["r_first_attempt"] = ms / mb
+    except AnalysisError as ex:
+        print(f"ANALYSIS ERROR: {ex}")
+        return 7
     mism = attach_driver(cells, gates, load)
     outs = outcomes(cells, state, expected, route, detail)
     write_cells(rdir, cells)
@@ -463,6 +533,10 @@ def analyse(rdir, smoke=False):
     redos = sorted(c["cell_id"] for c in cells.values() if c["redone"])
     L.append(f"Load-outlier redos: {len(redos)}{(' (' + ', '.join(redos) + ')') if redos else ''}; flagged cells (redo also an outlier): "
              f"{sum(1 for c in cells.values() if c['flagged'])}.")
+    if redos:
+        L += ["", "First-attempt timing of redone cells (reported only; the redo's timing enters r, section 5 item 4):", "",
+              "| cell | r first attempt | r used (redo) | redo also an outlier |", "|---|---|---|---|"]
+        L += [f"| {cid} | {fmt(cells[cid].get('r_first_attempt'))} | {fmt(cells[cid].get('r'))} | {cells[cid]['flagged']} |" for cid in redos]
     stops = state.get("env_stops") or []
     if isinstance(stops, dict):
         stops = [stops]

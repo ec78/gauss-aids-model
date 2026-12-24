@@ -120,6 +120,19 @@ documented as public API. The size and power study is D-C2.4.
   independently reviewed or calibrated; tested only on the Stage 6 fixture
   and Phase C seed 1001 and on synthetic inputs. No calibration or study
   seed run; no `src/` change; no freeze-covered file changed.
+- T2 harness revised for the independent harness review (CHANGES
+  REQUESTED at `4f5def4`): a started job that does not finish (also a
+  redo) is an integrity stop recoverable only by `-IntegrityRerun`, never
+  a silent rerun (B1); `-Calibration` refuses unless the committed review
+  record names an `Approved commit:` that is an ancestor of HEAD with
+  nothing else under `tvp_speed_t2/` changed since (C1); `analyze_t2.py`
+  computes no ratio while the study is still running (exit 6; C2); plus
+  the 10 nits (budget counts the load check, no P0 when a stage has no
+  GAUSS job left, first-attempt `r` of redone cells reported, route (b)
+  record must be committed, a zero median is a clear error (exit 7), no
+  wall times in `run_log.txt`, `git status -z` clean-tree check, README
+  notes on `flagged` and later-stage P0 stops). 33 unit tests and 72
+  self-test checks; the new ones fail on `4f5def4`.
 
 ### Development (dev-only, roadmap A1)
 
