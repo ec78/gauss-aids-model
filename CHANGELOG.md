@@ -109,6 +109,17 @@ documented as public API. The size and power study is D-C2.4.
   `066fabf5d4b92d579e48bca1e9860ef5108fe297a3b5b25a00b9b4c62b479aeb`) and its sidecar. The T2 harness and calibration
   record go into a pre-run manifest before the first study seed. No study
   seed run; no `src/` change.
+- Added the T2 harness under `dev/experiments/tvp_speed_t2/` (protocol
+  section 9 step 2): `t2_lib.src` (one private copy of
+  `_quaidsTVPMLEFit()` with the SHIP/BFGS arm switch), the job templates,
+  `t2_equiv.e` (P0: arm SHIP reproduces `quaidsTVPFit()` and
+  `_quaidsTVPMLEFit()` exactly), the driver `run_t2.ps1` (stage order,
+  automatic N4 decision, load controls, outlier redo, mandatory resumption,
+  gate/integrity/budget stops, calibration mode), `analyze_t2.py` with 26
+  unit tests, and a fake-tgauss control-flow self-test (60 checks). Not yet
+  independently reviewed or calibrated; tested only on the Stage 6 fixture
+  and Phase C seed 1001 and on synthetic inputs. No calibration or study
+  seed run; no `src/` change; no freeze-covered file changed.
 
 ### Development (dev-only, roadmap A1)
 

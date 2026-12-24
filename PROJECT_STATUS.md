@@ -67,8 +67,13 @@ owner-approved split into a freeze manifest and a pre-run manifest
 The second re-check gave FREEZE; S1-S5 applied, and the protocol was
 **frozen v0.2 on 2026-12-24** (freeze manifest
 `dev/experiments/tvp_speed_t2/FREEZE_MANIFEST.json`, digest
-`066fabf5...479aeb`). Next: the T2 harness, its independent review,
-calibration (7901-7910 only), then the pre-run manifest. No study seed
+`066fabf5...479aeb`). **T2 harness written 2026-12-24** (branch
+`ec78/tvp-speed-t2-harness`, draft PR; `dev/experiments/tvp_speed_t2/README.md`):
+driver, analysis, equivalence job and self-tests, tested only on the
+Stage 6 fixture, Phase C seed 1001 and synthetic inputs. Next: the
+independent harness review (`reviews/INDEPENDENT_HARNESS_REVIEW_T2.md`
+with its `Approved commit:` line), calibration (7901-7910 only, on a
+quiet machine), then the pre-run manifest and the run. No study seed
 run. No `src/` change.
 
 **D-C2.3 (exogenous-expenditure mode) implemented, 2026-12-23, PR open on
