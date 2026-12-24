@@ -1,14 +1,14 @@
 # A1: protocol for the covariance study of the private AIDS direct-LM symmetric estimator
 
-Status: **DRAFT v2, owner-decided, revised after the independent pre-freeze
-review (2026-12-23). Not frozen.** Roadmap
+Status: **DRAFT v2.1, owner-decided, revised after the independent pre-freeze
+review and its re-review (verdict FREEZE, 2026-12-23). Not frozen.** Roadmap
 stage A1 (`dev/ROADMAP.md`, workstream A). The owner accepted all ten
 recommendations of §15 (Q1-Q10) on 2026-12-23, including the 72 h run
 cap; they are binding and recorded in §15's Decision column. The
 independent pre-freeze review (verdict FREEZE AFTER FIXES, findings
 F1-F22) is answered in §16; v2 applies its fixes as text edits only (no
 design, seed, band or owner decision changed). Freezing still needs, in
-this order: the reviewer's confirmation that the fixes close F1-F12, the
+this order (the reviewer has confirmed that F1-F12 are closed): the
 P3 freeze-time items of §12 (`a1_seeds.py`, its `--check` test,
 `seeds.csv`, `make_freeze_manifest.py`) written and reviewed, the
 seed-inventory search repeated on the then-current master and open PRs
@@ -596,7 +596,7 @@ WB (92,000,000) and PB (93,000,000) blocks are separate.
 
 ### 8.3 Seed guard
 
-`a1_seeds.py --write seeds.csv` writes the frozen table (one row per
+`a1_seeds.py --write seeds.csv` (both in `dev/experiments/a1_covariance/`) writes the frozen table (one row per
 `(block, k, r)`); `--check` verifies it against the rule. The harness
 refuses, before generating any data, a seed not in the requested block's
 rows (the `confirm_analyze.py --mode` pattern). Dev and confirmatory runs
@@ -627,7 +627,8 @@ bounds are 7.2 and 5.8 MC SE from nominal, so MC noise alone essentially
 never fails C2. C1 is tighter in the worst case: if a family's targets
 were perfectly correlated with true mean coverage 0.94, the margin to
 0.930 is 1.45 MC SE and one design-family fails C1 by chance with
-probability about 7%, across 16 design-families. At a true mean of 0.92
+probability about 7-9% (7% with the MC SE at 0.95, 9% with the SE at
+0.94), across 16 design-families. At a true mean of 0.92
 C1 detects the shortfall with probability about 88% under the same
 assumption (93% if the MC SE at 0.95 is used). Weaker correlation makes both the false-fail probability
 smaller and the power higher. This follows from decision Q5 and is not
@@ -716,18 +717,31 @@ stop the whole job instead of returning `ok = 0`, for example the input
 guards of `_quaidsDirectCheckInputs`, the MVP's first-stage agreement
 check, or an untrapped `invpd` in `_quaidsIVFirstStage`. The **per-fit
 wall limit** is **1800 s** for each MVP fit and each bootstrap fit (more
-than 200 times the probe's 8.2 s at T = 3000); the per-block job limit is
-50 × the per-replication limit. The harness writes each replication's
+than 200 times the probe's 8.2 s at T = 3000). The per-replication
+limit is 3600 s (the MVP fit and the WB fit at 1800 s each, the
+covariance included), so the per-block job limit for a main-loop block is
+50 × 3600 s. A PB replication (B = 199 bootstrap fits) runs as its own job
+with a limit of 199 × 1800 s. The harness writes each replication's
 main-fit record before starting its WB fit. When a job aborts or hits a
 limit, the replication (or bootstrap replicate) at which it stopped is
 identified from the last written row and rerun **alone in a fresh
-process** with the per-fit limit. If the abort or timeout reproduces, the
+process** with the per-fit limit. For a PB replicate, the isolated rerun
+uses the identical resample: the harness either replays the
+93,000,000-block stream from the replication's seed up to that replicate
+or uses the state it recorded for that replicate. If the abort or timeout reproduces, the
 fit is recorded as `ok = 0` with status `ABORT` or `TIMEOUT` (a miss,
 counted in C3; for a bootstrap fit, a failed replicate, §5.3), and the
-block resumes at the next replication. Only an abort or timeout that does
+block continues from the next replication. **This is the only
+mid-block continuation**; every other resume restarts the block at its
+first replication. Both routes give the same rows, because the code is
+deterministic. Only an abort or timeout that does
 **not** reproduce is an integrity failure. The harness may pre-check
 known triggers (for example `rank(Z) < kz`) and record `ABORT` without
 calling the proc; the pre-check is part of the pre-run manifest.
+TIMEOUT depends on machine load in principle; with a limit over 200
+times the typical fit time, LM capped at 500 iterations per start and
+the one-study-at-a-time rule (§10.4), a TIMEOUT in practice means a
+hang.
 
 - **Interim look:** one, after the first 50 replications of k = 1, for
   integrity and runtime only; it prints no coverage.
@@ -816,7 +830,7 @@ decision input or a speed claim.
 | --- | --- | --- |
 | **P1** catalogue extension (E1) | Add D21 HET-AIDS and D22 CLUSTER-AIDS to `tests/quaidsdgp.src` and `dev/DGP_CATALOGUE.md` on PR #21 before it merges, satisfying §6.4; extend `quaids_dgp_test.e` (properties of §6.4, fingerprints pinned for the new designs). **Done at #21 head `3b2d4c3`** (catalogue §4.5), together with the #21 review revision, which re-pinned D16, D17 and D18 (D16 margin 1e-3, D17 rescaled, D18 `piz` 0.35) and added D23-D24; the fingerprints of D01-D15, D19 and D20 are unchanged, so D01, D06, D10, D11 and D15 are bit-identical, and D16 and D17 are used here in their revised form. **Merged** as `55dd33e`; fingerprints rechecked there (Status line). | E1 review; owner approval. Done. |
 | **P2** covariance implementation | New private file `dev/prototypes/aids_direct_lm/quaidsdirectcov.src` (never `src/`, never an edit to a frozen file): `_quaidsSymMvpCov(mOut, w, intcpt, prices, totexp, instr, aCtl, clusterId)` returning a private struct with `V_SW` (HC and CR), `NV`, `IG`, `H1`, `swAvailHC`, `swAvailCR`, `swAvailable` (§3.7), `V_full`, the elasticities at `P0` with their gradient, and SEs per method. Tests (CLAUDE.md: two independent checks; tolerances in the mixed form of §3.7): **(1)** a Python (numpy) replica of §3-§4, written by a different agent from this protocol's equations (not from the GAUSS code), with its own analytic Jacobian. Its inputs are fixed to GAUSS output so that optimizer differences cannot enter: `θ̂` (`mOut.bRaw`), `û` (`mOut.u`) and the data. Run on Blanciforti86, called exactly as `quaidsdirectmvp_test.e` block "real" (`w` = `wFood1..4`, `prices` = ln `pFood1..4`, `totexp` = ln `xFood`, `instr` = ln `xAgg`, `intcpt = 0`, so `nIntFull = 1`, `ng = 6`, `n1 = 3`, T = 32), and on one D01 draw (catalogue seed 5). Agreement: for every `V`, `‖V_py − V_gauss‖_F ≤ 1e-6·‖V_gauss‖_F`, and every SE with `rtol = 1e-6`, `atol = 1e-12`. **(2)** internal identities: (a) the influence-function `V_SW` equals the stacked-GMM sandwich built by brute-force central differences of the stacked moments `[g; h]` in `(θ, π)` **with `J_t` and `Σ̂` held at `(θ̂, π̂)`**, so that only `e_t` and `h_t` are differenced (this checks the assembly of `A`, `C`, `Q` and `ψ`; `e_t` is polynomial in `(θ, π)`, so the differences are exact up to rounding), `rtol = 1e-6`, `atol = 1e-12`; the exact-Hessian sandwich (differencing `J_t` too) is reported separately as descriptive, with no tolerance, to show the size of the Q9 approximation; (b) `V_SW == NV` exactly when `ρ̂` is set to 0; (c) the cluster form with one observation per cluster equals the HC form times `c_CR/c_HC`; (d) `H1` equals `quaidsRobustFit()` on a shipped fit (`rtol = 1e-10`); (e) the Jacobian and elasticity-gradient checks of §3.7; (f) the `Z` check of §3.1. Guard scripts for a non-ok `mOut` and a bad `clusterId`. | Review; owner approval. |
-| **P3** harness and analysis | `dev/experiments/a2_covariance/`: GAUSS harness (per design and block; resumable; records every field of §13.1; the abort/timeout handling, compared fields and resume rule of §10.2; the layout check of §7.1 and the share-bound assertion of §6.4 before any run), `a2_analyze.py` (verdicts and gates exactly as §9, in integer counts; WB bookkeeping of §5.2; PB quantile rule of §5.2; target-level SE misses of §7.3) with unit tests on synthetic coverage tables (including the integer boundaries of §9 and C3 = 20 and 21), the run script with the frozen per-fit (1800 s) and per-block limits. **Freeze-time items** (must exist and be reviewed **before** the freeze, §14): `a1_seeds.py` (seed table and `--check`) with a unit test of `--check`, the generated `seeds.csv`, and `make_freeze_manifest.py` (in `dev/experiments/a1_covariance/`). | Review of the freeze-time items before the freeze; review of the rest before the pre-run manifest. |
+| **P3** harness and analysis | `dev/experiments/a2_covariance/`: GAUSS harness (per design and block; resumable; records every field of §13.1; the abort/timeout handling, compared fields and resume rule of §10.2; the layout check of §7.1 and the share-bound assertion of §6.4 before any run), `a2_analyze.py` (verdicts and gates exactly as §9, in integer counts; WB bookkeeping of §5.2; PB quantile rule of §5.2; target-level SE misses of §7.3) with unit tests on synthetic coverage tables (including the integer boundaries of §9 and C3 = 20 and 21), the run script with the frozen per-fit (1800 s) and per-block limits. **Freeze-time items** (must exist and be reviewed **before** the freeze, §14): `a1_seeds.py` (seed table and `--check`) with a unit test of `--check`, the generated `seeds.csv`, and `make_freeze_manifest.py`, all four in `dev/experiments/a1_covariance/` (the freeze manifest and its sidecar are written there too); everything else of P3 lives in `dev/experiments/a2_covariance/`. | Review of the freeze-time items before the freeze; review of the rest before the pre-run manifest. |
 
 P2 and the non-freeze-time parts of P3 may be written before or after the
 freeze; they are hashed in the pre-run manifest (§10.1 step 4). The P3
@@ -879,8 +893,9 @@ recorded. It covers:
   `src/quaidsslutzky.src`, `src/quaids.src`, and `src/quaidsrobust.src`
   (the H1 reference);
 - the Blanciforti86 CSV (P2's cross-check data);
-- the P3 freeze-time items: `seeds.csv`, `a1_seeds.py` and its `--check`
-  unit test, and the manifest script `make_freeze_manifest.py`. These
+- the P3 freeze-time items, all in `dev/experiments/a1_covariance/`:
+  `seeds.csv`, `a1_seeds.py` and its `--check` unit test, and the
+  manifest script `make_freeze_manifest.py`. These
   must exist and be reviewed before the freeze (§12).
 
 The rest of P3, all of P2, the analysis script and its tests are covered
@@ -952,3 +967,14 @@ Note on F3: `quaidsdirectmvp_test.e`, run from `tests/` on this branch
 `55dd33e`'s), reported ALL 53 CHECKS PASSED on 2026-12-23. That includes
 the bit-exact reproduction of stored stage C seeds 2001, 2019, 2051 and
 2170 and of the real-data run. It is rerun on the freeze commit (§10.1).
+
+**Re-review of v2 (same reviewer, 2026-12-23, head `5f88055`): verdict
+FREEZE.** F1-F12 closed, F13-F22 closed or acceptably answered. Its four
+optional nits are applied as text edits in v2.1, with no gate, design,
+seed or formula change: N1 (§10.2: an ABORT/TIMEOUT continuation is the
+only mid-block continuation), N2 (§10.2: per-replication limit 3600 s,
+block limit 50 × 3600 s, PB replication limit 199 × 1800 s, and the
+isolated PB rerun uses the identical resample), N3 (§10.2: the load
+dependence of TIMEOUT stated) and N4 (§9: false-fail "about 7-9%" with
+both SE conventions). Effect on P3: the run script uses these limits,
+and the PB rerun replays or records the 93,000,000-block state.
