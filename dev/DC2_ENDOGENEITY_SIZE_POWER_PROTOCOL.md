@@ -35,14 +35,18 @@ may not change any constant, rule, design or name here.
 ### 2.1 Hypotheses
 
 Every DGP is the catalogue model (`dev/DGP_CATALOGUE.md` §3): share
-equations load on the first-stage error `v` through `rho*v`, where
-`rho = rhoScale * r0` and `r0` is the design's fixed sum-zero direction
-(D01's `rho` row divided by 0.1; D13 and D14 differ from D01 only in
-`rhoScale`).
+equations load on the first-stage error `v` through `rho*v`. Under H1,
+`rho = rhoMult * r1`, where `r1` is the design's rounded `rho` row at
+D01's `rhoScale = 0.1` (spec field 8) and `rhoMult` is spec field 26,
+which scales that rounded row exactly (catalogue §2, "Local
+alternatives"). Editing field 8 instead would re-round `rho` to 4
+decimals and distort the direction at small values, so the power grid
+does not edit field 8.
 
-- **H0 (size):** `rhoScale = 0`. Log total expenditure is exogenous; the
-  true `u`-row coefficients are zero in every equation.
-- **H1 (power):** `rhoScale > 0`, on the grid of §4.3.
+- **H0 (size):** field 8 `rhoScale = 0` (exactly D13's `rho` row).
+  Log total expenditure is exogenous; the true `u`-row coefficients are
+  zero in every equation.
+- **H1 (power):** `rhoScale = 0.1` and `rhoMult > 0`, on the grid of §4.3.
 
 The test is the system control-function Durbin-Wu-Hausman Wald of design
 §3.2: `W = r' inv(L'VL) r`, `r` the `u`-row entries of equations 1..n-1
@@ -117,9 +121,15 @@ statistic. To bring V4 into scope, in order:
    `sandwich::vcovHC(type = "HC1")` and CR1 against `vcovCL`, and the
    system Wald against a numpy rebuild, on Blanciforti86 and
    `weakiv_synth_L3.csv`; independent review.
-3. **Add a heteroskedastic (and a clustered) design** to the catalogue. All
-   catalogue designs have homoskedastic i.i.d. errors, where a robust test
-   has no advantage, so a robust size study on them alone would say little.
+3. **Use a heteroskedastic and a clustered design.** A robust test has
+   no advantage under homoskedastic i.i.d. errors, so a robust size study
+   on those designs alone would say little. PR #21 head `3b2d4c3` adds
+   **D21-HET-AIDS** and **D22-CLUSTER-AIDS** (`_quaidsDGPClusters(spec)`
+   returns cluster ids; 100 clusters of 30, intra-cluster correlation 0.3;
+   D01 truth, N = 5, T = 3000; catalogue §4.5). They were built to the A1
+   covariance protocol's requirements. Once PR #21 merges they meet this
+   step, and v2 checks whether they also suit V4 (for example their `T`
+   and instrument-strength edits).
 4. **Protocol v2** of this document adds V4 with its own fresh seed block
    (§7, block R) and is frozen before any V4 run.
 
@@ -137,8 +147,12 @@ recommended.
 All DGPs are catalogue designs or named one-field edits of them, generated
 by `_quaidsDGPGenerate(spec, seed)` (`tests/quaidsdgp.src`). Truth is fixed
 per design (`paramSeed` field 19 = 20261223, unchanged); data vary with
-`seed`. Spec fields edited here: 2 (`T`), 6 (`piz`), 8 (`rhoScale`).
-Nothing else is edited.
+`seed`. The spec has 27 fields at PR #21 head `3b2d4c3`. Fields
+edited here: 2 (`T`), 6 (`piz`), 8 (`rhoScale`, set to 0 in size cells
+only) and 26 (`rhoMult`, power cells only). Nothing else is edited. In
+particular, fields 21-27 keep their D01 defaults: no heteroskedasticity
+(21-22), no clusters (23-24, 27), one instrument (25), and `rhoMult = 1`
+outside the power cells.
 
 | Truth | Base spec | Used for |
 | --- | --- | --- |
@@ -146,14 +160,21 @@ Nothing else is edited.
 | QUAIDS | **D02-BASE-QUAIDS** (`_quaidsDGPSpec(2)`) | QUAIDS cells |
 
 With the edits below, the AIDS cells coincide with catalogue designs:
-`rhoScale = 0` is **D13-EXOG-NULL**; `rhoScale = 0.02` is
-**D14-EXOG-LOCAL**; `rhoScale = 0.1` is **D01**; `mu2 = 100 / 10 / 2` at
+`rhoScale = 0` is **D13-EXOG-NULL**; `rhoMult = 1` is **D01**;
+`rhoMult = 0.2` is "D14 with `rhoMult`", the form the catalogue
+recommends for power curves (§2 and §4.4 there). It differs from
+**D14-EXOG-LOCAL**'s re-rounded `rho` row by at most 4e-5 per element
+(D14 itself is not run); `mu2 = 100 / 10 / 2` at
 `T = 3000` are **D10-IV-MODERATE / D11-IV-WEAK / D12-IV-VERYWEAK**;
 `T = 100` with the strong instrument is **D06-SMALL-T100-AIDS**. QUAIDS
 cells are D02 edits (D02 with `rhoScale = 0` is not a named catalogue
 design; this protocol names it **D02/rho0**). D07-SMALL-T250-QUAIDS has
 D02's truth at T = 250 and is the QUAIDS strong-IV `T = 250` H1 cell at
-`rhoScale = 0.1`.
+`rhoMult = 1`.
+
+**Independence.** The catalogue draws the underlying uniforms from `seed`
+alone, so two designs given the same seed share data draws (catalogue
+§2). Here every cell has its own seeds (§7.2), so cells are independent.
 
 ### 4.2 Instrument strength
 
@@ -176,14 +197,18 @@ regressor term, which grows when the first stage is imprecise, so they
 may be conservative there. This is a prior expectation, not a claim; W
 and V are descriptive (owner Q4).
 
-### 4.3 Endogeneity (`rhoScale`, spec field 8)
+### 4.3 Endogeneity (spec fields 8 and 26)
 
-- **Size:** 0.
-- **Power grid:** 0.0025, 0.005, 0.01, **0.02 (D14)**, **0.1 (D01)**.
+- **Size:** field 8 `rhoScale = 0` (`rhoMult` stays 1; it multiplies
+  zero).
+- **Power grid:** field 8 `rhoScale = 0.1` (D01), field 26
+  `rhoMult` = 0.025, 0.05, 0.1, **0.2 (D14 with `rhoMult`)**,
+  **1 (D01)**. These are the effective scales 0.0025, 0.005, 0.01, 0.02
+  and 0.1 along D01's exact `rho` direction.
 
 The grid spans power from near nominal to near one across the three
 sample sizes. It was set from a noncentrality argument (`ncp` proportional
-to `T*rhoScale^2`), scaled by the order of magnitude of the statistic at
+to `T*(0.1*rhoMult)^2`), scaled by the order of magnitude of the statistic at
 the baseline `rho` on the two probe seeds of §10.1. Those seeds are
 outside every study block, so the calibration did not use study data.
 
@@ -222,7 +247,7 @@ Wald relies on.
 
 Model index `m` (1 LA-AIDS, 2 iterated AIDS, 3 QUAIDS), sample-size index
 `t` (1: 250, 2: 1000, 3: 3000), instrument index `i` (1 S, 2 M, 3 W, 4 V),
-`rhoScale` index `k` (1..5 in §4.3 order).
+`rhoMult` index `k` (1..5 in §4.3 order).
 
 | Block | Cells | Cell number `c` | Count | Role |
 | --- | --- | --- | --- | --- |
@@ -319,7 +344,7 @@ gated.
 Reported, not gated: V3 size (with the same band and labels); size at 1%
 and 10%; W and V cells and T = 100; the p-value distribution against
 uniform (Kolmogorov-Smirnov distance, descriptive); power for every
-power cell with CP intervals and curves against `rhoScale`; V1 against V3
+power cell with CP intervals and curves against `rhoMult`; V1 against V3
 power; the V1-V2 difference distribution for iterated AIDS and QUAIDS;
 unavailable rates and reasons; mean classical partial F against
 `1 + mu2` per instrument level (design §7.2, descriptive); runtime.
@@ -396,7 +421,7 @@ a G-ID violation, or a G-DET difference. It is not a test result.
 
 A single `tgauss` process on this machine (GAUSS 26.1.4; other workers were
 active), `master` `72908cb` source plus `tests/quaidsdgp.src` from PR #21
-head `4403090`, seeds 1-2 only (catalogue scan range, not a study seed),
+head `4403090` (the probed designs are bit-identical at `3b2d4c3`), seeds 1-2 only (catalogue scan range, not a study seed),
 each model at D13/D02-rho0 T = 3000, D11 T = 3000 and D06 T = 100. Wall
 time per replication (IV fit and V1; exogenous fit with its auxiliary fit):
 
@@ -432,7 +457,7 @@ are listed.
 - `dc2_harness.e`, `dc2_lib.src`: the run; refuses any seed outside the
   requested cell's P range before generating data (seed guard).
 - `out/cells/c<NNN>.csv`: one row per replication: `cell, seed, r, model,
-  T, ivLevel, mu2, rhoScale, convIV, iterIV, statV1, pV1, availV1,
+  T, ivLevel, mu2, rhoScale, rhoMult, convIV, iterIV, statV1, pV1, availV1,
   statV3, pV3, availV3, convEX, iterEX, endogTestValid, statV2, pV2,
   availV2, reason, ivPartialF, ivRobustF, ivPartialRsq, secIV, secEX`,
   doubles at `%.17g`.
@@ -498,6 +523,19 @@ D-C2.5 uses it.
    D10-D14 (or the generator's construction), §4 is re-checked and this
    draft is updated before the freeze. The fingerprints in
    `tests/quaids_dgp_test.e` are the reference.
+
+   **Check at PR #21 head `3b2d4c3` (2026-12-23).** The pinned
+   fingerprints (truth plus seed-1 data) of D01, D02, D06 and D10-D14 are
+   bit-identical to the initial catalogue (`4403090`), and their
+   `_quaidsDGPSpec()` branches are unchanged. The review revision re-pinned
+   only D16-D18 and added D21-D24, none of which this protocol uses. The
+   spec grew from 20 to 27 fields; the new fields default to D01's
+   behaviour (no heteroskedasticity or clusters, L = 1, `rhoMult = 1`),
+   and the catalogue tests that switching them off reproduces D01 exactly.
+   This draft was updated to that layout: the power grid now uses
+   `rhoMult` (field 26) instead of re-rounded `rhoScale` values (§2.1,
+   §4.1, §4.3), with the same effective scales, and §3.2 step 3 cites
+   D21/D22. Repeat this check on the merged commit.
 2. Owner decisions on §14 (taken 2026-12-23).
 3. Independent pre-freeze review (§12) with no open blocking finding.
 4. §7.1's seed search repeated on the then-current `master`.
