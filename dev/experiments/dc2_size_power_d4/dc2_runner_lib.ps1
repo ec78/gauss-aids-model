@@ -8,6 +8,7 @@ Run-log events written by the runner (each line "<timestamp> <event>"):
   CELL-COMPLETE c=N sec=S rows=R mode=M
   INTEGRITY c=N mode=M sec=S manifest=H <why> ...
   INTEGRITY-RERUN c=N mode=M manifest=H ...
+  INTEGRITY-RERUN c=N mode=study manifest=H (gdet-rerun after the last G-DET FAIL: ...) ...
   INTERRUPTION c=N mode=M ...
   PROJECTION after c=N elapsed=E projected_total=P cap=C powerR=R
   STOP projection over the 6 h cap before cell 201 ...
@@ -15,7 +16,8 @@ Run-log events written by the runner (each line "<timestamp> <event>"):
   STOPPED-REVISION ...
   PAUSE 6 h of cell time reached after c=N ...
   DECISION ...
-dc2_analyze.py writes G-DET PASS / G-DET FAIL lines (det-check).
+dc2_analyze.py writes G-DET PASS / G-DET FAIL lines (det-check) at the
+start of a line, with no timestamp; runner events follow the timestamp.
 #>
 
 $Dc2CapSeconds = 6 * 3600
@@ -57,7 +59,7 @@ function Get-Projection([string[]]$lines, [int]$pr) {
 # Integrity failures (section 9.2) counted toward the two-failure stop:
 # every runner INTEGRITY event and every G-DET FAIL.
 function Get-IntegrityCount([string[]]$lines) {
-    return @($lines | Where-Object { $_ -match '\bINTEGRITY c=\d+ ' -or $_ -match '\bG-DET FAIL\b' }).Count
+    return @($lines | Where-Object { $_ -match '\bINTEGRITY c=\d+ ' -or $_ -match '^G-DET FAIL\b' }).Count
 }
 
 # -PowerR 500 is allowed only after the runner logged the section 9.3
@@ -117,4 +119,81 @@ function Get-AfterCellAction([int]$c, [hashtable]$pj, [int]$pr, [bool]$continueA
 # -DeclareRemainderNotRun is allowed only after a logged 6 h PAUSE.
 function Test-DeclareRemainder([string[]]$lines) {
     return (@($lines | Where-Object { $_ -match '\bPAUSE 6 h of cell time reached' }).Count -gt 0)
+}
+
+# G-DET state from the latest G-DET line (section 8.2): latest = "PASS" |
+# "FAIL" | "" (none yet); failCells = the cells named in that FAIL line;
+# rerunDone = an INTEGRITY-RERUN line for a G-DET cell follows it.
+function Get-GdetState([string[]]$lines) {
+    $latest = ""; $cells = @(); $idx = -1
+    for ($i = 0; $i -lt $lines.Count; $i++) {
+        $l = $lines[$i]
+        if ($l -match '^G-DET PASS\b') { $latest = "PASS"; $cells = @(); $idx = $i }
+        elseif ($l -match '^G-DET FAIL\b(.*)$') {
+            $latest = "FAIL"; $idx = $i
+            $cells = @([regex]::Matches($matches[1], '(?:^|;)\s*c=(\d+):') | ForEach-Object { [int]$_.Groups[1].Value })
+        }
+    }
+    $rerun = $false
+    if ($latest -eq "FAIL") {
+        for ($i = $idx + 1; $i -lt $lines.Count; $i++) { if ($lines[$i] -match '^\S+ INTEGRITY-RERUN c=\d+ mode=study manifest=\S+ \(gdet-rerun') { $rerun = $true } }
+    }
+    return @{ latest = $latest; failCells = $cells; rerunDone = $rerun }
+}
+
+# The run is closed for good (review R2-1, R2-2) by STOPPED-REVISION, by
+# the owner's "DECISION remaining cells never run", or by a latest G-DET
+# line that is PASS. Returns "" while the run is open, else the reason;
+# run_dc2.ps1 then refuses every study and det invocation (including
+# -ContinueAfterCap), and dc2_analyze.py --mode final is allowed.
+function Test-RunClosed([string[]]$lines) {
+    if (@($lines | Where-Object { $_ -match '^\S+ STOPPED-REVISION\b' }).Count -gt 0) { return "the run is stopped for a protocol revision (STOPPED-REVISION)" }
+    if (@($lines | Where-Object { $_ -match '^\S+ DECISION remaining cells never run\b' }).Count -gt 0) { return "the owner declared the remaining cells never run (DECISION remaining cells never run); that decision is terminal (section 9.3, no efficacy peeking)" }
+    if ((Get-GdetState $lines).latest -eq "PASS") { return "G-DET passed; the run is complete" }
+    return ""
+}
+
+# -RerunCells (section 8.2/9.3 G-DET rerun): allowed only after a G-DET
+# FAIL that is the latest G-DET line, for exactly the cells it names, once.
+# Returns "" if allowed, else the reason.
+function Test-RerunCells([string[]]$lines, [int[]]$cells) {
+    $g = Get-GdetState $lines
+    if ($g.latest -ne "FAIL") { return "the latest G-DET line is not a FAIL (reruns are only for the cells whose determinism rows differ)" }
+    if ($g.rerunDone) { return "the cells of this G-DET FAIL were already rerun; run -Mode det next" }
+    $want = @($g.failCells | Sort-Object -Unique); $got = @($cells | Sort-Object -Unique)
+    if ($got.Count -eq 0 -or (Compare-Object $want $got)) { return "-RerunCells must name exactly the cells of the last G-DET FAIL ($($want -join ','))" }
+    return ""
+}
+
+# -Mode det while a G-DET FAIL is pending: allowed only after its cells were
+# rerun (otherwise the check would just log a second FAIL). Returns "" or why.
+function Test-DetStart([string[]]$lines) {
+    $g = Get-GdetState $lines
+    if ($g.latest -eq "FAIL" -and -not $g.rerunDone) { return "the last G-DET FAIL is pending: rerun its cells first with -Mode study -StudyRun -RerunCells $($g.failCells -join ',') -Reason ""<diagnosis>""" }
+    return ""
+}
+
+# Start the G-DET rerun of the given cells (after Test-RerunCells passed):
+# move out/cells/cNNN.csv and out/determinism/cNNN.csv (and any .tmp) to
+# out/aborted/, and log one INTEGRITY-RERUN line per cell with the reason
+# (the diagnosis note section 9.3 requires). The runner then runs those
+# cells from r = 1 with the same seeds; -Mode det then reruns their
+# determinism seeds. Returns the moved paths.
+function Start-GdetRerun([string]$root, [int[]]$cells, [string]$manifestHead, [string]$reason) {
+    $stamp = (Get-Date).ToString("yyyyMMddTHHmmss"); $all = @()
+    foreach ($c in ($cells | Sort-Object -Unique)) {
+        $name = "c$('{0:d3}' -f $c)"; $moved = @()
+        foreach ($sd in @("cells", "determinism")) {
+            foreach ($f in @((Join-Path $root "$sd\$name.csv"), (Join-Path $root "$sd\$name.csv.tmp"))) {
+                if (Test-Path $f) {
+                    $d = Join-Path $root ("aborted\$sd.$name.$stamp" + [IO.Path]::GetExtension($f))
+                    Move-Item $f $d; $moved += $d
+                }
+            }
+        }
+        $ts = (Get-Date).ToString("yyyy-MM-ddTHH:mm:ss")
+        Add-Content -Path (Join-Path $root "run_log.txt") -Encoding ascii -Value "$ts INTEGRITY-RERUN c=$c mode=study manifest=$manifestHead (gdet-rerun after the last G-DET FAIL: $reason); moved $($moved -join ', '); cell rerun from r = 1 with the same seeds"
+        $all += $moved
+    }
+    return $all
 }

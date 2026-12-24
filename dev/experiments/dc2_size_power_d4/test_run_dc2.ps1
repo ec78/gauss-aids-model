@@ -81,6 +81,89 @@ Check ((Get-IntegrityCount ($li + @("G-DET FAIL c=136: r=1 ivPartialF"))) -eq 2)
 Check (-not (Test-DeclareRemainder @())) "-DeclareRemainderNotRun refused without a PAUSE"
 Check (Test-DeclareRemainder @("$ts PAUSE 6 h of cell time reached after c=250; continuing is the default")) "-DeclareRemainderNotRun allowed after a PAUSE"
 
+
+# ---------------------------------------------------------- closed run is terminal (review R2-1)
+$pause = @("$ts CELL-COMPLETE c=250 sec=30.000 rows=1000 mode=study", "$ts PAUSE 6 h of cell time reached after c=250; continuing is the default")
+Check ((Test-RunClosed $pause) -eq "") "a PAUSE alone does not close the run (continuing stays possible)"
+$decl = $pause + @("$ts DECISION remaining cells never run (owner, section 9.3 N1): unfinished gated cells are not assessable")
+Check ((Test-RunClosed $decl) -ne "") "DECISION remaining cells never run closes the run (study, det and -ContinueAfterCap refused)"
+Check ((Test-RunClosed ($decl + @("$ts DECISION continue after the 6 h cap (owner decides when, section 9.3 N1)"))) -ne "") "a later continue decision does not reopen it"
+Check ((Test-RunClosed @("$ts STOPPED-REVISION two integrity failures logged")) -ne "") "STOPPED-REVISION closes the run"
+Check ((Test-RunClosed @("G-DET PASS cells=101,136,143,201,380")) -ne "") "a latest G-DET PASS closes the run"
+Check ((Test-RunClosed @("$ts INTEGRITY-RERUN c=110 mode=study manifest=b (-AfterIntegrityFix: no STOPPED-REVISION, no DECISION remaining cells never run, no G-DET PASS)")) -eq "") "closing words inside a reason text do not close the run"
+
+# ---------------------------------------------------------- G-DET FAIL and its rerun (review R2-2)
+$gf = @("$ts CELL-COMPLETE c=380 sec=30.000 rows=1000 mode=study", "G-DET FAIL c=136: r=1 ivPartialF: 1 != 2; c=201: r=1000 v1Stat: 3 != 4")
+Check ((Test-RunClosed $gf) -eq "") "a first G-DET FAIL does not close the run"
+$g = Get-GdetState $gf
+Check ($g.latest -eq "FAIL" -and (($g.failCells -join ',') -eq "136,201") -and -not $g.rerunDone) "G-DET FAIL cells parsed (136, 201)"
+Check ((Test-RerunCells $gf @(136, 201)) -eq "") "-RerunCells allowed for exactly the failed cells"
+Check ((Test-RerunCells $gf @(136)) -ne "") "-RerunCells refused for a subset"
+Check ((Test-RerunCells $gf @(136, 201, 101)) -ne "") "-RerunCells refused for a cell G-DET did not name"
+Check ((Test-RerunCells @("G-DET PASS cells=101,136,143,201,380") @(136)) -ne "") "-RerunCells refused without a G-DET FAIL"
+Check ((Test-DetStart $gf) -ne "") "-Mode det refused while the G-DET FAIL cells are not rerun"
+$gr = $gf + @("$ts INTEGRITY-RERUN c=136 mode=study manifest=aaa (gdet-rerun after the last G-DET FAIL: diagnosis); moved x",
+              "$ts INTEGRITY-RERUN c=201 mode=study manifest=aaa (gdet-rerun after the last G-DET FAIL: diagnosis); moved y")
+Check ((Get-GdetState $gr).rerunDone) "the logged rerun is recognised"
+Check ((Get-IntegrityCount $gr) -eq 1) "the rerun lines are not counted as further integrity failures"
+Check ((Test-RerunCells $gr @(136, 201)) -ne "") "-RerunCells refused a second time for the same G-DET FAIL"
+Check ((Test-DetStart $gr) -eq "") "-Mode det allowed after the rerun"
+Check ((Test-RunClosed ($gr + @("G-DET PASS cells=101,136,143,201,380"))) -ne "") "G-DET PASS after the rerun closes the run"
+$g2 = $gr + @("G-DET FAIL c=136: r=1 ivPartialF: 1 != 3")
+Check ((Get-IntegrityCount $g2) -ge 2) "a second G-DET FAIL is the second integrity failure (two-failure stop)"
+
+# ---------------------------------------------------------- run_dc2.ps1 end to end (review R2-1, R2-2)
+# The run-log refusals come before any GAUSS, git or manifest check, so the
+# real runner is run here on a scratch copy with a prepared out/run_log.txt.
+# Every case must be refused and must leave the log unchanged.
+$here = Split-Path -Parent $MyInvocation.MyCommand.Path
+$scratch = Join-Path ([IO.Path]::GetTempPath()) ("dc2_runner_e2e_" + [guid]::NewGuid().ToString("N"))
+New-Item -ItemType Directory -Force (Join-Path $scratch "out") | Out-Null
+Copy-Item (Join-Path $here "run_dc2.ps1"), (Join-Path $here "dc2_runner_lib.ps1") $scratch
+function Invoke-Runner([string[]]$log, [string[]]$runnerArgs) {
+    $p = Join-Path $scratch "out\run_log.txt"
+    Set-Content -Path $p -Value $log -Encoding ascii
+    $ErrorActionPreference = "Continue"   # the runner's refusal is a stderr throw
+    $o = & powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $scratch "run_dc2.ps1") @runnerArgs 2>&1 | Out-String
+    $after = [string[]](Get-Content $p)
+    return @{ out = $o; same = ((Compare-Object $log $after) -eq $null) }
+}
+try {
+    $r = Invoke-Runner $decl @("-Mode", "study", "-StudyRun", "-ContinueAfterCap")
+    Check ($r.out -match 'the run is closed' -and $r.same) "runner: -ContinueAfterCap refused after DECISION remaining cells never run (log unchanged)"
+    $r = Invoke-Runner $decl @("-Mode", "study", "-StudyRun")
+    Check ($r.out -match 'the run is closed' -and $r.same) "runner: plain study run refused after the remainder decision"
+    $r = Invoke-Runner $decl @("-Mode", "det", "-StudyRun")
+    Check ($r.out -match 'the run is closed' -and $r.same) "runner: det run refused after the remainder decision"
+    $r = Invoke-Runner $gf @("-Mode", "det", "-StudyRun")
+    Check ($r.out -match '-Mode det refused' -and $r.same) "runner: det refused after a first G-DET FAIL whose cells are not rerun"
+    $r = Invoke-Runner $gf @("-Mode", "study", "-StudyRun")
+    Check ($r.out -match 'G-DET FAIL is pending' -and $r.same) "runner: study run without -RerunCells refused while a G-DET FAIL is pending"
+    $r = Invoke-Runner $gf @("-Mode", "study", "-StudyRun", "-RerunCells", "136", "-Reason", "x")
+    Check ($r.out -match 'RerunCells refused' -and $r.same) "runner: -RerunCells refused for a subset of the failed cells"
+    $r = Invoke-Runner $gf @("-Mode", "study", "-StudyRun", "-RerunCells", "136,201")
+    Check ($r.out -match 'needs -Reason' -and $r.same) "runner: -RerunCells needs -Reason"
+    $r = Invoke-Runner ($pause + $gf) @("-Mode", "study", "-StudyRun", "-DeclareRemainderNotRun", "-Reason", "x")
+    Check ($r.out -match 'DeclareRemainderNotRun refused' -and $r.same) "runner: -DeclareRemainderNotRun cannot close a run with a pending G-DET FAIL"
+    $r = Invoke-Runner @("G-DET PASS cells=101,136,143,201,380") @("-Mode", "study", "-StudyRun", "-RerunCells", "136", "-Reason", "x")
+    Check ($r.out -match 'the run is closed' -and $r.same) "runner: nothing reruns after G-DET PASS"
+
+    # Start-GdetRerun: the files of exactly the failed cells move to aborted/
+    # and the log then allows -Mode det and not a second rerun
+    $o = Join-Path $scratch "out"
+    foreach ($sd in @("cells", "determinism", "aborted")) { New-Item -ItemType Directory -Force (Join-Path $o $sd) | Out-Null }
+    foreach ($c in @(101, 136, 201)) { foreach ($sd in @("cells", "determinism")) { Set-Content (Join-Path $o "$sd\c$c.csv") "x" } }
+    Set-Content -Path (Join-Path $o "run_log.txt") -Value $gf -Encoding ascii
+    $mv = Start-GdetRerun $o @(201, 136) "aaa" "diagnosis note"
+    Check ($mv.Count -eq 4 -and -not (Test-Path "$o\cells\c136.csv") -and -not (Test-Path "$o\determinism\c201.csv") -and (Test-Path "$o\cells\c101.csv") -and (Test-Path "$o\determinism\c101.csv")) "Start-GdetRerun moves the cell and determinism files of exactly the failed cells"
+    Check (@(Get-ChildItem "$o\aborted").Count -eq 4) "the moved files are kept in aborted/"
+    $after = [string[]](Get-Content "$o\run_log.txt")
+    Check ((Get-GdetState $after).rerunDone -and (Test-DetStart $after) -eq "" -and (Test-RerunCells $after @(136, 201)) -ne "") "after Start-GdetRerun: det allowed, a second rerun refused"
+    Check ((Get-IntegrityCount $after) -eq 1 -and @($after | Where-Object { $_ -match 'INTEGRITY-RERUN c=(136|201) .*diagnosis note' }).Count -eq 2) "one INTEGRITY-RERUN line per cell with the reason; integrity count unchanged"
+} finally {
+    Remove-Item -Recurse -Force $scratch -ErrorAction SilentlyContinue
+}
+
 Write-Output ""
 if ($script:fail -eq 0) { Write-Output "RUNNER TESTS: ALL $($script:n) CHECKS PASSED"; exit 0 }
 Write-Output "RUNNER TESTS: $($script:fail) CHECKS FAILED (of $($script:n))"; exit 1

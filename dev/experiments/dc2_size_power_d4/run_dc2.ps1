@@ -53,9 +53,19 @@ dc2_runner_lib.ps1 and tested by test_run_dc2.ps1:
     python -I dc2_analyze.py --mode interim has written out/interim.txt;
   - 6 h of logged cell time: the run pauses after the current cell;
     -ContinueAfterCap (the owner's "when", recorded) continues;
-    -DeclareRemainderNotRun (after a PAUSE only, recorded) closes the run
-    with the remaining cells never run, so dc2_analyze.py --mode final may
-    run (it otherwise needs a G-DET line or a STOPPED-REVISION line).
+    -DeclareRemainderNotRun (after a PAUSE only, before G-DET, recorded)
+    closes the run with the remaining cells never run;
+  - a closed run (STOPPED-REVISION, DECISION remaining cells never run, or
+    a latest G-DET PASS) is terminal: every study and det invocation is
+    refused, including -ContinueAfterCap (review R2-1); dc2_analyze.py
+    --mode final needs a closed run;
+  - G-DET FAIL (an integrity failure, not a close; review R2-2): rerun
+    exactly the cells it names with -Mode study -StudyRun -RerunCells
+    <cells> -Reason "<diagnosis>" (their cells/ and determinism/ files go
+    to out/aborted/, INTEGRITY-RERUN logged, cells rerun from r = 1), then
+    -Mode det -StudyRun; a second FAIL stops the run (STOPPED-REVISION).
+    These run-log refusals are checked before any GAUSS, git or manifest
+    step.
 
   powershell -ExecutionPolicy Bypass -File run_dc2.ps1 -Mode smoke
   powershell -ExecutionPolicy Bypass -File run_dc2.ps1 -GuardCheck
@@ -69,6 +79,7 @@ param(
     [switch]$ContinueAfterCap,
     [switch]$AfterIntegrityFix,
     [switch]$DeclareRemainderNotRun,
+    [int[]]$RerunCells = @(),
     [string]$Reason = "",
     [int]$CellTimeoutSeconds = 7200
 )
@@ -120,10 +131,32 @@ if ($GuardCheck) {
 
 # ------------------------------------------------------------ modes --
 $modeCode = @{ smoke = 0; study = 1; det = 2 }[$Mode]
+if ($RerunCells.Count -gt 0 -and $Mode -ne "study") { throw "DC2 GUARD: -RerunCells is a study-mode option (the G-DET rerun)." }
 $root = if ($Mode -eq "smoke") { "out_smoke" } else { "out" }
 $manifestHead = "none"
 if ($Mode -ne "smoke") {
     if (-not $StudyRun) { throw "DC2 GUARD: -Mode $Mode needs -StudyRun (and the section 11.3 prerequisites)." }
+    # Run-log state checks first (they need no GAUSS, git or manifest; review
+    # R2-1/R2-2). A closed run is terminal: no study or det invocation of any
+    # kind, including -ContinueAfterCap.
+    $lines0 = Get-LogLines (Join-Path $root "run_log.txt")
+    $closedWhy = Test-RunClosed $lines0
+    if ($closedWhy -ne "") { throw "DC2 GUARD: the run is closed: $closedWhy. No further study or det invocation is allowed." }
+    $gdet0 = Get-GdetState $lines0
+    if ($Mode -eq "det") {
+        $why = Test-DetStart $lines0
+        if ($why -ne "") { throw "DC2 GUARD: -Mode det refused: $why." }
+    }
+    if ($Mode -eq "study") {
+        if ($DeclareRemainderNotRun -and $gdet0.latest -ne "") { throw "DC2 GUARD: -DeclareRemainderNotRun refused: G-DET has run, so no cell remains (a G-DET FAIL is handled by -RerunCells)." }
+        if ($RerunCells.Count -gt 0) {
+            if ($Reason.Trim() -eq "") { throw "DC2 GUARD: -RerunCells needs -Reason (the diagnosis, logged)." }
+            $why = Test-RerunCells $lines0 $RerunCells
+            if ($why -ne "") { throw "DC2 GUARD: -RerunCells refused: $why." }
+        } elseif ($gdet0.latest -eq "FAIL" -and -not $gdet0.rerunDone) {
+            throw "DC2 GUARD: a G-DET FAIL is pending; rerun only its cells: -RerunCells $($gdet0.failCells -join ',') -Reason ""<diagnosis>""."
+        }
+    }
     $others = Get-OtherGauss
     if ($others.Count -gt 0) { throw "DC2 GUARD: another tgauss.exe is running (PID $($others.Id -join ', ')); one study at a time (section 10.2)." }
     & git diff --quiet $FreezeCommit HEAD -- . ':(exclude)dev/experiments/dc2_size_power_d4/' 2>$null
@@ -169,6 +202,22 @@ if ($Mode -eq "study") {
     if ($ContinueAfterCap) { Write-Log $root "DECISION continue after the 6 h cap (owner decides when, section 9.3 N1)" }
 }
 
+# G-DET rerun (sections 8.2, 9.3; review R2-2): after a G-DET FAIL only the
+# cells whose determinism rows differ are rerun, from r = 1 with the same
+# seeds, then -Mode det reruns their determinism seeds and det-check logs a
+# new G-DET line (a second FAIL is the second integrity failure).
+$gdetRerun = $false; $gdet = Get-GdetState $lines
+if ($Mode -eq "study") {
+    if ($RerunCells.Count -gt 0) {
+        $why = Test-RerunCells $lines $RerunCells   # checked again on the current log
+        if ($why -ne "") { throw "DC2 GUARD: -RerunCells refused: $why." }
+        Start-GdetRerun $root $RerunCells $manifestHead $Reason
+        $gdetRerun = $true
+    } elseif ($gdet.latest -eq "FAIL") {
+        $gdetRerun = $true   # resume an interrupted G-DET rerun (pending FAIL refused above)
+    }
+}
+
 # ------------------------------------------------------------- jobs --
 if ($Mode -eq "det") {
     foreach ($c in Get-AllCells) { if (-not (Test-Path "$root\cells\c$('{0:d3}' -f $c).csv")) { throw "DC2 GUARD: G-DET runs after all cells complete; c$c is missing." } }
@@ -177,7 +226,7 @@ if ($Mode -eq "det") {
         @{ c = $c; rs = @(1, $n) }
     }
 } else {
-    $list = if ($Mode -eq "smoke") { if ($Cells.Count -gt 0) { $Cells } else { $SmokeCells } } else { Get-AllCells }
+    $list = if ($Mode -eq "smoke") { if ($Cells.Count -gt 0) { $Cells } else { $SmokeCells } } elseif ($gdetRerun) { $gdet.failCells } else { Get-AllCells }
     $jobs = foreach ($c in ($list | Sort-Object)) {
         $null = Get-CellInfo $c
         $rs = if ($Mode -eq "smoke") { 1..5 } else { 1..(Get-CellR $c $PowerR) }
@@ -231,7 +280,7 @@ foreach ($j in $jobs) {
     Move-Item $tmp $final
     Write-Log $root ("CELL-COMPLETE c=$c sec={0:F3} rows=$rows mode=$Mode" -f $sec)
     Write-Output ("cell {0} done: {1} rows, {2:F1} s" -f $c, $rows, $sec)
-    if ($Mode -eq "study") {
+    if ($Mode -eq "study" -and -not $gdetRerun) {
         $pj = Get-Projection (Get-LogLines $runLog) $PowerR
         Write-Log $root ("PROJECTION after c=$c elapsed={0:F1}s projected_total={1:F1}s cap={2}s powerR=$PowerR" -f $pj.elapsed, $pj.projected, $CapSeconds)
         switch (Get-AfterCellAction $c $pj $PowerR ([bool]$ContinueAfterCap)) {
@@ -250,4 +299,5 @@ if ($Mode -eq "det") {
         Write-Log $root "STOPPED-REVISION two integrity failures logged (section 9.3): the protocol needs a revision; block P is not rerun"
     }
 }
+if ($gdetRerun) { Write-Output "G-DET rerun cells complete: run -Mode det -StudyRun next." }
 Write-Output "run_dc2.ps1 -Mode $Mode finished."

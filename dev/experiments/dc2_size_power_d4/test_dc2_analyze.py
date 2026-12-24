@@ -258,6 +258,50 @@ class TestRates(Base):
             with redirect_stdout(io.StringIO()):
                 self.assertEqual(A.main(["--mode", "final", "--out", self.out]), 0)
 
+    def test_final_refused_after_first_gdet_fail(self):
+        # review R2-2: a first G-DET FAIL is an integrity failure whose cells
+        # are still owed a rerun; it does not close the run
+        write_cell(self.out, 101, make_rows(101, n_rej=100))
+        self.log("G-DET FAIL c=136: r=1 ivPartialF: 1 != 2\n")
+        self.assertEqual(A.parse_run_log(os.path.join(self.out, "run_log.txt"))["closed"], [])
+        with redirect_stdout(io.StringIO()) as f:
+            rc = A.main(["--mode", "final", "--out", self.out])
+        self.assertEqual(rc, 2)
+        self.assertIn("latest G-DET line that is PASS", f.getvalue())
+        # still refused while the rerun is in progress
+        self.log("2026-12-25T10:00:00 INTEGRITY-RERUN c=136 mode=study manifest=a (gdet-rerun after the last "
+                 "G-DET FAIL: diagnosis); moved x\n")
+        with redirect_stdout(io.StringIO()):
+            self.assertEqual(A.main(["--mode", "final", "--out", self.out]), 2)
+
+    def test_final_allowed_after_gdet_rerun_passes_or_second_failure(self):
+        write_cell(self.out, 101, make_rows(101, n_rej=100))
+        self.log("G-DET FAIL c=136: r=1 ivPartialF: 1 != 2\n")
+        self.log("2026-12-25T10:00:00 INTEGRITY-RERUN c=136 mode=study manifest=a (gdet-rerun after the last "
+                 "G-DET FAIL: diagnosis); moved x\n")
+        self.log("G-DET PASS cells=101,136,143,201,380\n")
+        log = A.parse_run_log(os.path.join(self.out, "run_log.txt"))
+        self.assertEqual(log["gdet"], "PASS")
+        self.assertEqual(len(log["integrity"]), 1)   # the rerun line's text is not a second G-DET FAIL
+        with redirect_stdout(io.StringIO()):
+            self.assertEqual(A.main(["--mode", "final", "--out", self.out]), 0)
+        # FAIL, rerun, FAIL again: the two-failure stop closes the run
+        open(os.path.join(self.out, "run_log.txt"), "w").close()
+        self.log("G-DET FAIL c=136: r=1 ivPartialF: 1 != 2\n")
+        self.log("G-DET FAIL c=136: r=1 ivPartialF: 1 != 3\n")
+        with redirect_stdout(io.StringIO()):
+            self.assertEqual(A.main(["--mode", "final", "--out", self.out]), 2)
+        self.log("2026-12-25T10:00:00 STOPPED-REVISION two integrity failures logged (section 9.3)\n")
+        with redirect_stdout(io.StringIO()):
+            self.assertEqual(A.main(["--mode", "final", "--out", self.out]), 0)
+
+    def test_closing_words_inside_a_reason_do_not_close(self):
+        self.log("2026-12-25T10:00:00 INTEGRITY-RERUN c=110 mode=study manifest=b (-AfterIntegrityFix: "
+                 "not a STOPPED-REVISION, no DECISION remaining cells never run; G-DET PASS)\n")
+        log = A.parse_run_log(os.path.join(self.out, "run_log.txt"))
+        self.assertEqual(log["closed"], [])
+        self.assertIsNone(log["gdet"])
+
     def test_strict_json_and_verdict_inputs(self):
         # review nits 16 and 17: a cell with 0 available gives NaN rates
         write_cell(self.out, 101, make_rows(101, n_rej=0, n_unav=2000))
@@ -394,6 +438,25 @@ class TestDet(Base):
             msg, bad = A.mode_det_check(self.out)
         self.assertEqual(list(bad), [136])
         self.assertTrue(msg.startswith("G-DET FAIL"))
+        # review R2-2: a second det-check before the failed cell is rerun is refused
+        with redirect_stdout(io.StringIO()):
+            self.assertEqual(A.main(["--mode", "det-check", "--out", self.out]), 2)
+        with open(os.path.join(self.out, "run_log.txt")) as fh:
+            self.assertEqual(sum(ln.startswith("G-DET") for ln in fh), 1)
+
+    def test_det_check_refused_on_closed_run(self):
+        self.log("G-DET PASS cells=101,136,143,201,380\n")
+        with redirect_stdout(io.StringIO()):
+            self.assertEqual(A.main(["--mode", "det-check", "--out", self.out]), 2)
+
+    def test_det_check_after_gdet_rerun(self):
+        self.log("G-DET FAIL c=136: r=1 ivPartialF: 1 != 2\n")
+        self.log("2026-12-25T10:00:00 INTEGRITY-RERUN c=136 mode=study manifest=a (gdet-rerun after the last "
+                 "G-DET FAIL: diagnosis); moved x\n")
+        with redirect_stdout(io.StringIO()):
+            msg, bad = A.mode_det_check(self.out)
+        self.assertTrue(msg.startswith("G-DET PASS"))
+        self.assertTrue(A.parse_run_log(os.path.join(self.out, "run_log.txt"))["closed"])
 
 
 if __name__ == "__main__":

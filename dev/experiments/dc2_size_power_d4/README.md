@@ -50,6 +50,9 @@ powershell -ExecutionPolicy Bypass -File run_dc2.ps1 -Mode study -StudyRun
 python -I dc2_analyze.py --mode interim                     # after cell 101 (the one interim look)
 powershell -ExecutionPolicy Bypass -File run_dc2.ps1 -Mode study -StudyRun
 powershell -ExecutionPolicy Bypass -File run_dc2.ps1 -Mode det -StudyRun
+# only after a first G-DET FAIL (rerun exactly the cells it names, then det again):
+powershell -ExecutionPolicy Bypass -File run_dc2.ps1 -Mode study -StudyRun -RerunCells 136,201 -Reason "<diagnosis>"
+powershell -ExecutionPolicy Bypass -File run_dc2.ps1 -Mode det -StudyRun
 python -I dc2_analyze.py --mode final
 ```
 
@@ -137,6 +140,26 @@ python -I dc2_analyze.py --mode final
     `-AfterIntegrityFix -Reason "<text>"` (logged); otherwise refused
     (review item 6). A `.tmp` of a cell that did not fail is an external
     interruption (`INTERRUPTION`, not an integrity failure).
+  - `-AfterIntegrityFix` is only for a diagnosed cause that changed **no
+    harness file** (for example a per-cell timeout from memory pressure on
+    the shared machine). Before using it, add the s9.3 diagnosis note to
+    `out/run_log.txt` (a line `<timestamp> DIAGNOSIS c=N <cause and why no
+    file changes>`); `-Reason` repeats it on the `INTEGRITY-RERUN` line.
+    It reuses the same seeds and still counts toward the two-failure stop.
+    Any fix that changes a file needs a new committed pre-run manifest
+    instead: `--verify` fails on any harness file that differs from the
+    manifest, so the runner refuses until it is rewritten (review R2-3).
+  - Writing a new pre-run manifest mid-run: `--write` refuses a dirty
+    tree, and the partial `out/` is untracked (it is not in `.gitignore`),
+    so first commit `out/` as it is (`git add out; git commit`), then the
+    fix, then `--write` and commit `PRERUN_MANIFEST.json` on its own.
+    `--verify` accepts later commits that touch only the manifest and
+    `out/` (review R2-4).
+  - LA-AIDS: a replication whose exogenous fit is trapped while the IV fit
+    is fine is a G-ID violation (V1 and V2 must agree, s8.2), so it stops
+    the run as an integrity failure rather than being a V2 unavailability.
+    LA-AIDS fits are linear, so this is not expected; if it happens, the
+    `INTEGRITY G-ID` line shows `laV1V2Rel=1` (review R2-5).
   - Two integrity failures (runner INTEGRITY events and G-DET FAIL) log
     `STOPPED-REVISION`; the runner then refuses to start (item 6).
   - After every study cell: the s10.2 projection is logged and acted on
@@ -145,16 +168,40 @@ python -I dc2_analyze.py --mode final
     is then accepted (only after that logged trigger, item 4; recorded
     once); still over 6 h at R = 500 it logs `STOPPED-REVISION`. Then the
     interim stop after cell 101, then the 6 h pause (`-ContinueAfterCap`
-    continues; `-DeclareRemainderNotRun`, after a PAUSE only, records that
-    the remaining cells are never run).
+    continues; `-DeclareRemainderNotRun`, after a PAUSE only and before
+    G-DET, records that the remaining cells are never run).
+  - **A closed run is terminal** (review R2-1): once `run_log.txt` has
+    `STOPPED-REVISION`, `DECISION remaining cells never run`, or a latest
+    G-DET line that is PASS, every study and det invocation is refused
+    (including `-ContinueAfterCap` and `-RerunCells`) before any GAUSS,
+    git or manifest step, so the remainder decision cannot be undone after
+    `--mode final` has been seen.
+  - **G-DET FAIL** (s8.2, s9.2, review R2-2): a first FAIL is an integrity
+    failure and does not close the run. Only the cells it names are rerun:
+    `-Mode study -StudyRun -RerunCells <exactly those cells> -Reason
+    "<diagnosis>"` moves their `cells/` and `determinism/` files to
+    `out/aborted/`, logs one `INTEGRITY-RERUN ... (gdet-rerun ...)` line per
+    cell, and reruns them from r = 1 with the same seeds (no projection or
+    cap actions on this pass). Then `-Mode det -StudyRun` reruns only their
+    determinism seeds and `det-check` logs a new G-DET line. Until the rerun
+    is logged, plain study runs, `-Mode det`, `det-check`,
+    `-DeclareRemainderNotRun` and `--mode final` are refused; a second
+    `-RerunCells` for the same FAIL is refused. A PASS closes the run; a
+    second FAIL is the second integrity failure and logs
+    `STOPPED-REVISION`. If the cause needs a file change, the new
+    committed manifest comes first, as above.
+  - Closing events are matched only in their own position (G-DET lines at
+    the start of a line, runner events right after the timestamp), so the
+    same words inside a `-Reason` text do not close the run.
   - Elapsed time counts completed study cells and failed (INTEGRITY) study
     attempts, not det/smoke lines or interruptions (nit 14).
   - A study or det run refuses to start while any other `tgauss.exe` is
     running, without G-COMPAT, without `MANIFEST OK`, or without a
     verifying, committed pre-run manifest.
 - **Final analysis** (`--mode final`) is refused until the run is closed:
-  a `G-DET` line, `DECISION remaining cells never run`, or
-  `STOPPED-REVISION` in `run_log.txt` (review item 7). `summary.json` is
+  a latest `G-DET` line that is PASS, `DECISION remaining cells never
+  run`, or `STOPPED-REVISION` in `run_log.txt` (review item 7, R2-2); a
+  G-DET FAIL whose rerun is still owed does not close it. `summary.json` is
   strict JSON (NaN/Inf written as null, nit 17) and has `verdictInputs`
   per model: G-SIZE, G-ID, G-DET, G-COMPAT and a recorded full
   source-test PASS (`SOURCE-TESTS PASS ...` line in `run_log.txt`),
@@ -214,9 +261,25 @@ harness matched the committed `out_smoke/` in every non-timing column
 (the committed files were then restored; the formal redo is item 1), and
 `-GuardCheck` passed. Items 1 and 3 are run-time steps (below).
 
+## Independent harness review, round 2 (2026-12-24, PR #34 at a588f7d)
+
+Verdict NOT READY until R2-1 and R2-2; every round-1 finding closed. Fixed
+in the follow-up commit (see "Atomic cells and stop rules" and "Final
+analysis" above): R2-1 (a closed run, including the remainder decision, is
+terminal for the runner), R2-2 (only a latest G-DET PASS closes the run;
+the logged `-RerunCells` path for the cells of a G-DET FAIL; `det-check`
+refuses on a closed run and on a FAIL whose cells are not rerun), and the
+nits R2-3, R2-4 and R2-5 (README only). Tests: `test_run_dc2.ps1` ALL 66
+CHECKS PASSED (32 new, 9 of them run the real `run_dc2.ps1` on a scratch
+log), `test_dc2_analyze.py` 32 tests OK (5 new). Against the a588f7d code
+the new tests fail (5 Python failures; the runner tests stop on the missing
+functions, and with the a588f7d `run_dc2.ps1` all 9 end-to-end checks
+fail). No GAUSS file changed, so `dc2_prereq.e` and the smoke are not
+affected.
+
 ## Still to do (run phase)
 
-1. A re-review of the fixes if the owner wants one.
+1. A check of the round-2 fixes if the owner wants one.
 2. `python -I make_prerun_manifest.py --write` on a clean tree, then
    commit `PRERUN_MANIFEST.json` on its own (s11.3 step 2) before the run;
    then redo prerequisite 5 on that commit (smoke, `-GuardCheck`, the

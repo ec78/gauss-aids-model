@@ -200,7 +200,7 @@ def ks_uniform(p):
 
 def parse_run_log(path):
     info = {"harness": {}, "integrity": [], "gidEvents": [], "interruptions": [], "gdet": None, "decisions": [],
-            "sourceTests": [], "cellSec": {}, "closed": []}
+            "sourceTests": [], "cellSec": {}, "closed": [], "gdetLine": None, "gdetRerun": False}
     if not os.path.exists(path):
         return info
     with open(path, encoding="ascii", errors="replace") as fh:
@@ -212,18 +212,25 @@ def parse_run_log(path):
                 info["harness"][int(m.group(2))] = {"rows": int(m.group(3)), "gidViolations": int(m.group(4)), **kv}
             # integrity failures (s9.2): runner INTEGRITY events and G-DET FAIL
             # (not INTEGRITY-RERUN lines, not the harness's G-ID detail line)
-            if re.search(r"\bINTEGRITY c=\d+ ", ln) or "G-DET FAIL" in ln:
+            if re.search(r"\bINTEGRITY c=\d+ ", ln) or re.match(r"G-DET FAIL\b", ln):
                 info["integrity"].append(ln)
             if "INTEGRITY G-ID" in ln:
                 info["gidEvents"].append(ln)
-            # the run is closed (final analysis allowed, review item 7)
-            if re.search(r"G-DET (PASS|FAIL)|DECISION remaining cells never run|STOPPED-REVISION", ln):
+            # the run is closed (final analysis allowed, review item 7) by
+            # STOPPED-REVISION or the remainder decision; a G-DET line closes
+            # it only if the latest one is PASS (added below; review R2-2)
+            if re.match(r"\S+ (DECISION remaining cells never run|STOPPED-REVISION)\b", ln):
                 info["closed"].append(ln)
+            if re.match(r"G-DET (PASS|FAIL)\b", ln):
+                info["gdetLine"] = ln
+                info["gdetRerun"] = False
+            elif re.match(r"\S+ INTEGRITY-RERUN c=\d+ mode=study manifest=\S+ \(gdet-rerun", ln):
+                info["gdetRerun"] = True
             if "INTERRUPTION" in ln:
                 info["interruptions"].append(ln)
-            if "G-DET PASS" in ln:
+            if re.match(r"G-DET PASS\b", ln):
                 info["gdet"] = "PASS"
-            elif "G-DET FAIL" in ln:
+            elif re.match(r"G-DET FAIL\b", ln):
                 info["gdet"] = "FAIL"
             if "DECISION" in ln:
                 info["decisions"].append(ln)
@@ -232,6 +239,8 @@ def parse_run_log(path):
             m = re.search(r"CELL-COMPLETE c=(\d+) sec=([0-9.eE+-]+) rows=\d+ mode=study", ln)
             if m:
                 info["cellSec"][int(m.group(1))] = float(m.group(2))
+    if info["gdet"] == "PASS":
+        info["closed"].append(info["gdetLine"])
     return info
 
 
@@ -315,6 +324,13 @@ def det_compare(a, b):
 
 
 def mode_det_check(out):
+    log = parse_run_log(os.path.join(out, "run_log.txt"))
+    if log["closed"]:
+        raise Refused("REFUSED: det-check on a closed run (G-DET PASS, the remainder decision or STOPPED-REVISION "
+                      "is logged)")
+    if log["gdet"] == "FAIL" and not log["gdetRerun"]:
+        raise Refused("REFUSED: the last G-DET FAIL is pending; its cells must be rerun first "
+                      "(run_dc2.ps1 -Mode study -StudyRun -RerunCells ...; section 8.2)")
     res = {}
     for c in DET_CELLS:
         fa = os.path.join(out, "cells", f"c{c:03d}.csv")
@@ -533,7 +549,7 @@ def verdict_inputs(gsize, gid, log, compat):
 def mode_final(out):
     log = parse_run_log(os.path.join(out, "run_log.txt"))
     if not log["closed"]:
-        raise Refused("REFUSED: --mode final runs once, after the run is closed (a G-DET line, a logged "
+        raise Refused("REFUSED: --mode final runs once, after the run is closed (a latest G-DET line that is PASS, a logged "
                       "'DECISION remaining cells never run', or STOPPED-REVISION in run_log.txt); no efficacy "
                       "look mid-study (section 9.3)")
     cells = load_cells(out)
