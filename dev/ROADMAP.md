@@ -183,9 +183,14 @@ T1 (2026-12-23): profile, probes and choice in
 quaids-only, no repin). Draft protocol
 [TVP_SPEED_PROTOCOL.md](TVP_SPEED_PROTOCOL.md) was owner-approved 2026-12-23
 (Q1-Q6, P1-P6 as recommended). Pre-freeze review findings F1-F15
-applied (protocol v0.1); re-check findings R1-R5 and the two-manifest
-split applied (v0.2, 2026-12-24; not frozen, awaiting reviewer
-confirmation).
+applied (protocol v0.1); re-check findings R1-R5, the two-manifest split
+and second re-check items S1-S5 applied. **Frozen** v0.2 (2026-12-24,
+owner approval); freeze manifest
+`experiments/tvp_speed_t2/FREEZE_MANIFEST.json` (35 repository files plus
+5 binding and 8 informational installed files, digest
+`066fabf5d4b92d579e48bca1e9860ef5108fe297a3b5b25a00b9b4c62b479aeb`). Before the T2 run: harness,
+independent harness review, calibration (7901-7910), then the pre-run
+manifest.
 
 | Stage | Content | Gate |
 | --- | --- | --- |

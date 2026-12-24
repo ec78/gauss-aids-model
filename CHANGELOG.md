@@ -99,6 +99,16 @@ documented as public API. The size and power study is D-C2.4.
   default Newton start. The chosen candidate is CMLMT BFGS (quaids-only,
   no sslib repin). No speed claim is made until the frozen T2 study
   passes.
+- Froze `dev/TVP_SPEED_PROTOCOL.md` at v0.2 (owner approval, 2026-12-24),
+  after the independent pre-freeze review and its two re-checks (findings
+  F1-F15, R1-R5 and S1-S5 applied; review committed under
+  `dev/experiments/tvp_speed_t2/reviews/`). Added
+  `dev/experiments/tvp_speed_t2/make_freeze_manifest.py` and wrote
+  `FREEZE_MANIFEST.json` (35 repository files, 5 binding and 8
+  informational installed CMLMT/TSMT files; digest
+  `066fabf5d4b92d579e48bca1e9860ef5108fe297a3b5b25a00b9b4c62b479aeb`) and its sidecar. The T2 harness and calibration
+  record go into a pre-run manifest before the first study seed. No study
+  seed run; no `src/` change.
 
 ### Development (dev-only, roadmap A1)
 
