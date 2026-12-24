@@ -1,0 +1,91 @@
+{
+ "stage": "PR-202 D5 pre-run manifest (protocol section 8.2 item 2)",
+ "hash_rule": "sha256 of file bytes after CRLF -> LF normalization (= git blob)",
+ "git_head": "e9dea8f6213758405dbcbe295fe5655c322c4ca1",
+ "git_head_note": "commit the pre-run files were written on; the manifest itself is committed next",
+ "d2_freeze_manifest_digest": "6ca9796fa234d4e2f159045979e66a58253e11fb9404cde6e60c552c91ab5be2",
+ "d2_freeze_commit": "229e10b (D2 freeze); manifest re-issued in D4 (src/quaids.sdf hash only, owner-approved)",
+ "versions": {
+  "gauss": "GAUSS 26.1.4 (Aug 17 2026, 5565) 64-bit",
+  "python": "3.12.0",
+  "scipy": "1.18.0"
+ },
+ "groups": {
+  "implementation": [
+   "src/quaidsstability.src",
+   "src/quaids.sdf"
+  ],
+  "shipped_included": [
+   "src/quaidsutil.src",
+   "src/quaidsiv.src",
+   "src/quaidselas.src",
+   "src/quaidsslutzky.src",
+   "src/quaids.src",
+   "tests/quaidsfixtures.src",
+   "tests/fixtures/published/blanciforti86_food32.csv"
+  ],
+  "frozen_included": [
+   "dev/experiments/convergence-anderson/direct_objective.src",
+   "dev/experiments/convergence-anderson/pilot_lib.src",
+   "dev/experiments/convergence-anderson/anderson_sweep_output.txt",
+   "dev/prototypes/aids_direct_lm/quaidsdirect.src",
+   "dev/experiments/pr202_stability_d1/d1_lib.src"
+  ],
+  "harness": [
+   "dev/experiments/pr202_stability_d5/README.md",
+   "dev/experiments/pr202_stability_d5/columns.txt",
+   "dev/experiments/pr202_stability_d5/d5_includes.inc",
+   "dev/experiments/pr202_stability_d5/d5_seed.template.e",
+   "dev/experiments/pr202_stability_d5/run_d5.ps1",
+   "dev/experiments/pr202_stability_d5/d5_a1_integrity.e",
+   "dev/experiments/pr202_stability_d5/d5_a1_check.py",
+   "dev/experiments/pr202_stability_d5/d5_equiv_check.py",
+   "dev/experiments/pr202_stability_d5/d5_interim.py",
+   "dev/experiments/pr202_stability_d5/d5_g6.e",
+   "dev/experiments/pr202_stability_d5/make_manifest.py"
+  ],
+  "analysis": [
+   "dev/experiments/pr202_stability_d5/d5_lib.py",
+   "dev/experiments/pr202_stability_d5/d5_analyze.py"
+  ],
+  "analysis_tests": [
+   "dev/experiments/pr202_stability_d5/test_d5_analyze.py"
+  ],
+  "d2_freeze_manifest": [
+   "dev/experiments/pr202_stability_d2/FREEZE_MANIFEST.json",
+   "dev/experiments/pr202_stability_d2/FREEZE_MANIFEST.sha256"
+  ]
+ },
+ "files": {
+  "src/quaidsstability.src": "7713a628e10e5d33398456bfa6696a51eb6461150ae690387ef395bf327039ac",
+  "src/quaids.sdf": "e4a8e9f3adf12c68c809035b3d91ff1bf3908da028ce86b889189314fe884079",
+  "src/quaidsutil.src": "c52995bb10d8b1ffbb0646efb89ca6432a3a59dacbd4a49325da99f70c360983",
+  "src/quaidsiv.src": "a2116024212210e54232ab7771b2861fbd18044a348442b987670261f074d735",
+  "src/quaidselas.src": "f957c56103653800f6bdc347fb24aa5854bd2e62cd4ca3b4cec505dc69493862",
+  "src/quaidsslutzky.src": "8a0599390f7baddd69c75b13acf08cf15640f2a25ce4a1dcdd55f298ff1f15b6",
+  "src/quaids.src": "25144c2cd19a552e896d390a59bbcd28ed11ba0fe7517c24bb93cc81f773d1af",
+  "tests/quaidsfixtures.src": "3954a764cc15fa652c6c3e91d0dffb31512c770a6bd5f666562de01a37e76372",
+  "tests/fixtures/published/blanciforti86_food32.csv": "0278e4f0011ae41f6122502ca196342be6d53afee0039e503ed3f89d8bc6333d",
+  "dev/experiments/convergence-anderson/direct_objective.src": "5d0b761f81a50d69f9631455ca8cd099e27eeb60fd71b7030860e53df24f3b8e",
+  "dev/experiments/convergence-anderson/pilot_lib.src": "55361d219e663f12cfd3cf8b9a839cbd7079c969388886a1e0ffc2112450e498",
+  "dev/experiments/convergence-anderson/anderson_sweep_output.txt": "51ff70ca9fb523fb266b9b5aa8be8c1a38ce8879e5b171e4dead7808b7f03682",
+  "dev/prototypes/aids_direct_lm/quaidsdirect.src": "add3eb1b5be6bc2f8cc750b46cae3cd15167fe20450c0e0b339af2f0d5a55f19",
+  "dev/experiments/pr202_stability_d1/d1_lib.src": "1127c226e63680b248f1395811dbc5cdcb0513d0ea19d8cd92c25c5f83dbc79f",
+  "dev/experiments/pr202_stability_d5/README.md": "6d48cd5ed4de435299c3fcc5614fa6a1da56cdbb0f5f84e2e8a825923d027e1e",
+  "dev/experiments/pr202_stability_d5/columns.txt": "c532d30c867e5b801244fe93942de193df6e4d1ac1e2566d77b210750ff9a252",
+  "dev/experiments/pr202_stability_d5/d5_includes.inc": "292e98b6985d1b18ef35a54b0c92aecea5a3156239123567b5dc8c3b3efaa13b",
+  "dev/experiments/pr202_stability_d5/d5_seed.template.e": "758fa4a6acaaf623e166666ef3692345d7527e3da12c519c6ddbbc8e93acaa92",
+  "dev/experiments/pr202_stability_d5/run_d5.ps1": "4fa1780221646949a93a9e06ed5f79d6c4db7b6e3c1633f203c5be444866dcea",
+  "dev/experiments/pr202_stability_d5/d5_a1_integrity.e": "bfee42eb0d8333fa931b4a7da0b1503e8aa054d106ff4cabc006d5e0609aaeb4",
+  "dev/experiments/pr202_stability_d5/d5_a1_check.py": "ab20e727d4401624db04ac7f4917986458debf386fd0ec7e7f0191f57085c888",
+  "dev/experiments/pr202_stability_d5/d5_equiv_check.py": "7f7f8f664d2a1f0fafc1dae6fbc495239f44b0065368c6b1f7688ac8edea1ff3",
+  "dev/experiments/pr202_stability_d5/d5_interim.py": "7a0040145cdda23553dd0a0b7c940b3ea2b8e0e4d10a81158131bc46ef5f448d",
+  "dev/experiments/pr202_stability_d5/d5_g6.e": "f8f0067dec059acc07873d2196c33891eac5f33fe8526a0910be3de7968115c6",
+  "dev/experiments/pr202_stability_d5/make_manifest.py": "9f948957098e2e5ebb8f1f878e45c2a54216aa83d8854509e4c4016f759a4dbd",
+  "dev/experiments/pr202_stability_d5/d5_lib.py": "37189aed2bfeac1c7257c99fe4826fd361a04aab18dc528c0172e79e001db49d",
+  "dev/experiments/pr202_stability_d5/d5_analyze.py": "213c98d8cad2680c004740e006d05a437a34ec3a0fcf81e483e87e7f74896090",
+  "dev/experiments/pr202_stability_d5/test_d5_analyze.py": "86b3cfa92998ee3498ea0586a3040208669108ae11189acecd21f6e34bd9e924",
+  "dev/experiments/pr202_stability_d2/FREEZE_MANIFEST.json": "6ca9796fa234d4e2f159045979e66a58253e11fb9404cde6e60c552c91ab5be2",
+  "dev/experiments/pr202_stability_d2/FREEZE_MANIFEST.sha256": "805c5183992016dcd43ff169380d2aa6df1df8299ba918039e7f98bc80e042f5"
+ }
+}

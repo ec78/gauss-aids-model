@@ -9,13 +9,13 @@
  "hashRule": "sha256 of file bytes after CRLF -> LF normalization",
  "seeds": "1-30 (both models); held-out 31-200 and reserved 3001-3050 not run",
  "inputs": {
-  "src/quaids.sdf": "5ff826a6cc747510b383d3ceea4adc6e9940723c348ee3a721e23ad0a59be7dd",
-  "src/quaidsutil.src": "c52995bb10d8b1ffbb0646efb89ca6432a3a59dacbd4a49325da99f70c360983",
+  "src/quaids.sdf": "1bd60ba2dcc56c5bf2eb8bc5472a2a7d3591367dbc6ec506d6c6551dfa1a6972",
+  "src/quaidsutil.src": "8c35a998784e443753988d0ab5f461392e7ee9b23a0bb3ec895f76294c0030af",
   "src/quaidsiv.src": "a2116024212210e54232ab7771b2861fbd18044a348442b987670261f074d735",
   "src/quaidselas.src": "f957c56103653800f6bdc347fb24aa5854bd2e62cd4ca3b4cec505dc69493862",
   "src/quaidsslutzky.src": "8a0599390f7baddd69c75b13acf08cf15640f2a25ce4a1dcdd55f298ff1f15b6",
-  "src/quaids.src": "25144c2cd19a552e896d390a59bbcd28ed11ba0fe7517c24bb93cc81f773d1af",
-  "tests/quaidsfixtures.src": "3954a764cc15fa652c6c3e91d0dffb31512c770a6bd5f666562de01a37e76372",
+  "src/quaids.src": "115d0e0bd5d70103e913afcdceb51315daad441964049991c05c3276ac0ebcd1",
+  "tests/quaidsfixtures.src": "3c736a09ca1e15c48e56bef5b1e54077f6f13af1462ef8a407db33f0b504c3df",
   "dev/experiments/convergence-anderson/direct_objective.src": "5d0b761f81a50d69f9631455ca8cd099e27eeb60fd71b7030860e53df24f3b8e",
   "dev/experiments/convergence-anderson/pilot_lib.src": "55361d219e663f12cfd3cf8b9a839cbd7079c969388886a1e0ffc2112450e498",
   "dev/experiments/convergence-anderson/anderson_sweep_output.txt": "51ff70ca9fb523fb266b9b5aa8be8c1a38ce8879e5b171e4dead7808b7f03682",
@@ -49,5 +49,55 @@
   "out/run_m1_console.txt": "5b747f231d3cc81937df2eec0469cd5c844c31e46cd01d7a30876a3feb73542d",
   "out/seeds_m0.csv": "b63c876a1ed725e394b432cb20d120a65237e595954148bd360990bcf0168058",
   "out/seeds_m1.csv": "50a6e051afb366497612757421545d0e0afaa6c140630bcbc5a952404f45baeb"
- }
+ },
+ "reissues": [
+  {
+   "stage": "D-C2.3",
+   "date": "2026-12-23",
+   "decision": "Q1 (owner, 2026-12-23; dev/EXOGENOUS_EXPENDITURE_MODE_DESIGN.md section 12, stage D-C2.3)",
+   "reason": "additions-only changes to frozen files (D-C2.3 exogenous-expenditure mode, plus any earlier additions-only drift not re-issued before), and digests of re-issued manifests of the same chain; checked by the tool; behaviour identity: G0 golden check + manual review (dev/experiments/dc2_exogenous/README.md)",
+   "previousManifestSha256": "0c02d897616148f41e4ffb157b243a53139550bf721ed96dc80d2ae1e20b954e",
+   "previousManifestCopy": "dev/experiments/pr202_stability_d1/MANIFEST.pre-dc23.json",
+   "gitHead": "699072ca7d96a0a6237985a8b7c28e69c513a588",
+   "entries": {
+    "src/quaids.sdf": {
+     "kind": "frozen-additions-only",
+     "old": "5ff826a6cc747510b383d3ceea4adc6e9940723c348ee3a721e23ad0a59be7dd",
+     "new": "1bd60ba2dcc56c5bf2eb8bc5472a2a7d3591367dbc6ec506d6c6551dfa1a6972",
+     "frozenBase": "1f9701ef0b3185eb7eece8d68df10c1b47985b96",
+     "hashForm": "blob",
+     "linesAdded": 62,
+     "linesDeleted": 0
+    },
+    "src/quaidsutil.src": {
+     "kind": "frozen-additions-only",
+     "old": "c52995bb10d8b1ffbb0646efb89ca6432a3a59dacbd4a49325da99f70c360983",
+     "new": "8c35a998784e443753988d0ab5f461392e7ee9b23a0bb3ec895f76294c0030af",
+     "frozenBase": "eea25bf06e90e4381a6793a478062d31f1b2700c",
+     "hashForm": "blob",
+     "linesAdded": 298,
+     "linesDeleted": 0
+    },
+    "src/quaids.src": {
+     "kind": "frozen-additions-only",
+     "old": "25144c2cd19a552e896d390a59bbcd28ed11ba0fe7517c24bb93cc81f773d1af",
+     "new": "115d0e0bd5d70103e913afcdceb51315daad441964049991c05c3276ac0ebcd1",
+     "frozenBase": "5ca377b29765d7428352e458bfe2488883b620b1",
+     "hashForm": "blob",
+     "linesAdded": 296,
+     "linesDeleted": 0
+    },
+    "tests/quaidsfixtures.src": {
+     "kind": "frozen-additions-only",
+     "old": "3954a764cc15fa652c6c3e91d0dffb31512c770a6bd5f666562de01a37e76372",
+     "new": "3c736a09ca1e15c48e56bef5b1e54077f6f13af1462ef8a407db33f0b504c3df",
+     "frozenBase": "ccd406654efee8bbbe7d2602eee32db899c3d577",
+     "hashForm": "blob",
+     "linesAdded": 73,
+     "linesDeleted": 0
+    }
+   },
+   "tool": "dev/experiments/dc2_exogenous/reissue_frozen_manifests.py"
+  }
+ ]
 }

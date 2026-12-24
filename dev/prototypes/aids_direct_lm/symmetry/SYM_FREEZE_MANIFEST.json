@@ -17,14 +17,14 @@
   "dev/prototypes/aids_direct_lm/sym_config.json": "24a8ac384a2b6e36f77d18f87cb305cd67866eb120cb3b61169299929c1c751a",
   "dev/prototypes/aids_direct_lm/sym_harness.src": "f21e37fb4ef5a54c82cae22fdbfe2d8020a6cbbb8b5c933def65bdd0f1a39142",
   "dev/prototypes/aids_direct_lm/test_sym_analyze.py": "8ebb63b077f6e40f10a8928f950fa6e720bbd2c2e70a9f20bfac410b34e9d49c",
-  "src/quaids.sdf": "e4a8e9f3adf12c68c809035b3d91ff1bf3908da028ce86b889189314fe884079",
-  "src/quaids.src": "25144c2cd19a552e896d390a59bbcd28ed11ba0fe7517c24bb93cc81f773d1af",
+  "src/quaids.sdf": "1bd60ba2dcc56c5bf2eb8bc5472a2a7d3591367dbc6ec506d6c6551dfa1a6972",
+  "src/quaids.src": "115d0e0bd5d70103e913afcdceb51315daad441964049991c05c3276ac0ebcd1",
   "src/quaidselas.src": "f957c56103653800f6bdc347fb24aa5854bd2e62cd4ca3b4cec505dc69493862",
   "src/quaidsiv.src": "a2116024212210e54232ab7771b2861fbd18044a348442b987670261f074d735",
   "src/quaidsslutzky.src": "8a0599390f7baddd69c75b13acf08cf15640f2a25ce4a1dcdd55f298ff1f15b6",
-  "src/quaidsutil.src": "c52995bb10d8b1ffbb0646efb89ca6432a3a59dacbd4a49325da99f70c360983",
+  "src/quaidsutil.src": "8c35a998784e443753988d0ab5f461392e7ee9b23a0bb3ec895f76294c0030af",
   "tests/fixtures/published/blanciforti86_food32.csv": "79f82bb69df5ae4e64ba18f1aa159f4f7da120b8f17ff4e98c5c8e2174b885e9",
-  "tests/quaidsfixtures.src": "3954a764cc15fa652c6c3e91d0dffb31512c770a6bd5f666562de01a37e76372"
+  "tests/quaidsfixtures.src": "3c736a09ca1e15c48e56bef5b1e54077f6f13af1462ef8a407db33f0b504c3df"
  },
  "git_head": "d8b43189b8697f44533029b81d0d121dbba5c897",
  "protocol": "SYMMETRY_PROTOCOL.md v1 (dev/prototypes/aids_direct_lm/)",
@@ -52,6 +52,54 @@
    "previousManifestSha256": "b1036a8b04dd9a53baf8e3a20020908d6b1053413bd16bae52313ce646a0790a",
    "reason": "additions-only changes to the listed files after the freeze; frozen procedure unchanged",
    "tool": "dev/prototypes/aids_direct_lm/sym_reissue_manifest.py"
+  },
+  {
+   "date": "2026-12-23",
+   "decision": "Q1 (owner, 2026-12-23; dev/EXOGENOUS_EXPENDITURE_MODE_DESIGN.md section 12, stage D-C2.3)",
+   "entries": {
+    "src/quaids.sdf": {
+     "frozenBase": "e9dea8f6213758405dbcbe295fe5655c322c4ca1",
+     "hashForm": "blob",
+     "kind": "frozen-additions-only",
+     "linesAdded": 51,
+     "linesDeleted": 0,
+     "new": "1bd60ba2dcc56c5bf2eb8bc5472a2a7d3591367dbc6ec506d6c6551dfa1a6972",
+     "old": "e4a8e9f3adf12c68c809035b3d91ff1bf3908da028ce86b889189314fe884079"
+    },
+    "src/quaids.src": {
+     "frozenBase": "5ca377b29765d7428352e458bfe2488883b620b1",
+     "hashForm": "blob",
+     "kind": "frozen-additions-only",
+     "linesAdded": 296,
+     "linesDeleted": 0,
+     "new": "115d0e0bd5d70103e913afcdceb51315daad441964049991c05c3276ac0ebcd1",
+     "old": "25144c2cd19a552e896d390a59bbcd28ed11ba0fe7517c24bb93cc81f773d1af"
+    },
+    "src/quaidsutil.src": {
+     "frozenBase": "eea25bf06e90e4381a6793a478062d31f1b2700c",
+     "hashForm": "blob",
+     "kind": "frozen-additions-only",
+     "linesAdded": 298,
+     "linesDeleted": 0,
+     "new": "8c35a998784e443753988d0ab5f461392e7ee9b23a0bb3ec895f76294c0030af",
+     "old": "c52995bb10d8b1ffbb0646efb89ca6432a3a59dacbd4a49325da99f70c360983"
+    },
+    "tests/quaidsfixtures.src": {
+     "frozenBase": "ccd406654efee8bbbe7d2602eee32db899c3d577",
+     "hashForm": "blob",
+     "kind": "frozen-additions-only",
+     "linesAdded": 73,
+     "linesDeleted": 0,
+     "new": "3c736a09ca1e15c48e56bef5b1e54077f6f13af1462ef8a407db33f0b504c3df",
+     "old": "3954a764cc15fa652c6c3e91d0dffb31512c770a6bd5f666562de01a37e76372"
+    }
+   },
+   "gitHead": "699072ca7d96a0a6237985a8b7c28e69c513a588",
+   "previousManifestCopy": "dev/prototypes/aids_direct_lm/symmetry/SYM_FREEZE_MANIFEST.v2.json",
+   "previousManifestSha256": "6e4d9b4ce1ad98736fde3cb40f7ae4309682da815fd8fc3663318185f2d1b2eb",
+   "reason": "additions-only changes to frozen files (D-C2.3 exogenous-expenditure mode, plus any earlier additions-only drift not re-issued before), and digests of re-issued manifests of the same chain; checked by the tool; behaviour identity: G0 golden check + manual review (dev/experiments/dc2_exogenous/README.md)",
+   "stage": "D-C2.3",
+   "tool": "dev/experiments/dc2_exogenous/reissue_frozen_manifests.py"
   }
  ],
  "repo_root_rel": "../../../..",

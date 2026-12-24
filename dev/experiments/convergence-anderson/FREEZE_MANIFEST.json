@@ -35,13 +35,13 @@
   "dev/experiments/convergence-anderson/pilot_resume_test.ps1": "4e52d34185ba1897210791863782eb66990e92a76129c45bd6dd571237460192",
   "dev/experiments/convergence-anderson/quaidsfit_anderson_prototype.src": "93eb97d7611dd81e9bf8f442db697c3ab4ea07a0c16f204b4ad5325080433474",
   "dev/experiments/convergence-anderson/test_confirm_analyze.py": "f4f922c1a61404f12edb22fed1e4894dd846b660fd7d160c8dddd7fd96e7fe60",
-  "src/quaids.sdf": "2aa00bffadc647111ed221005264072705f473dd10d9a465fde2726531205402",
-  "src/quaids.src": "25144c2cd19a552e896d390a59bbcd28ed11ba0fe7517c24bb93cc81f773d1af",
+  "src/quaids.sdf": "1bd60ba2dcc56c5bf2eb8bc5472a2a7d3591367dbc6ec506d6c6551dfa1a6972",
+  "src/quaids.src": "115d0e0bd5d70103e913afcdceb51315daad441964049991c05c3276ac0ebcd1",
   "src/quaidselas.src": "f957c56103653800f6bdc347fb24aa5854bd2e62cd4ca3b4cec505dc69493862",
   "src/quaidsiv.src": "a2116024212210e54232ab7771b2861fbd18044a348442b987670261f074d735",
   "src/quaidsslutzky.src": "8a0599390f7baddd69c75b13acf08cf15640f2a25ce4a1dcdd55f298ff1f15b6",
-  "src/quaidsutil.src": "c52995bb10d8b1ffbb0646efb89ca6432a3a59dacbd4a49325da99f70c360983",
-  "tests/quaidsfixtures.src": "ef253477e473bce4bd5f97babcda9652bec22f6c376a4338f4d4039e1e07ff2e"
+  "src/quaidsutil.src": "8c35a998784e443753988d0ab5f461392e7ee9b23a0bb3ec895f76294c0030af",
+  "tests/quaidsfixtures.src": "3c736a09ca1e15c48e56bef5b1e54077f6f13af1462ef8a407db33f0b504c3df"
  },
  "groups": {
   "E2_entry_scripts": [
@@ -94,6 +94,56 @@
   ]
  },
  "manifest_version": 1,
+ "reissues": [
+  {
+   "date": "2026-12-23",
+   "decision": "Q1 (owner, 2026-12-23; dev/EXOGENOUS_EXPENDITURE_MODE_DESIGN.md section 12, stage D-C2.3)",
+   "entries": {
+    "src/quaids.sdf": {
+     "frozenBase": "412920185ab240f59925245039f80c9ba7809fc5",
+     "hashForm": "blob",
+     "kind": "frozen-additions-only",
+     "linesAdded": 130,
+     "linesDeleted": 0,
+     "new": "1bd60ba2dcc56c5bf2eb8bc5472a2a7d3591367dbc6ec506d6c6551dfa1a6972",
+     "old": "2aa00bffadc647111ed221005264072705f473dd10d9a465fde2726531205402"
+    },
+    "src/quaids.src": {
+     "frozenBase": "5ca377b29765d7428352e458bfe2488883b620b1",
+     "hashForm": "blob",
+     "kind": "frozen-additions-only",
+     "linesAdded": 296,
+     "linesDeleted": 0,
+     "new": "115d0e0bd5d70103e913afcdceb51315daad441964049991c05c3276ac0ebcd1",
+     "old": "25144c2cd19a552e896d390a59bbcd28ed11ba0fe7517c24bb93cc81f773d1af"
+    },
+    "src/quaidsutil.src": {
+     "frozenBase": "eea25bf06e90e4381a6793a478062d31f1b2700c",
+     "hashForm": "blob",
+     "kind": "frozen-additions-only",
+     "linesAdded": 298,
+     "linesDeleted": 0,
+     "new": "8c35a998784e443753988d0ab5f461392e7ee9b23a0bb3ec895f76294c0030af",
+     "old": "c52995bb10d8b1ffbb0646efb89ca6432a3a59dacbd4a49325da99f70c360983"
+    },
+    "tests/quaidsfixtures.src": {
+     "frozenBase": "a36c7a6466b843fa208945612fdd4d4da105cc8b",
+     "hashForm": "blob",
+     "kind": "frozen-additions-only",
+     "linesAdded": 185,
+     "linesDeleted": 0,
+     "new": "3c736a09ca1e15c48e56bef5b1e54077f6f13af1462ef8a407db33f0b504c3df",
+     "old": "ef253477e473bce4bd5f97babcda9652bec22f6c376a4338f4d4039e1e07ff2e"
+    }
+   },
+   "gitHead": "699072ca7d96a0a6237985a8b7c28e69c513a588",
+   "previousManifestCopy": "dev/experiments/convergence-anderson/FREEZE_MANIFEST.pre-dc23.json",
+   "previousManifestSha256": "ee4e359692254d46f97c595c2b7215510a335f9870a3313b44b3fe70a6d58a7b",
+   "reason": "additions-only changes to frozen files (D-C2.3 exogenous-expenditure mode, plus any earlier additions-only drift not re-issued before), and digests of re-issued manifests of the same chain; checked by the tool; behaviour identity: G0 golden check + manual review (dev/experiments/dc2_exogenous/README.md)",
+   "stage": "D-C2.3",
+   "tool": "dev/experiments/dc2_exogenous/reissue_frozen_manifests.py"
+  }
+ ],
  "repo_root_rel": "../../..",
  "status": "PRE-FREEZE CANDIDATE until the protocol's section 15 is ticked; regenerate with --write after the approval edit -- that regenerated manifest is the frozen record."
 }
