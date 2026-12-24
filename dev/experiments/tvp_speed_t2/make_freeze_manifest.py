@@ -25,13 +25,20 @@ pre-freeze review; the reused Phase C and S0 definitions; every src/ file in
 the include chain of arm SHIP and the fixtures; the two P0 gate tests and
 tests/fixtures/tvp_loglik/; the cfg override and sslib.pin.json; the installed
 CMLMT cmlmt.src, cmlmtutil.src, cmlmt.sdf, cmlmt.dec, cmlmt.ext (binding) and
-lib/cmlmt.lcg (informational: reported, never fails --verify); and this
-script.
+lib/cmlmt.lcg plus the TSMT catalog and the TSMT sources sslib uses
+(informational: reported, never fail --verify); and this script.
 
 Pre-run manifest (section 9): every git-tracked file under
-dev/experiments/tvp_speed_t2/ except results/, reviews/, this script
-(already in the freeze manifest) and the four manifest files (the T2 harness, analyze_t2.py and its tests, calibration/),
-plus the freeze manifest's sidecar digest.
+dev/experiments/tvp_speed_t2/ except results/, the T1 pre-freeze review and
+this script (both already in the freeze manifest) and the four manifest files
+-- i.e. the T2 harness, analyze_t2.py and its tests, calibration/ and the
+harness review record reviews/INDEPENDENT_HARNESS_REVIEW_T2.md -- plus the
+freeze manifest's sidecar digest and the harness review's approved commit.
+--prerun-write requires that record to contain "Approved commit: <40-hex SHA>"
+and refuses if anything under the T2 directory other than calibration/ and
+the record changed between that commit and HEAD (S2). --prerun-verify also
+fails on any untracked or ignored file under the T2 directory outside
+results/ (S1).
 """
 import argparse
 import hashlib
@@ -46,11 +53,16 @@ ROOT = os.path.normpath(os.path.join(HERE, "..", "..", ".."))
 T2 = "dev/experiments/tvp_speed_t2"
 MANIFEST_NAME, SIDECAR_NAME = "FREEZE_MANIFEST.json", "FREEZE_MANIFEST.sha256"
 PRERUN_NAME, PRERUN_SIDECAR = "PRERUN_MANIFEST.json", "PRERUN_MANIFEST.sha256"
+T1_REVIEW = "reviews/INDEPENDENT_PREFREEZE_REVIEW_T1.md"
+HARNESS_REVIEW = "reviews/INDEPENDENT_HARNESS_REVIEW_T2.md"
+# not in the pre-run manifest: the manifests themselves, and two files already in the freeze manifest
 MANIFEST_FILES = {MANIFEST_NAME, SIDECAR_NAME, PRERUN_NAME, PRERUN_SIDECAR,
-                  "make_freeze_manifest.py"}  # the script is in the freeze manifest
-PRERUN_EXCLUDED_DIRS = ("results/", "reviews/")
+                  "make_freeze_manifest.py", T1_REVIEW}
+PRERUN_EXCLUDED_DIRS = ("results/",)
+REVIEW_CHANGE_EXEMPT = ("calibration/",)
 
 CMLMT_DIR = r"C:\gauss26\pkgs\cmlmt"
+TSMT_DIR = r"C:\gauss26\pkgs\tsmt"
 TVP_LOGLIK = "tests/fixtures/tvp_loglik"
 
 GROUPS = {
@@ -72,7 +84,10 @@ GROUPS = {
 }
 CMLMT_BINDING = [os.path.join(CMLMT_DIR, "src", f)
                  for f in ("cmlmt.src", "cmlmtutil.src", "cmlmt.sdf", "cmlmt.dec", "cmlmt.ext")]
-CMLMT_INFO = [os.path.join(CMLMT_DIR, "lib", "cmlmt.lcg")]
+CMLMT_INFO = ([os.path.join(CMLMT_DIR, "lib", "cmlmt.lcg"), os.path.join(TSMT_DIR, "lib", "tsmt.lcg")]
+              + [os.path.join(TSMT_DIR, "src", f)
+                 for f in ("tsmt.sdf", "tsmt.dec", "tsmt.ext", "cusum.src", "kalman_filter.src",
+                           "tsmtgraphutil.src")])
 
 
 def sha256_file(path):
@@ -213,7 +228,7 @@ def build_freeze(root=ROOT):
         "groups": {g: sorted(v) for g, v in sorted(groups.items())},
         "files": {rel: sha256_file(os.path.join(root, rel)) for rel in rels},
         "installed_cmlmt_binding": {p: sha256_file(p) for p in CMLMT_BINDING},
-        "installed_cmlmt_informational": {p: sha256_file(p) for p in CMLMT_INFO},
+        "installed_informational": {p: sha256_file(p) for p in CMLMT_INFO},
     }
 
 
@@ -232,7 +247,7 @@ def verify_freeze(here=HERE, root=ROOT):
         elif sha256_file(p) != h:
             bad.append(f"{p} (installed CMLMT file changed)")
     info = []
-    for p, h in sorted(man.get("installed_cmlmt_informational", {}).items()):
+    for p, h in sorted(man.get("installed_informational", {}).items()):
         if not os.path.exists(p) or sha256_file(p) != h:
             info.append(f"INFO: {p} differs from the freeze record (informational, not a failure)")
     return bad, info
@@ -240,13 +255,63 @@ def verify_freeze(here=HERE, root=ROOT):
 
 # ---- pre-run manifest ---------------------------------------------------
 
+def approved_commit(root=ROOT):
+    """The commit named by the harness review record (S2)."""
+    import re
+    rel = f"{T2}/{HARNESS_REVIEW}"
+    p = os.path.join(root, rel)
+    if not os.path.exists(p):
+        raise SystemExit(f"cannot write the pre-run manifest: {rel} (harness review record) is missing")
+    with open(p, encoding="utf-8") as fh:
+        m = re.findall(r"^Approved commit:\s*`?([0-9a-f]{40})`?\s*$", fh.read(), re.M)
+    if len(m) != 1:
+        raise SystemExit(f"cannot write the pre-run manifest: {rel} must contain exactly one line "
+                         "'Approved commit: <40-hex SHA>'")
+    sha = m[0]
+    if git(root, "cat-file", "-e", sha + "^{commit}")[0] != 0:
+        raise SystemExit(f"cannot write the pre-run manifest: approved commit {sha} not found")
+    if git(root, "merge-base", "--is-ancestor", sha, "HEAD")[0] != 0:
+        raise SystemExit(f"cannot write the pre-run manifest: approved commit {sha} is not an ancestor of HEAD")
+    rc, out = git(root, "diff", "--name-only", sha, "HEAD", "--", T2)
+    if rc != 0:
+        raise SystemExit("git diff failed")
+    changed = []
+    for rel2 in (l for l in out.splitlines() if l):
+        sub = rel2[len(T2) + 1:]
+        if sub == HARNESS_REVIEW or sub.startswith(REVIEW_CHANGE_EXEMPT):
+            continue
+        changed.append(rel2)
+    if changed:
+        raise SystemExit("cannot write the pre-run manifest: changed since the approved commit "
+                         f"{sha} (re-review first):\n  " + "\n  ".join(changed))
+    return sha
+
+
+def stray_files(root=ROOT):
+    """Untracked or ignored files under the T2 directory outside results/ (S1)."""
+    rc, out = git(root, "status", "--porcelain", "--untracked-files=all", "--ignored", "--", T2)
+    if rc != 0:
+        return ["git status failed"]
+    bad = []
+    for line in out.splitlines():
+        if line[:2] in ("??", "!!"):
+            rel = line[3:].strip().strip('"')
+            if not rel.startswith(f"{T2}/results/"):
+                bad.append(f"{rel} (untracked or ignored)")
+    return bad
+
+
 def build_prerun(here=HERE, root=ROOT):
     bad, _ = verify_freeze(here, root)
     if bad:
         raise SystemExit("cannot write the pre-run manifest: the freeze manifest does not verify:\n  "
                          + "\n  ".join(bad))
+    stray = stray_files(root)
+    if stray:
+        raise SystemExit("cannot write the pre-run manifest:\n  " + "\n  ".join(stray))
+    sha = approved_commit(root)
     rels = prerun_covered(root)
-    if not rels:
+    if [r_ for r_ in rels if r_ != f"{T2}/{HARNESS_REVIEW}"] == []:
         raise SystemExit("cannot write the pre-run manifest: no harness files are tracked")
     check_git(root, rels)
     with open(os.path.join(here, SIDECAR_NAME), encoding="utf-8") as fh:
@@ -256,6 +321,7 @@ def build_prerun(here=HERE, root=ROOT):
         "protocol": "dev/TVP_SPEED_PROTOCOL.md",
         "hash_rule": "sha256 of file bytes after CRLF -> LF normalization (= git blob)",
         "freeze_manifest_digest": fdig,
+        "harness_review_approved_commit": sha,
         "git_head": git(root, "rev-parse", "HEAD")[1],
         "git_head_note": "informational; --prerun-verify compares file hashes and the sidecars only",
         "versions": versions(root),
@@ -275,6 +341,7 @@ def verify_prerun(here=HERE, root=ROOT):
             if fh.read().split()[0] != man.get("freeze_manifest_digest"):
                 bad.append("freeze manifest digest recorded in the pre-run manifest does not match")
     bad += check_files(root, man["files"], prerun_covered(root))
+    bad += stray_files(root)
     return bad, info
 
 
@@ -294,7 +361,7 @@ def main():
         man = build_freeze()
         d = write_pair(HERE, MANIFEST_NAME, SIDECAR_NAME, man)
         print(f"{MANIFEST_NAME} written: {len(man['files'])} repository files + "
-              f"{len(CMLMT_BINDING) + len(CMLMT_INFO)} installed CMLMT files; digest {d}")
+              f"{len(CMLMT_BINDING)} binding + {len(CMLMT_INFO)} informational installed files; digest {d}")
         return 0
     if a.prerun_write:
         man = build_prerun()

@@ -419,3 +419,134 @@ manifest, so the freeze record is self-contained.
 from `summarize.py`'s output, because the raw logs are gitignored by
 convention. That is acceptable for a non-binding probe, and the T2 study
 does not depend on it.
+
+---
+
+# Second re-check: v0.2 (PR #28 head `cbd72c3`, commits `be1ecb4`, `cbd72c3`)
+
+Read-only for the PR. Nothing was pushed or commented on, no GAUSS job
+was run, and no seed was touched.
+
+`make_freeze_manifest.py` was exercised in a throwaway detached worktree
+of `cbd72c3`. The local test commits made there were never pushed, and
+the worktree has been removed. The installed CMLMT files were only read.
+
+## Verdict: **FREEZE**
+
+R1 and R2 are closed. The two-manifest split adds no result-dependent
+freedom. Nothing binding is unhashed before the first study seed is
+touched. The manifest script works as specified.
+
+S1 and S2 below are recommended one-sentence pre-merge edits. They
+tighten process integrity and do not need another review. S3-S5 are
+nits.
+
+## R1-R5
+
+- **R1, closed.** Resumption is mandatory. INCOMPLETE through an
+  environmental stop is reachable only by (a) 14 days without the
+  condition clearing, or (b) a written owner decision committed before
+  anyone reads results after the stop. `RESULTS.md` records which
+  applied, and the outcome table matches section 7.
+- **R2, closed.** The driver takes the N4 decision automatically
+  immediately after ANCHOR3's last job, with no pause. It reads memory
+  once, logs the reading with both projections, never retakes it, and
+  handles a stop in between on resume by the same rule.
+- **R3, closed.** `cmlmt.sdf`, `.dec` and `.ext` are binding; `cmlmt.lcg`
+  is informational. The two P0 tests and every tracked file in
+  `tests/fixtures/tvp_loglik/` (8 files) are covered.
+- **R4, closed.** The review is committed under `tvp_speed_t2/reviews/`
+  and is in the freeze manifest.
+- **R5, closed.**
+
+## Two-manifest split
+
+**No result-dependent freedom.** Calibration (seeds 7901-7910 only) runs
+after the freeze. It may set only the outer timeouts (within section 7's
+values), the reference-probe baseline and the budget projections, never
+a threshold, gate, outcome rule or other section 2-8 constant. No study
+seed may be simulated, fitted or read before the pre-run manifest. So
+nothing that is chosen after the freeze can see study data.
+
+**Timing of hashing.**
+- At the freeze: everything that exists (the documents, the review, the
+  Phase C/S0 definitions, the full `src/` include chain, P0 tests and
+  fixtures, the cfg override, the sslib pin and the CMLMT files).
+- Before any study seed: the harness, the analysis and its tests, and
+  calibration (pre-run).
+- `--prerun-verify` requires `--verify` to pass and the freeze digest to
+  match, and P0 runs both before every stage.
+
+I checked the coverage list against the actual `#include` and `library`
+lines of the two P0 tests, `conv_chain.inc`, `conv_lib.src` and
+`s0_lib.src`. Nothing is missing.
+
+## Script tests (`python -I`)
+
+| test | result |
+|---|---|
+| `--list` | 35 repository files + 5 binding + 1 informational CMLMT, as section 9 states |
+| `--verify` before `--write` | MISMATCH (missing), rc 1 |
+| `--write` on a clean tree, then `--verify` | written; MANIFEST OK |
+| second `--write` | refused ("written once"), rc 1 |
+| CRLF-only change to a covered file | MANIFEST OK (LF normalisation works) |
+| content change to `src/quaidstvpmle.src` | MISMATCH naming the file |
+| new *tracked* file in `tests/fixtures/tvp_loglik/` | MISMATCH "covered but not listed" |
+| edited `FREEZE_MANIFEST.json` | MISMATCH (sidecar digest) |
+| `--prerun-write` with no harness tracked | refused, rc 1 |
+| `--prerun-write` on a dirty harness file | refused ("modified against HEAD") |
+| `--prerun-write` clean, then `--prerun-verify` | MANIFEST OK (covers `t2_*` and `calibration/`; excludes `reviews/` and the manifest files) |
+| second `--prerun-write` on a clean tree | refused ("written once") |
+| harness or calibration edit | MISMATCH naming the file |
+| new tracked harness file | MISMATCH "covered but not listed" |
+| edited pre-run sidecar | MISMATCH (sidecar digest) |
+| change to a freeze-covered `src/` file | `--prerun-verify` MISMATCH (chained `--verify`) |
+| new **untracked** harness file | **MANIFEST OK** (see S1) |
+| edit under `reviews/` | MANIFEST OK, by design (see S2) |
+
+## New findings (none blocking)
+
+**S1 (recommended).** Both manifests enumerate coverage with
+`git ls-files`, so an **untracked or gitignored** file under
+`tvp_speed_t2/` is invisible to `--prerun-verify`. Examples are an
+`#include`d helper the harness author forgot to commit, or a stray
+calibration output. P0's "tree is clean except `results/`" should catch
+this, but only if "clean" includes untracked and ignored files. Fix, in
+P0: "clean means
+`git status --porcelain --untracked-files=all --ignored` lists nothing
+outside `dev/experiments/tvp_speed_t2/results/`". Alternatively,
+`--prerun-verify` can fail on any untracked or ignored file under T2
+outside `results/`.
+
+**S2 (recommended).** Nothing ties the pre-run hashes to the harness the
+step-3 independent review approved. The harness may still change after
+that review (for example after calibration) and before `--prerun-write`.
+`reviews/` is excluded from the pre-run manifest, so the harness review
+record itself is never hashed either. This is integrity, not bias: only
+calibration seeds are visible then. Fix: the harness review records the
+commit it approved. Any harness change between that commit and the
+pre-run manifest, other than files under `calibration/`, is re-reviewed.
+The harness review file goes into the pre-run manifest, for example by
+removing `reviews/` from `PRERUN_EXCLUDED_DIRS` while keeping the T1
+review out of the pre-run manifest, since it is already in the freeze
+manifest.
+
+**S3 (nit, R1 residual).** Route (b) requires the owner's decision
+"before anyone reads ... after the stop", but timings could have been
+read *before* the stop (`runs.csv` is written live, and there is the
+interim look after N2). Add: route (b) is available only if the interim
+look used the driver's integrity and budget summary alone, and nobody
+has read the timing columns of `runs.csv`/`cells.csv` since N2 began.
+
+**S4 (nit, R2 edge).** If an integrity failure after ANCHOR3 forces
+ANCHOR3 to be rerun in full (section 7), it is not stated whether the
+N4 decision already taken stands. Add: an N4 decision, once logged,
+stands through any later integrity rerun.
+
+**S5 (informational).** `library cmlmt, tsmt, sslib;` loads TSMT, which
+neither manifest nor the sslib pin hashes. In sslib v2.1.2, TSMT is used
+by `constrain_stationary`/`unconstrain_stationary` and `cusum`
+(`ssmain.src:891`, residual diagnostics). These do not affect the Q
+endpoint on the positive-variance TVP path, but they are inside the
+whole-chain timing. Record the TSMT catalog and source hashes as
+informational, as for `cmlmt.lcg`, if cheap.
