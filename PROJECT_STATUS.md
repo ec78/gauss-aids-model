@@ -194,6 +194,22 @@ run `39940231413` passed. 0.5.0 added the public TVP diagnostics
   prespecified covariance study (D4: sandwich primary, full-procedure
   bootstrap check), the descriptive comparison with shipped `quaidsFit()`
   (D6), then the QUAIDS no-result-seeds study (D5).
+- **A1 prerequisite P2 (2026-12-23): covariance implementation, PR open on
+  `ec78/p2-direct-lm-covariance`, not merged.** `_quaidsSymMvpCov()` in
+  `dev/prototypes/aids_direct_lm/quaidsdirectcov.src` implements the A1
+  protocol draft v2 (PR #27 head `5f88055`) sections 3, 4 and 7.2: SW (HC,
+  CR), NV, IG, H1, `V_full`, elasticities at P0 with delta-method SEs,
+  flags `swAvailHC`/`swAvailCR`/`swAvailable`. `quaidsdirectcov_test.e`
+  (103 checks): independent numpy stacked-GMM replica (`cov_reference/`,
+  inputs fixed to GAUSS `bRaw`, `mOut.u`, data) on Blanciforti86 and D01
+  seed 5 (Frobenius <= 3e-8), brute-force stacked sandwich, rho = 0 limit,
+  H1 vs `quaidsRobustFit()`. Open for protocol v3: on Blanciforti86 the
+  frozen FD Jacobian's rounding (4e-9 abs) exceeds v2's Jacobian atol
+  1e-9, and the resulting 2.7e-8 relative V_SW error puts two tiny entries
+  outside 2a's rtol 1e-6/atol 1e-12. D01 meets both literally; on
+  Blanciforti the test gates documented substitutes and prints the v2
+  literal values. The Python replica was written by the P2 worker from the
+  protocol, not by a different agent. No study seed was run.
 - **Release date reconciled.** `CHANGELOG.md` (`## 0.5.0`) and
   `CITATION.cff` (`date-released`) now give 2026-10-23, matching the
   `v0.5.0` tag and GitHub release. The tag was not moved.

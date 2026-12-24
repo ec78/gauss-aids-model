@@ -1,0 +1,27 @@
+/*
+** cov_datasets.src -- the two P2 check datasets of the A1 covariance
+** protocol (section 12, P2): Blanciforti86 and one D01 draw (catalogue
+** seed 5). See export_cov_inputs.e. Returns (name, w, intcpt, prices,
+** totexp, instr, clusterId). Run from tests/ (relative fixture path).
+** Needs tests/quaidsdgp.src (the E1 catalogue). Catalogue seed 5 is the
+** seed of the protocol's own timing probe (section 11.1), outside every
+** A1 study block.
+*/
+proc (7) = _covDataset(k);
+    local data, w, intcpt, prices, totexp, instr, tp, clu;
+    if k == 1;
+        data = loadd("fixtures/published/blanciforti86_food32.csv");
+        w = data[., "wFood1" "wFood2" "wFood3" "wFood4"];
+        prices = ln(data[., "pFood1" "pFood2" "pFood3" "pFood4"]);
+        totexp = ln(data[., "xFood"]);
+        instr = ln(data[., "xAgg"]);
+        intcpt = 0;
+        clu = ceil(seqa(1, 1, rows(w))/4);
+        retp("blanciforti", w, intcpt, prices, totexp, instr, clu);
+    endif;
+    /* D01 BASE-AIDS, catalogue seed 5: n = 5, T = 3000, one shifter d.
+       Clusters: D22's rule, 100 contiguous blocks of 30 (ceil(t/30)). */
+    { w, intcpt, prices, totexp, instr, tp } = _quaidsDGPDraw(1, 5);
+    clu = ceil(seqa(1, 1, rows(w))/30);
+    retp("d01s5", w, intcpt, prices, totexp, instr, clu);
+endp;
