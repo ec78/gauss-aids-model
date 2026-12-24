@@ -112,6 +112,28 @@ documented as public API. The size and power study is D-C2.4.
 
 ### Development (dev-only, roadmap A1)
 
+- Added the A2 covariance-study harness (prerequisite P3, PR #29) in
+  `dev/experiments/a2_covariance/`: the job templates, runner, preflight,
+  analysis, pre-run/final manifests and their tests, for protocol v2.3.
+  P2's `_quaidsSymMvpCov` (`a0a2797`) is swapped in (`SWAP_IN.md`). This
+  includes the fixes for the independent review of PR #29 (findings 1-18):
+  - a partial analysis cannot give a verdict;
+  - stale isolated-rerun files are never reused, and an abort and a timeout
+    must reproduce as the same kind;
+  - the stand-in guard checks `_a2CovImpl()` at the job, runner and
+    manifest layers;
+  - several designs can be retired for one failure;
+  - every integrity failure is counted;
+  - a revision run gets its own I1 reruns (`detrev`);
+  - run order is enforced;
+  - the elapsed time is reported against the 72 h cap;
+  - PB completeness and RNG checks are part of the integrity gate;
+  - the pre-run order is checked;
+  - the 13.1 CSVs are exported;
+  - the aborts log says which fit stopped.
+
+  Exercised on the smoke block only: no study seed has been run, and there
+  is no `src/` change.
 - Froze `dev/AIDS_DIRECT_LM_COVARIANCE_PROTOCOL.md` at v2.3 (owner approval,
   2026-12-23): added the reviewed P3 freeze-time items from PR #29 (`1f5fd5f`)
   to `dev/experiments/a1_covariance/` (`a1_seeds.py`, `test_a1_seeds.py`,

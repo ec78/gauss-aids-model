@@ -1,0 +1,175 @@
+/*
+** a2_interfaces.src -- THE ONLY FILE that calls the two A1 prerequisites:
+**
+**   P1 / E1   the DGP catalogue, tests/quaidsdgp.src (PR #21, merged to
+**             master as 55dd33e, byte-identical to its head 3b2d4c3; has
+**             D21 HET-AIDS and D22 CLUSTER-AIDS);
+**   P2        the sandwich covariance, the private file
+**             dev/prototypes/aids_direct_lm/quaidsdirectcov.src (PR #30,
+**             merged to master as a0a2797), entry point
+**             _quaidsSymMvpCov(mOut, w, intcpt, prices, totexp, instr,
+**             aCtl, clusterId, lnx0) (protocol section 12).
+**
+** Protocol: dev/AIDS_DIRECT_LM_COVARIANCE_PROTOCOL.md (v2.3, frozen
+** 2026-12-23; PR #27 head 9403595, merged as 8fc4eb9; A1 freeze manifest
+** 942f774). Every other harness file calls only the _a2* procs below, so a
+** prerequisite change touches this file (and the include list
+** a2_includes.inc) only. SWAP_IN.md records the swap-in of P2.
+**
+** Both prerequisites are real: _a2DGPImpl() = _a2CovImpl() = 1, and every
+** output row carries dgpImpl = covImpl = 1. Outside the smoke block the
+** job guard (_a2GuardImpl, a2_lib.src), run_a2.ps1, make_manifest.py and
+** a2_analyze.py refuse a value of 0.
+*/
+
+/* ------------------------------------------------------------------ */
+/* Design table, protocol section 6.2. k = 1..10.                       */
+/* ------------------------------------------------------------------ */
+
+/* Catalogue id behind design k (k = 3 is D01's spec with T = 250).
+   D21 = HET-AIDS and D22 = CLUSTER-AIDS are the catalogue's ids on master
+   55dd33e (the protocol's provisional names happen to match). */
+proc (1) = _a2CatalogueId(k);
+    local ids;
+    ids = 1|6|1|10|15|16|21|22|11|17;
+    if k < 1 or k > 10 or k /= round(k);
+        errorlog "_a2CatalogueId: design k must be an integer in 1..10.";
+        end;
+    endif;
+    retp(ids[k]);
+endp;
+
+/* The catalogue spec of design k (protocol section 6.2). */
+proc (1) = _a2Spec(k);
+    local s;
+    s = _quaidsDGPSpec(_a2CatalogueId(k));
+    if k == 3;
+        s[2] = 250;          /* A1-T250: D01 with field 2 (T) = 250 */
+    endif;
+    retp(s);
+endp;
+
+/* One Monte Carlo draw of design k with data seed `seed`. Same six outputs
+   and trueParams layout as _quaidsSyntheticDGP (alpha | alpha-on-d |
+   gamma (N rows) | beta | rho). */
+proc (6) = _a2Draw(k, seed);
+    local w, d, lnp, totexp, z, tp;
+    { w, d, lnp, totexp, z, tp } = _quaidsDGPGenerate(_a2Spec(k), seed);
+    retp(w, d, lnp, totexp, z, tp);
+endp;
+
+/* Protocol section 7.1 layout check: design k with rho (field 8) set to
+   zero and the share-noise scale (field 9) set to `sig` (the protocol's
+   check is descriptive: a2_preflight.e uses sig = 1e-6, seed 5). */
+proc (6) = _a2DrawNoiseless(k, seed, sig);
+    local s, w, d, lnp, totexp, z, tp;
+    s = _a2Spec(k);
+    s[8] = 0;
+    s[9] = sig;
+    { w, d, lnp, totexp, z, tp } = _quaidsDGPGenerate(s, seed);
+    retp(w, d, lnp, totexp, z, tp);
+endp;
+
+/* Cluster ids (T x 1) of design k, or the scalar 0 when the design is not
+   clustered (only k = 8, D22, is). */
+proc (1) = _a2ClusterId(k);
+    local s;
+    s = _a2Spec(k);
+    if s[23] == 0;
+        retp(0);
+    endif;
+    retp(_quaidsDGPClusters(s));
+endp;
+
+/* mu = E[log expenditure] = ln x at the reference point P0 (field 20). */
+proc (1) = _a2Mu(k);
+    local s;
+    s = _a2Spec(k);
+    retp(s[20]);
+endp;
+
+/* 1 = the real catalogue (PR #21), 0 = a stand-in. */
+proc (1) = _a2DGPImpl();
+    retp(1);
+endp;
+
+/* ------------------------------------------------------------------ */
+/* Covariance, protocol sections 3-4 (P2).                              */
+/* ------------------------------------------------------------------ */
+
+/* 1 = P2's _quaidsSymMvpCov (PR #30), 0 = a stand-in. */
+proc (1) = _a2CovImpl();
+    retp(1);
+endp;
+
+/*
+** { swAvailHC, swAvailCR, se } = _a2Cov(mOut, w, intcpt, prices, totexp,
+**                                       instr, aCtl, cid, mu);
+**
+** Contract the harness relies on (P2 must be mapped onto it here;
+** protocol v2.3 sections 3.7, 4, 7 and 12 P2). Called only when
+** mOut.ok = 1.
+**   swAvailHC scalar, 1 = V_SW (HC form) computed, finite, diag >= 0
+**   swAvailCR scalar, the same for the cluster form (0 when cid is the
+**             scalar 0); the harness derives swAvailable (HC on k /= 8,
+**             CR on D22)
+**   se        90 x 7 standard errors in the target order of
+**             _a2Targets() (35 structural, then 55 elasticities at P0),
+**             columns:
+**               1 SW HC   (section 3.4)
+**               2 SW CR   (section 3.5; missing when cid is the scalar 0)
+**               3 NV HC   (section 4)
+**               4 NV CR   (missing when unclustered)
+**               5 IG      (section 4)
+**               6 H1 HC1  (section 4)
+**               7 H1 CR1  (missing when unclustered)
+**             elasticity SEs by the delta method from V_full (section
+**             7.2); a missing, non-finite or non-positive entry is a miss
+**             for that target and method only (7.3).
+**   cid       T x 1 cluster ids (_quaidsDGPClusters), or the scalar 0
+**   mu        ln x at P0 (the elasticity point)
+*/
+proc (3) = _a2Cov(struct _quaidsSymMvpOut mOut, w, intcpt, prices, totexp, instr, struct quaidsControl aCtl, cid, mu);
+    local se, idx, i, j, avWant;
+    /* inside a proc the struct declaration is the local declaration
+       (CLAUDE.md); cOut is deliberately not on the local line */
+    struct _quaidsSymCovOut cOut;
+
+    cOut = _quaidsSymMvpCov(mOut, w, intcpt, prices, totexp, instr, aCtl, cid, mu);
+
+    /* the harness derives the binding flag itself (CR on the clustered
+       design D22, k = 8; HC otherwise); P2's own swAvailable must agree
+       (review P3 nit 17) -- a disagreement is a harness error, which
+       run_a2.ps1 records as an integrity failure, never as an abort */
+    if rows(cid) > 1;
+        avWant = cOut.swAvailCR;
+    else;
+        avWant = cOut.swAvailHC;
+    endif;
+    if cOut.swAvailable /= avWant;
+        print "A2 HARNESS ERROR: _quaidsSymMvpCov swAvailable differs from the harness-derived flag -- STOP.";
+        end;
+    endif;
+    if rows(cOut.seFull) /= 45 or cols(cOut.seFull) /= 7 or rows(cOut.seElas) /= 55 or cols(cOut.seElas) /= 7;
+        print "A2 HARNESS ERROR: _quaidsSymMvpCov seFull / seElas are not 45 x 7 / 55 x 7 -- STOP.";
+        end;
+    endif;
+
+    /* structural targets in _a2Targets order: alpha(5), d(5), gamma upper
+       triangle row-wise (15), beta(5), rho(5); bFull row r, column j ->
+       vec(bFull) index (j-1)*9 + r (seFull is the SE of vec(bFull),
+       column-major, 9 rows x 5 columns) */
+    idx = {};
+    j = 1; do while j <= 5; idx = idx|((j-1)*9 + 1); j = j+1; endo;         /* alpha */
+    j = 1; do while j <= 5; idx = idx|((j-1)*9 + 2); j = j+1; endo;         /* d     */
+    i = 1;
+    do while i <= 5;
+        j = i; do while j <= 5; idx = idx|((j-1)*9 + 2 + i); j = j+1; endo; /* gamma */
+        i = i+1;
+    endo;
+    j = 1; do while j <= 5; idx = idx|((j-1)*9 + 8); j = j+1; endo;         /* beta  */
+    j = 1; do while j <= 5; idx = idx|((j-1)*9 + 9); j = j+1; endo;         /* rho   */
+    /* seElas = eta | vec(eps') | vec(epsc') = _a2Targets' eta | vecr(eu) | vecr(ec) */
+    se = cOut.seFull[idx, .] | cOut.seElas;
+    retp(cOut.swAvailHC, cOut.swAvailCR, se);
+endp;

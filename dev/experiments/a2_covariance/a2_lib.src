@@ -1,0 +1,320 @@
+/*
+** a2_lib.src -- A2 covariance-study harness procs (protocol
+** dev/AIDS_DIRECT_LM_COVARIANCE_PROTOCOL.md v2.3, sections 5, 7, 8,
+** 10.2 and 13). Private, dev-only. Calls no prerequisite directly: the DGP and the
+** covariance go through a2_interfaces.src.
+**
+** Seed rule (section 8.2): seed = base + 10000*k + r. The bases below are
+** the protocol's; "smoke" is NOT a protocol block: it is the harness-test
+** block 97,000,000 / 97,500,000 (outside every range of section 8.1, incl.
+** the TVP B-family rule space 70-89,999,999, and
+** outside the reserved 90-96,000,000), used only to test this harness and
+** never scored. a1_seeds.py holds the same rule; the runner, this file and
+** a2_lib.py each check it (three layers, as in PR-202 D5).
+*/
+
+/* Mode codes written into every row. */
+proc (1) = _a2ModeCode(mode);
+    if mode $== "smoke";
+        retp(0);
+    elseif mode $== "dev";
+        retp(1);
+    elseif mode $== "conf";
+        retp(2);
+    elseif mode $== "det";
+        retp(3);
+    elseif mode $== "rev";
+        retp(4);
+    elseif mode $== "detrev";
+        retp(5);
+    endif;
+    retp(-1);
+endp;
+
+/* Base of the seed block for (mode, kind), kind 1 = data, 2 = WB, 3 = PB.
+   det reruns confirmatory replications, so it uses the conf blocks; detrev
+   reruns revision replications (10.2 I1 for a revision run, 10.3), so it
+   uses the rev blocks. */
+proc (1) = _a2SeedBase(mode, kind);
+    local b;
+    if mode $== "smoke";
+        b = 97000000|97500000|97500000;
+    elseif mode $== "dev";
+        b = 90000000|90500000|90500000;
+    elseif mode $== "conf" or mode $== "det";
+        b = 91000000|92000000|93000000;
+    elseif mode $== "rev" or mode $== "detrev";
+        b = 94000000|95000000|96000000;
+    else;
+        retp(-1);
+    endif;
+    retp(b[kind]);
+endp;
+
+/* Largest r of design k in mode (section 6.2 R_k; dev 50; smoke 5). */
+proc (1) = _a2RMax(mode, k);
+    if mode $== "smoke";
+        retp(5);
+    elseif mode $== "dev";
+        retp(50);
+    endif;
+    if k == 10;
+        retp(500);
+    endif;
+    retp(1000);
+endp;
+
+/* 1 if (mode, k, r) is a main-loop replication the mode may run. */
+proc (1) = _a2RepAllowed(mode, k, r);
+    if _a2ModeCode(mode) < 0;
+        retp(0);
+    endif;
+    if k < 1 or k > 10 or k /= round(k) or r < 1 or r /= round(r);
+        retp(0);
+    endif;
+    if mode $== "det" or mode $== "detrev";
+        if k == 1;
+            retp(r == 1 or r == 500 or r == 1000);
+        endif;
+        retp(r == 1);
+    endif;
+    retp(r <= _a2RMax(mode, k));
+endp;
+
+/* 1 if (mode, k, r) has a per-replication bootstrap (section 6.3; dev:
+   k = 2, r <= 5; smoke: k = 2, r <= 2). */
+proc (1) = _a2PBAllowed(mode, k, r);
+    if r < 1 or r /= round(r);
+        retp(0);
+    endif;
+    if mode $== "conf" or mode $== "rev";
+        retp((k == 2 and r <= 100) or (k == 3 and r <= 100) or (k == 1 and r <= 25));
+    elseif mode $== "dev";
+        retp(k == 2 and r <= 5);
+    elseif mode $== "smoke";
+        retp(k == 2 and r <= 2);
+    endif;
+    retp(0);
+endp;
+
+proc (1) = _a2Seed(mode, kind, k, r);
+    retp(_a2SeedBase(mode, kind) + 10000*k + r);
+endp;
+
+/* Stand-in guard (review P3 finding 3): outside the smoke block a job runs
+   only with the real covariance and DGP (_a2CovImpl = _a2DGPImpl = 1).
+   Called first in both templates, before the seed guard and before any
+   data are generated. */
+proc (0) = _a2GuardImpl(mode);
+    if mode $/= "smoke" and (_a2CovImpl() /= 1 or _a2DGPImpl() /= 1);
+        print "A2 SEED GUARD: stand-in covariance or DGP (_a2CovImpl() = " $+ ftos(_a2CovImpl(), "%*.*lf", 1, 0)
+            $+ ", _a2DGPImpl() = " $+ ftos(_a2DGPImpl(), "%*.*lf", 1, 0) $+ ") outside the smoke block -- STOP.";
+        end;
+    endif;
+endp;
+
+/* Seed guard for a main-loop job, before any data are generated
+   (protocol 8.3 and 10.2). A normal job is a block of 50 from its first
+   replication (det: single replications); a continuation (cont = 1) starts
+   at a forced (ABORT/TIMEOUT) replication and stays inside its block; an
+   isolated job (iso = 1 or 2) is one replication. */
+proc (0) = _a2GuardJob(mode, k, r0, r1, cont, iso, force);
+    local r, ok, i;
+    ok = r0 >= 1 and r1 >= r0 and r0 == round(r0) and r1 == round(r1);
+    if ok;
+        r = r0;
+        do while r <= r1;
+            if not _a2RepAllowed(mode, k, r);
+                ok = 0;
+            endif;
+            r = r+1;
+        endo;
+    endif;
+    if ok and iso /= 0;
+        ok = (iso == 1 or iso == 2) and r0 == r1 and cont == 0;
+    elseif ok and cont /= 0;
+        ok = cont == 1 and sumc(force[., 1] .== r0) >= 1
+            and floor((r0-1)/50) == floor((r1-1)/50);
+    elseif ok and mode $/= "det" and mode $/= "detrev";
+        ok = ((r0 - 1) % 50) == 0 and r1 - r0 < 50;
+    endif;
+    if ok and maxc(abs(vec(force))) /= 0;
+        i = 1;
+        do while i <= rows(force);
+            ok = ok and force[i, 1] >= r0 and force[i, 1] <= r1 and (force[i, 2] == 1 or force[i, 2] == 2)
+                and (force[i, 3] == 91 or force[i, 3] == 92);
+            i = i+1;
+        endo;
+    endif;
+    if ok /= 1;
+        print "A2 SEED GUARD: mode " $+ mode $+ " k " $+ ftos(k, "%*.*lf", 1, 0) $+ " r "
+            $+ ftos(r0, "%*.*lf", 1, 0) $+ ".." $+ ftos(r1, "%*.*lf", 1, 0) $+ " (cont "
+            $+ ftos(cont, "%*.*lf", 1, 0) $+ ", iso " $+ ftos(iso, "%*.*lf", 1, 0)
+            $+ ") is not an allowed job -- STOP.";
+        end;
+    endif;
+endp;
+
+/* Forced status code (91 ABORT / 92 TIMEOUT) of fit `phase` (1 MVP or PB
+   replicate, 2 WB) of unit u, or 0. force rows: [u, phase, code]. */
+proc (1) = _a2Forced(force, u, phase);
+    local i;
+    i = 1;
+    do while i <= rows(force);
+        if force[i, 1] == u and force[i, 2] == phase and u > 0;
+            retp(force[i, 3]);
+        endif;
+        i = i+1;
+    endo;
+    retp(0);
+endp;
+
+/* Harness-test hook (smoke block only; the job guard refuses it elsewhere):
+   at fit `phase` of unit u (1 MVP or PB replicate, 2 WB, 3 the covariance
+   inside the MVP phase), kind 1 or 3 aborts the job, kind 2 hangs it. */
+proc (0) = _a2TestHook(hook, u, phase);
+    local i, kind;
+    kind = 0;
+    i = 1;
+    do while i <= rows(hook);
+        if hook[i, 1] == u and hook[i, 2] == phase and u > 0;
+            kind = hook[i, 3];
+        endif;
+        i = i+1;
+    endo;
+    if kind == 1 or kind == 3;
+        print "A2 TEST HOOK: abort at unit " $+ ftos(u, "%*.*lf", 1, 0) $+ " phase " $+ ftos(phase, "%*.*lf", 1, 0);
+        end;
+    elseif kind == 2;
+        print "A2 TEST HOOK: hang at unit " $+ ftos(u, "%*.*lf", 1, 0) $+ " phase " $+ ftos(phase, "%*.*lf", 1, 0);
+        do while 1;
+            call sqrt(2);
+        endo;
+    endif;
+endp;
+
+/* Seed guard for a PB job (6.3): the replication must be in the mode's PB
+   subset, B = 199 (smoke: 1..199); b0 > 1 only for a continuation at a
+   forced replicate; iso > 0 is one isolated replicate b = iso. */
+proc (0) = _a2GuardPB(mode, k, r, nboot, b0, iso, force);
+    local ok;
+    ok = _a2PBAllowed(mode, k, r);
+    if mode $== "smoke";
+        ok = ok and nboot >= 1 and nboot <= 199 and nboot == round(nboot);
+    else;
+        ok = ok and nboot == 199;
+    endif;
+    if iso /= 0;
+        ok = ok and iso >= 1 and iso <= nboot and iso == round(iso) and b0 == 1;
+    elseif b0 /= 1;
+        ok = ok and b0 >= 1 and b0 <= nboot and sumc(force[., 1] .== b0) >= 1;
+    endif;
+    if ok /= 1;
+        print "A2 SEED GUARD: PB mode " $+ mode $+ " k " $+ ftos(k, "%*.*lf", 1, 0) $+ " r "
+            $+ ftos(r, "%*.*lf", 1, 0) $+ " B " $+ ftos(nboot, "%*.*lf", 1, 0) $+ " is not allowed -- STOP.";
+        end;
+    endif;
+endp;
+
+/*
+** Targets (section 7), 90 x 1, from a full coefficient matrix in the
+** trueParams / bFull layout (alpha | alpha-on-d | gamma (n rows) | beta |
+** rho; (n+4) x n). Order:
+**   1-5     alpha_1..n
+**   6-10    d row_1..n
+**   11-25   gamma upper triangle, row-major (i <= j)
+**   26-30   beta
+**   31-35   rho (u row)
+**   36-40   eta_i (expenditure)
+**   41-65   eps_ij uncompensated, row-major
+**   66-90   epsc_ij compensated, row-major
+** At P0: w_i = alpha_i + beta_i*mu; eta_i = 1 + beta_i/w_i;
+** eps_ij = -delta_ij + (gamma_ij - beta_i*alpha_j)/w_i;
+** epsc_ij = eps_ij + eta_i*w_j.
+*/
+proc (1) = _a2Targets(b, mu);
+    local n, al, dr, ga, be, ro, s, i, j, ws, eta, eu, ec;
+    n = cols(b);
+    if rows(b) /= n+4 or n /= 5;
+        errorlog "_a2Targets: expected a 9 x 5 coefficient matrix (N = 5, one shifter).";
+        end;
+    endif;
+    al = b[1, .]';
+    dr = b[2, .]';
+    ga = b[3:2+n, .];
+    be = b[3+n, .]';
+    ro = b[4+n, .]';
+    s = {};
+    i = 1;
+    do while i <= n;
+        j = i;
+        do while j <= n;
+            s = s|ga[i, j];
+            j = j+1;
+        endo;
+        i = i+1;
+    endo;
+    ws = al + be*mu;
+    eta = 1 + be./ws;
+    /* gamma enters the elasticities as ga' -- the same orientation as P2's
+       _quaidsSymCovElas (unc = -I + (ga' - be*al')./w), so that estimate and
+       delta-method SE cannot diverge if bFull were ever asymmetric. The
+       structural targets above read ga[i, j] = bFull[2+i, j], matching the
+       SE index map (j-1)*9 + 2+i of SWAP_IN.md. Every fit studied here is
+       symmetric, so both orientations give the same numbers. */
+    eu = -eye(n) + (ga' - be*al')./ws;
+    ec = eu + eta*ws';
+    retp(al|dr|s|be|ro|eta|vecr(eu)|vecr(ec));
+endp;
+
+/* pfErr of an estimate against the truth: max abs difference over every
+   row except the u row (sym_analyze.py pf_err). Missing if b is. */
+proc (1) = _a2PfErr(b, tp);
+    local r;
+    if ismiss(b);
+        retp(miss(0, 0));
+    endif;
+    r = rows(tp);
+    retp(maxc(maxc(abs(b[1:r-1, .] - tp[1:r-1, .]))));
+endp;
+
+/* Bootstrap indices (section 5.1) from the replication's own state:
+   pairs, ceil(rndu(T,1,state)*T); clusters (cid not the scalar 0),
+   ceil(rndu(G,1,state)*G) whole clusters kept. The global rndseed stream
+   is never read. Returns (idx, newState). */
+proc (2) = _a2ResampleIdx(tobs, cid, st);
+    local uu, idx, g, gg, i, rowsAll;
+    if rows(cid) == 1;
+        { uu, st } = rndu(tobs, 1, st);
+        retp(ceil(uu*tobs), st);
+    endif;
+    gg = maxc(cid);
+    { uu, st } = rndu(gg, 1, st);
+    g = ceil(uu*gg);
+    rowsAll = seqa(1, 1, tobs);
+    idx = {};
+    i = 1;
+    do while i <= gg;
+        idx = idx|selif(rowsAll, cid .== g[i]);
+        i = i+1;
+    endo;
+    retp(idx, st);
+endp;
+
+/* Caller-RNG probe value (section 10.2 I1): the next draws after rndseed s. */
+proc (1) = _a2RngProbe(s);
+    rndseed s;
+    retp(rndn(3, 1)|rndu(2, 1));
+endp;
+
+proc (1) = _a2Fmt(v);
+    retp(strjoin(sprintf("%.17g", vecr(v))', ","));
+endp;
+
+proc (0) = _a2Put(fh, tag, v);
+    call fputs(fh, tag $+ "," $+ _a2Fmt(v) $+ "\n");
+endp;
+
+proc (1) = _a2Missing(r, c);
+    retp(miss(zeros(r, c), 0));
+endp;
