@@ -3,8 +3,9 @@
 Status: **DRAFT v1, not frozen** (2026-12-23). Owner decisions §14 Q1-Q10
 taken 2026-12-23 (all as recommended; binding). The DGP catalogue
 (PR #21, roadmap E1) is merged as `55dd33e`, and the designs cited here
-are confirmed unchanged on it (§13.1). The remaining freeze prerequisite
-is the independent pre-freeze review (§12).
+are confirmed unchanged on it (§13.1). The independent pre-freeze review
+(§12) returned "freeze after fixes" (findings 1-18); this draft applies
+them (§15). Freezing waits for the reviewer's confirmation of the fixes.
 The protocol becomes binding at the freeze commit (the merge of the freeze
 PR, §13). After that, any change to §2-§11 is a new protocol version,
 recorded in this Status line, with a new freeze manifest.
@@ -60,13 +61,23 @@ results file may say **only**:
 
 > Under the D-C2.2 protocol (catalogue DGP with N = 5 goods, one excluded
 > instrument, homoskedastic i.i.d. errors, no weights or clusters,
-> homogeneity and symmetry imposed, T = 250, 1000 and 3000, first-stage
-> concentration parameter at least 100), the classical expenditure-
-> endogeneity test for `<model>` had an empirical rejection rate at the
-> nominal 5% level whose 95% Clopper-Pearson interval overlaps [3%, 7%] in
-> every cell, conditional on the test being available; the test was
-> unavailable in at most `<x>`% of replications per cell. Power under the
-> stated alternatives is reported in `<results file>` and is descriptive.
+> homogeneity and symmetry imposed, default `err`, `maxiter = 100` for the
+> iterated models, T = 250, 1000 and 3000, first-stage concentration
+> parameter at least 100; for LA-AIDS: LA-AIDS fitted to AIDS-generated
+> data), the classical expenditure-endogeneity test for `<model>`, both as
+> `quaidsExogeneityTest()` on an IV fit (the same number
+> `quaidsWorkflowFit()` reports in IV mode) and as the exogenous-mode
+> `endogTestStat`, had an empirical rejection rate at the nominal 5% level
+> whose 95% Clopper-Pearson interval overlaps [3%, 7%] in every cell,
+> conditional on the test being available; the test was unavailable in at
+> most `<x>`% of replications per cell. Power under the stated
+> alternatives is reported in `<results file>` and is descriptive.
+
+The claim is about the overlap rule only. D-C2.5 and `RESULTS.md` may
+**not** paraphrase it as "size between 3% and 7%" or "empirical size
+within [3%, 7%]" (the design document's §7.4 template wording): under the
+overlap rule a cell whose true size is 8% passes with probability about
+0.62 at R = 2000 (§8.1).
 
 It may **not** say: that the size is correct outside the envelope (other
 N, L > 1, heteroskedastic, clustered or weighted data, other designs,
@@ -75,7 +86,9 @@ other `homogenous` settings); anything about the robust (HC1/CR1) test
 tabulated numbers; that size is controlled under weak instruments (the
 D11/D12 cells are descriptive, §4.2); that the estimator itself is
 reliable (iterated AIDS and QUAIDS stay **Experimental**, design §1); or
-that the result validates `quaidsFit()` estimates.
+that the result validates `quaidsFit()` estimates. The claim is made per
+model, for both statistics together, or not at all: no claim may be made
+for V1 alone or V2 alone (§8.3).
 
 A failure is published as is (§8.3).
 
@@ -87,7 +100,7 @@ A failure is published as is (§8.3).
 | --- | --- | --- | --- |
 | **V1 W-GR** | Classical Wald with `V = qOut.bestV` (includes the generated-regressor term) on an IV-mode fit | `quaidsExogeneityTest(qOut)` (shipped) | **binding** (size gate) |
 | **V2 W-EX** | The exogenous-mode report: `qE.endogTestStat` / `endogTestPval` from the auxiliary IV fit that `quaidsFit()` runs in exogenous mode, started at the H0 point (design §3.3) | `quaidsFit()` with `quaidsSetExpenditureMode(aCtl, "exogenous")` (shipped) | **binding** (size gate); this is what users see by default |
-| **V3 W-H0** | Classical Wald with the H0 covariance `Ji' (S[1:n-1,1:n-1] .*. gg) Ji` (the `bestV` formula with the generated-regressor term `O` set to 0) | harness-computed (§11.2); not shipped | **reported, not gated** (owner Q2) |
+| **V3 W-H0** | Classical Wald on the same `bestB` `u` row as V1, with the H0 covariance of §3.3 (the `bestV` computation with the generated-regressor term `O` set to 0) | harness-computed (§3.3, §11.2); not shipped | **reported, not gated** (owner Q2) |
 | V4 robust | HC1 / CR1 Wald | withheld in the shipped code | **out of scope for v1** (§3.2) |
 
 Why V3 is here: the D-C2.3 independent review (README §5 item 2) found
@@ -139,6 +152,44 @@ everything together) delays the classical evidence D-C2.5 needs for no
 gain. Option c (study V4 now with a harness-computed robust covariance)
 would produce evidence about a statistic users cannot get, and is not
 recommended.
+
+### 3.3 V3: exact definition
+
+All line numbers refer to `src/quaids.src` at `55dd33e`; the freeze
+manifest (§13.2) fixes the file, so they hold for the run. `Ji` and `gg`
+are not in `qOut`, so the harness copies `quaidsFit()`'s construction of
+`J`, `S`, `gg`, `D`, `zzi` and `O` from the final iterate of the IV fit.
+V3 uses definition (b) of the pre-freeze review (finding 1): **only the
+covariance changes; the point estimate is V1's `bestB`.** Steps:
+
+1. **Homogeneity stage, H0 covariance** (lines 440-492): `Sgma0 =
+   S[1:n-1,1:n-1] .*. gg` (line 485 with `O = 0`); `v0 = Ji' Sgma0 Ji`
+   (lines 487-488); adding-up extension `v0 = (v0|ii*v0)~(v0*ii'|ii*v0*ii')`
+   with `ii = -ones(1,n-1) .*. eye(ng)` (lines 491-492).
+2. **Symmetry minimum distance, covariance only** (lines 643-703): with
+   the same selection matrix `X` as lines 645-657, `v0_s = X inv(X'
+   inv(v0[1:n1*ng,1:n1*ng]) X) X'`, then the adding-up extension of lines
+   702-703. `b_s` is **not** recomputed.
+3. **Recovery to absolute prices** (lines 762-796, the `homogenous = 1`
+   branch): `v0_s = Xr v0_s Xr'` with the same recovery matrix `Xr` as
+   line 793.
+4. **Wald:** `_quaidsUWald(qOut.bestB, v0_s, n)` (line 1323), so `r`, `L`,
+   the symmetrisation, `invpd` and `df = n-1` are exactly V1's.
+
+V3 is unavailable (`NOT-PD`) if either `invpd` in step 2 or the `u`-block
+inversion in step 4 fails, and (`NO-SYM`) whenever V1 is `NO-SYM` (§9.1).
+Why (b): V1 and V3 then differ only in the covariance, which is the choice
+the D-C2.3 review left to the owner (switching the test's covariance, not
+the estimator). Definition (c), redoing the minimum-distance point
+estimate with `inv(v0)`, would test a different estimator from the one
+users get, and is not studied. Definition (a), the homogeneity-stage
+covariance with `bestB`'s `u` row, mixes two estimators and is not used.
+
+**Positive control (§11.3):** the same harness code **with** `O` reproduces
+`qOut.homogV` and `qOut.bestV` to 1e-10 (max absolute difference) for each
+of the three models on non-noiseless catalogue draws (D13 and D02/rho0,
+T = 250, seeds 1-5). V3 is then that code with `O` set to zero, and
+nothing else changed.
 
 ## 4. DGPs
 
@@ -226,15 +277,22 @@ Every fit: `aCtl = quaidsControlCreate()`, then `homogenous = 1` (default;
 | QUAIDS | 0 | 100 | QUAIDS (D02 edits) |
 
 `maxiter = 100` follows the PR-202 D2 protocol settings (default is 50).
-LA-AIDS on AIDS truth fits the Stone index to a translog `a(p)`. That
-approximation error is a function of prices, which the first stage
-partials out, so it is not expected to create spurious correlation with
-`u`; any LA-AIDS size distortion is nonetheless reported as found, not
+LA-AIDS on AIDS truth fits a Stone index (built from sample mean shares)
+in place of the translog `a(p)`. The index error is quadratic in log
+prices, so the first stage's linear price terms do not partial it out. It
+is not expected to distort the test under H0 because the first-stage
+error `v` is drawn independently of prices, `z` and `d`, so the
+control-function residual is (asymptotically) uncorrelated with the index
+error. Any LA-AIDS size distortion is nonetheless reported as found, not
 attributed after the fact.
 
 Per replication the harness runs: (1) the IV fit and V1 (plus V3 from the
 same fit); (2) the exogenous-mode fit on the same data, which yields V2;
-(3) `quaidsWeakIVFit()` (descriptive weak-IV record, §11.1).
+(3) `_quaidsAuxIVFit()` called again with the exogenous fit's output and
+the same inputs, to read the auxiliary fit's `symValid`, `converged`,
+`iterations` and `finalErr`, which the exogenous `qOut` does not return
+(its statistic must equal `endogTestStat` exactly, G-ID); (4)
+`quaidsWeakIVFit()` (descriptive weak-IV record, §11.1).
 
 ### 4.5 Sample sizes
 
@@ -263,8 +321,8 @@ Model index `m` (1 LA-AIDS, 2 iterated AIDS, 3 QUAIDS), sample-size index
 - **Power cells:** R = 1000 each. Monte Carlo standard error at most 1.6
   points (at 50% power).
 - Total: 39 x 2000 + 180 x 1000 = 258,000 replications, each with two
-  share-system fits plus one auxiliary IV fit (inside the exogenous fit)
-  and a first-stage regression.
+  share-system fits, one auxiliary IV fit inside the exogenous fit, its
+  harness rerun (§4.4), and a first-stage regression.
 
 ## 7. Seed blocks
 
@@ -281,15 +339,19 @@ Model index `m` (1 LA-AIDS, 2 iterated AIDS, 3 QUAIDS), sample-size index
 | 1001-1008, 1101-1110 | TVP convergence, speed, Q-identification and reliability studies; TVP B2/B3 design seeds 1001-1004 |
 | 6001-6200, 6201-6400 (reserved) | PR-202 D5 H2 and its revision block; 6201-6400 earmarked for roadmap B2 |
 | 51001-51007, 52001-52007, 53001-53007, 54001-54007 | convergence-anderson start/benchmark seeds |
-| 55, 77, 88, 999, 4242, 123456, 424242, 515151, 100000, 300000, 500000, 700000, 900000, 900001 | single test and experiment seeds |
+| 55, 77, 88, 777, 999, 4242, 12345, 123456, 424242, 515151, 100000, 300000, 500000, 700000, 900000, 900001 | single test and experiment seeds (777: `convergence-anderson/phase1b_smoke.e`) |
+| 4321 | open PR #24 (scenario engine) |
 | 20261009, 20261026, 20261027, 20261103, 20261221-20261223 | internal fixed seeds (direct-LM starts, catalogue `paramSeed`, test `rndseed`) |
 | 70,000,000-79,999,999 (formula `70e6 + cell*1e6 + slot*1e5 + hyp*1e4 + stream*1e3 + r`) | TVP boundary inference B2 |
 | 80,000,000-89,999,999 (same formula, `80e6 + ...`) | TVP boundary inference B3, B3 v2, v3, v3.1 |
+| 90,000,000-96,999,999 | open PR #27 (A1 covariance protocol) blocks |
 
 The search covered every number following "seed", "seeds" or `rndseed`
 in Markdown, GAUSS and Python files, plus every seed formula found in a
-protocol. The search found no seed between 6,401 and
-69,999,999 other than the isolated values listed above.
+protocol. The pre-freeze review repeated it on `55dd33e` and open PRs
+#24, #25 and #27, and found the entries the first search missed (777,
+12345, 4321, PR #27's 90M-96M), now listed. No seed in use, here or in an
+open PR, lies in 31M-34M, 41M-44M or 51M-54M.
 
 ### 7.2 Blocks for this study
 
@@ -327,63 +389,111 @@ needs more replications than the question deserves. Requiring overlap
 (rather than containment) of the CP interval means a cell fails only on
 clear evidence: with R = 2000, a point estimate of at least 8.2% (164/2000) or at most
 2.25% (45/2000). Under a true 5% size the probability that any of the 36 gated
-cell-variant pairs fails is negligible. A cell is also labelled **clean**
+cell-variant pairs fails is about 4e-8. A cell is also labelled **clean**
 if its whole CP interval lies inside the band; this is reported, not
 gated.
+
+Operating characteristics (R = 2000 available replications; exact
+binomial, computed by the pre-freeze review):
+
+| True size | P(one cell fails) |
+| --- | --- |
+| 2.0% | 0.81 |
+| 2.5% | 0.26 |
+| 5.0% | about 0 |
+| 7.0% | 0.022 |
+| 7.5% | 0.127 |
+| 8.0% | 0.38 |
+
+The rule is conjunctive (every gated cell of both variants must pass), so
+no multiplicity correction is needed. The cost: a test whose size sits at
+the 7% edge in every cell fails G-SIZE for a model with probability about
+0.12-0.23. This is known before the run and is not a reason to revisit
+the band (Q3 is decided).
+
+**Conventions.** A replication rejects at level `a` iff its p-value is
+`< a` (as `quaidsWorkflowFit()`'s `endogTestReject05`), for `a` = 0.01,
+0.05, 0.10. The CP interval and the primary rate use the **available**
+count as `n`; the sensitivity bounds of §9.1 use `R`.
 
 ### 8.2 Gates
 
 | Gate | Definition | Binding |
 | --- | --- | --- |
-| **G-SIZE** | For each model, V1 and V2: every gated size cell (i = S, M; T = 250, 1000, 3000; 6 cells per model per variant) is **assessable** (§9.1) and passes §8.1. | yes, per model |
-| **G-AVAIL** | Per model: the unavailable rate (§9.1) in every gated size cell is at most 5%. A cell above it is "not assessable", which fails G-SIZE for that model. | yes, via G-SIZE |
-| **G-ID** | LA-AIDS: V1 and V2 statistics agree to 1e-8 (relative) in every replication; every replication of every model: V1 equals a hand Wald from `bestB`/`bestV` to 1e-10. | yes (integrity, §9.2) |
-| **G-DET** | The determinism seeds rerun in a fresh process give bit-identical per-replication rows. | yes (integrity) |
-| **G-COMPAT** | `git diff --exit-code <freeze commit> -- src/ tests/quaidsdgp.src` is empty at the run commit; `tests/run_source_tests.ps1` passes on it. | yes (integrity) |
+| **G-SIZE** | For each model, V1 and V2: every gated size cell (i = S, M; T = 250, 1000, 3000; 6 cells per model per variant) is **assessable** for that variant (§9.1) and passes §8.1. | yes, per model |
+| **G-AVAIL** | Per (cell, variant), for V1 and V2: the unavailable rate (§9.1) in every gated size cell is at most 5%. A (cell, variant) above it is "not assessable", which fails G-SIZE for that model. Reported, not gated, for V3. | yes, via G-SIZE |
+| **G-ID** | Every replication: V1 equals a hand Wald from `bestB`/`bestV` to 1e-10; the harness rerun of `_quaidsAuxIVFit()` (§4.4) gives a statistic bit-identical to `endogTestStat` whenever either is available. LA-AIDS: V1 and V2 agree to 1e-8 (relative). | yes (integrity, §9.2) |
+| **G-DET** | After all cells complete, the determinism seeds (§7.2) are rerun in a fresh process. Their rows must be bit-identical in every column except the timing columns `secIV`, `secEX` and `secAux`. A difference is an integrity failure (§9.2); only the cells whose determinism rows differ are rerun (§9.3). | yes (integrity) |
+| **G-COMPAT** | The run commit is a branch from the freeze commit whose only additions are files under `dev/experiments/dc2_size_power_d4/`: `git diff --exit-code <freeze commit> <run commit> -- . ':(exclude)dev/experiments/dc2_size_power_d4/'` is empty, and `tests/run_source_tests.ps1` passes on the run commit. Checked before the run (§11.3) and again at the end. Any difference in a file the freeze manifest lists is a protocol revision (§9.3), never a waiver. Later `master` merges (for example PR #24) do not matter because the run does not happen on `master`. | yes (integrity) |
 
 Reported, not gated: V3 size (with the same band and labels); size at 1%
 and 10%; W and V cells and T = 100; the p-value distribution against
 uniform (Kolmogorov-Smirnov distance, descriptive); power for every
 power cell with CP intervals and curves against `rhoMult`; V1 against V3
-power; the V1-V2 difference distribution for iterated AIDS and QUAIDS;
+power as a **paired** comparison on the same replications (both reject,
+only V1, only V3, neither; per cell), with no interpretation of a power
+difference in any (model, T, instrument level) where either variant's
+size cell is outside the band (so over-rejection is not read as power); the V1-V2 difference distribution for iterated AIDS and QUAIDS;
 unavailable rates and reasons; mean classical partial F against
 `1 + mu2` per instrument level (design §7.2, descriptive); runtime.
 
 ### 8.3 Pass and fail
 
-- **Pass (model `m`):** G-SIZE holds for `m`, G-ID, G-DET and G-COMPAT
-  hold, and the independent review (§12) has no unresolved blocking
-  finding. Then §2.2's claim may be made for `m`.
-- **Fail (model `m`):** published as is in `RESULTS.md`. D-C2.5 may ship
-  the test for `m` only with the statement that its size was not
-  established under this protocol (and in which cells it failed). The gate
-  is not reinterpreted, the band not widened, and no cell is rerun.
+Pass and fail are **per model only**, never per variant.
+
+- **Pass (model `m`):** G-SIZE holds for `m` for **both** V1 and V2, G-ID,
+  G-DET and G-COMPAT hold, and the independent review (§12) has no
+  unresolved blocking finding. Then §2.2's claim may be made for `m`.
+- **Fail (model `m`):** any V1 or V2 failure (or "not assessable") in any
+  gated cell fails model `m` as a whole. No claim may be made for the
+  other variant alone. The result is published as is in `RESULTS.md`,
+  which lists every failing (variant, cell) pair with its rate, CP
+  interval and unavailable rate. D-C2.5 may ship the test for `m` only
+  with the statement that its size was not established under this
+  protocol, naming those pairs. The gate is not reinterpreted, the band
+  not widened, and no cell is rerun.
 - A failure of G-ID, G-DET or G-COMPAT is a defect, handled by §9.
 
 ## 9. Counting rules and stop rules
 
 ### 9.1 Non-converged fits and unavailable tests
 
-Per replication and variant, the test is **available** iff:
+Availability is defined **per replication and variant**. The test is
+**available** iff:
 
-- V1, V3: the IV fit has `converged = 1` and the `u` block of the
-  covariance is positive definite (the statistic is not missing);
-- V2: the exogenous fit has `converged = 1` and `endogTestValid = 1`
-  (the auxiliary fit converged and its `u` block is positive definite).
+- V1: the IV fit has `converged = 1`, `symValid = 1`, and the `u` block of
+  `bestV` is positive definite (the statistic is not missing);
+- V3: V1's conditions, and both inversions of §3.3 succeed;
+- V2: `endogTestValid = 1` (the auxiliary fit converged and its `u` block
+  is positive definite) and the auxiliary fit has `symValid = 1` (read
+  from the harness rerun, §4.4). This is what `quaidsFit()` and
+  `quaidsWorkflowFit()` report to users: they show `endogTestStat`
+  whenever the auxiliary fit converged, whatever the exogenous fit did. The
+  exogenous fit's own `converged` is recorded (`convEX`) and reported, but
+  is not an availability condition.
 
-Otherwise it is **unavailable**, recorded with its reason: `NC-IV`,
-`NC-EXOG`, `NC-AUX`, `NOT-PD`, or `TRAPPED` (a GAUSS error caught by
-`trap 1` inside the fit; the harness pre-checks known untrappable
-triggers per CLAUDE.md). A p-value from a non-converged fit is never
-used.
+**`symValid = 0`.** When the symmetry step's `invpd` fails, `quaidsFit()`
+silently returns the homogeneity-only estimate as `bestB`/`bestV`
+(`quaids.src` lines 682-689). A Wald on it tests a different estimator
+from the one §2.2 claims, so such a replication is **unavailable** with
+reason `NO-SYM`, for V1/V3 (IV fit) and for V2 (auxiliary fit)
+separately.
+
+Otherwise it is **unavailable**, with one reason per variant
+(`reasonV1`, `reasonV2`, `reasonV3`), chosen by the fixed precedence
+`TRAPPED` > `NC-IV` / `NC-AUX` > `NO-SYM` > `NOT-PD`. `TRAPPED` means a
+GAUSS error caught by `trap 1` around the fit (IV fit for V1/V3;
+exogenous fit or auxiliary rerun for V2); the harness pre-checks known
+untrappable triggers per CLAUDE.md. A p-value from a non-converged fit is
+never used.
 
 - **Primary size and power:** rejection rate among available
   replications (conditional on availability, design §3.3, risk R8).
 - **Sensitivity bounds, reported for every cell:** unconditional rates
   with unavailable replications counted as non-rejections (lower) and as
   rejections (upper).
-- **Assessable:** a gated size cell is assessable iff its unavailable rate
-  is at most 5% (G-AVAIL). The selection that conditioning introduces is
+- **Assessable:** a gated size cell is assessable for a variant iff that
+  variant's unavailable rate is at most 5% (G-AVAIL). The selection that conditioning introduces is
   stated next to every rate.
 - Fits run to completion regardless; there is no replacement draw for an
   unavailable replication (that would change the design).
@@ -402,16 +512,41 @@ a G-ID violation, or a G-DET difference. It is not a test result.
   **every replication of the affected cell** from `r = 1` with the same
   seeds, keeping the failed outputs and a written reason. After **two**
   integrity failures the run stops and the protocol needs a revision.
+  The fix may touch only files under `dev/experiments/dc2_size_power_d4/`
+  (harness, library, analysis), with a new pre-run manifest. If the defect
+  is in `src/`, `tests/quaidsdgp.src` or any other file the freeze
+  manifest lists, fixing it breaks the freeze: that is a **revision**
+  (block X), not a fix.
+- **During diagnosis** no rejection indicator, p-value summary or rate
+  from any cell is tabulated or looked at. The per-cell CSVs contain
+  `pV1`/`pV2`/`pV3`, so this is enforced as procedure: the diagnosis note
+  in `run_log.txt` records which files and columns were opened.
+- **External interruption** (process kill, reboot, shared-machine memory
+  kill). Each cell file is written to a temporary name and renamed when
+  the cell completes (atomic). An incomplete cell is moved to
+  `out/aborted/` and rerun from `r = 1` with the same seeds. The
+  interruption is logged and does **not** count as an integrity failure
+  unless the diagnosis implicates the harness or the code.
+- **Execution order:** ascending cell number: 101-136, 141-143, then
+  201-380. Replications within a cell run in ascending `r`.
 - **Revision** (any change to §2-§9) → new protocol version and freeze
   manifest; block P is then replaced by block X and never rerun; earlier
   P outputs are published next to the revised run.
 - **Interim look:** one, after cell 101 completes, for integrity and
   runtime only. The analysis script's interim mode prints no rejection
   rate.
-- **Runtime cap:** 6 h wall for the whole run (§10). If the interim
-  projection exceeds it, power R drops from 1000 to 500 (pre-specified,
-  recorded); size R never drops. If it still exceeds the cap, stop for a
-  revision.
+- **Runtime cap:** 6 h wall for the whole run (§10), measured from the
+  start of cell 101, excluding time stopped for an external interruption.
+  Projection (§10.2) is from logged times only. If the projection exceeds
+  the cap at the interim look, or at any later cell boundary before cell
+  201 starts, power R drops from 1000 to 500, once, recorded in
+  `run_log.txt`. The reduced cells use `r = 1..500` of the same seeds;
+  size R never drops. If the projection with power R = 500 still exceeds
+  the cap, stop for a revision. If 6 h pass during the run, the current
+  cell is finished, the run stops, and the remaining cells run only after
+  the owner approves continuing (recorded in `run_log.txt`). Runtime is
+  not an efficacy signal, so continuing with the same seeds is not a
+  revision. No R change beyond the one above is allowed.
 - **No efficacy peeking**, no rerun for any reason other than integrity,
   and no gate loosened after any study output exists.
 
@@ -439,10 +574,18 @@ the study) and are not reported.
 
 ### 10.2 Projection
 
-Taking T = 1000 at one third and T = 250 at one tenth of the T = 3000
-time (floor 0.003 s), doubling for the harness (V3, weak-IV record, CSV
-writing): size cells about 25 min, power cells about 60 min, total
-**about 1.5 h**, against the **6 h cap**. Load stays light: one `tgauss`
+**Prediction.** Per-replication time `p(m, T)` = the §10.1 T = 3000 time
+of model `m` (0.008 / 0.016 / 0.023 s) times `T/3000`, with a floor of
+0.003 s, times 2.5 for the harness (V3, the auxiliary rerun, the weak-IV
+record and CSV writing). Instrument level and `rhoMult` do not change it.
+Predicted cell time is `R_c * p`. The predicted total is about **2 h**,
+against the **6 h cap**. (§14 Q5 quoted about 1.5 h, before the auxiliary
+rerun of finding 6 was added; the decision, 2000 / 1000, is unchanged.)
+
+**Projection during the run** (§9.3): projected total = elapsed time +
+(predicted time of the remaining cells) x (elapsed time / predicted time
+of the completed cells). It is written to `run_log.txt` at every cell
+boundary. Load stays light: one `tgauss`
 process at a time, no parallel jobs, below-normal process priority, and
 the run is postponed if another study is running on the shared machine.
 Timing is never a decision input or a speed claim; replications over 60 s
@@ -454,13 +597,17 @@ are listed.
 
 `dev/experiments/dc2_size_power_d4/`:
 
-- `dc2_harness.e`, `dc2_lib.src`: the run; refuses any seed outside the
-  requested cell's P range before generating data (seed guard).
+- `dc2_harness.e`, `dc2_lib.src`: the run. In study mode it refuses any
+  seed outside the requested cell's P range before generating data (seed
+  guard). A separate **smoke mode** accepts only seeds 1-5, writes only to
+  `out_smoke/`, and its files are refused by `dc2_analyze.py`.
 - `out/cells/c<NNN>.csv`: one row per replication: `cell, seed, r, model,
-  T, ivLevel, mu2, rhoScale, rhoMult, convIV, iterIV, statV1, pV1, availV1,
-  statV3, pV3, availV3, convEX, iterEX, endogTestValid, statV2, pV2,
-  availV2, reason, ivPartialF, ivRobustF, ivPartialRsq, secIV, secEX`,
-  doubles at `%.17g`.
+  T, ivLevel, mu2, rhoScale, rhoMult, convIV, iterIV, finalErrIV,
+  symValidIV, statV1, pV1, availV1, reasonV1, statV3, pV3, availV3,
+  reasonV3, convEX, iterEX, symValidEX, endogTestValid, convAux, iterAux,
+  finalErrAux, symValidAux, statV2, pV2, availV2, reasonV2, ivPartialF,
+  ivRobustF, ivPartialRsq, secIV, secEX, secAux`, doubles at `%.17g`.
+  The `sec*` columns are wall-clock times and are excluded from G-DET.
 - `out/run_log.txt`, `out/interim.txt`, `out/determinism/`.
 - `dc2_analyze.py` and `test_dc2_analyze.py`; outputs `out/summary.json`
   and `out/tables.md`.
@@ -468,16 +615,22 @@ are listed.
 
 ### 11.2 Harness rules
 
-- V3 is computed from the IV fit's own outputs, with the same `J`, `S` and
-  `gg` as `quaidsFit()` and `O = 0`. Before the run (§11.3) it is checked
-  against the independent numpy rebuild in
-  `tests/fixtures/published/python_exogenous_reference_check.py`
-  (Blanciforti86: 98.4) to 1e-8 relative, and against V1 on a `rho = 0`,
-  noiseless fit where the two must coincide.
+- V3 follows §3.3 exactly. The harness code that builds `J`, `S`, `gg`,
+  `D`, `zzi` and `O` is a copy of `quaidsFit()`'s construction (lines
+  440-492 at `55dd33e`). It is hashed in the pre-run manifest.
+- Before the run (§11.3), two checks: (1) the **positive control** of
+  §3.3 (with `O`, the harness reproduces `qOut.homogV` and `qOut.bestV` to
+  1e-10 for LA-AIDS, iterated AIDS and QUAIDS on D13 / D02-rho0, T = 250,
+  seeds 1-5); (2) with `homogenous = 0`, LA-AIDS, on Blanciforti86 (the
+  configuration of `python_exogenous_reference_check.py` and block C2 of
+  `quaids_exogenous_published_test.e`), V3 reproduces the independent numpy
+  value 98.379 to 1e-8 relative. Check 2 has no minimum-distance step and
+  no iterated `J` terms, so it does not replace check 1.
 - No `src/` change. The harness `#include`s `src/` like the tests do.
 
 ### 11.3 Run prerequisites (each must pass before any study output exists)
 
+0. G-COMPAT (§8.2) holds for the run commit.
 1. Freeze verification: `python -I dev/experiments/dc2_size_power_d2/make_freeze_manifest.py --verify`
    prints `MANIFEST OK`.
 2. Pre-run manifest `dev/experiments/dc2_size_power_d4/PRERUN_MANIFEST.json`:
@@ -486,10 +639,12 @@ are listed.
    step 5.
 3. `tests/run_source_tests.ps1` passes, including `quaids_dgp_test.e`
    (catalogue fingerprints) and the D-C2.3 tests.
-4. The V3 checks of §11.2 pass; `test_dc2_analyze.py` passes on synthetic
+4. The two V3 checks of §11.2 pass; `test_dc2_analyze.py` passes on synthetic
    CSVs with known rates (including CP edge cases 0/R and R/R).
-5. Smoke run of the harness on catalogue seeds 1-5 (not a study seed),
-   every cell type, to check columns and the seed guard.
+5. Smoke run of the harness in smoke mode (§11.1) on catalogue seeds 1-5
+   (not study seeds), every cell type, to check the columns, the seed
+   guard (a study-mode call with seed 1 must be refused) and that
+   `dc2_analyze.py` refuses the smoke output.
 
 ### 11.4 Analysis (run once, over all outputs)
 
@@ -497,9 +652,10 @@ are listed.
 rates at 1/5/10% with exact CP 95% intervals (`scipy.stats.beta`),
 unavailable rate by reason, sensitivity bounds, band label (pass / fail /
 not assessable; clean), G-SIZE per model; G-ID and G-DET from the run
-log; power tables and curves; descriptive extras of §8.2. `--mode interim`
-prints counts, runtime and integrity only. The script refuses a seed
-outside block P.
+log; power tables and curves; descriptive extras of §8.2, using the
+conventions of §8.1. `--mode interim` prints counts, runtime and
+integrity only. The script refuses a seed outside block P and any file
+from `out_smoke/`.
 
 ## 12. Independent review
 
@@ -509,7 +665,7 @@ after the run, recording `INDEPENDENT_REVIEW.md` with at least: both
 manifests verify and the freeze commit precedes every study output; the
 run followed §9 (prerequisites first, one interim look without efficacy
 numbers, reruns only for integrity, outputs kept); the harness matches
-§3-§5 (designs, edits, settings, variants, V3 formula); every gate is
+§3-§5 (designs, edits, settings, variants, the §3.3 V3 definition); every gate is
 computed as defined and failures are reported as failures; no overclaim
 beyond §2.2. Blocking findings are resolved or the claim withdrawn before
 D-C2.5 uses it.
@@ -547,6 +703,8 @@ D-C2.5 uses it.
    to this protocol was needed.
 2. Owner decisions on §14 (taken 2026-12-23).
 3. Independent pre-freeze review (§12) with no open blocking finding.
+   Review done 2026-12-23 ("freeze after fixes"); fixes applied in §15;
+   reviewer confirmation pending.
 4. §7.1's seed search repeated on the then-current `master`.
 
 ### 13.2 Contents
@@ -557,21 +715,25 @@ D-C2.5 uses it.
 `pr202_stability_d2/FREEZE_MANIFEST.json`,
 `symmetry/SYM_FREEZE_MANIFEST.json` and
 `convergence-anderson/FREEZE_MANIFEST.json`: repository-relative paths,
-SHA-256 of each file's bytes with CRLF normalized to LF (equal to the git
-blob in an `autocrlf` checkout), no timestamp, GAUSS/Python/R versions and
+SHA-256 of each file's bytes with CRLF normalized to LF (the hashed
+content equals the git blob content in an `autocrlf` checkout; the digest
+is not a git blob id, which is SHA-1 over a header plus the content), no timestamp, GAUSS/Python/R versions and
 git HEAD recorded, and the manifest's own digest in the sidecar
 `FREEZE_MANIFEST.sha256`. It covers:
 
 - this protocol, the design document and `dev/DGP_CATALOGUE.md`;
 - the DGP generator and its test: `tests/quaidsdgp.src`,
   `tests/quaids_dgp_test.e`;
-- the shipped files whose behaviour is tested: `src/quaids.sdf`,
-  `src/quaidsutil.src`, `src/quaidsiv.src`, `src/quaids.src`,
-  `src/quaidsrobust.src`, `src/quaidsendog.src`, and the D-C2.3 tests
+- **every file under `src/`** (this includes `quaidselas.src` and
+  `quaidsslutzky.src`, which the harness must `#include` to compile
+  `quaids.src`, and matches G-COMPAT's scope);
+- `tests/quaidsfixtures.src` and the D-C2.3 tests the run relies on:
   `tests/quaids_endogeneity_test.e`, `tests/quaids_exogenous_test.e`,
-  `tests/quaids_weakiv_test.e`;
-- the V3 reference: `tests/fixtures/published/python_exogenous_reference_check.py`
-  and its output file;
+  `tests/quaids_weakiv_test.e`, `tests/quaids_exogenous_published_test.e`
+  (which pins 24.903 / 98.379);
+- the V3 reference: `tests/fixtures/published/python_exogenous_reference_check.py`,
+  its output file, and its inputs `tests/fixtures/published/blanciforti86_food32.csv`
+  and `tests/fixtures/published/weakiv_synth_L3.csv`;
 - the manifest script itself.
 
 "git HEAD" in the manifest is the commit the manifest was written on. The
@@ -596,6 +758,35 @@ this document offers alternatives, the decision wins.
 | Q8 | Availability threshold | 5% per gated cell; 10%; none (conditional only) | **5%** | **5%** |
 | Q9 | Maintained restrictions | `homogenous = 1` only; also `homogenous = 0` cells | **`homogenous = 1` only** (the default and what `bestB` reports) | **`homogenous = 1` only** |
 | Q10 | Freeze timing | after PR #21 merges (designs confirmed unchanged); now, hashing the PR #21 head | **After PR #21 merges** | **Freeze after PR #21 merges** with the cited designs unchanged |
+
+## 15. Pre-freeze review: author responses
+
+Review: `INDEPENDENT_PREFREEZE_REVIEW_DC22.md` (separate session, PR #26
+head `ba4a720`, verdict "freeze after fixes"; kept outside this
+repository, like the D-C2.3 review). Every fix stays inside the §14
+decisions. None changes a decision, the substance of the §2.2 claim, a
+design, a seed block or the size band.
+
+| # | Severity | Response |
+| --- | --- | --- |
+| 1 | Required | **Fixed.** V3 is defined exactly (§3.3) as review option (b): `bestB` unchanged, covariance rebuilt with `O = 0` through the homogeneity, symmetry-MD and recovery steps, with `quaids.src` line ranges. The noiseless check is replaced by a positive control (reproduce `homogV`/`bestV` with `O` to 1e-10, three models). The 98.379 check is kept and labelled LA-AIDS, `homogenous = 0`. (b) is chosen because V3 must differ from V1 only in the covariance, which is the owner's later choice. V3 stays reported, not gated (Q2). |
+| 2 | Required | **Fixed.** G-DET excludes `secIV`, `secEX` and `secAux`, runs after all cells in a fresh process, and reruns only the cells whose rows differ (§8.2). |
+| 3 | Required | **Fixed.** The run commit is a branch from the freeze commit that only adds `dev/experiments/dc2_size_power_d4/`. G-COMPAT is a pre-run check (§11.3 step 0) and a final one, and any manifest-file difference is a revision (§8.2). |
+| 4 | Required | **Fixed.** G-AVAIL is per (cell, variant) for V1 and V2, reported for V3. There is one reason column per variant with fixed precedence, and the convergence and `symValid` diagnostic columns are added (§8.2, §9.1, §11.1). |
+| 5 | Required | **Fixed.** Pass and fail are per model only. Any V1 or V2 failure fails the model, with no per-variant claim. The claim names both statistics. `RESULTS.md` lists the failing (variant, cell) pairs (§2.2, §8.3). |
+| 6 | Required | **Fixed.** `symValid = 0` makes the variant unavailable with reason `NO-SYM`. The auxiliary fit's `symValid` comes from a harness rerun of `_quaidsAuxIVFit()`, whose statistic must match `endogTestStat` bit for bit (G-ID) (§4.4, §9.1). |
+| 7 | Required | **Fixed.** Atomic cell files; an incomplete cell is discarded and rerun from `r = 1`, and an external interruption is not an integrity failure. Cells run in ascending order. A projection formula is fixed (§10.2). The R = 500 reduction happens once, before cell 201, keeping `r = 1..500`. Reaching 6 h mid-run finishes the current cell and stops; continuing needs owner approval (§9.3). |
+| 8 | Recommended | **Fixed.** A defect in a manifest file means a revision (block X). No rejection quantity is tabulated during diagnosis, and the files opened are logged (§9.3). |
+| 9 | Recommended | **Fixed.** The manifest hashes all of `src/`, plus `tests/quaidsfixtures.src`, `quaids_exogenous_published_test.e` and the reference inputs (§13.2). |
+| 10 | Recommended | **Fixed** (option 1). V2 availability is `endogTestValid = 1` plus the auxiliary `symValid`, matching what users see; `convEX` is descriptive (§9.1). |
+| 11 | Recommended | **Fixed.** The claim adds default `err`, `maxiter = 100` and "LA-AIDS fitted to AIDS-generated data", and forbids the "size between 3% and 7%" paraphrase (§2.2). These are wording changes inside the existing envelope (§4.4). |
+| 12 | Recommended | **Fixed.** The reasoning is reworded: the index error is quadratic in log prices and is harmless because `v` is independent of prices, not because it is partialled out (§4.4). |
+| 13 | Recommended | **Fixed.** Reject iff `p < a`; the CP interval uses the available count; the bounds use `R` (§8.1). |
+| 14 | Recommended | **Fixed.** A separate smoke mode: seeds 1-5, `out_smoke/`, refused by the analysis script (§11.1, §11.3). |
+| 15 | Recommended | **Fixed.** V1 against V3 power is reported as paired, and not interpreted where either size cell is outside the band (§8.2). |
+| 16 | Nit | **Fixed.** 777, 12345, 4321 (PR #24) and PR #27's 90M-96M are added to §7.1. The search is repeated at the freeze (§13.1 item 4). |
+| 17 | Nit | **Fixed.** The hash wording is corrected (§13.2). |
+| 18 | Nit | **Fixed.** The operating-characteristics table is added to §8.1; the rule is unchanged (Q3). |
 
 ## References
 
