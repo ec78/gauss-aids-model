@@ -44,7 +44,7 @@ result on a design can be read against the baseline:
 | Instrument strength, one instrument | D01 (strong), D10 (moderate), D11 (weak), D12 (very weak) |
 | Number of instruments | D23 (L = 3, weak to moderate); all others L = 1 |
 | Endogeneity of expenditure | D13 (none), D14 (small), D01 (baseline); correlations in section 4.2 |
-| Error structure | D21 (heteroskedastic), D22 (clustered, intra-cluster correlation 0.3); all others homoskedastic and independent |
+| Error structure | D21 (heteroskedastic in the instrument), D22 (clustered: errors with intra-cluster correlation 0.3, cluster-level prices); all others homoskedastic and independent |
 | Curvature | D15, D20 (constructed curvature-consistent, margin 0.02), D16 (constructed near the boundary, margin 0.001), D24 (constructed to violate curvature, +0.02). The random-gamma designs happen to be curvature-consistent at the reference point too (D01: largest eigenvalue -0.032) |
 | Share boundary | D17 (one good with reference share 0.03, guaranteed >= 0.0043) |
 | Misspecification | D18 (strong QUAIDS truth fitted by AIDS), D19 (omitted demographics); pseudo-true values in section 5 |
@@ -85,7 +85,7 @@ clusterId = _quaidsDGPClusters(_quaidsDGPSpec(id));   /* D22 */
   With `rho != 0`, recovery is not exact even without share noise: the share
   equations load on the true first-stage error `v`, the estimator on its
   in-sample residual.
-- **Specs.** `_quaidsDGPSpec(id)` returns the 26-field spec (field list in
+- **Specs.** `_quaidsDGPSpec(id)` returns the 27-field spec (field list in
   the file header). A protocol may copy a spec, change fields and pass it to
   `_quaidsDGPGenerate(spec, seed)`; it must name the change.
   `_quaidsDGPCheckSpec()` rejects a malformed spec with a clear message, and
@@ -119,7 +119,7 @@ clusterId = _quaidsDGPClusters(_quaidsDGPSpec(id));   /* D22 */
   never read or advanced. The same `(spec, seed)` gives bit-identical output
   on the same GAUSS build (tested on GAUSS 26.1.4). Draws for the optional
   features come after the base draws, so switching a feature on leaves every
-  design without it unchanged (tested: clustering with `icc = 0` and L = 1
+  design without it unchanged (tested: clustering with `icc = iccP = 0` and L = 1
   reproduce D01 exactly).
 - **Drift guard.** The test pins a fingerprint of every design's truth and
   seed-1 data. Any change that alters a design fails the test. A deliberate
@@ -142,16 +142,18 @@ totexp = mu + piz*sum_l z_l + dlt*d + v         first stage, Var(z_l) = 1
 lx     = totexp - a(p),  a(p) = sum_j (alpha_j + d*alpha_d,j) ln p_j + .5 ln p' G ln p
 w      = alpha + d*alpha_d + G ln p + beta*lx + lambda*lx^2/b(p) + eps + rho*v
 b(p)   = exp(beta' ln p)
-eps    = sig*h(d)*(U - rowmean(U)),   v = sv*h(z_1)*V
-h(x)   = exp(a*x)/sqrt(E exp(2*a*x))            heteroskedasticity, a = 0 off
+eps    = sig*h*(U - rowmean(U)),   v = sv*h*V
+h      = hetA + hetB*q,  q = (z_1 + sqrt(3))/(2*sqrt(3)) in [0,1]   (h = 1: off)
 ```
 
 The last share is set to one minus the others, so rows sum to one within
 1e-12 (tested). All data-side draws (`c`, `e`, `z`, `d`, `V`, `U`) are
 centred uniforms with unit standard deviation before scaling. In a clustered
-design, `z`, `V` and every `U` component are `sqrt(1 - icc)*idiosyncratic +
+design, `V` and every `U` component are `sqrt(1 - icc)*idiosyncratic +
 sqrt(icc)*cluster` mixtures of such uniforms, so each keeps unit variance and
-has intra-cluster correlation `icc`; clusters are contiguous blocks
+has intra-cluster correlation `icc`; the price components `c` and `e` are the
+same mixtures with `iccP` (the between-cluster share of their variance); `z`
+and `d` stay observation-level. Clusters are contiguous blocks
 (`_quaidsDGPClusters`). Bounded draws make strictly positive shares
 attainable without truncation or rejection, which would change the
 conditional mean, and they make a guaranteed share bound computable
@@ -239,8 +241,8 @@ for D23); largest eigenvalue of the reference-point Slutsky block.
 | D18 MISSPEC-QUAIDS-STRONG | QUAIDS, lambda scale 0.05, `piz` 0.35 | 36750.0 | 0.0137 / 0.4101 | 0.0927 / 0.3177 | 36606.9 | -0.03240 |
 | D19 MISSPEC-OMITTED-DEMO | `alpha_d` scale 0.03, `dlt` 0.25 | 27000.0 | 0.0077 / 0.3923 | 0.0626 / 0.3392 | 26871.2 | -0.03222 |
 | D20 CURV-INTERIOR-QUAIDS | D15 with QUAIDS truth | 27000.0 | 0.0412 / 0.3711 | 0.0858 / 0.3161 | 26871.2 | -0.02265 |
-| D21 HET-AIDS | `hetEps` 0.5 (noise sd x h(d)), `hetV` 0.5 (v sd x h(z)): sd ratio max/min exp(sqrt(3)) = 5.7 within each | 27000.0 | 0.0193 / 0.3807 | 0.0935 / 0.3349 | 27062.6 | -0.03222 |
-| D22 CLUSTER-AIDS | 100 contiguous clusters of 30, `icc` 0.3 for z, v and every noise component | 27000.0 | 0.0362 / 0.3638 | 0.0803 / 0.3195 | 26868.8 | -0.03222 |
+| D21 HET-AIDS | eps and v both x h = 0.25 + 1.5 q(z): max/min h 7, E[h^2] 1.1875 | 27000.0 | 0.0280 / 0.3720 | 0.0721 / 0.3137 | 22783.6 | -0.03222 |
+| D22 CLUSTER-AIDS | 100 contiguous clusters of 30; `icc` 0.3 for v and every noise component; `iccP` 0.9 for every log-price component | 27000.0 | 0.0363 / 0.3637 | 0.0842 / 0.3163 | 27226.0 | -0.03222 |
 | D23 IV-L3 | L = 3 instruments, total `mu2` = 30 (10 per instrument) | 30.0 | 0.0695 / 0.3305 | 0.0971 / 0.3064 | 10.5 | -0.03222 |
 | D24 CURV-VIOLATED-AIDS | curvature violated, +0.02, A scale 0.10, `psd` 0.05 | 27000.0 | 0.0416 / 0.3584 | 0.0740 / 0.3244 | 26871.2 | 0.02000 |
 
@@ -255,8 +257,9 @@ clustering effects are read against the same parameters.
 Correlation between the endogenous part of each share equation's error and
 the whole error, `Corr(rho_i*v, rho_i*v + eps_i) = |rho_i| sv / sqrt(rho_i^2
 sv^2 + sig^2 (1 - 1/N))`, from the true `rho` and the unconditional
-variances (heteroskedasticity and clustering in D21/D22 leave these
-unchanged). Goods in order 1..N.
+variances. These are unchanged in D21 (both parts of the error are
+scaled by the same `h`, so the per-observation correlation is unchanged)
+and in D22 (the cluster mixtures keep unit variance). Goods in order 1..N.
 
 | Designs | Correlation per good |
 | --- | --- |
@@ -335,10 +338,34 @@ What the scope limits (section 1.1) mean for those uses:
 | D18 | E4 and D-C1 misspecification checks; power of `quaidsQuadraticTest()` | Fitted by AIDS (`aCtl.linear = 1`) the model is misspecified: section 5 gives the pseudo-true target, which differs from the structural beta by up to 0.054. Fitted by QUAIDS it is a strong-lambda QUAIDS design. |
 | D19 | E4, D-C1 misspecification checks, D-C2 (mode comparison); later D-C3 (demographics) | Fit with `intcpt = 0` to omit `d`. In IV mode the control function absorbs the omitted `d` (it enters log expenditure linearly), so the pseudo-true beta stays within 0.001 of the truth and the bias goes to the u row; in exogenous mode beta is biased (section 5). Fit with `d` it is a well-specified design. |
 | D20 | D-C1 (QUAIDS), curvature checks | Moderate to high: QUAIDS collinearity as in D02, with curvature-consistent truth. |
-| D21 | A1 (sandwich vs classical), D-C2 (HC partial F, robust endogeneity test), E4 | Moderate. Point estimation as D01; classical SEs expected to be wrong in size, robust ones not. |
-| D22 | A1 (cluster-robust covariance), D-C2 (CR1 partial F, cluster endogeneity test), E4 | Moderate. 100 clusters of 30 with intra-cluster correlation 0.3 in the instrument, `v` and the share noise; classical and HC SEs expected to understate uncertainty. Pass `_quaidsDGPClusters(spec)` as the cluster id. |
+| D21 | A1 (sandwich vs classical; the A1 protocol's binding heteroskedastic design), D-C2 (HC partial F, robust endogeneity test), E4 | Moderate. Point estimation as D01; error variance moves with the instrument and, through `v`, with real expenditure; classical SEs expected to be wrong in size, robust ones not. |
+| D22 | A1 (cluster-robust covariance; the A1 protocol's binding clustered design), D-C2 (CR1 partial F, cluster endogeneity test), E4 | Moderate. 100 clusters of 30 (id `ceil(t/30)`, from `_quaidsDGPClusters(spec)`); intra-cluster correlation 0.3 in `v` and the share noise, 90% of the log-price variance between clusters, so price effects rest on about 100 effective price points; classical and HC SEs expected to understate uncertainty. |
 | D23 | D-C2 (weak-IV reporting with L = 3, Stock-Yogo lookup), A1 (stress) | High for beta and the u row (expected F about 11); overidentified. |
 | D24 | Curvature-constrained estimation under a false restriction (`quaidsCurvatureFit()`), B workstream diagnostics | Truth violates curvature (+0.02) at the reference point and at every sample-mean point tested; the constrained estimator is misspecified and should not recover the truth. |
+
+### 4.5 D21 and D22 against the A1 covariance protocol
+
+D21 and D22 were built to the requirements in section 6.4 of the draft
+direct-LM covariance protocol (`dev/AIDS_DIRECT_LM_COVARIANCE_PROTOCOL.md`,
+PR #27), which names them D21 HETERO-AIDS and D22 CLUSTER-AIDS. Each
+requirement and how it is met (checked by `tests/quaids_dgp_test.e`;
+numbers from calibration section G):
+
+| Requirement | D21 / D22 |
+| --- | --- |
+| D01's truth exactly (spec fields 3, 9-13, 15-20), N = 5, T = 3000 | Both (tested: fields and `trueParams` equal D01's) |
+| Shares strictly in (0,1) on seeds 1-2000; rows sum to 1 within 1e-12 | Both, for every seed: guaranteed bounds 0.0280-0.3720 (D21) and 0.0363-0.3637 (D22) |
+| RNG isolation and drift guard | Both (tested; fingerprints pinned) |
+| D21: `eps_t` and `v_t` both multiplied by `h_t = a + b*q_t`, `q_t = (z_t + sqrt(3))/(2*sqrt(3))` | `a = 0.25`, `b = 1.5` (the recommended values); tested exactly: D21's `v` and `eps` equal D01's (same seed) times `h(z)` |
+| D21: `max h / min h >= 4`, `E[h^2]` in [0.8, 1.25] | 7.0 and 1.1875 |
+| D22: G = 100 contiguous clusters of 30, id `ceil(t/30)` | Yes (tested) |
+| D22: at least 80% of the log-price variance between clusters | Population 0.90 for every price component; estimated 0.898-0.899 (seeds 1-200) |
+| D22: intra-cluster correlation of share noise and first-stage error 0.3 +/- 0.05, total sd as D01's | Population 0.3 exactly, unit-variance mixtures; estimated 0.297-0.300 (seeds 1-200); tested within 0.3 +/- 0.05 and sd within 5% of D01's |
+| D22: `z` and `d` observation-level | Yes; estimated intra-cluster correlation -0.001 and 0.000 |
+
+Note that E[h^2] = 1.1875 makes D21's average error variance 19% above
+D01's (within the protocol's band), and that in D21 the median first-stage
+F (22784) is below D01's because `v`'s variance moves with the instrument.
 
 ## 5. Pseudo-true values for the misspecified fits
 
@@ -663,4 +690,4 @@ D06, D08-D12 and D21-D23 equal D01; D07 equals D02.
 | Date | Change | Fingerprints re-pinned |
 | --- | --- | --- |
 | 2026-12-23 | Initial catalogue, D01-D20 (stage E1). | Initial pin |
-| 2026-12-23 | Review revision (independent review of PR #21, findings 1-11). D16 margin 1e-4 -> 1e-3 so the truth is curvature-consistent at the sample-mean point at T = 3000 (finding 1). D17 rescaled (`psd` 0.05, `sig` 0.0015, `rho` 0.015, `alpha_d` 0.003) and D18 `piz` 0.45 -> 0.35, so every design has a positive guaranteed share bound (finding 6). New designs D21 (heteroskedastic), D22 (clustered), D23 (L = 3), D24 (curvature violated) (findings 3, 5). Spec grows to 26 fields (heteroskedasticity, clusters, instruments, `rhoMult`, finding 4) and is validated (finding 11). New: guaranteed share bounds, pseudo-true tables, independent curvature check, calibration script, endogeneity correlations, reference elasticities (findings 2, 7, 8). Documentation fixes (findings 9, 10, 11). D01-D15, D19 and D20 are bit-identical to the initial catalogue. | D16, D17, D18 re-pinned; D21-D24 added; the other 17 pins unchanged |
+| 2026-12-23 | Review revision (independent review of PR #21, findings 1-11). D16 margin 1e-4 -> 1e-3 so the truth is curvature-consistent at the sample-mean point at T = 3000 (finding 1). D17 rescaled (`psd` 0.05, `sig` 0.0015, `rho` 0.015, `alpha_d` 0.003) and D18 `piz` 0.45 -> 0.35, so every design has a positive guaranteed share bound (finding 6). New designs D21 (heteroskedastic), D22 (clustered), D23 (L = 3), D24 (curvature violated) (findings 3, 5); D21 and D22 built to the A1 covariance protocol's section 6.4 requirements (section 4.5). Spec grows to 27 fields (heteroskedasticity, clusters, instruments, `rhoMult`, cluster-level prices, finding 4) and is validated (finding 11). New: guaranteed share bounds, pseudo-true tables, independent curvature check, calibration script, endogeneity correlations, reference elasticities (findings 2, 7, 8). Documentation fixes (findings 9, 10, 11). D01-D15, D19 and D20 are bit-identical to the initial catalogue. | D16, D17, D18 re-pinned; D21-D24 added; the other 17 pins unchanged |

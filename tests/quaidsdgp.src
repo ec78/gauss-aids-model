@@ -17,7 +17,7 @@
 **       Number of catalogued designs (ids 1..n).
 **
 **   spec = _quaidsDGPSpec(id);
-**       The 26x1 design specification for catalogue design `id` (field
+**       The 27x1 design specification for catalogue design `id` (field
 **       layout below). A caller may also build or edit a spec by hand and
 **       pass it to _quaidsDGPGenerate() directly.
 **
@@ -71,7 +71,7 @@
 **       Stops with a clear message on a malformed spec (called by the
 **       generators).
 **
-** Spec fields (26x1):
+** Spec fields (27x1):
 **    1 N          number of goods
 **    2 T          sample size
 **    3 quad       1 = QUAIDS truth (lambda active), 0 = AIDS truth
@@ -101,16 +101,20 @@
 **   18 wsmall     reference share of good 1 when profile = 1
 **   19 paramSeed  seed of the parameter stream (truth is seed-independent)
 **   20 mu         E[log expenditure] = the reference lx
-**   21 hetEps     share-noise heteroskedasticity: noise sd x h(d),
-**                 h(x) = exp(hetEps*x)/sqrt(E exp(2*hetEps*x)); 0 = none
-**   22 hetV       first-stage heteroskedasticity: v sd x h(z_1); 0 = none
+**   21 hetA       heteroskedasticity h_t = hetA + hetB*q_t, with
+**   22 hetB       q_t = (z_1t + sqrt(3))/(2*sqrt(3)) in [0,1]; the share
+**                 noise eps_t and the first-stage error v_t are both
+**                 multiplied by h_t (hetA = 1, hetB = 0: none)
 **   23 nClust     number of contiguous clusters (0 = unclustered)
-**   24 icc        intra-cluster correlation of every instrument, of v and
-**                 of every raw share-noise component (used if nClust > 0)
+**   24 icc        intra-cluster correlation of v and of every raw
+**                 share-noise component (used if nClust > 0)
 **   25 nInstr     number of excluded instruments L (each with coefficient
 **                 piz)
 **   26 rhoMult    multiplier applied to rho AFTER rounding, so local
 **                 alternatives scale the same rho direction exactly
+**   27 iccP       between-cluster share of the variance of every log-price
+**                 component, common and idiosyncratic (used if nClust > 0);
+**                 z and d always stay observation-level
 **
 ** Determinism and RNG isolation: the true parameters are drawn from a
 ** stream seeded by spec[19] only, the data from a separate stream seeded
@@ -153,9 +157,9 @@
 **   ln p_j = c + e_j,  totexp = mu + piz*sum_l z_l + dlt*d + v,
 **   lx = totexp - a(p),  a(p) = sum((alpha + d*alpha1).*ln p) + .5 ln p'G ln p,
 **   w = alpha + d*alpha1 + ln p*G + lx*beta + lx^2/b(p)*lambda + eps + v*rho,
-**   b(p) = exp(ln p*beta'),  eps = sig*h(d)*(U - rowmean(U)),  v = sv*h(z_1)*V,
-** with z, V, U cluster mixtures sqrt(1-icc)*idio + sqrt(icc)*cluster when
-** clustered, and the last share set to 1 - sum of the others.
+**   b(p) = exp(ln p*beta'),  eps = sig*h*(U - rowmean(U)),  v = sv*h*V,
+** with V, U cluster mixtures sqrt(1-icc)*idio + sqrt(icc)*cluster and the
+** price components c, e mixtures with iccP in place of icc when clustered, and the last share set to 1 - sum of the others.
 */
 
 proc (1) = _quaidsDGPCount();
@@ -165,7 +169,7 @@ endp;
 /* D01 baseline spec; every catalogue design is an edit of it. */
 proc (1) = _quaidsDGPBaseSpec();
     local s;
-    s = zeros(26, 1);
+    s = zeros(27, 1);
     s[1] = 5;        /* N */
     s[2] = 3000;     /* T */
     s[3] = 0;        /* quad */
@@ -186,12 +190,13 @@ proc (1) = _quaidsDGPBaseSpec();
     s[18] = 0;       /* wsmall */
     s[19] = 20261223; /* paramSeed */
     s[20] = 1;       /* mu */
-    s[21] = 0;       /* hetEps */
-    s[22] = 0;       /* hetV */
+    s[21] = 1;       /* hetA */
+    s[22] = 0;       /* hetB */
     s[23] = 0;       /* nClust */
     s[24] = 0;       /* icc */
     s[25] = 1;       /* nInstr */
     s[26] = 1;       /* rhoMult */
+    s[27] = 0;       /* iccP */
     retp(s);
 endp;
 
@@ -296,15 +301,19 @@ proc (1) = _quaidsDGPSpec(id);
         s[10] = .1;
         s[4] = .05;
     elseif id == 21;
-        /* D21 HET-AIDS: share noise sd scales with exp(.5*d), first-stage
-           error sd with exp(.5*z) (unconditional sds unchanged) */
-        s[21] = .5;
-        s[22] = .5;
+        /* D21 HET-AIDS (A1 protocol section 6.4): eps_t and v_t both
+           multiplied by h_t = .25 + 1.5*q_t, q_t = (z_t + sqrt(3))/(2*sqrt(3));
+           max h/min h = 7, E[h^2] = 1.1875 */
+        s[21] = .25;
+        s[22] = 1.5;
     elseif id == 22;
-        /* D22 CLUSTER-AIDS: 100 contiguous clusters of 30, intra-cluster
-           correlation .3 for z, v and every raw share-noise component */
+        /* D22 CLUSTER-AIDS (A1 protocol section 6.4): 100 contiguous
+           clusters of 30 (id ceil(t/30)); intra-cluster correlation .3 for v
+           and every raw share-noise component; 90% of every log-price
+           component's variance between clusters; z, d observation-level */
         s[23] = 100;
         s[24] = .3;
+        s[27] = .9;
     elseif id == 23;
         /* D23 IV-L3: three excluded instruments, total concentration
            T*L*piz^2/sv^2 = 30 (10 per instrument) */
@@ -493,7 +502,7 @@ endp;
 proc (0) = _quaidsDGPCheckSpec(spec);
     local ok;
     ok = 0;
-    if rows(spec) == 26 and cols(spec) == 1;
+    if rows(spec) == 27 and cols(spec) == 1;
         if not scalinfnanmiss(spec);
             ok = spec[1] >= 3 and spec[1] == round(spec[1])
                 and spec[2] >= 10 and spec[2] == round(spec[2])
@@ -505,11 +514,13 @@ proc (0) = _quaidsDGPCheckSpec(spec);
                 and spec[23] >= 0 and spec[23] == round(spec[23]) and spec[23] /= 1
                 and spec[23] <= spec[2]
                 and spec[24] >= 0 and spec[24] < 1
-                and spec[25] >= 1 and spec[25] == round(spec[25]);
+                and spec[25] >= 1 and spec[25] == round(spec[25])
+                and spec[21] > 0 and spec[21] + spec[22] > 0
+                and spec[27] >= 0 and spec[27] <= 1;
         endif;
     endif;
     if not ok;
-        errorlog "_quaidsDGPCheckSpec: spec must be a 26x1 vector with integer N >= 3 and T >= 10, quad and profile in {0,1}, curvMode in {0,1,2,3}, nonnegative scales, sv > 0, nClust 0 or an integer in 2..T, icc in [0,1) and integer nInstr >= 1.";
+        errorlog "_quaidsDGPCheckSpec: spec must be a 27x1 vector with integer N >= 3 and T >= 10, quad and profile in {0,1}, curvMode in {0,1,2,3}, nonnegative scales, sv > 0, nClust 0 or an integer in 2..T, icc in [0,1), iccP in [0,1], integer nInstr >= 1, hetA > 0 and hetA + hetB > 0.";
         end;
     endif;
 endp;
@@ -527,16 +538,11 @@ proc (1) = _quaidsDGPClusters(spec);
     retp(ceil(seqa(1, 1, tobs)*g/tobs));
 endp;
 
-/* Heteroskedasticity scale h(x) = exp(a*x)/sqrt(E[exp(2*a*x)]) for x a
-   centred unit-sd uniform, so the unconditional variance is unchanged
-   (exactly so when the driver x is unclustered). */
-proc (1) = _quaidsDGPHetScale(a, x);
-    local c;
-    if a == 0;
-        retp(ones(rows(x), 1));
-    endif;
-    c = 2*a*sqrt(3);
-    retp(exp(a*x)/sqrt((exp(c) - exp(-c))/(2*c)));
+/* Heteroskedasticity scale h = hetA + hetB*q, q = (z + sqrt(3))/(2*sqrt(3))
+   in [0,1] for z a centred unit-sd uniform (z = the first instrument).
+   hetA = 1, hetB = 0 gives h = 1 exactly. */
+proc (1) = _quaidsDGPHetScale(spec, z);
+    retp(spec[21] + spec[22]*(z + sqrt(3))/(2*sqrt(3)));
 endp;
 
 /* Unchecked generator (no validity stop): for calibrating a new spec, or
@@ -545,7 +551,7 @@ endp;
 proc (6) = _quaidsDGPGenerateRaw(spec, seed);
     local n, n1, tobs, al, al1, ga, be, la, ro, ws, st, cp, ep, lnp, z, d,
         v, uu, ee, totexp, a_p, lx, b_p, w, trueParams, ninst, zx, g, cid,
-        icc, zc, vc, uc, instr;
+        icc, vc, uc, pcc, pec, ip, hh;
 
     _quaidsDGPCheckSpec(spec);
     n = spec[1];
@@ -573,21 +579,26 @@ proc (6) = _quaidsDGPGenerateRaw(spec, seed);
         z = z~zx;
     endif;
     if g > 0;
-        /* random effects: unit-sd mixture with intra-cluster correlation
-           icc for every instrument, v and every raw noise component */
+        /* random effects: unit-sd mixtures; intra-cluster correlation icc
+           for v and every raw noise component, iccP for every log-price
+           component; z and d stay observation-level */
         cid = _quaidsDGPClusters(spec);
-        { zc, st } = _quaidsDGPUnif(g, ninst, st);
+        ip = spec[27];
         { vc, st } = _quaidsDGPUnif(g, 1, st);
         { uc, st } = _quaidsDGPUnif(g, n, st);
-        z = sqrt(1 - icc)*z + sqrt(icc)*zc[cid, .];
+        { pcc, st } = _quaidsDGPUnif(g, 1, st);
+        { pec, st } = _quaidsDGPUnif(g, n, st);
         v = sqrt(1 - icc)*v + sqrt(icc)*vc[cid, .];
         uu = sqrt(1 - icc)*uu + sqrt(icc)*uc[cid, .];
+        cp = sqrt(1 - ip)*cp + sqrt(ip)*pcc[cid, .];
+        ep = sqrt(1 - ip)*ep + sqrt(ip)*pec[cid, .];
     endif;
 
+    hh = _quaidsDGPHetScale(spec, z[., 1]);
     lnp = spec[5]*cp + spec[4]*ep;
-    v = spec[7]*_quaidsDGPHetScale(spec[22], z[., 1]).*v;
+    v = spec[7]*hh.*v;
     totexp = spec[20] + spec[6]*sumc(z') + spec[14]*d + v;
-    ee = spec[9]*_quaidsDGPHetScale(spec[21], d).*(uu - sumc(uu')/n);
+    ee = spec[9]*hh.*(uu - sumc(uu')/n);
 
     a_p = lnp*al' + d.*(lnp*al1') + .5*sumc(((lnp*ga).*lnp)');
     lx = totexp - a_p;
@@ -611,7 +622,7 @@ endp;
    upper < 1 for every good, _quaidsDGPGenerate() can never stop on that
    spec. (The het normalisation and cluster mixture are bounded too.) */
 proc (1) = _quaidsDGPShareBounds(spec);
-    local n, a, al, al1, ga, be, la, ro, ws, mu, zm, pmax, psdm, hv, he,
+    local n, a, al, al1, ga, be, la, ro, ws, mu, zm, kp, pmax, psdm, hv, he,
         vb, eb, xb, ab, l1, l2, bb, qmin, qmax, lo, hi, i, bt, lmt;
 
     _quaidsDGPCheckSpec(spec);
@@ -620,14 +631,20 @@ proc (1) = _quaidsDGPShareBounds(spec);
     mu = spec[20];
     { al, al1, ga, be, la, ro, ws } = _quaidsDGPTruth(spec);
 
-    zm = a*(sqrt(1 - spec[24]) + sqrt(spec[24]));   /* |z|, |v raw|, |U| */
-    psdm = a*spec[4];                                 /* |e_j| */
-    pmax = a*(spec[5] + spec[4]);                     /* |ln p_j| */
-    hv = maxc(_quaidsDGPHetScale(spec[22], zm|(-zm)));
-    he = maxc(_quaidsDGPHetScale(spec[21], a|(-a)));
+    if spec[23] > 0;
+        zm = a*(sqrt(1 - spec[24]) + sqrt(spec[24]));   /* |v raw|, |U| */
+        kp = sqrt(1 - spec[27]) + sqrt(spec[27]);        /* price mixture */
+    else;
+        zm = a;
+        kp = 1;
+    endif;
+    psdm = a*spec[4]*kp;                              /* |e_j| */
+    pmax = a*(spec[5] + spec[4])*kp;                  /* |ln p_j| */
+    hv = maxc(spec[21]|(spec[21] + spec[22]));        /* max h */
+    he = hv;
     vb = spec[7]*zm*hv;
     eb = spec[9]*he*2*zm*(n - 1)/n;
-    xb = spec[6]*spec[25]*zm + abs(spec[14])*a + vb;
+    xb = spec[6]*spec[25]*a + abs(spec[14])*a + vb;
     ab = sumc((abs(al') + a*abs(al1'))*pmax) + .5*sumc(sumc(abs(ga)))*psdm^2;
     l1 = mu - xb - ab;
     l2 = mu + xb + ab;

@@ -524,7 +524,7 @@ $guardTests = @(
     },
     [pscustomobject]@{
         Script = "guard_error_cases\dgp_bad_spec.e"
-        Expected = "_quaidsDGPCheckSpec: spec must be a 26x1 vector"
+        Expected = "_quaidsDGPCheckSpec: spec must be a 27x1 vector"
     }
 )
 

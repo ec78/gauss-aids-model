@@ -153,8 +153,8 @@ pins = {
     2.075400000000 9889.465181855056,
     2.032600000000 9985.465025696240,
     2.783985785666 9341.084418343497,
-    1.985000000000 9876.072533746210,
-    1.985000000000 9791.376047957026,
+    1.985000000000 9884.219934549750,
+    1.985000000000 9790.238853426941,
     1.985000000000 15005.278146825676,
     3.227139723381 9356.898425473066
 };
@@ -175,7 +175,7 @@ do while id <= ndes;
     { w, d, p, x, z, tp } = _quaidsDGPDraw(id, 1);
     { w2, d2, p2, x2, z2, tp2 } = _quaidsDGPDraw(id, 2);
 
-    call check(rows(spec) == 26 and strsect(nm, 1, 1) $== "D", nm $+ ": 26-field spec and label");
+    call check(rows(spec) == 27 and strsect(nm, 1, 1) $== "D", nm $+ ": 27-field spec and label");
     call check(rows(w) == tobs and cols(w) == n and rows(p) == tobs and cols(p) == n
         and rows(d) == tobs and cols(d) == 1 and rows(x) == tobs and cols(x) == 1
         and rows(z) == tobs and cols(z) == spec[25], nm $+ ": output shapes");
@@ -194,7 +194,7 @@ do while id <= ndes;
 
     { ee, vv } = noiseOf(spec, w, d, p, x, z, tp);
     zm = sqrt(3)*(sqrt(1 - spec[24]) + sqrt(spec[24]));
-    hb = maxc(_quaidsDGPHetScale(spec[21], sqrt(3)|(-sqrt(3))));
+    hb = maxc(spec[21]|(spec[21] + spec[22]));
     call check(maxc(abs(sumc(ee'))) < 1e-10
         and maxc(maxc(abs(ee))) <= spec[9]*hb*2*zm*(n - 1)/n + 1e-10,
         nm $+ ": reconstructed share noise sums to zero and is within its bound");
@@ -300,9 +300,10 @@ call check(f1 > 1000 and f10 > 30 and f10 < 300 and f11 < 50 and f12 < 50 and f2
 { w, d, p, x, z, tpB } = _quaidsDGPDraw(1, 1);
 spec = _quaidsDGPSpec(22);
 spec[24] = 0;
+spec[27] = 0;
 { wc, dc, pc, xc, zc, tpc } = _quaidsDGPGenerate(spec, 1);
 call check((wc == w) and (xc == x) and (zc == z) and (pc == p) and (tpc == tpB),
-    "clustering with icc = 0 reproduces D01's data exactly");
+    "clustering with icc = iccP = 0 reproduces D01's data exactly");
 spec = _quaidsDGPSpec(23);
 spec[25] = 1;
 s01 = _quaidsDGPSpec(1);
@@ -310,44 +311,72 @@ spec[6] = s01[6];
 { wc, dc, pc, xc, zc, tpc } = _quaidsDGPGenerate(spec, 1);
 call check((wc == w) and (xc == x) and (zc == z), "L = 1 reproduces D01's data exactly");
 
-cid = _quaidsDGPClusters(_quaidsDGPSpec(22));
-cnt = counts(cid, seqa(1, 1, 100));
-call check(rows(cid) == 3000 and minc(cnt) == 30 and maxc(cnt) == 30 and (cid == sortc(cid, 1)),
-    "D22 cluster ids: 100 contiguous clusters of 30");
-spec = _quaidsDGPSpec(22);
-{ wc, dc, pc, xc, zc, tpc } = _quaidsDGPDraw(22, 1);
-{ ee, vv } = noiseOf(spec, wc, dc, pc, xc, zc, tpc);
-/* one-way ANOVA ICC estimate for z, v and eps_1 (true value .3) */
-icc3 = zeros(3, 1);
-yy = zc~vv~ee[., 1];
-j = 1;
-do while j <= 3;
-    gm = zeros(100, 1);
-    k = 1;
-    do while k <= 100;
-        gm[k] = meanc(yy[(k-1)*30+1:k*30, j]);
-        k = k + 1;
-    endo;
-    msb = 30*sumc((gm - meanc(gm))^2)/99;
-    msw = sumc((yy[., j] - gm[cid]).^2)/(3000 - 100);
-    icc3[j] = (msb - msw)/(msb + 29*msw);
-    j = j + 1;
-endo;
-call check(minc(icc3) > .15 and maxc(icc3) < .45, "D22 estimated intra-cluster correlations of z, v and eps near .3 (seed 1)");
+/* D21 and D22: the properties dev/AIDS_DIRECT_LM_COVARIANCE_PROTOCOL.md
+   section 6.4 requires (A1 covariance protocol, PR #27). */
+s01 = _quaidsDGPSpec(1);
+s21 = _quaidsDGPSpec(21);
+s22 = _quaidsDGPSpec(22);
+fx = 3|9|10|11|12|13|15|16|17|18|19|20;
+call check((s21[fx] == s01[fx]) and (s22[fx] == s01[fx]) and s21[1] == 5 and s22[1] == 5
+    and s21[2] == 3000 and s22[2] == 3000,
+    "D21/D22: D01's truth fields (3, 9-13, 15-20), N = 5, T = 3000");
 
+/* D21: h = .25 + 1.5*q, q = (z + sqrt(3))/(2*sqrt(3)); both eps and v
+   multiplied by h; max h/min h >= 4; E[h^2] in [.8, 1.25]. */
 xs = seqa(-sqrt(3) + sqrt(3)/100000, 2*sqrt(3)/100000, 100000);
-call check(abs(meanc(_quaidsDGPHetScale(.5, xs).^2) - 1) < 1e-6 and (_quaidsDGPHetScale(0, xs) == ones(rows(xs), 1)),
-    "heteroskedasticity scale has unit mean square over the uniform driver");
-spec = _quaidsDGPSpec(21);
+hx = _quaidsDGPHetScale(s21, xs);
+eh2 = s21[21]^2 + s21[21]*s21[22] + s21[22]^2/3;
+call check(maxc(abs(hx - (.25 + 1.5*(xs + sqrt(3))/(2*sqrt(3))))) < 1e-15
+    and (s21[21] + s21[22])/s21[21] >= 4 and eh2 >= .8 and eh2 <= 1.25
+    and abs(meanc(hx.^2) - eh2) < 1e-6 and (_quaidsDGPHetScale(s01, xs) == ones(rows(xs), 1)),
+    "D21: h = .25 + 1.5*q(z), max h/min h = 7 >= 4, E[h^2] = 1.1875 in [.8, 1.25]; D01 h = 1");
 { wc, dc, pc, xc, zc, tpc } = _quaidsDGPDraw(21, 1);
-{ ee, vv } = noiseOf(spec, wc, dc, pc, xc, zc, tpc);
-{ e0, v0 } = noiseOf(_quaidsDGPSpec(1), w, d, p, x, z, tpB);
-c1 = corrx(abs(ee[., 1])~dc);
-c2 = corrx(abs(vv)~zc);
-c3 = corrx(abs(e0[., 1])~d);
-c4 = corrx(abs(v0)~z);
-call check(c1[1, 2] > .2 and c2[1, 2] > .2 and abs(c3[1, 2]) < .1 and abs(c4[1, 2]) < .1,
-    "D21 noise scale rises with d and v scale with z; D01 shows neither (seed 1)");
+{ ee, vv } = noiseOf(s21, wc, dc, pc, xc, zc, tpc);
+{ e0, v0 } = noiseOf(s01, w, d, p, x, z, tpB);
+hh = _quaidsDGPHetScale(s21, zc);
+call check((zc == z) and (dc == d) and (pc == p) and maxc(abs(vv - hh.*v0)) < 1e-12
+    and maxc(maxc(abs(ee - hh.*e0))) < 1e-12,
+    "D21: same z, d, prices as D01; v and eps are exactly D01's times h(z) (seed 1)");
+
+/* D22: cluster id ceil(t/30); icc .3 +/- .05 for v and eps; >= 80% of
+   log-price variance between clusters; z and d observation-level; total
+   sds equal D01's. Estimates pooled over seeds 1-10 (one-way ANOVA). */
+proc (1) = iccOf(y, g, m);
+    local gm, msb, msw, cid;
+    gm = meanc(reshape(y, g, m)');
+    msb = m*sumc((gm - meanc(gm))^2)/(g - 1);
+    cid = ceil(seqa(1, 1, g*m)/m);
+    msw = sumc((y - gm[cid]).^2)/(g*m - g);
+    retp((msb - msw)/(msb + (m - 1)*msw));
+endp;
+cid = _quaidsDGPClusters(s22);
+call check(cid == ceil(seqa(1, 1, 3000)/30), "D22: cluster id is ceil(t/30) (100 clusters of 30)");
+sdr = zeros(10, 2);
+iccs = zeros(10, 13);
+k = 1;
+do while k <= 10;
+    { wc, dc, pc, xc, zc, tpc } = _quaidsDGPDraw(22, k);
+    { ee, vv } = noiseOf(s22, wc, dc, pc, xc, zc, tpc);
+    { w0, d0, p0, x0, z0, t0 } = _quaidsDGPDraw(1, k);
+    { e0, v0 } = noiseOf(s01, w0, d0, p0, x0, z0, t0);
+    sdr[k, .] = (stdc(vv)/stdc(v0))~meanc(stdc(ee)./stdc(e0));
+    iccs[k, 1] = iccOf(vv, 100, 30);
+    j = 1;
+    do while j <= 5;
+        iccs[k, 1+j] = iccOf(ee[., j], 100, 30);
+        iccs[k, 6+j] = iccOf(pc[., j], 100, 30);
+        j = j + 1;
+    endo;
+    iccs[k, 12] = iccOf(zc, 100, 30);
+    iccs[k, 13] = iccOf(dc, 100, 30);
+    k = k + 1;
+endo;
+mi = meanc(iccs);
+call check(maxc(abs(mi[1:6] - .3)) <= .05,
+    "D22: intra-cluster correlation of v and of every eps_i within .3 +/- .05 (seeds 1-10)");
+call check(minc(mi[7:11]) >= .8, "D22: at least 80% of every log-price's variance between clusters (seeds 1-10)");
+call check(maxc(abs(mi[12:13])) < .05, "D22: z and d observation-level (intra-cluster correlation near 0, seeds 1-10)");
+call check(maxc(abs(meanc(sdr) - 1)) < .05, "D22: sd of v and of eps equal D01's within 5% (seeds 1-10)");
 
 spec = _quaidsDGPSpec(1);
 spec[26] = .1;

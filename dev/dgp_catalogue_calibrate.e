@@ -25,6 +25,9 @@
 **   D  true parameters (trueParams) for each design;
 **   E  true elasticities at the reference point (income; compensated
 **      own-price), via src/quaidselas.src's _quaidsElas();
+**   G  D21/D22 properties required by the A1 covariance protocol
+**      (section 6.4): D21's h range and E[h^2]; D22's intra-cluster
+**      correlations (one-way ANOVA, averaged over seeds 1..nsF);
 **   F  pseudo-true values for the misspecified fits (D18 fitted by
 **      iterated AIDS; D19 fitted without d, in IV and in exogenous
 **      mode), each at T = ptT on two seeds:
@@ -204,6 +207,42 @@ do while id <= ndes;
 endo;
 
 print;
+print;
+print "== G: D21 heteroskedasticity and D22 clustering ==";
+s21 = _quaidsDGPSpec(21);
+print "D21: h in [" $+ ftos(s21[21], "%*.*lf", 1, 3) $+ ", " $+ ftos(s21[21] + s21[22], "%*.*lf", 1, 3)
+    $+ "], max/min " $+ ftos((s21[21] + s21[22])/s21[21], "%*.*lf", 1, 2)
+    $+ ", E[h^2] " $+ ftos(s21[21]^2 + s21[21]*s21[22] + s21[22]^2/3, "%*.*lf", 1, 4);
+proc (1) = iccOf(y, g, m);
+    local gm, msb, msw, cid;
+    gm = meanc(reshape(y, g, m)');
+    msb = m*sumc((gm - meanc(gm))^2)/(g - 1);
+    cid = ceil(seqa(1, 1, g*m)/m);
+    msw = sumc((y - gm[cid]).^2)/(g*m - g);
+    retp((msb - msw)/(msb + (m - 1)*msw));
+endp;
+s22 = _quaidsDGPSpec(22);
+n = s22[1];
+iccs = zeros(nsF, 13);
+s = 1;
+do while s <= nsF;
+    { w, d, p, x, z, tp } = _quaidsDGPGenerate(s22, s);
+    v = x - s22[20] - s22[6]*z - s22[14]*d;
+    a_p = p*tp[1, .]' + d.*(p*tp[2, .]') + .5*sumc(((p*tp[3:2+n, .]).*p)');
+    ee = w - tp[1, .] - d*tp[2, .] - p*tp[3:2+n, .] - (x - a_p)*tp[3+n, .] - v*tp[rows(tp), .];
+    iccs[s, 1] = iccOf(v, 100, 30);
+    j = 1;
+    do while j <= n;
+        iccs[s, 1+j] = iccOf(ee[., j], 100, 30);
+        iccs[s, 6+j] = iccOf(p[., j], 100, 30);
+        j = j + 1;
+    endo;
+    iccs[s, 12] = iccOf(z, 100, 30);
+    iccs[s, 13] = iccOf(d, 100, 30);
+    s = s + 1;
+endo;
+call printRow("D22 mean ICC: v | eps_1..5 | ln p_1..5 | z | d", meanc(iccs)', 3);
+
 print "== F: pseudo-true values (iterated AIDS, homogeneity+symmetry) ==";
 /* (design, exogenous mode): D18 fitted by AIDS (IV); D19 fitted without d,
    in IV mode and in exogenous mode */
