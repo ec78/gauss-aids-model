@@ -1,0 +1,177 @@
+{
+ "protocol": "DC2_ENDOGENEITY_SIZE_POWER_PROTOCOL.md v1 (dev/)",
+ "hash_rule": "sha256 of file bytes after CRLF -> LF normalization (content = git blob content; not a blob id)",
+ "repo_root_rel": "../../..",
+ "git_head": "4c64152ac03e35d036d2c785a6c4e5548a1e3bbf",
+ "versions": {
+  "gauss": "GAUSS 26.1.4 (timing probe and quaids_dgp_test.e)",
+  "python": "3.12.0",
+  "r": "R 4.5.0 (reference generation only)"
+ },
+ "frozen_constants": {
+  "models": {
+   "LA-AIDS": "linear=1 maxiter=1",
+   "iterated AIDS": "linear=1 maxiter=100",
+   "QUAIDS": "linear=0 maxiter=100",
+   "common": "homogenous=1 relax=1 err=1e-4 unweighted L=1"
+  },
+  "designs": {
+   "AIDS": "D01 edits (= D06, D10-D14)",
+   "QUAIDS": "D02 edits",
+   "edited_fields": "2 T, 6 piz, 8 rhoScale (0 in size cells), 26 rhoMult (power cells)"
+  },
+  "T": {
+   "gated": [
+    250,
+    1000,
+    3000
+   ],
+   "descriptive": [
+    100
+   ]
+  },
+  "mu2": {
+   "S": "9T (piz 0.3)",
+   "M": 100,
+   "W": 10,
+   "V": 2,
+   "gated": [
+    "S",
+    "M"
+   ]
+  },
+  "rhoMult_grid": [
+   0.025,
+   0.05,
+   0.1,
+   0.2,
+   1
+  ],
+  "R": {
+   "size": 2000,
+   "power": 1000,
+   "power_fallback": 500
+  },
+  "cells": {
+   "size": "101-136",
+   "small_T": "141-143",
+   "power": "201-380"
+  },
+  "variants": {
+   "V1": "binding",
+   "V2": "binding",
+   "V3": "reported (option b)",
+   "V4": "out of scope v1"
+  },
+  "band": "CP 95% interval overlaps [0.03, 0.07] at nominal 0.05; reject iff p < a",
+  "availability_max": 0.05,
+  "runtime_cap_hours": 6
+ },
+ "seed_blocks": {
+  "rule": "B + 10000*c + r",
+  "P": "B=30e6, 31,010,001-33,801,000",
+  "X_revision": "B=40e6, reserved",
+  "R_robust_v2": "B=50e6, reserved",
+  "determinism": "r=1 and r=R of cells 101, 136, 143, 201, 380"
+ },
+ "groups": {
+  "dgp": [
+   "tests/quaids_dgp_test.e",
+   "tests/quaidsdgp.src"
+  ],
+  "manifest_tool": [
+   "dev/experiments/dc2_size_power_d2/make_freeze_manifest.py"
+  ],
+  "protocol": [
+   "dev/DC2_ENDOGENEITY_SIZE_POWER_PROTOCOL.md",
+   "dev/DGP_CATALOGUE.md",
+   "dev/EXOGENOUS_EXPENDITURE_MODE_DESIGN.md"
+  ],
+  "src_tree": [
+   "src/pubtable_quaids.src",
+   "src/quaids.sdf",
+   "src/quaids.src",
+   "src/quaidscurvature.src",
+   "src/quaidsdiagnostics.src",
+   "src/quaidselas.src",
+   "src/quaidsendog.src",
+   "src/quaidsformula.src",
+   "src/quaidsiv.src",
+   "src/quaidsreplicate.src",
+   "src/quaidsrobust.src",
+   "src/quaidsshares.src",
+   "src/quaidsslutzky.src",
+   "src/quaidsstability.src",
+   "src/quaidssurvey.src",
+   "src/quaidstests.src",
+   "src/quaidstrend.src",
+   "src/quaidstvp.src",
+   "src/quaidstvpelas.src",
+   "src/quaidstvpfit.src",
+   "src/quaidstvpkalman.src",
+   "src/quaidstvpmle.src",
+   "src/quaidstvpsmooth.src",
+   "src/quaidsutil.src",
+   "src/quaidswelfare.src",
+   "src/quaidsworkflow.src",
+   "src/quaidszerocorrect.src"
+  ],
+  "tests_relied_on": [
+   "tests/quaids_endogeneity_test.e",
+   "tests/quaids_exogenous_published_test.e",
+   "tests/quaids_exogenous_test.e",
+   "tests/quaids_weakiv_test.e",
+   "tests/quaidsfixtures.src"
+  ],
+  "v3_reference": [
+   "tests/fixtures/published/blanciforti86_food32.csv",
+   "tests/fixtures/published/python_exogenous_reference_check.py",
+   "tests/fixtures/published/python_exogenous_reference_output.txt",
+   "tests/fixtures/published/weakiv_synth_L3.csv"
+  ]
+ },
+ "files": {
+  "dev/DC2_ENDOGENEITY_SIZE_POWER_PROTOCOL.md": "bf37dd9068126f950b98f1e4ee371f2b8418b23f250102f8c9a4749e0b8a6dce",
+  "dev/DGP_CATALOGUE.md": "316c1f3ee518c82bd4d94ff4e6399f3ce962fa42b637f2376d6e859fed5aee0e",
+  "dev/EXOGENOUS_EXPENDITURE_MODE_DESIGN.md": "e7df5b1da45f2dd68f1e6026a0cb4c5eb1a6da71206adb6787bb96f0347bc41a",
+  "dev/experiments/dc2_size_power_d2/make_freeze_manifest.py": "6f4a1212c6182f4ccd91dc09b06968b275c211ee917e9f251ceaf39e00292c59",
+  "src/pubtable_quaids.src": "47a5c1ab5b119c30d46b4ad9df9958ffd8b3ee09c855aac564a7c456117096d3",
+  "src/quaids.sdf": "1bd60ba2dcc56c5bf2eb8bc5472a2a7d3591367dbc6ec506d6c6551dfa1a6972",
+  "src/quaids.src": "115d0e0bd5d70103e913afcdceb51315daad441964049991c05c3276ac0ebcd1",
+  "src/quaidscurvature.src": "46e6678d6fac0da88a9ed289868e08767db36fbd65f97e61bd56b6e102d78c93",
+  "src/quaidsdiagnostics.src": "99a29c635929afa2bf8440a4750b47c4410d0142012f4867d6c0de2f8e98edcd",
+  "src/quaidselas.src": "f957c56103653800f6bdc347fb24aa5854bd2e62cd4ca3b4cec505dc69493862",
+  "src/quaidsendog.src": "bc5a8d52d915847bc457a82251e4bdadceb2edd546f85a0df006509e2241cbeb",
+  "src/quaidsformula.src": "8357607e59292a09e8b50e37e60d6b8c94ee11b4939df5b91bdcca44c4482fef",
+  "src/quaidsiv.src": "a2116024212210e54232ab7771b2861fbd18044a348442b987670261f074d735",
+  "src/quaidsreplicate.src": "1cd9b3c94998dd49d8120825642e440a8ea3f565c9e6823c77aa7c7a1ce81323",
+  "src/quaidsrobust.src": "b8e44db344b67a5ee09ee1f88bfbe4cdbb5022c1f9e34b98442e8c73ed4cb2c0",
+  "src/quaidsshares.src": "276dd0f9a1e5c12e6f8e987e63e72d79a613dc3c707c1c1dcf67a7b6bcfa4980",
+  "src/quaidsslutzky.src": "8a0599390f7baddd69c75b13acf08cf15640f2a25ce4a1dcdd55f298ff1f15b6",
+  "src/quaidsstability.src": "3253c3e56b4825ddec3236856a4ed0b9f4644d043b97d54775c454aad96ab787",
+  "src/quaidssurvey.src": "80acd51a6f4d7ace9dd7455b9b5776ff838e2ecc7c6ca6a18ad9287200dd2729",
+  "src/quaidstests.src": "88d9f606ce03ed598b4d0a0b5c85aec4f2dd245603175430a1707bbbb20321ae",
+  "src/quaidstrend.src": "27ae56341fab829955140e2a38be32612ba10e044b974a12599f0c282e1db6aa",
+  "src/quaidstvp.src": "1c4a65fc1b705ba93916c0c770e5f66f714979a1bb71eea67570bc1c51caaa7a",
+  "src/quaidstvpelas.src": "61806182606355ca68a2710bcb6ec7d6de424ce65f93b45d48938bbd54e9dc28",
+  "src/quaidstvpfit.src": "bfc014697099f4571b4d5773ae4c7651e90509d4e3930e6fa3cca3542fe020cd",
+  "src/quaidstvpkalman.src": "6e60e68843cf2bcd22228d2627afb12801ffe50e5cda2c659d6e73ea9389d1c1",
+  "src/quaidstvpmle.src": "d81f8666b2a37e866b56b72114555679e67b7ff4387f1aadb4df05d354a61c74",
+  "src/quaidstvpsmooth.src": "80bd3ecceba2d47b54cf1ff4f8457412fc94945f9544b0264d8a94515e16aefc",
+  "src/quaidsutil.src": "8c35a998784e443753988d0ab5f461392e7ee9b23a0bb3ec895f76294c0030af",
+  "src/quaidswelfare.src": "6e812b0255c3e5fb7f7f38629d22a638d4e96b34e8ded8e859a1541d88750a56",
+  "src/quaidsworkflow.src": "49973501c131560a4aaeb2b430da1dcff039d86757e2f957da6be09ae9b1d199",
+  "src/quaidszerocorrect.src": "68b3bef04de4b0dab12085bd18ffeb70d3d98098c6e30b37ffe9f29e695db1b9",
+  "tests/fixtures/published/blanciforti86_food32.csv": "0278e4f0011ae41f6122502ca196342be6d53afee0039e503ed3f89d8bc6333d",
+  "tests/fixtures/published/python_exogenous_reference_check.py": "1281388e2eacb18e8ab63735a757706cb9cf5ca56b1a3dff7319b299fa1e586f",
+  "tests/fixtures/published/python_exogenous_reference_output.txt": "f3c96958e574f63a2dba14f9af07639713c9dc4e868057fb2fa070fb677c813d",
+  "tests/fixtures/published/weakiv_synth_L3.csv": "854b42dfef22b1bd3fbabfacce00142118d66ad3796e2341aec5f2692c6dd7f6",
+  "tests/quaids_dgp_test.e": "03250d2b3c7886c1b76c24732568ac44ccaf4701a84a26f8ee4d415a442e7658",
+  "tests/quaids_endogeneity_test.e": "0a4ddb4f2b5e6be6a1a327009585c271d823c2717d8b0640598fdc4c6815089a",
+  "tests/quaids_exogenous_published_test.e": "da3b300ee814ce20949e6ace63369a11e9cc919f3c67da8360b7706dfde82f4b",
+  "tests/quaids_exogenous_test.e": "eac585aa7457f081eb47ee7e9fdd6c23a9546affc097f1ff108e03e3dee520cc",
+  "tests/quaids_weakiv_test.e": "c8b640d145cc722e586848cec00b6092e03b7bf947c1babf8c69fa7a38eb71ae",
+  "tests/quaidsdgp.src": "d08d424d7bde211cd6d50855f8f596b49bba28855f1ca82bf3eb5fed5a1efa3d",
+  "tests/quaidsfixtures.src": "3c736a09ca1e15c48e56bef5b1e54077f6f13af1462ef8a407db33f0b504c3df"
+ }
+}
