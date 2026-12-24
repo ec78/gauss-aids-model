@@ -88,7 +88,7 @@ documented as public API. The size and power study is D-C2.4.
 
 ### Development (dev-only, roadmap A1)
 
-- Drafted `dev/AIDS_DIRECT_LM_COVARIANCE_PROTOCOL.md` (draft v2.2 after the
+- Drafted `dev/AIDS_DIRECT_LM_COVARIANCE_PROTOCOL.md` (draft v2.3 after the
   independent pre-freeze review, findings F1-F22 answered in its section 16; not frozen,
   no study seed run; owner accepted Q1-Q10 as recommended on 2026-12-23): the coverage protocol for the private AIDS direct-LM
   symmetric MVP (two-step-corrected sandwich primary, full-procedure

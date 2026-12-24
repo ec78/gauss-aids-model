@@ -1,8 +1,9 @@
 # A1: protocol for the covariance study of the private AIDS direct-LM symmetric estimator
 
-Status: **DRAFT v2.2, owner-decided, revised after the independent pre-freeze
+Status: **DRAFT v2.3, owner-decided, revised after the independent pre-freeze
 review and its re-review (verdict FREEZE, 2026-12-23); v2.2 adjusts two
-P2 implementation-check tolerances (§16). Not frozen.** Roadmap
+P2 implementation-check tolerances and v2.3 states the `Z`-check route
+(§16). Not frozen.** Roadmap
 stage A1 (`dev/ROADMAP.md`, workstream A). The owner accepted all ten
 recommendations of §15 (Q1-Q10) on 2026-12-23, including the 72 h run
 cap; they are binding and recorded in §15's Decision column. The
@@ -155,8 +156,16 @@ code it calls:
   `û`, `Q` and `C`, not `π̂`) and builds `Z` from exactly this
   construction; P2's test checks it by
   `max_t |x_t − z_t'π̂ − mOut.u_t| ≤ 1e-12`, with `π̂` recomputed in the
-  test (a bitwise match is not required: `mOut` does not expose `π̂`, and a
-  different operation order changes the last bits).
+  test **by the same normal-equations route as the fit**
+  (`_quaidsIVFirstStage`): the normal equations solved with `invpd`,
+  `π̂ = invpd(Z'Z)·(Z'x)`, with `Z'Z` and `Z'x` formed either with
+  `moment()`, as the fit does, or directly (PR #30 forms them directly
+  and passes). A bitwise match is not required: `mOut` does not
+  expose `π̂`, and a different operation order changes the last bits. An
+  independent recompute (for example QR or `olsqr`) is reported as INFO
+  only, with no bound. It differs by rounding conditioned on `Z'Z`
+  (2.6e-11 on Blanciforti86, P2 review), which is why the 1e-12 bound
+  applies to the same-route recompute only (v2.3, §16).
 - Residuals `e_t(θ, π) = w_t[1:n1] − f_t(θ, π)`, with `f_t` the
   `_quaidsDirectResid` fitted value: the translog price index uses the same
   `θ` (iterated AIDS, `alpha0 = 0`), and `u_t(π) = x_t − z_t'π` enters
@@ -838,7 +847,7 @@ decision input or a speed claim.
 | Stage | Content | Gate |
 | --- | --- | --- |
 | **P1** catalogue extension (E1) | Add D21 HET-AIDS and D22 CLUSTER-AIDS to `tests/quaidsdgp.src` and `dev/DGP_CATALOGUE.md` on PR #21 before it merges, satisfying §6.4; extend `quaids_dgp_test.e` (properties of §6.4, fingerprints pinned for the new designs). **Done at #21 head `3b2d4c3`** (catalogue §4.5), together with the #21 review revision, which re-pinned D16, D17 and D18 (D16 margin 1e-3, D17 rescaled, D18 `piz` 0.35) and added D23-D24; the fingerprints of D01-D15, D19 and D20 are unchanged, so D01, D06, D10, D11 and D15 are bit-identical, and D16 and D17 are used here in their revised form. **Merged** as `55dd33e`; fingerprints rechecked there (Status line). | E1 review; owner approval. Done. |
-| **P2** covariance implementation | New private file `dev/prototypes/aids_direct_lm/quaidsdirectcov.src` (never `src/`, never an edit to a frozen file): `_quaidsSymMvpCov(mOut, w, intcpt, prices, totexp, instr, aCtl, clusterId)` returning a private struct with `V_SW` (HC and CR), `NV`, `IG`, `H1`, `swAvailHC`, `swAvailCR`, `swAvailable` (§3.7), `V_full`, the elasticities at `P0` with their gradient, and SEs per method. Tests (CLAUDE.md: two independent checks; tolerances in the mixed form of §3.7): **(1)** a Python (numpy) replica of §3-§4, written by a different agent from this protocol's equations (not from the GAUSS code), with its own analytic Jacobian. Its inputs are fixed to GAUSS output so that optimizer differences cannot enter: `θ̂` (`mOut.bRaw`), `û` (`mOut.u`) and the data. Run on Blanciforti86, called exactly as `quaidsdirectmvp_test.e` block "real" (`w` = `wFood1..4`, `prices` = ln `pFood1..4`, `totexp` = ln `xFood`, `instr` = ln `xAgg`, `intcpt = 0`, so `nIntFull = 1`, `ng = 6`, `n1 = 3`, T = 32), and on one D01 draw (catalogue seed 5). Agreement: for every `V`, `‖V_py − V_gauss‖_F ≤ 1e-6·‖V_gauss‖_F`, and every SE with `rtol = 1e-6`, `atol = 1e-12`. **(2)** internal identities: (a) the influence-function `V_SW` equals the stacked-GMM sandwich built by brute-force central differences of the stacked moments `[g; h]` in `(θ, π)` **with `J_t` and `Σ̂` held at `(θ̂, π̂)`**, so that only `e_t` and `h_t` are differenced (this checks the assembly of `A`, `C`, `Q` and `ψ`). With `J_t` fixed the stacked moments are exactly quadratic in `(θ, π)`, so central differences are exact for any step and only rounding remains; the step is `1e-3·max(1, |p_j|)` per parameter `p_j`. Tolerances (v2.2, §16): the assembly fed the **analytic** Jacobian of §3.7 must equal the brute-force sandwich entry by entry with `rtol = 1e-6`, `atol = 1e-12`, HC and CR; and the procedure's own `V_SW` (frozen finite-difference Jacobian) must equal it with `‖V_SW − V_bf‖_F ≤ 1e-6·‖V_bf‖_F`, HC and CR; the exact-Hessian sandwich (differencing `J_t` too) is reported separately as descriptive, with no tolerance, to show the size of the Q9 approximation; (b) `V_SW == NV` exactly when `ρ̂` is set to 0; (c) the cluster form with one observation per cluster equals the HC form times `c_CR/c_HC`; (d) `H1` equals `quaidsRobustFit()` on a shipped fit (`rtol = 1e-10`); (e) the Jacobian and elasticity-gradient checks of §3.7; (f) the `Z` check of §3.1. Guard scripts for a non-ok `mOut` and a bad `clusterId`. | Review; owner approval. |
+| **P2** covariance implementation | New private file `dev/prototypes/aids_direct_lm/quaidsdirectcov.src` (never `src/`, never an edit to a frozen file): `_quaidsSymMvpCov(mOut, w, intcpt, prices, totexp, instr, aCtl, clusterId)` returning a private struct with `V_SW` (HC and CR), `NV`, `IG`, `H1`, `swAvailHC`, `swAvailCR`, `swAvailable` (§3.7), `V_full`, the elasticities at `P0` with their gradient, and SEs per method. Tests (CLAUDE.md: two independent checks; tolerances in the mixed form of §3.7): **(1)** a Python (numpy) replica of §3-§4, written by a different agent from this protocol's equations (not from the GAUSS code), with its own analytic Jacobian. Its inputs are fixed to GAUSS output so that optimizer differences cannot enter: `θ̂` (`mOut.bRaw`), `û` (`mOut.u`) and the data. Run on Blanciforti86, called exactly as `quaidsdirectmvp_test.e` block "real" (`w` = `wFood1..4`, `prices` = ln `pFood1..4`, `totexp` = ln `xFood`, `instr` = ln `xAgg`, `intcpt = 0`, so `nIntFull = 1`, `ng = 6`, `n1 = 3`, T = 32), and on one D01 draw (catalogue seed 5). Agreement: for every `V`, `‖V_py − V_gauss‖_F ≤ 1e-6·‖V_gauss‖_F`, and every SE with `rtol = 1e-6`, `atol = 1e-12`. **(2)** internal identities: (a) the influence-function `V_SW` equals the stacked-GMM sandwich built by brute-force central differences of the stacked moments `[g; h]` in `(θ, π)` **with `J_t` and `Σ̂` held at `(θ̂, π̂)`**, so that only `e_t` and `h_t` are differenced (this checks the assembly of `A`, `C`, `Q` and `ψ`). With `J_t` fixed the stacked moments are exactly quadratic in `(θ, π)`, so central differences are exact for any step and only rounding remains; the step is `1e-3·max(1, |p_j|)` per parameter `p_j`. Tolerances (v2.2, §16): the assembly fed the **analytic** Jacobian of §3.7 must equal the brute-force sandwich entry by entry with `rtol = 1e-6`, `atol = 1e-12`, HC and CR; and the procedure's own `V_SW` (frozen finite-difference Jacobian) must equal it with `‖V_SW − V_bf‖_F ≤ 1e-6·‖V_bf‖_F`, HC and CR, and its SEs (square roots of the diagonal) are compared with the brute-force SEs entrywise at `rtol = 1e-6` and reported as INFO (not gated: the replica's SE check, test (1), and the Jacobian check (e) already cover per-parameter errors); the exact-Hessian sandwich (differencing `J_t` too) is reported separately as descriptive, with no tolerance, to show the size of the Q9 approximation; (b) `V_SW == NV` exactly when `ρ̂` is set to 0; (c) the cluster form with one observation per cluster equals the HC form times `c_CR/c_HC`; (d) `H1` equals `quaidsRobustFit()` on a shipped fit (`rtol = 1e-10`); (e) the Jacobian and elasticity-gradient checks of §3.7; (f) the `Z` check of §3.1. Guard scripts for a non-ok `mOut` and a bad `clusterId`. | Review; owner approval. |
 | **P3** harness and analysis | `dev/experiments/a2_covariance/`: GAUSS harness (per design and block; resumable; records every field of §13.1; the abort/timeout handling, compared fields and resume rule of §10.2; the layout check of §7.1 and the share-bound assertion of §6.4 before any run), `a2_analyze.py` (verdicts and gates exactly as §9, in integer counts; WB bookkeeping of §5.2; PB quantile rule of §5.2; target-level SE misses of §7.3) with unit tests on synthetic coverage tables (including the integer boundaries of §9 and C3 = 20 and 21), the run script with the frozen per-fit (1800 s) and per-block limits. **Freeze-time items** (must exist and be reviewed **before** the freeze, §14): `a1_seeds.py` (seed table and `--check`) with a unit test of `--check`, the generated `seeds.csv`, and `make_freeze_manifest.py`, all four in `dev/experiments/a1_covariance/` (the freeze manifest and its sidecar are written there too); everything else of P3 lives in `dev/experiments/a2_covariance/`. | Review of the freeze-time items before the freeze; review of the rest before the pre-run manifest. |
 
 P2 and the non-freeze-time parts of P3 may be written before or after the
@@ -1000,7 +1009,7 @@ PR #29.
 **v2.2: P2 implementation-check tolerances (PR #30, head `04a029f`).**
 The P2 worker reported that two v2.1 tolerances cannot be met on
 Blanciforti86. The protocol author verified this by running `quaidsdirectcov_test.e` at
-`04a029f` myself (ALL 103 CHECKS PASSED, with the v2.1-literal values
+`04a029f` (ALL 103 CHECKS PASSED, with the v2.1-literal values
 printed as INFO):
 
 - **Jacobian check (§3.7).** The largest absolute error of the frozen
@@ -1029,3 +1038,17 @@ seed, formula or frozen constant (`h = 1e-6` stays) changes, and on D01
 both checks still pass at the v2.1 values. Effect on P2: none beyond what
 PR #30 already gates on Blanciforti86, except that the substitute checks
 become the protocol's own (the v2.1-literal INFO lines can stay).
+
+**v2.3: `Z`-check route and Addendum 3 nits (P2 review; reviewer's
+Addendum 3 on v2.2, verdict FREEZE).** The `Z` check of §3.1 (F19) at
+1e-12 holds only when `π̂` is recomputed by the fit's own normal-equations
+route. An independent recompute gives 2.6e-11 on Blanciforti86 (P2
+review), which is ordinary rounding for a different solver on `Z'Z`.
+§3.1 now names the route (normal equations solved with `invpd`, as in
+`_quaidsIVFirstStage`) for the 1e-12 bound and reports an independent
+recompute as INFO only. The nits: "myself" is removed from the v2.2
+note, and the procedure half of test 2a now also reports the SEs
+entrywise at `rtol = 1e-6`, as INFO. Implementation-check text only: no
+gate, band, design, seed, formula or frozen constant changes. Effect on
+P2: the `Z` check must use the same route (PR #30 already does); add the
+INFO SE line in 2a if wanted.
