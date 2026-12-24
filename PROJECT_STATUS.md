@@ -45,6 +45,32 @@ alongside the mandatory-IV default (D-C2). Still open: the diagnostics
 excluded from 0.5.0 (deferred until after the new estimator), whether a new
 estimator becomes the default, GAUSS 27 pre-release information.
 
+**TVP speed stage T1 (design), 2026-12-23, PR open, not merged.**
+`dev/TVP_SPEED_DESIGN.md` profiles `quaidsTVPFit()`: over 99% of its time
+is CMLMT objective evaluations, because CMLMT's default Newton start costs
+about `k^2` filter passes per iteration. Probes ran in a gitignored scratch
+copy. CMLMT BFGS (quaids-only, no repin) gave 1.2-3.0x on six DGP cells,
+and on the P6 anchor reached the Phase C best LL from two starts (627 and
+1524 of 2000 iterations; the second was only at par in wall time).
+BFGS plus an `ind`-aware analytic gradient was faster on the DGP cells
+but stalled on the anchor. A smoother-based Q score needs an exact
+diffuse disturbance smoother, so it is not feasible now. Chosen
+candidate: BFGS. The draft protocol `dev/TVP_SPEED_PROTOCOL.md` (fresh
+seeds 7001-7008, a threshold of geometric mean at least 1.5x per `n1`,
+and the Phase C gates) was approved by the owner on 2026-12-23 (design Q1-Q6, protocol
+P1-P6, all as recommended). The independent pre-freeze review
+("freeze after fixes", F1-F15) has been applied as pre-freeze edits (protocol
+v0.1, section 12). Its re-check (FREEZE once R1-R2 land) was applied
+2026-12-24 with R3-R5 (protocol v0.2, section 13), plus the
+owner-approved split into a freeze manifest and a pre-run manifest
+(harness and calibration, section 9); `make_freeze_manifest.py` added.
+The second re-check gave FREEZE; S1-S5 applied, and the protocol was
+**frozen v0.2 on 2026-12-24** (freeze manifest
+`dev/experiments/tvp_speed_t2/FREEZE_MANIFEST.json`, digest
+`066fabf5...479aeb`). Next: the T2 harness, its independent review,
+calibration (7901-7910 only), then the pre-run manifest. No study seed
+run. No `src/` change.
+
 **D-C2.3 (exogenous-expenditure mode) implemented, 2026-12-23, PR open on
 branch `ec78/exogenous-expenditure-mode-dc2`, not merged.** It adds
 `quaidsControl.exogenous` and `quaidsSetExpenditureMode()`, the
