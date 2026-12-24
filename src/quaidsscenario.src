@@ -1644,6 +1644,17 @@ endp;
 ** Printing
 ** ---------------------------------------------------------------------- */
 
+/* Prints a string array one element per line (printing the array
+   directly adds a leading blank line). */
+proc 0 = _qsPrintRows(q);
+    local i;
+    i = 1;
+    do while i <= rows(q);
+        print q[i];
+        i = i + 1;
+    endo;
+endp;
+
 /* Group labels as a string array for sprintf. */
 proc (1) = _qsLabels(struct quaidsIncidenceOut inc);
     local lab;
@@ -1660,7 +1671,7 @@ proc (1) = _qsPrintMeasure(struct quaidsIncidenceOut inc, title, st, seP, seD, l
     print "" $+ title;
     print "" $+ sprintf("%-8s %13s %11s %11s %10s %10s %10s %9s", "Group", "Mean", "se(param)", "se(design)", "Ratio %", "se(param)", "se(design)", "LossShr");
     q = sprintf("%-8s %13.4f %11.4f %11.4f %10.4f %10.4f %10.4f %9.4f", lab, st[., 2], seP[., 2], seD[., 2], 100*st[., 3], 100*seP[., 3], 100*seD[., 3], st[., 5]);
-    print q;
+    call _qsPrintRows(q);
     print;
     retp(1);
 endp;
@@ -1690,7 +1701,7 @@ proc 0 = printQuaidsIncidence(struct quaidsIncidenceOut inc);
     print;
     print "" $+ sprintf("%-8s %8s %14s %10s %10s", "Group", "n", "Population", "Share", "Excluded");
     q = sprintf("%-8s %8.0f %14.2f %10.4f %10.4f", lab, inc.nSample, inc.popWeight, inc.weightShare, inc.excludedWeightShare);
-    print q;
+    call _qsPrintRows(q);
     print;
     ok = _qsPrintMeasure(inc, "Compensating variation (CV): mean per household, loss as % of expenditure (ratio of totals)", inc.cv, inc.cvSeParam, inc.cvSeDesign, lab);
     ok = _qsPrintMeasure(inc, "Equivalent variation (EV)", inc.ev, inc.evSeParam, inc.evSeDesign, lab);
@@ -1698,14 +1709,14 @@ proc 0 = printQuaidsIncidence(struct quaidsIncidenceOut inc);
     print "" $+ "Approximations, loss as % of expenditure (ratio of totals)";
     print "" $+ sprintf("%-8s %10s %12s %12s %11s %11s", "Group", "exact CV", "first order", "second ord.", "gap 1st", "gap 2nd");
     q = sprintf("%-8s %10.4f %12.4f %12.4f %11.4f %11.4f", lab, 100*inc.cv[., 3], 100*inc.cv1[., 3], 100*inc.cv2[., 3], 100*(inc.cv1[., 3] - inc.cv[., 3]), 100*(inc.cv2[., 3] - inc.cv[., 3]));
-    print q;
+    call _qsPrintRows(q);
     print;
 
     if _qsIsTax(inc.scenarioKind);
         print "" $+ "Tax revenue change and excess burden (CV - revenue), means per household";
         print "" $+ sprintf("%-8s %12s %12s %14s", "Group", "CV", "revenue", "excess burden");
         q = sprintf("%-8s %12.4f %12.4f %14.4f", lab, inc.cv[., 2], inc.revenue[., 2], inc.excessBurden[., 2]);
-        print q;
+        call _qsPrintRows(q);
         print;
     endif;
 
@@ -1716,7 +1727,7 @@ proc 0 = printQuaidsIncidence(struct quaidsIncidenceOut inc);
         endif;
         print "" $+ sprintf("%-8s %13s %11s %10s %10s", "Group", "CV mean", "seRep", "Ratio %", "seRep");
         q = sprintf("%-8s %13.4f %11.4f %10.4f %10.4f", lab, inc.cv[., 2], inc.cvSeRep[., 2], 100*inc.cv[., 3], 100*inc.cvSeRep[., 3]);
-        print q;
+        call _qsPrintRows(q);
         print;
     endif;
 endp;
