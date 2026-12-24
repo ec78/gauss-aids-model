@@ -875,9 +875,10 @@ proc (1) = _qsGroupSum(Z, idx, C);
         brk = 1;
     endif;
     en = selif(seqa(1, 1, H), brk);
-    st = 1 | (en[1:rows(en)-1] + 1);
     if rows(en) == 1;
         st = 1;
+    else;
+        st = 1 | (en[1:rows(en)-1] + 1);
     endif;
     T = zeros(C, cols(Z));
     ic = 1;
@@ -1020,7 +1021,8 @@ proc (struct quaidsIncidenceOut) = _qsIncidenceCore(struct quaidsHHWelfareOut hw
     Dall = _qsDomains(gIdx, G);
     valid = hw.valid;
     DA = Dall .* valid;
-    x = exp(hw.totexp);
+    /* invalid rows: x = 1 (their totexp may overflow; 0*Inf would be NaN) */
+    x = exp(hw.totexp .* valid);
     isTax = _qsIsTax(hw.scenarioKind);
 
     Y = missrv(hw.cv~hw.ev~hw.cv1~hw.cv2, 0) .* valid;
@@ -1116,10 +1118,10 @@ endp;
 proc (2) = _qsCVEVStats(b, struct quaidsHHWelfareOut hw, Z, struct quaidsControl aCtl, s, DA);
     local cv, ev, u0, u1, dom, Y, ok;
     { cv, ev, u0, u1, dom } = _quaidsWelfareCVEVRows(b, hw.nint, hw.n, aCtl.alpha0, Z, hw.P0, hw.P1, hw.totexp, aCtl.linear);
-    Y = (cv~ev) .* hw.valid;
-    ok = _qsAllFinite(Y) and sumc(dom .* hw.valid) == 0;
+    ok = _qsAllFinite(selif(cv~ev, hw.valid)) and sumc(dom .* hw.valid) == 0;
+    Y = missrv(cv~ev, 0) .* hw.valid;
     Y = missrv(Y, 0);
-    retp(_qsStats(Y, s, DA, exp(hw.totexp)), ok);
+    retp(_qsStats(Y, s, DA, exp(hw.totexp .* hw.valid)), ok);
 endp;
 
 /* Shifters with constant, from the caller's intcpt (scalar 0 allowed). */
@@ -1288,52 +1290,25 @@ endp;
 ** ---------------------------------------------------------------------- */
 
 /*
-** _quaidsScenarioRepCore: shared loop of quaidsScenarioReplicateFit() and
-** quaidsScenarioBootstrapFit(). repW is H x R (each column a complete
-** expansion weight), scaleVec R x 1. refit = 0 is a TEST HOOK (design
-** check I6): the full-sample coefficients are reused for every replicate,
-** so seRep is the replicate design variance of the aggregates given b.
-** isBoot = 1 adds percentile intervals.
+** _qsRepLoop: the replicate loop. inc holds the full-sample point values
+** (and is returned with seRep filled), hw the full-sample households,
+** bBase the full-sample coefficients. With refit = 1 each replicate weight
+** column r refits b_r through _quaidsReplicateOneRep() (unchanged, with its
+** effN pre-check and trap); refit = 0 is the TEST HOOK of design check I6:
+** bBase is reused, so seRep is the replicate design variance of the
+** aggregates given b. Household validity and group membership stay those
+** of the full sample (cut points fixed, Q4). A replicate is dropped and
+** counted when the refit fails or a statistic defined in the full sample
+** is not finite under it.
 */
-proc (struct quaidsIncidenceOut) = _quaidsScenarioRepCore(w, intcpt, prices, totexp, instr, struct quaidsControl aCtl, struct quaidsScenario sc, P0, grp, struct quaidsSurveyDesign des, repW, scaleVec, method, refit, isBoot, caller);
-    local H, R, nendog, designCols, effNMin, gIdx, codes, G, G1, Dall, DA, Z,
-        th0, ok, i, status, bVec, bR, thR, okR, store, used, scl, completed,
-        failed, dev, V, cvSe, evSe, ci, lo, hi, s;
-    struct quaidsOut qFull;
+proc (struct quaidsIncidenceOut) = _qsRepLoop(struct quaidsIncidenceOut inc, struct quaidsHHWelfareOut hw, bBase, intcpt, grp, struct quaidsControl aCtl, repW, scaleVec, method, isBoot, refit, w, prices, totexp, instr, effNMin, caller);
+    local H, R, gIdx, codes, G, G1, Dall, DA, Z, th0, i, status, bVec, bR,
+        thR, okR, store, used, scl, completed, failed, dev, V, ci, lo, hi, s;
     struct quaidsControl aCtlR;
-    struct quaidsHHWelfareOut hw;
-    struct quaidsIncidenceOut inc;
 
-    H = rows(w);
-    if rows(P0) /= H;
-        errorlog caller $+ ": P0 must have one row per estimation observation (rows(P0) == rows(w)): the same weight drives the refit and the reaggregation.";
-        end;
-    endif;
-    if rows(des.weight) /= H;
-        errorlog caller $+ ": the survey weight must be an H x 1 vector of positive, finite values.";
-        end;
-    endif;
-
-    qFull = quaidsFit(w, intcpt, prices, totexp, instr, aCtl, des.weight);
-    if qFull.converged /= 1;
-        errorlog caller $+ ": the base (full-sample) quaidsFit() did not converge.";
-        end;
-    endif;
-
-    hw = quaidsHouseholdWelfareFit(qFull.bestB, intcpt, P0, sc, totexp, aCtl);
-    inc = _qsIncidenceCore(hw, des, grp, caller);
-    inc = _qsAddSeParam(inc, qFull.bestB, qFull.bestV, hw, intcpt, aCtl, des, grp, "bestV", caller);
-
-    if aCtl.linear;
-        nendog = 1;
-    else;
-        nendog = 2;
-    endif;
-    designCols = (1+qFull.nint) + qFull.n1 + nendog + qFull.nu;
-    effNMin = 2*designCols;
+    H = hw.nobs;
     aCtlR = aCtl;
     aCtlR._exogInner = 1;
-
     { gIdx, codes, G } = _qsPrepGroups(grp, H, caller);
     G1 = G + 1;
     Dall = _qsDomains(gIdx, G);
@@ -1353,11 +1328,11 @@ proc (struct quaidsIncidenceOut) = _quaidsScenarioRepCore(w, intcpt, prices, tot
             { status, bVec } = _quaidsReplicateOneRep(w, intcpt, prices, totexp, instr, aCtlR, repW[., i], effNMin);
         else;
             status = 1;
-            bVec = vec(qFull.bestB)';
+            bVec = vec(bBase)';
         endif;
         okR = 0;
         if status == 1;
-            bR = reshape(bVec, cols(qFull.bestB), rows(qFull.bestB))';
+            bR = reshape(bVec, cols(bBase), rows(bBase))';
             { thR, okR } = _qsCVEVStats(bR, hw, Z, aCtl, repW[., i], DA);
             thR = vec(thR[., 1:10]);
             okR = okR and _qsAllFinite(thR[selif(seqa(1, 1, rows(th0)), _qsFinite(th0))]);
@@ -1392,7 +1367,7 @@ proc (struct quaidsIncidenceOut) = _quaidsScenarioRepCore(w, intcpt, prices, tot
     inc.evSeRep = s[., 6:10];
 
     if isBoot;
-        ci = quantile(store', .025|.975);
+        ci = quantile(missrv(store', 0), .025|.975);
         lo = _qsSetMiss(ci[1, .]', _qsFinite(th0));
         hi = _qsSetMiss(ci[2, .]', _qsFinite(th0));
         lo = reshape(lo, 10, G1)';
@@ -1409,6 +1384,52 @@ proc (struct quaidsIncidenceOut) = _quaidsScenarioRepCore(w, intcpt, prices, tot
     inc.nFailed = failed;
     inc.repUsed = used;
     inc.repWarning = failed > 0.1*R;
+    retp(inc);
+endp;
+
+/*
+** _quaidsScenarioRepCore: shared loop of quaidsScenarioReplicateFit() and
+** quaidsScenarioBootstrapFit(). repW is H x R (each column a complete
+** expansion weight), scaleVec R x 1. refit = 0 is a TEST HOOK (design
+** check I6): the full-sample coefficients are reused for every replicate,
+** so seRep is the replicate design variance of the aggregates given b.
+** isBoot = 1 adds percentile intervals.
+*/
+proc (struct quaidsIncidenceOut) = _quaidsScenarioRepCore(w, intcpt, prices, totexp, instr, struct quaidsControl aCtl, struct quaidsScenario sc, P0, grp, struct quaidsSurveyDesign des, repW, scaleVec, method, refit, isBoot, caller);
+    local H, nendog, designCols, effNMin;
+    struct quaidsOut qFull;
+    struct quaidsHHWelfareOut hw;
+    struct quaidsIncidenceOut inc;
+
+    H = rows(w);
+    if rows(P0) /= H;
+        errorlog caller $+ ": P0 must have one row per estimation observation (rows(P0) == rows(w)): the same weight drives the refit and the reaggregation.";
+        end;
+    endif;
+    if rows(des.weight) /= H;
+        errorlog caller $+ ": the survey weight must be an H x 1 vector of positive, finite values.";
+        end;
+    endif;
+
+    qFull = quaidsFit(w, intcpt, prices, totexp, instr, aCtl, des.weight);
+    if qFull.converged /= 1;
+        errorlog caller $+ ": the base (full-sample) quaidsFit() did not converge.";
+        end;
+    endif;
+
+    hw = quaidsHouseholdWelfareFit(qFull.bestB, intcpt, P0, sc, totexp, aCtl);
+    inc = _qsIncidenceCore(hw, des, grp, caller);
+    inc = _qsAddSeParam(inc, qFull.bestB, qFull.bestV, hw, intcpt, aCtl, des, grp, "bestV", caller);
+
+    if aCtl.linear;
+        nendog = 1;
+    else;
+        nendog = 2;
+    endif;
+    designCols = (1+qFull.nint) + qFull.n1 + nendog + qFull.nu;
+    effNMin = 2*designCols;
+
+    inc = _qsRepLoop(inc, hw, qFull.bestB, intcpt, grp, aCtl, repW, scaleVec, method, isBoot, refit, w, prices, totexp, instr, effNMin, caller);
     retp(inc);
 endp;
 
