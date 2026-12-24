@@ -29,6 +29,8 @@ it.
 | `dc2_guard_check.e` | prerequisite 5, seed-guard part: a study-mode call with seed 1 |
 | `dc2_analyze.py` | analysis (s11.4): `--mode final`, `--mode interim`, `--mode det-check` |
 | `test_dc2_analyze.py` | its unit tests on synthetic CSVs with known rates |
+| `make_prerun_manifest.py` | pre-run manifest (s11.3 step 2): `--write` (clean tree only) / `--verify` |
+| `test_make_prerun_manifest.py` | its unit tests (tamper detection, dirty-tree refusal) on a throwaway git repository |
 | `out_smoke/` | smoke output (seeds 1-5; refused by `dc2_analyze.py`) |
 | `out/` | study output (not created yet) |
 
@@ -150,8 +152,17 @@ covariance study was running on the same machine.
 ## Still to do (run phase)
 
 1. Independent harness review.
-2. `make_prerun_manifest.py` and `PRERUN_MANIFEST.json` (s11.3 step 2),
-   committed before the run.
+2. `python -I make_prerun_manifest.py --write` on a clean tree, then
+   commit `PRERUN_MANIFEST.json` on its own (s11.3 step 2) before the run.
+   It hashes (CRLF -> LF) `dc2_harness.e`, `dc2_lib.src`,
+   `dc2_includes.inc`, `run_dc2.ps1`, `dc2_prereq.e`, `dc2_guard_check.e`,
+   `dc2_analyze.py`, `test_dc2_analyze.py` and the manifest script with
+   its tests; it records the D-C2.2 v1 freeze digest (pinned, and checked
+   against `FREEZE_MANIFEST.json`), git HEAD and the Python/numpy/pandas/
+   scipy/GAUSS versions. `--verify` (run by `run_dc2.ps1`) also fails on
+   any unhashed `*.e`/`*.src`/`*.inc`/`*.py`/`*.ps1` in this directory and
+   on a recorded HEAD that is not an ancestor of the current HEAD.
+   `test_make_prerun_manifest.py`: 17 tests OK (2026-12-24).
 3. Full `tests/run_source_tests.ps1` (no skips) on the run commit.
 4. After the A2 study has finished: the study run, the interim look, G-DET,
    the final analysis, `RESULTS.md` and `INDEPENDENT_REVIEW.md`.
