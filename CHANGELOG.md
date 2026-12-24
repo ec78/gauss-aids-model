@@ -183,6 +183,11 @@ documented as public API. The size and power study is D-C2.4.
   `7d6ffde6…a089`. The new tool `dc2_reissue_manifest.py` checks and
   verifies it. No protocol, seed, gate or design change; the study run
   branches from the freeze commit (G-COMPAT), so it is unaffected.
+- `dc2_reissue_manifest.py` now pins the approved addition by its git blob
+  id (`d28b383`) and LF SHA-256 (`6a4a9de7…`) instead of reading it from
+  PR #24 head `5f04e44`, which is unreachable from `master` after the squash
+  merge `c81dc7d`, so `check` and `verify` failed on a fresh clone. Manifest,
+  sidecar and digest unchanged.
 
 ## 0.6.1 - 2026-12-23
 
