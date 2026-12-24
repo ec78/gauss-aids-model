@@ -435,8 +435,9 @@ covered list. Both follow the PR-202 D2 / A1 convention:
 - **The manifest script itself.**
 
 **The pre-run manifest covers** every git-tracked file under
-`dev/experiments/tvp_speed_t2/` except `results/`, `reviews/` and the
-four manifest files, which is:
+`dev/experiments/tvp_speed_t2/` except `results/`, `reviews/`, the
+manifest script (already in the freeze manifest) and the four manifest
+files, which is:
 - **the T2 harness:** `t2_lib.src`, `t2_includes.inc`,
   `t2_fit.template.e`, `t2_anchor.template.e`, `t2_equiv.e`,
   `run_t2.ps1`, `analyze_t2.py` and its unit tests (the harness may

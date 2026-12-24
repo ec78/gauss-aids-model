@@ -29,8 +29,8 @@ lib/cmlmt.lcg (informational: reported, never fails --verify); and this
 script.
 
 Pre-run manifest (section 9): every git-tracked file under
-dev/experiments/tvp_speed_t2/ except results/, reviews/ and the four
-manifest files (the T2 harness, analyze_t2.py and its tests, calibration/),
+dev/experiments/tvp_speed_t2/ except results/, reviews/, this script
+(already in the freeze manifest) and the four manifest files (the T2 harness, analyze_t2.py and its tests, calibration/),
 plus the freeze manifest's sidecar digest.
 """
 import argparse
@@ -46,7 +46,8 @@ ROOT = os.path.normpath(os.path.join(HERE, "..", "..", ".."))
 T2 = "dev/experiments/tvp_speed_t2"
 MANIFEST_NAME, SIDECAR_NAME = "FREEZE_MANIFEST.json", "FREEZE_MANIFEST.sha256"
 PRERUN_NAME, PRERUN_SIDECAR = "PRERUN_MANIFEST.json", "PRERUN_MANIFEST.sha256"
-MANIFEST_FILES = {MANIFEST_NAME, SIDECAR_NAME, PRERUN_NAME, PRERUN_SIDECAR}
+MANIFEST_FILES = {MANIFEST_NAME, SIDECAR_NAME, PRERUN_NAME, PRERUN_SIDECAR,
+                  "make_freeze_manifest.py"}  # the script is in the freeze manifest
 PRERUN_EXCLUDED_DIRS = ("results/", "reviews/")
 
 CMLMT_DIR = r"C:\gauss26\pkgs\cmlmt"
