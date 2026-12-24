@@ -1,0 +1,744 @@
+/*
+** quaidsdgp.src
+**
+** Roadmap stage E1 (dev/ROADMAP.md workstream E): a catalogue of
+** data-generating designs for demand-system evidence. The design rationale,
+** true parameters, intended uses and expected difficulty of every design
+** are documented in dev/DGP_CATALOGUE.md; this file is the generator.
+**
+** Test-only, private (leading-underscore procs), #included by test and
+** study scripts; not part of the installed package. Deliberately a NEW file
+** rather than an addition to tests/quaidsfixtures.src, which the direct-LM
+** freeze manifests hash.
+**
+** Public surface of this file (all private to the test tree):
+**
+**   n = _quaidsDGPCount();
+**       Number of catalogued designs (ids 1..n).
+**
+**   spec = _quaidsDGPSpec(id);
+**       The 27x1 design specification for catalogue design `id` (field
+**       layout below). A caller may also build or edit a spec by hand and
+**       pass it to _quaidsDGPGenerate() directly.
+**
+**   nm = _quaidsDGPName(id);
+**       Short design label, e.g. "D01-BASE-AIDS".
+**
+**   { w, intcpt, prices, totexp, instr, trueParams }
+**       = _quaidsDGPGenerate(spec, seed);
+**   { w, intcpt, prices, totexp, instr, trueParams }
+**       = _quaidsDGPDraw(id, seed);   (= _quaidsDGPGenerate(_quaidsDGPSpec(id), seed))
+**   _quaidsDGPGenerateRaw(spec, seed) is the same without the validity
+**   stop: for calibrating a new spec, or for a long Monte Carlo that
+**   should record an invalid draw (via _quaidsDGPValidate) and continue
+**   instead of stopping.
+**
+**       Same six outputs, in the same order and with the same trueParams
+**       row layout, as tests/quaidsfixtures.src's _quaidsSyntheticDGP(),
+**       so either can be swapped in:
+**         w        T x N budget shares (strictly positive, rows sum to one)
+**         intcpt   T x 1 demographic shifter d (pass 0 to quaidsFit() to
+**                  omit it -- the omitted-demographics design)
+**         prices   T x N absolute log prices
+**         totexp   T x 1 log total expenditure
+**         instr    T x L excluded instruments z (L = spec[25], 1 by default)
+**         trueParams  stacked 1 x N rows, quaidsFit() qOut.bS order:
+**                  alpha | alpha-on-d | gamma (N rows) | beta |
+**                  [lambda, quadratic designs only] | u-coefficient (rho)
+**
+**   { ok, minShare, maxShare, addErr } = _quaidsDGPValidate(w, intcpt,
+**       prices, totexp, instr);
+**       ok = 1 iff every output is finite, every share lies in (0,1) and
+**       every row of w sums to one within 1e-12.
+**
+**   { kmax, k } = _quaidsDGPRefSlutzky(spec, trueParams);
+**       Largest eigenvalue and the (N-1)x(N-1) leading block of the
+**       Slutsky-type matrix quaidsSlutzky() uses, evaluated at the design's
+**       population reference point (log prices 0, d = 0, lx = mu).
+**
+**   bnd = _quaidsDGPShareBounds(spec);
+**       2 x N guaranteed lower|upper bounds on every share of every draw,
+**       any seed (interval arithmetic over the bounded draws).
+**
+**   cid = _quaidsDGPClusters(spec);
+**       T x 1 cluster id (contiguous blocks; all ones if unclustered).
+**
+**   b = _quaidsDGPPseudoTrue(id, exog);
+**       Pseudo-true values (large-sample targets) of the misspecified
+**       fits of D18 and D19, in the fit's qOut.bS layout.
+**
+**   _quaidsDGPCheckSpec(spec);
+**       Stops with a clear message on a malformed spec (called by the
+**       generators).
+**
+** Spec fields (27x1):
+**    1 N          number of goods
+**    2 T          sample size
+**    3 quad       1 = QUAIDS truth (lambda active), 0 = AIDS truth
+**    4 psd        sd of the idiosyncratic log-price component
+**    5 pcommon    sd of the common (all-goods) log-price component
+**    6 piz        first-stage coefficient on each instrument (Var z = 1);
+**                 the implied concentration parameter is T*L*piz^2/sv^2
+**    7 sv         sd of the first-stage error v (the endogenous part)
+**    8 rhoScale   scale of rho, the share-equation loading on v
+**                 (0 = expenditure exogenous)
+**    9 sig        sd scale of the share-equation noise
+**   10 gamScale   scale of gamma (curvMode 0) or of the Cholesky factor A
+**                 (curvMode 1/2/3)
+**   11 betScale   scale of beta
+**   12 lamScale   scale of lambda (used only when quad = 1)
+**   13 al1Scale   scale of the demographic shifter's effect on alpha
+**   14 dlt        effect of d on log expenditure (d-totexp correlation)
+**   15 curvMode   0 random symmetric gamma; 1 curvature-consistent with
+**                 margin; 2 near the curvature boundary; 3 curvature
+**                 violated
+**   16 margin     curvature margin (curvMode 1/2/3): largest eigenvalue of
+**                 the reference-point Slutsky block is <= -margin
+**                 (curvMode 1), exactly -margin (curvMode 2) or exactly
+**                 +margin (curvMode 3)
+**   17 profile    reference-share profile: 0 equal shares 1/N; 1 good 1
+**                 has share wsmall, the rest split equally
+**   18 wsmall     reference share of good 1 when profile = 1
+**   19 paramSeed  seed of the parameter stream (truth is seed-independent)
+**   20 mu         E[log expenditure] = the reference lx
+**   21 hetA       heteroskedasticity h_t = hetA + hetB*q_t, with
+**   22 hetB       q_t = (z_1t + sqrt(3))/(2*sqrt(3)) in [0,1]; the share
+**                 noise eps_t and the first-stage error v_t are both
+**                 multiplied by h_t (hetA = 1, hetB = 0: none)
+**   23 nClust     number of contiguous clusters (0 = unclustered)
+**   24 icc        intra-cluster correlation of v and of every raw
+**                 share-noise component (used if nClust > 0)
+**   25 nInstr     number of excluded instruments L (each with coefficient
+**                 piz)
+**   26 rhoMult    multiplier applied to rho AFTER rounding, so local
+**                 alternatives scale the same rho direction exactly
+**   27 iccP       between-cluster share of the variance of every log-price
+**                 component, common and idiosyncratic (used if nClust > 0);
+**                 z and d always stay observation-level
+**
+** Determinism and RNG isolation: the true parameters are drawn from a
+** stream seeded by spec[19] only, the data from a separate stream seeded
+** by `seed` only, both via GAUSS's state-threaded form
+** `{ x, state } = rndn(r, c, state)`. Neither touches the global
+** rndseed stream, so calling a generator never changes the draws of any
+** other code (checked by tests/quaids_dgp_test.e). The same (spec, seed)
+** reproduces bit-identical output on the same GAUSS build.
+**
+** Bounded draws: every data-side random variable (log prices, instrument,
+** demographic, first-stage error, share noise, cluster effects) is a
+** scaled centred uniform with the stated sd (or a bounded mixture of
+** two), not a normal. Bounded inputs are what make
+** strictly positive shares attainable without truncation or rejection
+** (both of which would change the conditional mean). The generator still
+** checks validity and stops with a clear error if a hand-built spec
+** produces a nonpositive share.
+**
+** Construction of the truth (sum-to-zero vectors end with the completed
+** last good, x_N = -sum(x_1..x_{N-1})):
+**   - Reference shares w* (profile) at the reference point
+**     (log prices 0, d = 0, lx = mu, so a(p) = 0 and b(p) = 1).
+**   - beta, lambda, alpha-on-d, rho: scale * N(0,1) draws for all N goods,
+**     demeaned across goods, first N-1 rounded to 4 decimals, last
+**     completed (balanced: no good absorbs the whole sum-zero residual).
+**   - alpha = w* - beta*mu - lambda*mu^2, so the reference-point shares
+**     are exactly w*.
+**   - gamma, curvMode 0: scale * N(0,1) N x N draw, symmetrised by
+**     xpnd(vech()), double-centred, leading (N-1) block rounded to 4
+**     decimals and completed for adding-up/homogeneity.
+**   - gamma, curvMode 1/2: leading block C = -(A*A' + margin*I) - K0,
+**     with K0 the non-gamma part of quaidsSlutzky()'s matrix at the
+**     reference point; A = scale*lowmat(N(0,1)) (curvMode 2/3 zero A's
+**     last column, so A*A' is singular). The reference-point Slutsky block
+**     is therefore -(A*A' + margin*I) exactly (curvMode 3: -(A*A' -
+**     margin*I), largest eigenvalue +margin). These are eigenvalues of the
+**     leading (N-1) block; the nonzero eigenvalues of the full N x N
+**     matrix differ in value, though NSD-ness is equivalent.
+** The data then follow the model used throughout this repository:
+**   ln p_j = c + e_j,  totexp = mu + piz*sum_l z_l + dlt*d + v,
+**   lx = totexp - a(p),  a(p) = sum((alpha + d*alpha1).*ln p) + .5 ln p'G ln p,
+**   w = alpha + d*alpha1 + ln p*G + lx*beta + lx^2/b(p)*lambda + eps + v*rho,
+**   b(p) = exp(ln p*beta'),  eps = sig*h*(U - rowmean(U)),  v = sv*h*V,
+** with V, U cluster mixtures sqrt(1-icc)*idio + sqrt(icc)*cluster and the
+** price components c, e mixtures with iccP in place of icc when clustered, and the last share set to 1 - sum of the others.
+*/
+
+proc (1) = _quaidsDGPCount();
+    retp(24);
+endp;
+
+/* D01 baseline spec; every catalogue design is an edit of it. */
+proc (1) = _quaidsDGPBaseSpec();
+    local s;
+    s = zeros(27, 1);
+    s[1] = 5;        /* N */
+    s[2] = 3000;     /* T */
+    s[3] = 0;        /* quad */
+    s[4] = .1;       /* psd */
+    s[5] = .05;      /* pcommon */
+    s[6] = .3;       /* piz */
+    s[7] = .1;       /* sv */
+    s[8] = .1;       /* rhoScale */
+    s[9] = .01;      /* sig */
+    s[10] = .03;     /* gamScale */
+    s[11] = .03;     /* betScale */
+    s[12] = .02;     /* lamScale */
+    s[13] = .02;     /* al1Scale */
+    s[14] = 0;       /* dlt */
+    s[15] = 0;       /* curvMode */
+    s[16] = 0;       /* margin */
+    s[17] = 0;       /* profile */
+    s[18] = 0;       /* wsmall */
+    s[19] = 20261223; /* paramSeed */
+    s[20] = 1;       /* mu */
+    s[21] = 1;       /* hetA */
+    s[22] = 0;       /* hetB */
+    s[23] = 0;       /* nClust */
+    s[24] = 0;       /* icc */
+    s[25] = 1;       /* nInstr */
+    s[26] = 1;       /* rhoMult */
+    s[27] = 0;       /* iccP */
+    retp(s);
+endp;
+
+proc (1) = _quaidsDGPSpec(id);
+    local s;
+    s = _quaidsDGPBaseSpec();
+    if id == 1;
+        /* D01 BASE-AIDS: baseline. */
+    elseif id == 2;
+        /* D02 BASE-QUAIDS */
+        s[3] = 1;
+    elseif id == 3;
+        /* D03 N3-AIDS */
+        s[1] = 3;
+        s[9] = .015;
+    elseif id == 4;
+        /* D04 N10-AIDS */
+        s[1] = 10;
+        s[9] = .004;
+        s[10] = .01;
+        s[11] = .01;
+        s[8] = .03;
+        s[13] = .006;
+    elseif id == 5;
+        /* D05 N8-QUAIDS */
+        s[1] = 8;
+        s[3] = 1;
+        s[9] = .005;
+        s[10] = .012;
+        s[11] = .012;
+        s[12] = .008;
+        s[8] = .04;
+        s[13] = .008;
+    elseif id == 6;
+        /* D06 SMALL-T100-AIDS */
+        s[2] = 100;
+    elseif id == 7;
+        /* D07 SMALL-T250-QUAIDS */
+        s[2] = 250;
+        s[3] = 1;
+    elseif id == 8;
+        /* D08 PRICE-LOW */
+        s[4] = .02;
+        s[5] = .01;
+    elseif id == 9;
+        /* D09 PRICE-HIGH */
+        s[4] = .3;
+        s[5] = .2;
+    elseif id == 10;
+        /* D10 IV-MODERATE: concentration T*piz^2/sv^2 = 100 */
+        s[6] = sqrt(100/s[2])*s[7];
+    elseif id == 11;
+        /* D11 IV-WEAK: concentration 10 */
+        s[6] = sqrt(10/s[2])*s[7];
+    elseif id == 12;
+        /* D12 IV-VERYWEAK: concentration 2 */
+        s[6] = sqrt(2/s[2])*s[7];
+    elseif id == 13;
+        /* D13 EXOG-NULL: expenditure exogenous (rho = 0) */
+        s[8] = 0;
+    elseif id == 14;
+        /* D14 EXOG-LOCAL: small endogeneity (rho at 1/5 of baseline) */
+        s[8] = .02;
+    elseif id == 15;
+        /* D15 CURV-INTERIOR-AIDS */
+        s[15] = 1;
+        s[16] = .02;
+        s[10] = .1;
+        s[4] = .05;
+    elseif id == 16;
+        /* D16 CURV-BOUNDARY-AIDS: margin 1e-3, above the sample-mean
+           noise at T = 3000 (see dev/DGP_CATALOGUE.md section 3) */
+        s[15] = 2;
+        s[16] = .001;
+        s[10] = .1;
+        s[4] = .05;
+    elseif id == 17;
+        /* D17 SHARE-BOUNDARY: good 1 reference share 0.03 */
+        s[17] = 1;
+        s[18] = .03;
+        s[4] = .05;
+        s[9] = .0015;
+        s[10] = .01;
+        s[11] = .01;
+        s[8] = .015;
+        s[13] = .003;
+    elseif id == 18;
+        /* D18 MISSPEC-QUAIDS-STRONG: strong lambda (fit by AIDS) */
+        s[3] = 1;
+        s[12] = .05;
+        s[6] = .35;
+    elseif id == 19;
+        /* D19 MISSPEC-OMITTED-DEMO: strong d effect, d correlated with
+           expenditure (fit with intcpt = 0) */
+        s[13] = .03;
+        s[14] = .25;
+    elseif id == 20;
+        /* D20 CURV-INTERIOR-QUAIDS */
+        s[3] = 1;
+        s[15] = 1;
+        s[16] = .02;
+        s[10] = .1;
+        s[4] = .05;
+    elseif id == 21;
+        /* D21 HET-AIDS (A1 protocol section 6.4): eps_t and v_t both
+           multiplied by h_t = .25 + 1.5*q_t, q_t = (z_t + sqrt(3))/(2*sqrt(3));
+           max h/min h = 7, E[h^2] = 1.1875 */
+        s[21] = .25;
+        s[22] = 1.5;
+    elseif id == 22;
+        /* D22 CLUSTER-AIDS (A1 protocol section 6.4): 100 contiguous
+           clusters of 30 (id ceil(t/30)); intra-cluster correlation .3 for v
+           and every raw share-noise component; 90% of every log-price
+           component's variance between clusters; z, d observation-level */
+        s[23] = 100;
+        s[24] = .3;
+        s[27] = .9;
+    elseif id == 23;
+        /* D23 IV-L3: three excluded instruments, total concentration
+           T*L*piz^2/sv^2 = 30 (10 per instrument) */
+        s[25] = 3;
+        s[6] = sqrt(10/s[2])*s[7];
+    elseif id == 24;
+        /* D24 CURV-VIOLATED-AIDS: largest reference Slutsky eigenvalue
+           +0.02 (truth violates curvature) */
+        s[15] = 3;
+        s[16] = .02;
+        s[10] = .1;
+        s[4] = .05;
+    else;
+        errorlog "_quaidsDGPSpec: unknown design id (valid ids are 1.._quaidsDGPCount()).";
+        end;
+    endif;
+    retp(s);
+endp;
+
+proc (1) = _quaidsDGPName(id);
+    local nm;
+    if id == 1;      nm = "D01-BASE-AIDS";
+    elseif id == 2;  nm = "D02-BASE-QUAIDS";
+    elseif id == 3;  nm = "D03-N3-AIDS";
+    elseif id == 4;  nm = "D04-N10-AIDS";
+    elseif id == 5;  nm = "D05-N8-QUAIDS";
+    elseif id == 6;  nm = "D06-SMALL-T100-AIDS";
+    elseif id == 7;  nm = "D07-SMALL-T250-QUAIDS";
+    elseif id == 8;  nm = "D08-PRICE-LOW";
+    elseif id == 9;  nm = "D09-PRICE-HIGH";
+    elseif id == 10; nm = "D10-IV-MODERATE";
+    elseif id == 11; nm = "D11-IV-WEAK";
+    elseif id == 12; nm = "D12-IV-VERYWEAK";
+    elseif id == 13; nm = "D13-EXOG-NULL";
+    elseif id == 14; nm = "D14-EXOG-LOCAL";
+    elseif id == 15; nm = "D15-CURV-INTERIOR-AIDS";
+    elseif id == 16; nm = "D16-CURV-BOUNDARY-AIDS";
+    elseif id == 17; nm = "D17-SHARE-BOUNDARY";
+    elseif id == 18; nm = "D18-MISSPEC-QUAIDS-STRONG";
+    elseif id == 19; nm = "D19-MISSPEC-OMITTED-DEMO";
+    elseif id == 20; nm = "D20-CURV-INTERIOR-QUAIDS";
+    elseif id == 21; nm = "D21-HET-AIDS";
+    elseif id == 22; nm = "D22-CLUSTER-AIDS";
+    elseif id == 23; nm = "D23-IV-L3";
+    elseif id == 24; nm = "D24-CURV-VIOLATED-AIDS";
+    else;
+        errorlog "_quaidsDGPName: unknown design id.";
+        end;
+    endif;
+    retp(nm);
+endp;
+
+/* Balanced sum-zero 1 x N row from a raw 1 x N draw: demean, round the
+   first N-1 entries to 4 decimals, complete the last as -sum. Demeaning
+   (rather than completing a raw N-1 draw) keeps the last good's
+   coefficient the same size as the others'. */
+proc (1) = _quaidsDGPSumZero(x);
+    local n1;
+    n1 = cols(x) - 1;
+    x = round((x - meanc(x'))*1e4)/1e4;
+    x = x[1, 1:n1];
+    retp(x~(-sumc(x')));
+endp;
+
+/* Centred uniform with unit sd, drawn from (and advancing) state st. */
+proc (2) = _quaidsDGPUnif(r, c, st);
+    local x;
+    { x, st } = rndu(r, c, st);
+    retp(sqrt(3)*(2*x - 1), st);
+endp;
+
+/* Reference shares w* (1 x N) for a spec. */
+proc (1) = _quaidsDGPRefShares(spec);
+    local n, ws;
+    n = spec[1];
+    if spec[17] == 1;
+        ws = spec[18]~(((1 - spec[18])/(n - 1))*ones(1, n-1));
+    else;
+        ws = ones(1, n)/n;
+    endif;
+    retp(ws);
+endp;
+
+/* Non-gamma part of quaidsSlutzky()'s matrix at the reference point
+   (b(p) = 1, lx = mu, shares w*). be, la are 1 x N rows. */
+proc (1) = _quaidsDGPRefK0(ws, be, la, mu);
+    local mv, bc;
+    mv = la'*mu;
+    bc = be';
+    retp(-diagrv(eye(cols(ws)), ws') + ws'*ws
+        + (bc*bc' + bc*mv' + mv*bc' + 2*mv*mv')*mu);
+endp;
+
+/* True parameters for a spec; independent of the data seed. */
+proc (7) = _quaidsDGPTruth(spec);
+    local n, n1, st, graw, braw, lraw, araw, rraw, aaraw, ga, be, la,
+        al1, ro, al, ws, mu, aa, cc, k0;
+
+    n = spec[1];
+    n1 = n - 1;
+    mu = spec[20];
+
+    /* One fixed draw order regardless of design switches, so designs that
+       differ only in data-side fields share the same truth bit-for-bit. */
+    st = spec[19];
+    { graw, st } = rndn(n, n, st);
+    { braw, st } = rndn(1, n, st);
+    { lraw, st } = rndn(1, n, st);
+    { araw, st } = rndn(1, n, st);
+    { rraw, st } = rndn(1, n, st);
+    { aaraw, st } = rndn(n1, n1, st);
+
+    be = _quaidsDGPSumZero(spec[11]*braw);
+    if spec[3] == 1;
+        la = _quaidsDGPSumZero(spec[12]*lraw);
+    else;
+        la = zeros(1, n);
+    endif;
+    al1 = _quaidsDGPSumZero(spec[13]*araw);
+    ro = spec[26]*_quaidsDGPSumZero(spec[8]*rraw);
+
+    ws = _quaidsDGPRefShares(spec);
+    al = ws - be*mu - la*mu^2;
+
+    if spec[15] == 0;
+        /* symmetrise, then double-centre so every row/column of the
+           full N x N matrix sums to zero before rounding */
+        cc = spec[10]*xpnd(vech(graw));
+        cc = cc - meanc(cc)' - meanc(cc) + meanc(meanc(cc));
+        cc = round(cc[1:n1, 1:n1]*1e4)/1e4;
+    else;
+        aa = spec[10]*lowmat(aaraw);
+        if spec[15] >= 2;
+            aa[., n1] = zeros(n1, 1);
+        endif;
+        k0 = _quaidsDGPRefK0(ws, be, la, mu);
+        if spec[15] == 3;
+            /* curvature VIOLATED: largest eigenvalue exactly +margin */
+            cc = -(aa*aa' - spec[16]*eye(n1)) - k0[1:n1, 1:n1];
+        else;
+            cc = -(aa*aa' + spec[16]*eye(n1)) - k0[1:n1, 1:n1];
+        endif;
+        cc = (cc + cc')/2;
+    endif;
+    ga = cc|(-sumc(cc)');
+    ga = ga~(-sumc(ga'));
+
+    retp(al, al1, ga, be, la, ro, ws);
+endp;
+
+proc (4) = _quaidsDGPValidate(w, intcpt, prices, totexp, instr);
+    local ok, mn, mx, adderr;
+    ok = 1;
+    if scalinfnanmiss(w) or scalinfnanmiss(intcpt) or scalinfnanmiss(prices)
+        or scalinfnanmiss(totexp) or scalinfnanmiss(instr);
+        retp(0, miss(0, 0), miss(0, 0), miss(0, 0));
+    endif;
+    mn = minc(minc(w));
+    mx = maxc(maxc(w));
+    adderr = maxc(abs(sumc(w') - 1));
+    if mn <= 0 or mx >= 1 or adderr > 1e-12;
+        ok = 0;
+    endif;
+    retp(ok, mn, mx, adderr);
+endp;
+
+proc (2) = _quaidsDGPRefSlutzky(spec, trueParams);
+    local n, n1, ga, be, la, ws, k;
+    n = spec[1];
+    n1 = n - 1;
+    ga = trueParams[3:2+n, .];
+    be = trueParams[3+n, .];
+    if spec[3] == 1;
+        la = trueParams[4+n, .];
+    else;
+        la = zeros(1, n);
+    endif;
+    ws = _quaidsDGPRefShares(spec);
+    k = ga + _quaidsDGPRefK0(ws, be, la, spec[20]);
+    k = k[1:n1, 1:n1];
+    k = (k + k')/2;
+    retp(maxc(eigh(k)), k);
+endp;
+
+/* Spec check: stops with a clear message on a malformed hand-built spec. */
+proc (0) = _quaidsDGPCheckSpec(spec);
+    local ok;
+    ok = 0;
+    if rows(spec) == 27 and cols(spec) == 1;
+        if not scalinfnanmiss(spec);
+            ok = spec[1] >= 3 and spec[1] == round(spec[1])
+                and spec[2] >= 10 and spec[2] == round(spec[2])
+                and (spec[3] == 0 or spec[3] == 1)
+                and (spec[15] == 0 or spec[15] == 1 or spec[15] == 2 or spec[15] == 3)
+                and (spec[17] == 0 or spec[17] == 1)
+                and spec[4] >= 0 and spec[5] >= 0 and spec[7] > 0 and spec[9] >= 0
+                and spec[16] >= 0
+                and spec[23] >= 0 and spec[23] == round(spec[23]) and spec[23] /= 1
+                and spec[23] <= spec[2]
+                and spec[24] >= 0 and spec[24] < 1
+                and spec[25] >= 1 and spec[25] == round(spec[25])
+                and spec[21] > 0 and spec[21] + spec[22] > 0
+                and spec[27] >= 0 and spec[27] <= 1;
+        endif;
+    endif;
+    if not ok;
+        errorlog "_quaidsDGPCheckSpec: spec must be a 27x1 vector with integer N >= 3 and T >= 10, quad and profile in {0,1}, curvMode in {0,1,2,3}, nonnegative scales, sv > 0, nClust 0 or an integer in 2..T, icc in [0,1), iccP in [0,1], integer nInstr >= 1, hetA > 0 and hetA + hetB > 0.";
+        end;
+    endif;
+endp;
+
+/* Cluster id (T x 1) for a spec: contiguous blocks of (near-)equal size,
+   ceil(t*G/T). All ones when spec[23] = 0 (no clustering). Deterministic,
+   seed-independent. */
+proc (1) = _quaidsDGPClusters(spec);
+    local tobs, g;
+    tobs = spec[2];
+    g = spec[23];
+    if g == 0;
+        retp(ones(tobs, 1));
+    endif;
+    retp(ceil(seqa(1, 1, tobs)*g/tobs));
+endp;
+
+/* Heteroskedasticity scale h = hetA + hetB*q, q = (z + sqrt(3))/(2*sqrt(3))
+   in [0,1] for z a centred unit-sd uniform (z = the first instrument).
+   hetA = 1, hetB = 0 gives h = 1 exactly. */
+proc (1) = _quaidsDGPHetScale(spec, z);
+    retp(spec[21] + spec[22]*(z + sqrt(3))/(2*sqrt(3)));
+endp;
+
+/* Unchecked generator (no validity stop): for calibrating a new spec, or
+   for a Monte Carlo that records an invalid draw with _quaidsDGPValidate()
+   instead of stopping. _quaidsDGPGenerate() is the checked entry point. */
+proc (6) = _quaidsDGPGenerateRaw(spec, seed);
+    local n, n1, tobs, al, al1, ga, be, la, ro, ws, st, cp, ep, lnp, z, d,
+        v, uu, ee, totexp, a_p, lx, b_p, w, trueParams, ninst, zx, g, cid,
+        icc, vc, uc, pcc, pec, ip, hh;
+
+    _quaidsDGPCheckSpec(spec);
+    n = spec[1];
+    n1 = n - 1;
+    tobs = spec[2];
+    ninst = spec[25];
+    g = spec[23];
+    icc = spec[24];
+
+    { al, al1, ga, be, la, ro, ws } = _quaidsDGPTruth(spec);
+
+    /* Data stream: seeded by `seed` only; fixed draw order. Draws for the
+       optional features (extra instruments, cluster components) come after
+       the base draws, so turning a feature on leaves the base draws -- and
+       every design without the feature -- unchanged. */
+    st = seed;
+    { cp, st } = _quaidsDGPUnif(tobs, 1, st);
+    { ep, st } = _quaidsDGPUnif(tobs, n, st);
+    { z, st } = _quaidsDGPUnif(tobs, 1, st);
+    { d, st } = _quaidsDGPUnif(tobs, 1, st);
+    { v, st } = _quaidsDGPUnif(tobs, 1, st);
+    { uu, st } = _quaidsDGPUnif(tobs, n, st);
+    if ninst > 1;
+        { zx, st } = _quaidsDGPUnif(tobs, ninst - 1, st);
+        z = z~zx;
+    endif;
+    if g > 0;
+        /* random effects: unit-sd mixtures; intra-cluster correlation icc
+           for v and every raw noise component, iccP for every log-price
+           component; z and d stay observation-level */
+        cid = _quaidsDGPClusters(spec);
+        ip = spec[27];
+        { vc, st } = _quaidsDGPUnif(g, 1, st);
+        { uc, st } = _quaidsDGPUnif(g, n, st);
+        { pcc, st } = _quaidsDGPUnif(g, 1, st);
+        { pec, st } = _quaidsDGPUnif(g, n, st);
+        v = sqrt(1 - icc)*v + sqrt(icc)*vc[cid, .];
+        uu = sqrt(1 - icc)*uu + sqrt(icc)*uc[cid, .];
+        cp = sqrt(1 - ip)*cp + sqrt(ip)*pcc[cid, .];
+        ep = sqrt(1 - ip)*ep + sqrt(ip)*pec[cid, .];
+    endif;
+
+    hh = _quaidsDGPHetScale(spec, z[., 1]);
+    lnp = spec[5]*cp + spec[4]*ep;
+    v = spec[7]*hh.*v;
+    totexp = spec[20] + spec[6]*sumc(z') + spec[14]*d + v;
+    ee = spec[9]*hh.*(uu - sumc(uu')/n);
+
+    a_p = lnp*al' + d.*(lnp*al1') + .5*sumc(((lnp*ga).*lnp)');
+    lx = totexp - a_p;
+    b_p = exp(lnp*be');
+
+    w = al + d*al1 + lnp*ga + lx*be + ((lx^2)./b_p)*la + ee + v*ro;
+    w[., n] = 1 - sumc(w[., 1:n1]');
+
+    trueParams = al|al1|ga|be;
+    if spec[3] == 1;
+        trueParams = trueParams|la;
+    endif;
+    trueParams = trueParams|ro;
+
+    retp(w, d, lnp, totexp, z, trueParams);
+endp;
+
+/* Guaranteed share bounds (2 x N: lower | upper) for a spec, by interval
+   arithmetic over the bounded data draws. Conservative: every share of
+   every draw, for any seed, lies in [lower, upper]. When lower > 0 and
+   upper < 1 for every good, _quaidsDGPGenerate() can never stop on that
+   spec. (The het normalisation and cluster mixture are bounded too.) */
+proc (1) = _quaidsDGPShareBounds(spec);
+    local n, a, al, al1, ga, be, la, ro, ws, mu, zm, kp, pmax, psdm, hv, he,
+        vb, eb, xb, ab, l1, l2, bb, qmin, qmax, lo, hi, i, bt, lmt;
+
+    _quaidsDGPCheckSpec(spec);
+    n = spec[1];
+    a = sqrt(3);
+    mu = spec[20];
+    { al, al1, ga, be, la, ro, ws } = _quaidsDGPTruth(spec);
+
+    if spec[23] > 0;
+        zm = a*(sqrt(1 - spec[24]) + sqrt(spec[24]));   /* |v raw|, |U| */
+        kp = sqrt(1 - spec[27]) + sqrt(spec[27]);        /* price mixture */
+    else;
+        zm = a;
+        kp = 1;
+    endif;
+    psdm = a*spec[4]*kp;                              /* |e_j| */
+    pmax = a*(spec[5] + spec[4])*kp;                  /* |ln p_j| */
+    hv = maxc(spec[21]|(spec[21] + spec[22]));        /* max h */
+    he = hv;
+    vb = spec[7]*zm*hv;
+    eb = spec[9]*he*2*zm*(n - 1)/n;
+    xb = spec[6]*spec[25]*a + abs(spec[14])*a + vb;
+    ab = sumc((abs(al') + a*abs(al1'))*pmax) + .5*sumc(sumc(abs(ga)))*psdm^2;
+    l1 = mu - xb - ab;
+    l2 = mu + xb + ab;
+    bb = sumc(abs(be'))*psdm;
+    if l1 < 0 and l2 > 0;
+        qmin = 0;
+    else;
+        qmin = minc(l1^2|l2^2)/exp(bb);
+    endif;
+    qmax = maxc(l1^2|l2^2)*exp(bb);
+
+    lo = zeros(1, n);
+    hi = zeros(1, n);
+    i = 1;
+    do while i <= n;
+        bt = (be[i]*l1)|(be[i]*l2);
+        lmt = (la[i]*qmin)|(la[i]*qmax);
+        lo[i] = al[i] - a*abs(al1[i]) - sumc(abs(ga[., i]))*psdm + minc(bt)
+            + minc(lmt) - eb - abs(ro[i])*vb;
+        hi[i] = al[i] + a*abs(al1[i]) + sumc(abs(ga[., i]))*psdm + maxc(bt)
+            + maxc(lmt) + eb + abs(ro[i])*vb;
+        i = i + 1;
+    endo;
+    retp(lo|hi);
+endp;
+
+proc (6) = _quaidsDGPGenerate(spec, seed);
+    local w, d, lnp, totexp, z, trueParams, ok, mn, mx, adderr;
+
+    { w, d, lnp, totexp, z, trueParams } = _quaidsDGPGenerateRaw(spec, seed);
+    { ok, mn, mx, adderr } = _quaidsDGPValidate(w, d, lnp, totexp, z);
+    if not ok;
+        errorlog "_quaidsDGPGenerate: generated data are invalid (nonfinite value, a share outside (0,1), or adding-up error > 1e-12); reduce the noise, price or parameter scales of this spec.";
+        end;
+    endif;
+
+    retp(w, d, lnp, totexp, z, trueParams);
+endp;
+
+/* Pseudo-true values for the misspecified fits: the large-sample target
+   of iterated AIDS (aCtl.linear = 1, homogenous = 1) on design `id`, in
+   IV mode (exog = 0) or exogenous mode (exog = 1), in quaidsFit()'s qOut.bS
+   layout for that fit. Computed by dev/dgp_catalogue_calibrate.e
+   (section F) as the average of two fits at T = 200000; the seed-to-seed
+   difference (Monte Carlo error indicator) is noted per table. Values to
+   4 decimals. Available: (18, 0) D18 fitted by AIDS; (19, 0) and (19, 1)
+   D19 fitted without d. */
+proc (1) = _quaidsDGPPseudoTrue(id, exog);
+    local b;
+    if id == 18 and exog == 0;
+        /* max seed difference 7.8e-04 */
+        b = {
+        0.1930 0.1795 0.1866 0.2529 0.1880,
+        0.0417 -0.0132 0.0059 -0.0165 -0.0179,
+        0.0111 0.0220 -0.0113 0.0019 -0.0237,
+        0.0220 -0.0041 0.0114 -0.0036 -0.0257,
+        -0.0113 0.0114 0.0052 -0.0140 0.0087,
+        0.0019 -0.0036 -0.0140 -0.0045 0.0201,
+        -0.0237 -0.0257 0.0087 0.0201 0.0206,
+        0.0095 0.0242 0.0111 -0.0554 0.0107,
+        0.0291 0.0702 -0.1736 0.1078 -0.0335
+        };
+    elseif id == 19 and exog == 0;
+        /* max seed difference 2.4e-03 */
+        b = {
+        0.2268 0.2295 0.1543 0.2192 0.1701,
+        0.0116 0.0214 -0.0104 0.0011 -0.0237,
+        0.0214 -0.0045 0.0124 -0.0043 -0.0249,
+        -0.0104 0.0124 0.0041 -0.0141 0.0079,
+        0.0011 -0.0043 -0.0141 -0.0029 0.0203,
+        -0.0237 -0.0249 0.0079 0.0203 0.0204,
+        -0.0267 -0.0295 0.0457 -0.0192 0.0298,
+        0.2190 -0.0586 0.0069 -0.0705 -0.0968
+        };
+    elseif id == 19 and exog == 1;
+        /* max seed difference 1.2e-03 */
+        b = {
+        0.1319 0.2549 0.1513 0.2497 0.2121,
+        0.0079 0.0259 -0.0149 0.0049 -0.0238,
+        0.0259 -0.0066 0.0137 -0.0065 -0.0265,
+        -0.0149 0.0137 0.0039 -0.0126 0.0099,
+        0.0049 -0.0065 -0.0126 -0.0050 0.0191,
+        -0.0238 -0.0265 0.0099 0.0191 0.0212,
+        0.0682 -0.0549 0.0487 -0.0498 -0.0122
+        };
+    else;
+        errorlog "_quaidsDGPPseudoTrue: no pseudo-true table for this (id, exog); available (18,0), (19,0), (19,1).";
+        end;
+    endif;
+    retp(b);
+endp;
+
+proc (6) = _quaidsDGPDraw(id, seed);
+    local w, d, lnp, totexp, z, tp;
+    { w, d, lnp, totexp, z, tp } = _quaidsDGPGenerate(_quaidsDGPSpec(id), seed);
+    retp(w, d, lnp, totexp, z, tp);
+endp;

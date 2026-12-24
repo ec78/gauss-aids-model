@@ -121,6 +121,11 @@
 # dev/experiments/pr202_stability_d3/quaidsstability_equiv_test.e, needs
 # optmt and dev/, so it runs with the direct-LM evidence test (same
 # -SkipDirectEvidence flag, same artifact SKIP / git-checkout FAIL rule).
+#
+# Roadmap stage E1 (DGP catalogue, tests/quaidsdgp.src, documented in
+# dev/DGP_CATALOGUE.md): quaids_dgp_test.e and the dgp_invalid_data.e,
+# dgp_unknown_id.e and dgp_bad_spec.e guards always run (no optional
+# package, a few seconds).
 
 param(
     [string]$RepoRoot = (Resolve-Path (Join-Path $PSScriptRoot "..")).Path,
@@ -168,6 +173,7 @@ $gaussTests = @(
     "quaids_compatibility_test.e",
     "quaids_print_format_test.e",
     "quaids_stability_test.e",
+    "quaids_dgp_test.e",
     "quaidstrend_test.e",
     "quaidstvp_test.e",
     "quaidstvp_elas_test.e",
@@ -507,6 +513,18 @@ $guardTests = @(
     [pscustomobject]@{
         Script = "guard_error_cases\curvature_exogenous_unsupported.e"
         Expected = 'quaidsCurvatureFit: exogenous-expenditure mode is not supported by this procedure'
+    },
+    [pscustomobject]@{
+        Script = "guard_error_cases\dgp_invalid_data.e"
+        Expected = "_quaidsDGPGenerate: generated data are invalid"
+    },
+    [pscustomobject]@{
+        Script = "guard_error_cases\dgp_unknown_id.e"
+        Expected = "_quaidsDGPSpec: unknown design id"
+    },
+    [pscustomobject]@{
+        Script = "guard_error_cases\dgp_bad_spec.e"
+        Expected = "_quaidsDGPCheckSpec: spec must be a 27x1 vector"
     }
 )
 

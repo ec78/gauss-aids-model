@@ -212,6 +212,23 @@ bootstrap SE and replicate-weight SE are unchanged.
   `dev/prototypes/aids_direct_lm/sym_reissue_manifest.py` checks and
   verifies the re-issue. Details are in `dev/AIDS_DIRECT_LM_DESIGN.md`
   section 14.
+- Roadmap stage E1: DGP catalogue for demand-system evidence.
+  `dev/DGP_CATALOGUE.md` documents 24 designs (D01-D24) varying the number
+  of goods, sample size, price variation, instrument strength (one and three
+  instruments), endogeneity (stated as correlations), heteroskedastic and
+  clustered errors, curvature (interior, near boundary, violated), a
+  near-zero share, and two misspecifications (strong QUAIDS truth fitted by
+  AIDS, omitted demographics) with their pseudo-true values. For each design
+  it gives true parameters, true reference elasticities, guaranteed share
+  bounds, intended uses (A1, D-C1, D-C2, E4, with scope limits) and expected
+  difficulty. Generator in the new test-only file `tests/quaidsdgp.src`
+  (seed-deterministic, isolated from the global RNG stream);
+  `tests/quaidsfixtures.src` is unchanged. Calibration script
+  `dev/dgp_catalogue_calibrate.e` regenerates every catalogue table. New
+  test `tests/quaids_dgp_test.e` and guards `dgp_invalid_data.e`,
+  `dgp_unknown_id.e`, `dgp_bad_spec.e`, registered in
+  `tests/run_source_tests.ps1`. Revised after independent review (findings
+  1-11). No estimator change, no evidence claim.
 
 ## 0.6.0 - 2026-12-23
 
