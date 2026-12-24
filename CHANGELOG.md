@@ -92,7 +92,9 @@ documented as public API. The size and power study is D-C2.4.
   no study seed run; owner accepted Q1-Q10 as recommended on 2026-12-23): the coverage protocol for the private AIDS direct-LM
   symmetric MVP (two-step-corrected sandwich primary, full-procedure
   bootstrap as the check), with prerequisite stages P1-P3 and owner
-  decisions Q1-Q10. No `src/` change.
+  decisions Q1-Q10. Designs checked against the DGP catalogue at PR #21
+  head `3b2d4c3` (D21 HET-AIDS, D22 CLUSTER-AIDS; revised D16, D17). No
+  `src/` change.
 
 ### Development (dev-only, D-C2.3)
 

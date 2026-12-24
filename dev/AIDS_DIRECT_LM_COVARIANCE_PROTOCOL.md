@@ -4,17 +4,23 @@ Status: **DRAFT v1, owner-decided (2026-12-23). Not frozen.** Roadmap
 stage A1 (`dev/ROADMAP.md`, workstream A). The owner accepted all ten
 recommendations of §15 (Q1-Q10) on 2026-12-23, including the 72 h run
 cap; they are binding and recorded in §15's Decision column. Freezing
-still needs, in this order: PR #21 (DGP catalogue, stage E1) merged with
-the heteroskedastic and clustered designs that meet §6.4 (P1, §12), then
+still needs, in this order: PR #21 (DGP catalogue, stage E1) merged (its
+designs D21 and D22 meet §6.4; P1, §12), then
 an independent pre-freeze review of this document by an agent that did
 not write it, then the freeze manifest of §14. After the freeze, any
 change to §2-§11 is a new protocol version, recorded in this Status line,
 with a new freeze manifest and the revision seed blocks (§8.2, §10.3).
 
-**Design ids pending.** D21 HETERO-AIDS and D22 CLUSTER-AIDS are this
-protocol's provisional names. The PR #21 author has been asked to add
-designs meeting §6.4; once their catalogue ids are known, the references
-here are updated to them before the freeze.
+**Designs checked against PR #21 head `3b2d4c3` (not merged).** The
+catalogue now has **D21 HET-AIDS** and **D22 CLUSTER-AIDS**, built to §6.4
+and mapped to it requirement by requirement in `dev/DGP_CATALOGUE.md`
+§4.5; D22's cluster ids come from `_quaidsDGPClusters(spec)`. The PR's
+review revision also changed D16 (margin 1e-4 → 1e-3) and D17 (rescaled,
+guaranteed share floor 0.0043) and re-pinned D16-D18. D01, D06, D10, D11
+and D15, the other catalogue designs this protocol uses, are bit-identical
+to the initial catalogue. If #21 changes again before it merges, every
+design used here is rechecked against the merge commit before the
+freeze.
 
 Estimator: the private symmetric point-estimate MVP `_quaidsSymMvpFit()`
 (`dev/prototypes/aids_direct_lm/quaidsdirectmvp.src`;
@@ -251,7 +257,8 @@ original sample's values.
 - **iid designs and D21:** pairs bootstrap, `T` rows of
   `[w, intcpt, prices, totexp, instr]` drawn with replacement.
 - **D22:** cluster bootstrap, `G` clusters drawn with replacement, every
-  row of a drawn cluster kept, cluster ids relabelled.
+  row of a drawn cluster kept, cluster ids relabelled. Cluster ids are
+  `_quaidsDGPClusters(spec)` (contiguous blocks of 30, `ceil(t/30)`).
 - Indices: `ceil(rndu(T, 1, state) * T)` (clusters: `G`) from the
   replicate's own state (§8). The global `rndseed` stream is never read or
   advanced.
@@ -311,9 +318,16 @@ All designs come from the E1 catalogue (`dev/DGP_CATALOGUE.md`,
 per design (spec field 19, paramSeed 20261223); Monte Carlo is over the
 data seed, conditional on that truth. The fit is always
 `quaidsFit`-style input: `w`, `intcpt = d`, `prices` (absolute log
-prices), `totexp`, `instr = z`. The catalogue has no heteroskedastic or
-clustered design; P1 adds D21 and D22 to PR #21 before it merges (§12;
-decision Q1). The final catalogue ids are pending (Status line).
+prices), `totexp`, `instr = z`. On D22 the cluster covariance (§3.5) and the
+cluster bootstrap (§5.1) use `clusterId =
+_quaidsDGPClusters(_quaidsDGPSpec(22))`; the point estimate never sees it. The catalogue's original 20
+designs had no heteroskedastic or clustered design; under P1 (§12; decision
+Q1) PR #21 added D21 HET-AIDS and D22 CLUSTER-AIDS (head `3b2d4c3`,
+catalogue §4.5). The spec now has 27 fields; fields 21-27 (heteroskedasticity,
+clusters, number of instruments, `rhoMult`, cluster-level prices) are at
+their neutral values (`hetA` 1, `hetB` 0, `nClust` 0, `icc` 0, `nInstr` 1,
+`rhoMult` 1, `iccP` 0) in every design used here except D21 (fields 21-22)
+and D22 (fields 23, 24, 27).
 
 ### 6.2 Design table
 
@@ -324,17 +338,21 @@ decision Q1). The final catalogue ids are pending (Status line).
 | 3 | A1-T250: D01 spec with field 2 (T) = 250 | sample size | 250 | **binding** | 1000 |
 | 4 | D10 IV-MODERATE (`mu2` = 100) | instrument strength | 3000 | **binding** | 1000 |
 | 5 | D15 CURV-INTERIOR-AIDS | curvature | 3000 | **binding** | 1000 |
-| 6 | D16 CURV-BOUNDARY-AIDS | curvature (near boundary) | 3000 | **binding** | 1000 |
-| 7 | D21 HETERO-AIDS (P1) | heteroskedastic errors | 3000 | **binding** | 1000 |
-| 8 | D22 CLUSTER-AIDS (P1), G = 100 clusters of 30 | clustered errors | 3000 | **binding** (cluster form) | 1000 |
+| 6 | D16 CURV-BOUNDARY-AIDS (margin 0.001) | curvature (near boundary) | 3000 | **binding** | 1000 |
+| 7 | D21 HET-AIDS (`h = 0.25 + 1.5 q(z)`) | heteroskedastic errors | 3000 | **binding** | 1000 |
+| 8 | D22 CLUSTER-AIDS, G = 100 clusters of 30, icc 0.3 | clustered errors | 3000 | **binding** (cluster form) | 1000 |
 | 9 | D11 IV-WEAK (`mu2` = 10) | instrument strength | 3000 | stress, descriptive | 1000 |
-| 10 | D17 SHARE-BOUNDARY | share near zero | 3000 | descriptive | 500 |
+| 10 | D17 SHARE-BOUNDARY (share floor 0.0043) | share near zero | 3000 | descriptive | 500 |
 
 A1-T250 has `mu2 = 250·0.3²/0.1² = 2250` and D01's truth exactly (only the
-sample size differs). D06, D10, D11 and A1-T250 share D01's truth, so the
-sample-size and instrument axes are read against the same parameters. D16
-is near the curvature boundary in the truth, but the MVP does not impose
-curvature, so its inference problem is regular: D16 tests that a
+sample size differs). D06, D10, D11, D21, D22 and A1-T250 share D01's
+truth, so the sample-size, instrument and error-structure axes are read
+against the same parameters. D21's average error variance is 19% above
+D01's (`E[h²] = 1.1875`) and its median first-stage F is 22784 (D01:
+26871). D16's truth is 0.001 inside the curvature boundary (largest
+reference-point Slutsky eigenvalue −0.001; curvature-consistent at every
+sample-mean point the catalogue tested at T = 3000). The MVP does not
+impose curvature, so its inference problem is regular: D16 tests that a
 near-singular Slutsky block in the truth does not break the intervals, not
 boundary inference.
 
@@ -345,7 +363,10 @@ owner may add it (cheap). D04 (N = 10): 170 s per MVP fit in the probe
 (price variation): no inference question beyond D01 that the claim needs;
 E4/D-C1. D12: near unidentified, nothing to measure. D13, D14: D-C2's
 endogeneity-test designs. D18, D19: misspecified; coverage of a
-pseudo-true value is a different estimand.
+pseudo-true value is a different estimand. D23 (L = 3, weak to
+moderate) and D24 (curvature violated), added in the #21 review revision:
+D23 is a weak-instrument stress design like D11, and D24 is for curvature-
+constrained estimation; neither is needed for the claim.
 
 ### 6.3 PB subset
 
@@ -355,15 +376,19 @@ pseudo-true value is a different estimand.
 | 3 | A1-T250 | r = 1..100 | 199 |
 | 1 | D01 (T = 3000) | r = 1..25 | 199 (SE ratio only; 25 is too few for PB coverage) |
 
-### 6.4 Required properties of D21 and D22 (for P1)
+### 6.4 Required properties of D21 and D22 (for P1; met at #21 head `3b2d4c3`)
 
-The E1 author chooses the construction. The designs must satisfy, and
-the E1 test must check:
+The E1 author chose the construction. The designs must satisfy, and the
+E1 test must check, the list below. At `3b2d4c3` every item is met and
+tested (catalogue §4.5): D21 uses `a = 0.25`, `b = 1.5`
+(`max h / min h = 7`, `E[h²] = 1.1875`); D22 has population intra-cluster
+correlation 0.3 for `v` and every noise component, 90% of every log-price
+component's variance between clusters, and `z`, `d` at observation level.
 
 - **both:** D01's truth exactly (same spec fields 3, 9-13, 15-20), N = 5,
   T = 3000; shares strictly in (0, 1) on seeds 1-2000; rows sum to 1 within
   1e-12; the existing RNG isolation and drift-guard rules;
-- **D21 HETERO-AIDS:** the share noise `eps_t` and the first-stage error
+- **D21 HET-AIDS:** the share noise `eps_t` and the first-stage error
   `v_t` are both multiplied by `h_t = a + b·q_t`, where
   `q_t = (z_t + √3)/(2√3)` ∈ [0, 1] (z is a centred uniform with sd 1).
   So the variance moves with the instrument, the first-stage regressor,
@@ -372,7 +397,7 @@ the E1 test must check:
   Recommended: `a = 0.25`, `b = 1.5`;
 - **D22 CLUSTER-AIDS:** `G = 100` contiguous clusters of `m = 30`
   observations, cluster id `ceil(t/30)` (a fixed rule, so the generator
-  keeps its six outputs). Within a cluster: the price components are
+  keeps its six outputs; returned by `_quaidsDGPClusters(spec)`). Within a cluster: the price components are
   cluster-level (at least 80% of the log-price variance between clusters);
   the share-noise and first-stage errors each have intra-cluster
   correlation 0.3 ± 0.05 (a cluster component plus an observation
@@ -409,7 +434,12 @@ compensated     ε^c_ij = ε_ij + η_i w_j
 These are the exact AIDS elasticities with the translog index evaluated at
 `P0` (`Σ_k γ_jk ln p_k = 0` there). For N = 5: 5 + 25 + 25 =
 **55 targets**. True values: the same formulas at the truth (where
-`w_i = 1/N`). SEs: delta method from `V_full` with the analytic gradient.
+`w_i = 1/N`; D17: its reference shares). P3 checks the true values against
+the catalogue's reference elasticities (`dev/DGP_CATALOGUE.md` §6, from
+`_quaidsElas()`): income and compensated own-price elasticities within 0.001 of
+the printed 3-decimal values for every design used (checked by hand for
+D01 good 1: 0.8635 and -0.7443). SEs: delta method from
+`V_full` with the analytic gradient.
 Elasticities at the sample mean are not used: their target would move
 with every sample.
 
@@ -439,7 +469,7 @@ and #24, `PROJECT_STATUS.md` and `dev/ROADMAP.md`.
 | 1001-1030, 2001-2170, 2201-2370, 3001-3050 | symmetry study: dev, confirmation, revision reserve, reserved small-sample panel | `_quaidsSyntheticDGP` |
 | 1001-1008, 1101-1110, 7, 204 | TVP Phase C, Q0, speed, reliability and B1/B2 design seeds; reserve; Stage 6 fixture; anchor | TVP DGPs |
 | 6001-6200, 6201-6400 | PR-202 H2; PR-202 revision block | `_quaidsSyntheticDGP` |
-| 1-2000 (data), 1-200 (first-stage F), 1, 2 (test) | E1 catalogue validity scan and test, all 20 designs | `quaidsdgp.src` |
+| 1-2000 (data and curvature scans), 1-200 (first-stage F, correlations), 1, 2 (test; pseudo-true fits at T = 200000) | E1 catalogue validity scan (all 24 designs at #21 head `3b2d4c3`), calibration script `dev/dgp_catalogue_calibrate.e` and test | `quaidsdgp.src` |
 | 70,000,000-72,999,999 | TVP B2 stream seeds (`seeds.csv`, `seeds_smoke.csv`) | `mrg32k3a` |
 | 81,121,001-81,424,200 | TVP B3 (v1-v3.1) stream seeds | `mrg32k3a` |
 | 20261009 | direct-LM internal start stream (fixed, not a data seed) | `rndKMn` |
@@ -581,8 +611,8 @@ starts) per design, catalogue seed 5:
 The machine was heavily shared at the time (CPU load about 91%, another
 tgauss process running, 1.7 of 16 GB free), so these are pessimistic. One
 fit per design; the variance is unknown. A1-T250 was not timed (estimated
-2.5 s by interpolation). D21 and D22 do not exist yet (assumed equal to
-D01).
+2.5 s by interpolation). D21 and D22 did not exist yet at `4403090` (assumed
+equal to D01; they have D01's size and truth).
 
 ### 11.2 Budget
 
@@ -610,7 +640,7 @@ decision input or a speed claim.
 
 | Stage | Content | Gate |
 | --- | --- | --- |
-| **P1** catalogue extension (E1) | Add D21 HETERO-AIDS and D22 CLUSTER-AIDS to `tests/quaidsdgp.src` and `dev/DGP_CATALOGUE.md` on PR #21 before it merges, satisfying §6.4; extend `quaids_dgp_test.e` (properties of §6.4, fingerprints re-pinned for the two new designs only; D01-D20 fingerprints unchanged). Merge #21. | E1 review; owner approval. **The A1 freeze needs #21 merged.** |
+| **P1** catalogue extension (E1) | Add D21 HET-AIDS and D22 CLUSTER-AIDS to `tests/quaidsdgp.src` and `dev/DGP_CATALOGUE.md` on PR #21 before it merges, satisfying §6.4; extend `quaids_dgp_test.e` (properties of §6.4, fingerprints pinned for the new designs). **Done at #21 head `3b2d4c3`** (catalogue §4.5), together with the #21 review revision, which re-pinned D16, D17 and D18 (D16 margin 1e-3, D17 rescaled, D18 `piz` 0.35) and added D23-D24; the fingerprints of D01-D15, D19 and D20 are unchanged, so D01, D06, D10, D11 and D15 are bit-identical, and D16 and D17 are used here in their revised form. Remaining: merge #21. | E1 review; owner approval. **The A1 freeze needs #21 merged.** |
 | **P2** covariance implementation | New private file `dev/prototypes/aids_direct_lm/quaidsdirectcov.src` (never `src/`, never an edit to a frozen file): `_quaidsSymMvpCov(mOut, w, intcpt, prices, totexp, instr, aCtl, clusterId)` returning a private struct with `V_SW` (HC and CR), `NV`, `IG`, `H1`, `swAvailable`, `V_full`, the elasticities at `P0` with their gradient, and SEs per method. Tests (CLAUDE.md: two independent checks): **(1)** a Python (numpy) replica of §3-§4, written by a different agent from this protocol's equations (not from the GAUSS code), on Blanciforti86 and one D01 draw (catalogue seed 5): every `V` within 1e-6 relative; **(2)** internal identities: the influence-function `V_SW` equals the stacked-GMM sandwich built from brute-force central differences of the stacked moments `[g; h]` in `(θ, π)` (1e-5 relative); `V_SW == NV` exactly when `ρ̂` is set to 0; cluster form with one observation per cluster equals the HC form up to `c_CR/c_HC`; `H1` equals `quaidsRobustFit()` on a shipped fit (1e-10); Jacobian and elasticity-gradient checks of §3.7; `û` bitwise equal to `mOut.u`. Guard scripts for a non-ok `mOut` and a bad `clusterId`. | Review; owner approval. |
 | **P3** harness and analysis | `dev/experiments/a2_covariance/`: GAUSS harness (per design and block; resumable; records every field of §13.1), `a1_seeds.py` (seed table and `--check`), `a2_analyze.py` (gates exactly as §9) with unit tests on synthetic coverage tables (including the boundary values 0.930, 0.970, 0.900, 0.990 and 2%), `make_freeze_manifest.py` (in `dev/experiments/a1_covariance/`), the run script with per-job timeouts. | Review; then the freeze. |
 
@@ -662,7 +692,8 @@ recorded. It covers:
   `symmetry/SYM_FREEZE_MANIFEST.json` (the re-issued A0 manifest, by
   digest);
 - the designs: `tests/quaidsdgp.src`, `tests/quaids_dgp_test.e` and
-  `dev/DGP_CATALOGUE.md` at #21's merge commit (with D21 and D22);
+  `dev/DGP_CATALOGUE.md` at #21's merge commit (with D21 and D22, the
+  revised D16 and D17, and `dev/dgp_catalogue_calibrate.e`);
 - the shipped files the estimator `#include`s: `src/quaids.sdf`,
   `src/quaidsutil.src`, `src/quaidsiv.src`, `src/quaidselas.src`,
   `src/quaidsslutzky.src`, `src/quaids.src`, and `src/quaidsrobust.src`
@@ -684,7 +715,7 @@ rationale.
 
 | ID | Question | Options | Recommendation | Decision (binding) |
 | --- | --- | --- | --- | --- |
-| **Q1** | Heteroskedastic and clustered designs: the catalogue has none. | (a) Add D21/D22 to PR #21 before it merges (P1). (b) Merge #21 as is and add them in a later E1 revision. (c) Drop them from A1. | **(a).** #21 is still open, and one merge gives the freeze a single catalogue commit. (c) leaves the claim without the robustness it is meant to have. | **Decided (a)**, 2026-12-23: D21/D22 requirements go to PR #21 before it merges. |
+| **Q1** | Heteroskedastic and clustered designs: the catalogue had none. | (a) Add D21/D22 to PR #21 before it merges (P1). (b) Merge #21 as is and add them in a later E1 revision. (c) Drop them from A1. | **(a).** #21 is still open, and one merge gives the freeze a single catalogue commit. (c) leaves the claim without the robustness it is meant to have. | **Decided (a)**, 2026-12-23: D21/D22 requirements go to PR #21 before it merges. |
 | **Q2** | Bootstrap design. | (a) WB on every design plus PB (B = 199) on D06, A1-T250 (100 reps) and D01 (25 reps). (b) PB on every design (about 200x the cost of WB: weeks). (c) WB only. | **(a).** WB gives bootstrap coverage at one fit per replication; PB on the cheap small-T designs checks WB and gives the SE ratio. | **Decided (a)**, 2026-12-23. |
 | **Q3** | Report the 0.6.1 robust HC1 form? | (a) Descriptive comparator H1 (§4). (b) Not at all. (c) Gate it too. | **(a).** It is not valid for this estimator (it conditions on the price index and on `û`), so gating it would test a known-wrong method; reporting it shows how far off a shipped robust SE would be on MVP output. | **Decided (a)**, 2026-12-23: H1 descriptive only. |
 | **Q4** | How a missing result counts. | (a) As a miss for every target (§7.3), with a 2% availability gate. (b) Conditional coverage only. | **(a).** A user gets no interval in that case; conditional coverage is reported next to it. | **Decided (a)**, 2026-12-23. |
