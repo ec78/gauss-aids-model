@@ -1,0 +1,461 @@
+#include quaids.sdf
+
+/*
+** quaidsendog.src -- D-C2.3: exogenous-expenditure mode support, the
+** expenditure-endogeneity test and weak-instrument reporting.
+** Design: dev/EXOGENOUS_EXPENDITURE_MODE_DESIGN.md (owner decisions Q1-Q8,
+** 2026-12-23).
+**
+** Public procedures (documented as public API in stage D-C2.5):
+**   quaidsExogeneityTest(qOut, v=0)          system control-function DWH test
+**                                             on an IV fit (Wald on the u row)
+**   quaidsWeakIVFit(intcpt, prices, totexp, instr, clusterId=0, weight=0)
+**                                             first-stage partial F, robust F,
+**                                             partial R2, Stock-Yogo guidance
+**   printQuaidsWeakIV(ivOut)
+**   quaidsEndogeneityFit(w, intcpt, prices, totexp, instr, aCtl, clusterId=0, weight=0)
+**                                             one-call bundle for either mode
+**   printQuaidsEndogeneity(eOut)
+**
+** The private helpers quaidsFit()/printQuaids() need in exogenous mode
+** (_quaidsExogFinish, _quaidsAuxIVFit, _quaidsUWald, _quaidsExogWarn,
+** _quaidsPrintExogBanner) are defined at the end of src/quaids.src, and the
+** dependency-free ones (_quaidsExogMode, _quaidsWeakIVStats,
+** _quaidsStockYogo, _quaidsIsExogFit, _quaidsRejectExogenous, _quaidsFmt)
+** in src/quaidsutil.src, so every existing #include chain that loads those
+** files still compiles (GAUSS rejects an unresolved proc reference at
+** compile time even when it is never called; isolated repro
+** dev/experiments/dc2_exogenous/repros/r7_unresolved.e).
+**
+** Both structs are defined here (the quaidsstability.src pattern), so
+** src/quaids.sdf gains fields only.
+**
+** Method notes.
+** - Test (design 3.2): r = L'vec(bestB) picks the u-row entries of equations
+**   1..n-1; W = r' inv(L'VL) r ~ chi2(n-1) under H0. V = bestV, or any
+**   covariance of vec(bestB) in the same basis (quaidsRobustCovariance(),
+**   quaidsRobustBootstrapCovariance(), quaidsReplicateWeightFit()'s bestV).
+**   The generated-regressor term of bestV is zero at rho = 0, so the test
+**   does not depend on that correction under H0.
+** - Weak IV (design 3.4): first stage ln x = Z1 pi1 + Z2 pi2 + v with
+**   Z1 = constant~intcpt~prices (relative log prices 1..n-1 plus the
+**   absolute reference price, exactly _quaidsIVFirstStage()'s regressors)
+**   and Z2 = instr, weighted by sqrt(weight). Classical partial F =
+**   pi2' inv(V22) pi2 / L with V = s2 inv(Z'WZ), s2 = SSR/(T-k); robust F
+**   the same with HC1 (or CR1 when clusterId is given) covariance. With one
+**   endogenous regressor the classical F equals the Cragg-Donald and
+**   Sanderson-Windmeijer F, and the robust F the Kleibergen-Paap rk Wald F,
+**   up to small-sample degrees-of-freedom conventions (ivreg2, for
+**   example, scales its CD and KP F by its own N and L factors).
+**   Stock-Yogo (2005) critical values are for linear 2SLS with
+**   homoskedastic errors: guidance only here.
+*/
+
+struct quaidsWeakIVOut {
+    matrix nobs;
+    matrix ninst;               // L, excluded instruments
+    matrix nincluded;           // k1 = 1+nint+n included exogenous regressors
+    matrix weighted;
+    matrix clustered;
+    matrix nClusters;           // nobs when not clustered
+    matrix pi2;                 // L x 1 first-stage coefficients on instr
+    matrix partialF;            // classical (homoskedastic) partial F
+    matrix partialFPval;
+    matrix partialFDf1;         // L
+    matrix partialFDf2;         // T - k1 - L
+    matrix robustF;             // HC1 (or CR1) Wald / L
+    matrix robustFPval;         // F(L, T-k) for HC1, F(L, G-1) for CR1
+    matrix robustFDf2;
+    string robustType;          // "HC1" | "CR1"
+    matrix partialRsq;          // partial R-squared of the excluded instruments
+    matrix syCritSize;          // 4x1 2SLS max size 10/15/20/25%, missing beyond table
+    matrix syCritBias;          // 4x1 2SLS relative bias 5/10/20/30%, missing if undefined
+    matrix weak10Size;          // partialF < syCritSize[1] (missing if no value)
+    string primaryStat;         // "classical" | "robust" (robust under weights)
+};
+
+struct quaidsEndogOut {
+    string mode;                // "iv" | "exogenous" (mode of the caller's aCtl)
+    string model;
+    matrix n;
+    matrix testValid;
+    string testReason;
+    matrix stat;                // classical Wald (bestV of the IV fit)
+    matrix pval;
+    matrix df;                  // n-1
+    matrix robustValid;         // always 0: the robust test is withheld
+    string robustType;          // "HC1" | "CR1" (what it would be)
+    matrix robustStat;          // always missing
+    matrix robustPval;          // always missing
+    string robustReason;        // why (see _quaidsEndogRobustWithheld)
+    matrix ivConverged;
+    matrix ivIterations;
+    matrix uCoef;               // (n-1) x 1 u coefficients of the IV fit
+    matrix uSE;                 // their classical standard errors
+    matrix weakValid;
+    matrix weakNinst;
+    matrix weakPartialF;
+    matrix weakPartialFPval;
+    matrix weakPartialFDf1;
+    matrix weakPartialFDf2;
+    matrix weakRobustF;
+    matrix weakRobustFPval;
+    string weakRobustType;
+    matrix weakPartialRsq;
+    matrix weakSyCritSize;
+    matrix weakSyCritBias;
+    matrix weakWeak10Size;
+    string weakPrimaryStat;
+};
+
+
+/*
+** _quaidsWeakIVCore -- quaidsWeakIVOut from _quaidsWeakIVStats() (quaidsutil.src).
+*/
+proc (struct quaidsWeakIVOut) = _quaidsWeakIVCore(intcptFull, prices, totexp, instr, weight, isWeighted, clusterId, caller);
+    local nobs, L, k1, clustered, G, pi2, F, pF, df2, Fr, pFr, dfr, robustType, prsq, size, bias;
+    struct quaidsWeakIVOut o;
+
+    { nobs, L, k1, clustered, G, pi2, F, pF, df2, Fr, pFr, dfr, robustType, prsq, size, bias }
+        = _quaidsWeakIVStats(intcptFull, prices, totexp, instr, weight, clusterId, caller);
+    o.nobs = nobs;
+    o.ninst = L;
+    o.nincluded = k1;
+    o.weighted = isWeighted;
+    o.clustered = clustered;
+    o.nClusters = G;
+    o.pi2 = pi2;
+    o.partialF = F;
+    o.partialFPval = pF;
+    o.partialFDf1 = L;
+    o.partialFDf2 = df2;
+    o.robustF = Fr;
+    o.robustFPval = pFr;
+    o.robustFDf2 = dfr;
+    o.robustType = robustType;
+    o.partialRsq = prsq;
+    o.syCritSize = size;
+    o.syCritBias = bias;
+    if scalmiss(size[1]);
+        o.weak10Size = miss(0, 0);
+    else;
+        o.weak10Size = F < size[1];
+    endif;
+    if isWeighted;
+        o.primaryStat = "robust";
+    else;
+        o.primaryStat = "classical";
+    endif;
+    retp(o);
+endp;
+
+
+/*******************************************************************************
+**
+** QUAIDSWEAKIVFIT
+**
+** Purpose:  weak-instrument statistics for the first stage of log total
+**           expenditure, from data, independent of any share-system fit.
+**           Silent -- see printQuaidsWeakIV().
+**
+** Format:   struct quaidsWeakIVOut ivOut =
+**               quaidsWeakIVFit(intcpt, prices, totexp, instr, clusterId=0, weight=0);
+**
+** Input:    intcpt, prices, totexp, instr -- as for quaidsFit() (prices are
+**               absolute log prices; intcpt = 0 for none). instr must be a
+**               T x L matrix (L >= 1).
+**           clusterId -- 0 (HC1 robust F) or T x 1 cluster labels (CR1).
+**           weight -- 0 (unweighted) or a T x 1 sampling-weight vector.
+**
+** Output:   struct quaidsWeakIVOut -- fields listed at the top of this file.
+**
+*******************************************************************************/
+
+proc (struct quaidsWeakIVOut) = quaidsWeakIVFit(intcpt, prices, totexp, instr, clusterId=0, weight=0);
+    local nobs, intcptFull, isWeighted, rawWeightSum, effN;
+
+    nobs = rows(totexp);
+    if rows(instr)*cols(instr) == 1;
+        errorlog "quaidsWeakIVFit: instr must be a T x L matrix of excluded instruments (L >= 1); scalar instr (e.g. 0, no instruments) has no first stage to test.";
+        end;
+    endif;
+    if rows(instr) /= nobs or rows(prices) /= nobs or cols(totexp) /= 1;
+        errorlog "quaidsWeakIVFit: prices, totexp and instr must have the same number of rows (totexp T x 1).";
+        end;
+    endif;
+    if not (rows(clusterId)*cols(clusterId) == 1);
+        if rows(clusterId) /= nobs or cols(clusterId) /= 1;
+            errorlog "quaidsWeakIVFit: clusterId must be scalar 0 or a Tx1 vector matching the sample.";
+            end;
+        endif;
+    elseif scalmiss(clusterId) or clusterId /= 0;
+        errorlog "quaidsWeakIVFit: clusterId must be scalar 0 or a Tx1 vector matching the sample.";
+        end;
+    endif;
+    { isWeighted, weight, rawWeightSum, effN } =
+        _quaidsNormalizeWeight(weight, nobs, "quaidsWeakIVFit");
+    if rows(intcpt)*cols(intcpt) == 1 and intcpt == 0;
+        intcptFull = ones(nobs, 1);
+    else;
+        intcptFull = ones(nobs, 1)~intcpt;
+    endif;
+    retp(_quaidsWeakIVCore(intcptFull, prices, totexp, instr, weight, isWeighted, clusterId, "quaidsWeakIVFit"));
+endp;
+
+
+/*******************************************************************************
+**
+** PRINTQUAIDSWEAKIV
+**
+** Format:   call printQuaidsWeakIV(ivOut);
+**
+*******************************************************************************/
+
+proc 0 = printQuaidsWeakIV(struct quaidsWeakIVOut o);
+    local lbl;
+    print;
+    print "WEAK-INSTRUMENT DIAGNOSTICS (first stage of log total expenditure)";
+    print "  Observations: " $+ _quaidsFmt(o.nobs, 0) $+ "   excluded instruments L = " $+ _quaidsFmt(o.ninst, 0)
+        $+ "   included exogenous regressors = " $+ _quaidsFmt(o.nincluded, 0);
+    print "  Partial F (classical):          " $+ _quaidsFmt(o.partialF, 3) $+ "   F(" $+ _quaidsFmt(o.partialFDf1, 0)
+        $+ ", " $+ _quaidsFmt(o.partialFDf2, 0) $+ ")   p = " $+ _quaidsFmt(o.partialFPval, 4);
+    print "  Partial F (robust, " $+ o.robustType $+ "):        " $+ _quaidsFmt(o.robustF, 3) $+ "   p = " $+ _quaidsFmt(o.robustFPval, 4);
+    print "  Partial R-squared of instruments: " $+ _quaidsFmt(o.partialRsq, 4);
+    print "  Primary statistic: " $+ o.primaryStat;
+    if scalmiss(o.syCritSize[1]);
+        print "  Stock-Yogo critical values: not tabulated for L = " $+ _quaidsFmt(o.ninst, 0) $+ " in this package.";
+    else;
+        print "  Stock-Yogo 2SLS max size 10/15/20/25%: " $+ _quaidsFmt(o.syCritSize[1], 2) $+ " / "
+            $+ _quaidsFmt(o.syCritSize[2], 2) $+ " / " $+ _quaidsFmt(o.syCritSize[3], 2) $+ " / " $+ _quaidsFmt(o.syCritSize[4], 2);
+        if not scalmiss(o.syCritBias[1]);
+            print "  Stock-Yogo 2SLS relative bias 5/10/20/30%: " $+ _quaidsFmt(o.syCritBias[1], 2) $+ " / "
+                $+ _quaidsFmt(o.syCritBias[2], 2) $+ " / " $+ _quaidsFmt(o.syCritBias[3], 2) $+ " / " $+ _quaidsFmt(o.syCritBias[4], 2);
+        endif;
+        if o.weak10Size;
+            lbl = "YES (classical F below the 10% size value)";
+        else;
+            lbl = "no";
+        endif;
+        print "  Weak at 10% maximal size: " $+ lbl;
+    endif;
+    print "  Guidance only: Stock-Yogo values are derived for linear 2SLS with homoskedastic";
+    print "  errors, not for this control-function share system, and not for the robust F.";
+    print;
+endp;
+
+
+/*******************************************************************************
+**
+** QUAIDSEXOGENEITYTEST
+**
+** Purpose:  system control-function Durbin-Wu-Hausman test of H0: log total
+**           expenditure is exogenous, on an IV fit: Wald test that the u
+**           coefficients of equations 1..n-1 of qOut.bestB are jointly zero.
+**
+** Format:   { stat, pval, df } = quaidsExogeneityTest(qOut, v=0);
+**
+** Input:    qOut -- struct quaidsOut from an IV-mode quaidsFit() (nu = 1).
+**           v    -- 0 for qOut.bestV, or a covariance of vec(qOut.bestB) in
+**                   the same basis (e.g. from quaidsRobustCovariance(),
+**                   quaidsRobustBootstrapCovariance(), quaidsReplicateWeightFit()).
+**
+** Output:   stat -- chi2 statistic (missing if the u block of v is not
+**                   positive definite); pval; df = n-1.
+**
+*******************************************************************************/
+
+proc (3) = quaidsExogeneityTest(struct quaidsOut qOut, v=0);
+    local n, valid, stat, pval, df, reason, uc, ucse, d;
+
+    if qOut.nu /= 1;
+        errorlog "quaidsExogeneityTest: qOut has no u coefficients (an exogenous-mode fit, nu = 0); its endogeneity test is in qOut.endogTestStat / qOut.endogTestPval (auxiliary IV fit), or use quaidsEndogeneityFit().";
+        end;
+    endif;
+    n = qOut.n;
+    d = rows(qOut.bestB)*n;
+    if rows(v)*cols(v) == 1;
+        if scalmiss(v) or v /= 0;
+            errorlog "quaidsExogeneityTest: v must be scalar 0 (use qOut.bestV) or a covariance of vec(qOut.bestB).";
+            end;
+        endif;
+        v = qOut.bestV;
+    elseif rows(v) /= d or cols(v) /= d;
+        errorlog "quaidsExogeneityTest: v must be a " $+ ftos(d, "%*.*lf", 1, 0) $+ " x " $+ ftos(d, "%*.*lf", 1, 0)
+            $+ " covariance of vec(qOut.bestB), the basis of qOut.bestV.";
+        end;
+    endif;
+    { valid, stat, pval, df, reason, uc, ucse } = _quaidsUWald(qOut.bestB, v, n);
+    retp(stat, pval, df);
+endp;
+
+
+/*
+** _quaidsEndogCore -- builds a quaidsEndogOut from an IV fit qa (ok = 0 if
+** it failed, with reason) and the weak-IV statistics. The robust Wald is
+** withheld (robustValid = 0, robustReason) until quaidsRobustFit()'s
+** covariance scaling is fixed -- see _quaidsEndogRobustWithheld().
+*/
+proc (struct quaidsEndogOut) = _quaidsEndogCore(ok, reason, struct quaidsOut qa, isExog, w, intcpt, prices, totexp, instr, struct quaidsControl aCtl, clusterId, weight);
+    local n, valid, stat, pval, df, rsn, uc, ucse,
+        nobs, isWeighted, wN, rawWeightSum, effN, intcptFull;
+    struct quaidsEndogOut e;
+    struct quaidsWeakIVOut wk;
+
+    n = cols(w);
+    nobs = rows(w);
+    if isExog;
+        e.mode = "exogenous";
+    else;
+        e.mode = "iv";
+    endif;
+    e.n = n;
+    e.df = n-1;
+    e.testValid = 0;
+    e.testReason = reason;
+    e.stat = miss(0, 0);
+    e.pval = miss(0, 0);
+    e.robustValid = 0;
+    e.robustStat = miss(0, 0);
+    e.robustPval = miss(0, 0);
+    e.robustReason = _quaidsEndogRobustWithheld();
+    e.uCoef = miss(0, 0);
+    e.uSE = miss(0, 0);
+    if rows(clusterId)*cols(clusterId) == 1;
+        e.robustType = "HC1";
+    else;
+        e.robustType = "CR1";
+    endif;
+    e.model = "";
+    e.ivConverged = 0;
+    e.ivIterations = miss(0, 0);
+
+    if ok;
+        e.model = qa.model;
+        e.ivConverged = qa.converged;
+        e.ivIterations = qa.iterations;
+        { valid, stat, pval, df, rsn, uc, ucse } = _quaidsUWald(qa.bestB, qa.bestV, n);
+        e.testValid = valid;
+        e.testReason = rsn;
+        e.stat = stat;
+        e.pval = pval;
+        e.uCoef = uc;
+        e.uSE = ucse;
+    endif;
+
+    { isWeighted, wN, rawWeightSum, effN } = _quaidsNormalizeWeight(weight, nobs, "quaidsEndogeneityFit");
+    if rows(intcpt)*cols(intcpt) == 1 and intcpt == 0;
+        intcptFull = ones(nobs, 1);
+    else;
+        intcptFull = ones(nobs, 1)~intcpt;
+    endif;
+    wk = _quaidsWeakIVCore(intcptFull, prices, totexp, instr, wN, isWeighted, clusterId, "quaidsEndogeneityFit");
+    e.weakValid = 1;
+    e.weakNinst = wk.ninst;
+    e.weakPartialF = wk.partialF;
+    e.weakPartialFPval = wk.partialFPval;
+    e.weakPartialFDf1 = wk.partialFDf1;
+    e.weakPartialFDf2 = wk.partialFDf2;
+    e.weakRobustF = wk.robustF;
+    e.weakRobustFPval = wk.robustFPval;
+    e.weakRobustType = wk.robustType;
+    e.weakPartialRsq = wk.partialRsq;
+    e.weakSyCritSize = wk.syCritSize;
+    e.weakSyCritBias = wk.syCritBias;
+    e.weakWeak10Size = wk.weak10Size;
+    e.weakPrimaryStat = wk.primaryStat;
+    retp(e);
+endp;
+
+
+/*******************************************************************************
+**
+** QUAIDSENDOGENEITYFIT
+**
+** Purpose:  one-call endogeneity and weak-IV report for either expenditure
+**           mode. IV mode: the IV fit is the caller's fit. Exogenous mode:
+**           the exogenous fit is run (warning printed once) and the IV fit
+**           is the auxiliary fit started at the H0 point. Reports the
+**           classical test (bestV) and the weak-IV statistics (classical,
+**           and HC1 or CR1 with clusterId). The robust Wald is withheld
+**           (robustValid = 0, robustReason) until quaidsRobustFit()'s
+**           covariance scaling is fixed (0.6.1). Silent apart from the exogenous warning
+**           -- see printQuaidsEndogeneity().
+**
+** Format:   struct quaidsEndogOut eOut =
+**               quaidsEndogeneityFit(w, intcpt, prices, totexp, instr, aCtl, clusterId=0, weight=0);
+**
+*******************************************************************************/
+
+proc (struct quaidsEndogOut) = quaidsEndogeneityFit(w, intcpt, prices, totexp, instr, struct quaidsControl aCtl, clusterId=0, weight=0);
+    local isExog, ok, reason;
+    struct quaidsControl ac;
+    struct quaidsOut qEx;
+    struct quaidsOut qa;
+    struct quaidsEndogOut e;
+
+    if rows(instr)*cols(instr) == 1;
+        errorlog "quaidsEndogeneityFit: instr must be a T x L matrix of excluded instruments; the endogeneity test and weak-IV statistics need instruments.";
+        end;
+    endif;
+    isExog = _quaidsExogMode(aCtl, "quaidsEndogeneityFit");
+    if isExog;
+        ac = aCtl;
+        ac._exogInner = 1;
+        qEx = quaidsFit(w, intcpt, prices, totexp, instr, ac, weight);
+        { ok, qa, reason } = _quaidsAuxIVFit(qEx, w, intcpt, prices, totexp, instr, aCtl, weight);
+    else;
+        qa = quaidsFit(w, intcpt, prices, totexp, instr, aCtl, weight);
+        ok = qa.converged == 1;
+        reason = "";
+        if not ok;
+            reason = "IV fit did not converge";
+        endif;
+    endif;
+    e = _quaidsEndogCore(ok, reason, qa, isExog, w, intcpt, prices, totexp, instr, aCtl, clusterId, weight);
+    if isExog;
+        _quaidsExogWarn(cols(instr), e.testValid, e.stat, e.pval, e.df, e.testReason);
+    endif;
+    retp(e);
+endp;
+
+
+/*******************************************************************************
+**
+** PRINTQUAIDSENDOGENEITY
+**
+** Format:   call printQuaidsEndogeneity(eOut);
+**
+*******************************************************************************/
+
+proc 0 = printQuaidsEndogeneity(struct quaidsEndogOut e);
+    local i;
+    print;
+    print "EXPENDITURE-ENDOGENEITY TEST (system control-function Durbin-Wu-Hausman)";
+    print "  Mode of the fit: " $+ e.mode $+ "   model: " $+ e.model;
+    print "  H0: log total expenditure is exogenous (u coefficients of equations 1..n-1 all zero)";
+    if e.testValid == 1;
+        print "  Wald (classical):  chi2(" $+ _quaidsFmt(e.df, 0) $+ ") = " $+ _quaidsFmt(e.stat, 3) $+ ",  p = " $+ _quaidsFmt(e.pval, 4);
+    else;
+        print "  Wald (classical):  unavailable -- " $+ e.testReason;
+    endif;
+    if e.robustValid == 1;
+        print "  Wald (robust, " $+ e.robustType $+ "): chi2(" $+ _quaidsFmt(e.df, 0) $+ ") = " $+ _quaidsFmt(e.robustStat, 3)
+            $+ ",  p = " $+ _quaidsFmt(e.robustPval, 4);
+    else;
+        print "  Wald (robust):     " $+ e.robustReason;
+    endif;
+    if e.testValid == 1;
+        print "  u coefficient (SE) by equation:";
+        i = 1;
+        do while i <= rows(e.uCoef);
+            print "    equation " $+ _quaidsFmt(i, 0) $+ ": " $+ _quaidsFmt(e.uCoef[i], 6) $+ " (" $+ _quaidsFmt(e.uSE[i], 6) $+ ")";
+            i = i + 1;
+        endo;
+    endif;
+    print "  Weak-IV: partial F (classical) " $+ _quaidsFmt(e.weakPartialF, 3) $+ ", robust (" $+ e.weakRobustType $+ ") "
+        $+ _quaidsFmt(e.weakRobustF, 3) $+ ", partial R-squared " $+ _quaidsFmt(e.weakPartialRsq, 4);
+    if not scalmiss(e.weakSyCritSize[1]);
+        print "  Stock-Yogo 10% maximal size value (guidance only): " $+ _quaidsFmt(e.weakSyCritSize[1], 2);
+    endif;
+    print;
+endp;

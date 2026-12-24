@@ -170,7 +170,12 @@ $gaussTests = @(
     "quaids_stability_test.e",
     "quaidstrend_test.e",
     "quaidstvp_test.e",
-    "quaidstvp_elas_test.e"
+    "quaidstvp_elas_test.e",
+    "quaids_iv_regression_golden_test.e",
+    "quaids_exogenous_test.e",
+    "quaids_exogenous_published_test.e",
+    "quaids_weakiv_test.e",
+    "quaids_endogeneity_test.e"
 )
 
 # Private direct-LM prototype: present in a source checkout only (see header).
@@ -454,6 +459,54 @@ $guardTests = @(
     [pscustomobject]@{
         Script = "guard_error_cases\stability_cheap_bad_qout.e"
         Expected = "quaidsStabilityDiagnostics: qOut must be a quaidsOut returned by quaidsFit()"
+    },
+    [pscustomobject]@{
+        Script = "guard_error_cases\exog_set_mode_invalid.e"
+        Expected = 'quaidsSetExpenditureMode: mode must be "iv" or "exogenous", got "exog".'
+    },
+    [pscustomobject]@{
+        Script = "guard_error_cases\exog_bad_control_value.e"
+        Expected = 'quaidsFit: aCtl.exogenous must be 0 (IV, the default) or 1 (exogenous); use quaidsSetExpenditureMode().'
+    },
+    [pscustomobject]@{
+        Script = "guard_error_cases\exog_instr_zero_iv_mode.e"
+        Expected = 'quaidsFit: instr = 0 (no instruments) is allowed only in exogenous mode'
+    },
+    [pscustomobject]@{
+        Script = "guard_error_cases\exogtest_on_exogenous_fit.e"
+        Expected = 'quaidsExogeneityTest: qOut has no u coefficients (an exogenous-mode fit, nu = 0)'
+    },
+    [pscustomobject]@{
+        Script = "guard_error_cases\exogtest_bad_v_shape.e"
+        Expected = 'quaidsExogeneityTest: v must be a 45 x 45 covariance of vec(qOut.bestB), the basis of qOut.bestV.'
+    },
+    [pscustomobject]@{
+        Script = "guard_error_cases\weakiv_scalar_instr.e"
+        Expected = 'quaidsWeakIVFit: instr must be a T x L matrix of excluded instruments (L >= 1)'
+    },
+    [pscustomobject]@{
+        Script = "guard_error_cases\weakiv_bad_cluster_length.e"
+        Expected = 'quaidsWeakIVFit: clusterId must be scalar 0 or a Tx1 vector matching the sample.'
+    },
+    [pscustomobject]@{
+        Script = "guard_error_cases\weakiv_scalar_weight.e"
+        Expected = 'quaidsWeakIVFit: weight must be scalar 0 or a Tx1 vector matching the number of observations.'
+    },
+    [pscustomobject]@{
+        Script = "guard_error_cases\zero_exogenous_unsupported.e"
+        Expected = 'quaidsZeroFit: exogenous-expenditure mode is not supported by this procedure'
+    },
+    [pscustomobject]@{
+        Script = "guard_error_cases\trend_exogenous_unsupported.e"
+        Expected = 'quaidsTrendFit: exogenous-expenditure mode is not supported by this procedure'
+    },
+    [pscustomobject]@{
+        Script = "guard_error_cases\stability_exogenous_unsupported.e"
+        Expected = 'quaidsStabilityDiagnostics: exogenous-expenditure mode is not supported by this procedure'
+    },
+    [pscustomobject]@{
+        Script = "guard_error_cases\curvature_exogenous_unsupported.e"
+        Expected = 'quaidsCurvatureFit: exogenous-expenditure mode is not supported by this procedure'
     }
 )
 

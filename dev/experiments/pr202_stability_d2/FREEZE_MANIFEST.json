@@ -86,7 +86,7 @@
   "dev/experiments/convergence-anderson/anderson_sweep_output.txt": "51ff70ca9fb523fb266b9b5aa8be8c1a38ce8879e5b171e4dead7808b7f03682",
   "dev/experiments/convergence-anderson/direct_objective.src": "5d0b761f81a50d69f9631455ca8cd099e27eeb60fd71b7030860e53df24f3b8e",
   "dev/experiments/convergence-anderson/pilot_lib.src": "55361d219e663f12cfd3cf8b9a839cbd7079c969388886a1e0ffc2112450e498",
-  "dev/experiments/pr202_stability_d1/MANIFEST.json": "0c02d897616148f41e4ffb157b243a53139550bf721ed96dc80d2ae1e20b954e",
+  "dev/experiments/pr202_stability_d1/MANIFEST.json": "1cd0bf373e55d99e8a8b12965101f3ba22d5a89591847cffaf8133d5bb090f44",
   "dev/experiments/pr202_stability_d1/README.md": "b914910eb8b9e2531bd591e15a2b3836ce2998b48da5dbe4560565cca7589c09",
   "dev/experiments/pr202_stability_d1/RESULTS.md": "85ee67f6e73d86bc9dbcf61049e9d15a49a7e392b8b72efc6394ffbb28034c69",
   "dev/experiments/pr202_stability_d1/d1_analyze.py": "bf929c58f55c66c2cd47a9586c3842dea8ef52ca07c4abb092062beb4ebb5399",
@@ -105,14 +105,74 @@
   "dev/experiments/pr202_stability_d1/out/seeds_m1.csv": "50a6e051afb366497612757421545d0e0afaa6c140630bcbc5a952404f45baeb",
   "dev/experiments/pr202_stability_d2/make_freeze_manifest.py": "24a4ceb811ee12cf65ffb69196bc144aa1a3fc2d283c1ebab3844ec14a7b92bf",
   "dev/prototypes/aids_direct_lm/quaidsdirect.src": "add3eb1b5be6bc2f8cc750b46cae3cd15167fe20450c0e0b339af2f0d5a55f19",
-  "dev/prototypes/aids_direct_lm/symmetry/SYM_FREEZE_MANIFEST.json": "b1036a8b04dd9a53baf8e3a20020908d6b1053413bd16bae52313ce646a0790a",
-  "src/quaids.sdf": "e4a8e9f3adf12c68c809035b3d91ff1bf3908da028ce86b889189314fe884079",
-  "src/quaids.src": "25144c2cd19a552e896d390a59bbcd28ed11ba0fe7517c24bb93cc81f773d1af",
+  "dev/prototypes/aids_direct_lm/symmetry/SYM_FREEZE_MANIFEST.json": "85860db9d4b0c8db24f9b4353755dbd09814e5ba8b1393b676575224fc3e71aa",
+  "src/quaids.sdf": "1bd60ba2dcc56c5bf2eb8bc5472a2a7d3591367dbc6ec506d6c6551dfa1a6972",
+  "src/quaids.src": "115d0e0bd5d70103e913afcdceb51315daad441964049991c05c3276ac0ebcd1",
   "src/quaidselas.src": "f957c56103653800f6bdc347fb24aa5854bd2e62cd4ca3b4cec505dc69493862",
   "src/quaidsiv.src": "a2116024212210e54232ab7771b2861fbd18044a348442b987670261f074d735",
   "src/quaidsslutzky.src": "8a0599390f7baddd69c75b13acf08cf15640f2a25ce4a1dcdd55f298ff1f15b6",
-  "src/quaidsutil.src": "c52995bb10d8b1ffbb0646efb89ca6432a3a59dacbd4a49325da99f70c360983",
+  "src/quaidsutil.src": "8c35a998784e443753988d0ab5f461392e7ee9b23a0bb3ec895f76294c0030af",
   "tests/fixtures/published/blanciforti86_food32.csv": "0278e4f0011ae41f6122502ca196342be6d53afee0039e503ed3f89d8bc6333d",
-  "tests/quaidsfixtures.src": "3954a764cc15fa652c6c3e91d0dffb31512c770a6bd5f666562de01a37e76372"
- }
+  "tests/quaidsfixtures.src": "3c736a09ca1e15c48e56bef5b1e54077f6f13af1462ef8a407db33f0b504c3df"
+ },
+ "reissues": [
+  {
+   "stage": "D-C2.3",
+   "date": "2026-12-23",
+   "decision": "Q1 (owner, 2026-12-23; dev/EXOGENOUS_EXPENDITURE_MODE_DESIGN.md section 12, stage D-C2.3)",
+   "reason": "additions-only changes to frozen files (D-C2.3 exogenous-expenditure mode, plus any earlier additions-only drift not re-issued before), and digests of re-issued manifests of the same chain; checked by the tool; behaviour identity: G0 golden check + manual review (dev/experiments/dc2_exogenous/README.md)",
+   "previousManifestSha256": "6ca9796fa234d4e2f159045979e66a58253e11fb9404cde6e60c552c91ab5be2",
+   "previousManifestCopy": "dev/experiments/pr202_stability_d2/FREEZE_MANIFEST.pre-dc23.json",
+   "gitHead": "699072ca7d96a0a6237985a8b7c28e69c513a588",
+   "entries": {
+    "dev/experiments/pr202_stability_d1/MANIFEST.json": {
+     "kind": "chained-manifest",
+     "old": "0c02d897616148f41e4ffb157b243a53139550bf721ed96dc80d2ae1e20b954e",
+     "new": "1cd0bf373e55d99e8a8b12965101f3ba22d5a89591847cffaf8133d5bb090f44"
+    },
+    "dev/prototypes/aids_direct_lm/symmetry/SYM_FREEZE_MANIFEST.json": {
+     "kind": "chained-manifest",
+     "old": "b1036a8b04dd9a53baf8e3a20020908d6b1053413bd16bae52313ce646a0790a",
+     "new": "85860db9d4b0c8db24f9b4353755dbd09814e5ba8b1393b676575224fc3e71aa"
+    },
+    "src/quaids.sdf": {
+     "kind": "frozen-additions-only",
+     "old": "e4a8e9f3adf12c68c809035b3d91ff1bf3908da028ce86b889189314fe884079",
+     "new": "1bd60ba2dcc56c5bf2eb8bc5472a2a7d3591367dbc6ec506d6c6551dfa1a6972",
+     "frozenBase": "e9dea8f6213758405dbcbe295fe5655c322c4ca1",
+     "hashForm": "blob",
+     "linesAdded": 51,
+     "linesDeleted": 0
+    },
+    "src/quaids.src": {
+     "kind": "frozen-additions-only",
+     "old": "25144c2cd19a552e896d390a59bbcd28ed11ba0fe7517c24bb93cc81f773d1af",
+     "new": "115d0e0bd5d70103e913afcdceb51315daad441964049991c05c3276ac0ebcd1",
+     "frozenBase": "5ca377b29765d7428352e458bfe2488883b620b1",
+     "hashForm": "blob",
+     "linesAdded": 296,
+     "linesDeleted": 0
+    },
+    "src/quaidsutil.src": {
+     "kind": "frozen-additions-only",
+     "old": "c52995bb10d8b1ffbb0646efb89ca6432a3a59dacbd4a49325da99f70c360983",
+     "new": "8c35a998784e443753988d0ab5f461392e7ee9b23a0bb3ec895f76294c0030af",
+     "frozenBase": "eea25bf06e90e4381a6793a478062d31f1b2700c",
+     "hashForm": "blob",
+     "linesAdded": 298,
+     "linesDeleted": 0
+    },
+    "tests/quaidsfixtures.src": {
+     "kind": "frozen-additions-only",
+     "old": "3954a764cc15fa652c6c3e91d0dffb31512c770a6bd5f666562de01a37e76372",
+     "new": "3c736a09ca1e15c48e56bef5b1e54077f6f13af1462ef8a407db33f0b504c3df",
+     "frozenBase": "ccd406654efee8bbbe7d2602eee32db899c3d577",
+     "hashForm": "blob",
+     "linesAdded": 73,
+     "linesDeleted": 0
+    }
+   },
+   "tool": "dev/experiments/dc2_exogenous/reissue_frozen_manifests.py"
+  }
+ ]
 }

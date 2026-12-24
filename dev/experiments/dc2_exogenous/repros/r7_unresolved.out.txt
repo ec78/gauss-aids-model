@@ -1,0 +1,2 @@
+error G0025 : Undefined symbol: 'r7NeverDefined'
+	r7_unresolved.e, line 4

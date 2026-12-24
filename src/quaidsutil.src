@@ -11,6 +11,8 @@ proc (struct quaidsControl) = quaidsControlCreate();
     aCtl.err = .0001;
     aCtl.b0 = 0;
     aCtl.relax = 1;
+    aCtl.exogenous = 0;     /* D-C2.3: IV control function is the default */
+    aCtl._exogInner = 0;    /* D-C2.3: private, see quaids.sdf */
 
     retp(aCtl);
 endp;
@@ -51,6 +53,76 @@ proc (1) = quaidsGetHomogeneity(struct quaidsControl aCtl);
 endp;
 
 /*
+** quaidsSetExpenditureMode -- D-C2.3 (dev/EXOGENOUS_EXPENDITURE_MODE_DESIGN.md
+** section 4.1). mode is the string "iv" (the default: log total expenditure
+** instrumented through the control function) or "exogenous" (no control
+** function; quaidsFit() prints a warning on every such fit). Anything else
+** is an error.
+*/
+proc (struct quaidsControl) = quaidsSetExpenditureMode(struct quaidsControl aCtl, mode);
+    local m;
+    if type(mode) /= 13;
+        errorlog "quaidsSetExpenditureMode: mode must be the string \"iv\" or \"exogenous\".";
+        end;
+    endif;
+    m = lower(mode);
+    if m $== "iv";
+        aCtl.exogenous = 0;
+    elseif m $== "exogenous";
+        aCtl.exogenous = 1;
+    else;
+        errorlog "quaidsSetExpenditureMode: mode must be \"iv\" or \"exogenous\", got \"" $+ mode $+ "\".";
+        end;
+    endif;
+    retp(aCtl);
+endp;
+
+/*
+** quaidsGetExpenditureMode -- returns "iv" or "exogenous" for a
+** quaidsControl (an unset field, as in a hand-built struct, reads as "iv").
+*/
+proc (1) = quaidsGetExpenditureMode(struct quaidsControl aCtl);
+    if _quaidsExogMode(aCtl, "quaidsGetExpenditureMode");
+        retp("exogenous");
+    endif;
+    retp("iv");
+endp;
+
+/*
+** _quaidsExogMode -- D-C2.3 private: 1 if aCtl requests exogenous mode,
+** 0 for the IV default. An unset field ({} in a hand-built struct) or 0
+** is the IV default; any value other than scalar 0 or 1 is an error.
+*/
+proc (1) = _quaidsExogMode(struct quaidsControl aCtl, caller);
+    local e;
+    e = aCtl.exogenous;
+    if rows(e)*cols(e) == 0;
+        retp(0);
+    endif;
+    if rows(e)*cols(e) /= 1 or scalmiss(e) or (e /= 0 and e /= 1);
+        errorlog caller $+ ": aCtl.exogenous must be 0 (IV, the default) or 1 (exogenous); use quaidsSetExpenditureMode().";
+        end;
+    endif;
+    retp(e == 1);
+endp;
+
+/*
+** _quaidsExogInner -- D-C2.3 private: 1 only when a package refitting
+** helper marked an inner fit (aCtl._exogInner = 1); unset or 0 reads as 0.
+*/
+proc (1) = _quaidsExogInner(struct quaidsControl aCtl);
+    local e;
+    e = aCtl._exogInner;
+    if rows(e)*cols(e) /= 1;
+        retp(0);
+    endif;
+    if scalmiss(e);
+        retp(0);
+    endif;
+    retp(e == 1);
+endp;
+
+/*
 ** _quaidsNormalizeWeight -- shared validator/normalizer for estimator paths
 ** that should fail fast on invalid sampling weights. The only scalar sentinel
 ** is 0; any real weight must be a finite, nonnegative Tx1 vector with positive
@@ -84,4 +156,230 @@ proc (4) = _quaidsNormalizeWeight(weight, nobs, caller);
     weight = weight*nobs/rawWeightSum;
 
     retp(isWeighted, weight, rawWeightSum, effN);
+endp;
+
+/*
+** _quaidsStockYogo -- Stock and Yogo (2005) critical values for ONE
+** endogenous regressor (n = 1) and L excluded instruments: 2SLS maximal
+** size distortion 10/15/20/25% (their Table 5.2, L = 1..30) and 2SLS
+** relative bias 5/10/20/30% (Table 5.1, L = 3..30; undefined for L < 3).
+** Missing beyond the published table (L > 30). All 232 values were
+** double-entry checked: entered independently, then compared with the
+** cragg R package's sy_size/sy_bias and with an independent transcription
+** of ivreg2's s_cdsy() table; the record, including the one cell where
+** the two outside sources differ (bias 5%, L = 24: 21.42 used), is in
+** dev/experiments/dc2_exogenous/STOCK_YOGO.md.
+*/
+proc (2) = _quaidsStockYogo(L);
+    local size, bias, m, ts, tb;
+    m = miss(0, 0);
+    size = m|m|m|m;
+    bias = m|m|m|m;
+    if rows(L)*cols(L) /= 1;
+        retp(size, bias);
+    endif;
+    if L /= round(L) or L < 1 or L > 30;
+        retp(size, bias);
+    endif;
+    /* rows L = 1..30; columns size 10/15/20/25% */
+    ts = {
+        16.38  8.96  6.66  5.53 ,
+        19.93 11.59  8.75  7.25 ,
+        22.30 12.83  9.54  7.80 ,
+        24.58 13.96 10.26  8.31 ,
+        26.87 15.09 10.98  8.84 ,
+        29.18 16.23 11.72  9.38 ,
+        31.50 17.38 12.48  9.93 ,
+        33.84 18.54 13.24 10.50 ,
+        36.19 19.71 14.01 11.07 ,
+        38.54 20.88 14.78 11.65 ,
+        40.90 22.06 15.56 12.23 ,
+        43.27 23.24 16.35 12.82 ,
+        45.64 24.42 17.14 13.41 ,
+        48.01 25.61 17.93 14.00 ,
+        50.39 26.80 18.72 14.60 ,
+        52.77 27.99 19.51 15.19 ,
+        55.15 29.19 20.31 15.79 ,
+        57.53 30.38 21.10 16.39 ,
+        59.92 31.58 21.90 16.99 ,
+        62.30 32.77 22.70 17.60 ,
+        64.69 33.97 23.50 18.20 ,
+        67.07 35.17 24.30 18.80 ,
+        69.46 36.37 25.10 19.41 ,
+        71.85 37.57 25.90 20.01 ,
+        74.24 38.77 26.71 20.61 ,
+        76.62 39.97 27.51 21.22 ,
+        79.01 41.17 28.31 21.83 ,
+        81.40 42.37 29.12 22.43 ,
+        83.79 43.57 29.92 23.04 ,
+        86.17 44.78 30.72 23.65 };
+    /* rows L = 3..30; columns relative bias 5/10/20/30% */
+    tb = {
+        13.91  9.08  6.46  5.39 ,
+        16.85 10.27  6.71  5.34 ,
+        18.37 10.83  6.77  5.25 ,
+        19.28 11.12  6.76  5.15 ,
+        19.86 11.29  6.73  5.07 ,
+        20.25 11.39  6.69  4.99 ,
+        20.53 11.46  6.65  4.92 ,
+        20.74 11.49  6.61  4.86 ,
+        20.90 11.51  6.56  4.80 ,
+        21.01 11.52  6.53  4.75 ,
+        21.10 11.52  6.49  4.71 ,
+        21.18 11.52  6.45  4.67 ,
+        21.23 11.51  6.42  4.63 ,
+        21.28 11.50  6.39  4.59 ,
+        21.31 11.49  6.36  4.56 ,
+        21.34 11.48  6.33  4.53 ,
+        21.36 11.46  6.31  4.51 ,
+        21.38 11.45  6.28  4.48 ,
+        21.39 11.44  6.26  4.46 ,
+        21.40 11.42  6.24  4.43 ,
+        21.41 11.41  6.22  4.41 ,
+        21.42 11.40  6.20  4.39 ,
+        21.42 11.38  6.18  4.37 ,
+        21.42 11.37  6.16  4.35 ,
+        21.42 11.36  6.14  4.34 ,
+        21.42 11.34  6.13  4.32 ,
+        21.42 11.33  6.11  4.31 ,
+        21.42 11.32  6.09  4.29 };
+    size = ts[L, .]';
+    if L >= 3;
+        bias = tb[L-2, .]';
+    endif;
+    retp(size, bias);
+endp;
+
+/*
+** _quaidsWeakIVStats -- D-C2.3 private: weak-instrument statistics for the
+** first stage of log total expenditure (design section 3.4). intcptFull
+** includes the leading constant; prices are ABSOLUTE log prices (T x n);
+** weight is an already normalized T x 1 vector (ones when unweighted);
+** clusterId is scalar 0 or T x 1. Z1 = intcptFull~(relative prices 1..n-1,
+** absolute price n), exactly _quaidsIVFirstStage()'s included regressors;
+** Z2 = instr. Classical partial F = pi2' inv(V22) pi2 / L, V = s2 inv(Z'WZ),
+** s2 = SSR/(T-k); robust F the same with HC1 (or CR1 with clusterId)
+** covariance; partial R-squared (SSR_r - SSR_u)/SSR_r. Lives here (not in
+** quaidsendog.src) so quaidsFit() and quaidsPreflight() can use it in any
+** #include chain that already loads quaidsutil.src. Returns
+** { nobs, L, k1, clustered, G, pi2, F, pF, df2, Fr, pFr, dfr, robustType,
+**   partialRsq, size, bias }.
+*/
+proc (16) = _quaidsWeakIVStats(intcptFull, prices, totexp, instr, weight, clusterId, caller);
+    local nobs, n, pr, Z1, Z, k1, L, k, rw, ZZ, ZZi, piv, e, ssr, df2, s2, i2,
+        V, F, e1, ssr1, pi1, sc, un, G, D, meat, c, Vr, Fr, dfr, size, bias,
+        oldtrp, clustered, robustType, pFr;
+
+    nobs = rows(totexp);
+    n = cols(prices);
+    pr = prices;
+    pr[., 1:n-1] = pr[., 1:n-1] - pr[., n];
+    Z1 = intcptFull~pr;
+    k1 = cols(Z1);
+    L = cols(instr);
+    Z = Z1~instr;
+    k = k1 + L;
+    if nobs <= k;
+        errorlog caller $+ ": not enough observations for the first-stage regression (T <= number of first-stage regressors).";
+        end;
+    endif;
+
+    rw = sqrt(weight);
+    ZZ = moment(rw.*Z, 0);
+    oldtrp = trapchk(1);
+    trap 1,1;
+    ZZi = invpd(ZZ);
+    trap oldtrp,1;
+    if scalmiss(ZZi);
+        errorlog caller $+ ": the first-stage design (constant, intercept shifters, prices, instruments) is singular.";
+        end;
+    endif;
+    piv = ZZi*((rw.*Z)'(rw.*totexp));
+    e = totexp - Z*piv;
+    ssr = sumc(weight.*(e^2));
+    df2 = nobs - k;
+    s2 = ssr/df2;
+    i2 = seqa(k1+1, 1, L);
+    V = s2*ZZi;
+    F = (piv[i2]'invpd(V[i2, i2])*piv[i2])/L;
+
+    pi1 = solpd((rw.*Z1)'(rw.*totexp), moment(rw.*Z1, 0));
+    e1 = totexp - Z1*pi1;
+    ssr1 = sumc(weight.*(e1^2));
+
+    /* robust: the score of observation t is weight_t * z_t * e_t */
+    sc = weight.*e.*Z;
+    clustered = not (rows(clusterId)*cols(clusterId) == 1);
+    if clustered;
+        un = unique(clusterId, 1);
+        G = rows(un);
+        if G <= 1;
+            errorlog caller $+ ": cluster-robust statistics need at least two clusters.";
+            end;
+        endif;
+        D = clusterId .== un';
+        sc = D'sc;
+        c = (G/(G-1))*((nobs-1)/(nobs-k));
+        dfr = G - 1;
+        robustType = "CR1";
+    else;
+        G = nobs;
+        c = nobs/(nobs-k);
+        dfr = df2;
+        robustType = "HC1";
+    endif;
+    meat = sc'sc;
+    Vr = c*ZZi*meat*ZZi;
+    oldtrp = trapchk(1);
+    trap 1,1;
+    Fr = (piv[i2]'invpd(Vr[i2, i2])*piv[i2])/L;
+    trap oldtrp,1;
+    if scalmiss(Fr);
+        pFr = miss(0, 0);
+    else;
+        pFr = cdffc(Fr, L, dfr);
+    endif;
+
+    { size, bias } = _quaidsStockYogo(L);
+
+    retp(nobs, L, k1, clustered, G, piv[i2], F, cdffc(F, L, df2), df2, Fr, pFr, dfr,
+        robustType, (ssr1 - ssr)/ssr1, size, bias);
+endp;
+
+/*
+** _quaidsFmt -- one number as a string ("." for missing). Private.
+*/
+proc (1) = _quaidsFmt(x, d);
+    if rows(x)*cols(x) /= 1;
+        retp(".");
+    endif;
+    if scalmiss(x);
+        retp(".");
+    endif;
+    retp(ftos(x, "%*.*lf", 1, d));
+endp;
+
+/*
+** _quaidsIsExogFit -- 1 for an exogenous-mode quaidsOut, 0 otherwise
+** (including a struct from before D-C2.3 with the field unset).
+*/
+proc (1) = _quaidsIsExogFit(struct quaidsOut qOut);
+    if rows(qOut.exogenous)*cols(qOut.exogenous) /= 1;
+        retp(0);
+    endif;
+    if scalmiss(qOut.exogenous);
+        retp(0);
+    endif;
+    retp(qOut.exogenous == 1);
+endp;
+
+/*
+** _quaidsRejectExogenous -- guard for procedures that do not support
+** exogenous mode in 0.7.0 (design section 5).
+*/
+proc 0 = _quaidsRejectExogenous(isExog, caller);
+    if isExog;
+        errorlog caller $+ ": exogenous-expenditure mode is not supported by this procedure (it needs the IV control function); refit with the default IV mode.";
+        end;
+    endif;
 endp;

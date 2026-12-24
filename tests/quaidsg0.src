@@ -1,0 +1,145 @@
+/*
+** quaidsg0.src -- D-C2.3 G0 no-regression check for the IV path of
+** quaidsFit() (dev/EXOGENOUS_EXPENDITURE_MODE_DESIGN.md section 7.1).
+**
+** Test-only helper (not part of the installed package). _quaidsG0Run()
+** fits a fixed grid of IV (default-mode) models and stacks every numeric
+** field of each quaidsOut into one long column, so the result can be
+** compared bit for bit with the golden dump that
+** dev/experiments/dc2_exogenous/make_g0_golden.e wrote from the code
+** BEFORE the D-C2.3 core edit (tests/fixtures/g0/g0_iv_golden.fmt).
+**
+** Grid: synthetic fixture (_quaidsSyntheticDGP, T = 400, endogenous
+** expenditure) for LA-AIDS, iterated AIDS and QUAIDS x homogenous 0/1 x
+** unweighted/weighted x ninst 1/2 (24 fits), plus Blanciforti86 rows 1-32
+** for LA-AIDS and iterated AIDS x homogenous 0/1 (4 fits). 28 fits.
+** Only fields that existed before D-C2.3 are dumped.
+*/
+
+proc (1) = _quaidsG0Field(x);
+    /* one field as a column: [rows; cols; vec(x)], missing -> -9.87654321e300 */
+    if type(x) /= 6;
+        retp(-1|-1);
+    endif;
+    if rows(x) == 0;
+        retp(0|0);
+    endif;
+    retp(rows(x)|cols(x)|missrv(vec(x), -9.87654321e300));
+endp;
+
+proc (1) = _quaidsG0Stack(struct quaidsOut q);
+    local s;
+    s = _quaidsG0Field(q.linear)|_quaidsG0Field(q.homogeneous)|_quaidsG0Field(q.homogenous)
+        |_quaidsG0Field(q.maxiter)|_quaidsG0Field(q.alpha0)|_quaidsG0Field(q.nobs)
+        |_quaidsG0Field(q.n)|_quaidsG0Field(q.nint)|_quaidsG0Field(q.ninst)
+        |_quaidsG0Field(q.nu)|_quaidsG0Field(q.nendog)|_quaidsG0Field(q.n1)
+        |_quaidsG0Field(q.ng)|_quaidsG0Field(q.nz)|_quaidsG0Field(q.iterations)
+        |_quaidsG0Field(q.converged)|_quaidsG0Field(q.finalErr)|_quaidsG0Field(q.iterHistory)
+        |_quaidsG0Field(q.intcptFull)|_quaidsG0Field(q.u)|_quaidsG0Field(q.weighted)
+        |_quaidsG0Field(q.weightSum)|_quaidsG0Field(q.effN)
+        |_quaidsG0Field(q.ivB)|_quaidsG0Field(q.ivSE)|_quaidsG0Field(q.ivT)
+        |_quaidsG0Field(q.ivPvt)|_quaidsG0Field(q.ivCor)|_quaidsG0Field(q.ivTv)
+        |_quaidsG0Field(q.ivRsq)|_quaidsG0Field(q.ivRbsq)|_quaidsG0Field(q.ivSse)
+        |_quaidsG0Field(q.ivStdest)|_quaidsG0Field(q.ivFstat)|_quaidsG0Field(q.ivPvf)
+        |_quaidsG0Field(q.ivDf)
+        |_quaidsG0Field(q.homogB)|_quaidsG0Field(q.homogV)|_quaidsG0Field(q.homogSE)
+        |_quaidsG0Field(q.homogT)|_quaidsG0Field(q.homogPvt)|_quaidsG0Field(q.homogCor)
+        |_quaidsG0Field(q.homogTv)|_quaidsG0Field(q.homogRsq)|_quaidsG0Field(q.homogRbsq)
+        |_quaidsG0Field(q.homogSse)|_quaidsG0Field(q.homogStdest)|_quaidsG0Field(q.homogFstat)
+        |_quaidsG0Field(q.homogPvf)|_quaidsG0Field(q.homogDf)|_quaidsG0Field(q.homogCrit)
+        |_quaidsG0Field(q.overidValid)|_quaidsG0Field(q.overidGamma)|_quaidsG0Field(q.overidSE)
+        |_quaidsG0Field(q.overidT)|_quaidsG0Field(q.overidPvt)|_quaidsG0Field(q.overidFstat)
+        |_quaidsG0Field(q.overidPvf)|_quaidsG0Field(q.overidDf)
+        |_quaidsG0Field(q.symValid)|_quaidsG0Field(q.symStat)|_quaidsG0Field(q.symPval)
+        |_quaidsG0Field(q.symDf)
+        |_quaidsG0Field(q.symcB)|_quaidsG0Field(q.symcV)|_quaidsG0Field(q.symcSE)
+        |_quaidsG0Field(q.symcT)|_quaidsG0Field(q.symcPvt)|_quaidsG0Field(q.symcRsq)
+        |_quaidsG0Field(q.symcRbsq)|_quaidsG0Field(q.symcSse)|_quaidsG0Field(q.symcStdest)
+        |_quaidsG0Field(q.symcCrit)
+        |_quaidsG0Field(q.b)|_quaidsG0Field(q.v)|_quaidsG0Field(q.bS)|_quaidsG0Field(q.vS)
+        |_quaidsG0Field(q.bestB)|_quaidsG0Field(q.bestV);
+    retp(s);
+endp;
+
+proc (1) = _quaidsG0NameCheck(struct quaidsOut q);
+    /* model label length and name-vector lengths (the name vectors are
+       legacy character matrices; their lengths catch a dropped/added row) */
+    retp(strlen(q.model)|rows(q.xnam)|rows(q.wnam)|rows(q.znam)|rows(q.unam)|rows(q.enam));
+endp;
+
+proc (1) = _quaidsG0Run();
+    local w, intcpt, prices, totexp, instr, trueP, instr2, wt, data, wB, pB, xB, zB,
+        model, hom, wtd, ni, all, lin, mi;
+    struct quaidsControl aCtl;
+    struct quaidsOut q;
+
+    { w, intcpt, prices, totexp, instr, trueP } = _quaidsSyntheticDGP(400, 20261223, 1, 1);
+    instr2 = instr~(instr + 0.5*sin(seqa(1, 1, rows(instr))));
+    wt = 1 + 0.5*sin(0.37*seqa(1, 1, rows(w)));
+
+    all = {};
+    model = 1;
+    do while model <= 3;
+        hom = 0;
+        do while hom <= 1;
+            wtd = 0;
+            do while wtd <= 1;
+                ni = 1;
+                do while ni <= 2;
+                    aCtl = quaidsControlCreate();
+                    if model == 1;
+                        aCtl.linear = 1; aCtl.maxiter = 1;
+                    elseif model == 2;
+                        aCtl.linear = 1; aCtl.maxiter = 50;
+                    else;
+                        aCtl.linear = 0; aCtl.maxiter = 50;
+                    endif;
+                    aCtl.homogenous = hom;
+                    if ni == 1;
+                        if wtd;
+                            q = quaidsFit(w, intcpt, prices, totexp, instr, aCtl, wt);
+                        else;
+                            q = quaidsFit(w, intcpt, prices, totexp, instr, aCtl);
+                        endif;
+                    else;
+                        if wtd;
+                            q = quaidsFit(w, intcpt, prices, totexp, instr2, aCtl, wt);
+                        else;
+                            q = quaidsFit(w, intcpt, prices, totexp, instr2, aCtl);
+                        endif;
+                    endif;
+                    all = all|model|hom|wtd|ni|_quaidsG0NameCheck(q)|_quaidsG0Stack(q);
+                    ni = ni + 1;
+                endo;
+                wtd = wtd + 1;
+            endo;
+            hom = hom + 1;
+        endo;
+        model = model + 1;
+    endo;
+
+    data = loadd("fixtures/published/blanciforti86_food32.csv");
+    wB = data[., "wFood1" "wFood2" "wFood3" "wFood4"];
+    pB = ln(data[., "pFood1" "pFood2" "pFood3" "pFood4"]);
+    xB = ln(data[., "xFood"]);
+    zB = ln(data[., "xAgg"]);
+    model = 1;
+    do while model <= 2;
+        hom = 0;
+        do while hom <= 1;
+            aCtl = quaidsControlCreate();
+            aCtl.linear = 1;
+            if model == 1;
+                aCtl.maxiter = 1;
+            else;
+                aCtl.maxiter = 100;
+            endif;
+            aCtl.homogenous = hom;
+            q = quaidsFit(wB, 0, pB, xB, zB, aCtl);
+            all = all|(10+model)|hom|0|1|_quaidsG0NameCheck(q)|_quaidsG0Stack(q);
+            hom = hom + 1;
+        endo;
+        model = model + 1;
+    endo;
+    retp(all);
+endp;

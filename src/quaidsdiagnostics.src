@@ -33,7 +33,9 @@ proc (struct quaidsPreflightOut) = quaidsPreflight(w, intcpt, prices, totexp, in
         rsq, rbsq, sse, stdest, clusterScalar, un, D, csz, clusterValid,
         nClusters, minClusterSize, singletonClusters, clusterWarning,
         nErrors, nWarnings, convergenceRisk, shareTol,
-        weightScalar, weightValid, weightForIV, weightSum, effN;
+        weightScalar, weightValid, weightForIV, weightSum, effN,
+        exogP, noInstr, partialF, weakThreshold, wkNobs, wkL, wkK1, wkCl, wkG, wkPi2,
+        wkPF, wkDf2, wkFr, wkPFr, wkDfr, wkRt, wkRsq, wkSize, wkBias;
     struct quaidsPreflightOut pOut;
 
     shareTol = 1e-6;
@@ -50,6 +52,10 @@ proc (struct quaidsPreflightOut) = quaidsPreflight(w, intcpt, prices, totexp, in
         ninst = 0;
     endif;
     n1 = n - aCtl.homogenous;
+    /* D-C2.3: instr = 0 (no instruments) is a valid input only in
+       exogenous mode, where the IV checks are skipped with a warning. */
+    exogP = _quaidsExogMode(aCtl, "quaidsPreflight");
+    noInstr = ninst == 0;
 
     pOut.ok = 0;
     pOut.nErrors = 0;
@@ -103,6 +109,9 @@ proc (struct quaidsPreflightOut) = quaidsPreflight(w, intcpt, prices, totexp, in
         intcptOk = rows(intcpt) == nobs;
     endif;
     instrOk = rows(instr) == nobs and cols(instr) >= 1;
+    if exogP and noInstr;
+        instrOk = 1;
+    endif;
     controlOk = (aCtl.homogenous == 0 or aCtl.homogenous == 1) and
         (aCtl.linear == 0 or aCtl.linear == 1) and aCtl.maxiter >= 1 and
         n1 >= 1;
@@ -121,7 +130,11 @@ proc (struct quaidsPreflightOut) = quaidsPreflight(w, intcpt, prices, totexp, in
         intcptFull = ones(nobs, 1)~intcpt;
     endif;
 
-    allData = w~intcptFull~prices~totexp~instr;
+    if noInstr;
+        allData = w~intcptFull~prices~totexp;
+    else;
+        allData = w~intcptFull~prices~totexp~instr;
+    endif;
     totalCells = rows(allData)*cols(allData);
     finiteCells = sumc(sumc(allData .== allData));
     pOut.nonFiniteCount = totalCells - finiteCells;
@@ -139,12 +152,22 @@ proc (struct quaidsPreflightOut) = quaidsPreflight(w, intcpt, prices, totexp, in
 
     priceStd = stdc(prices);
     totexpStd = stdc(totexp);
-    instrStd = stdc(instr);
+    if noInstr;
+        instrStd = miss(0, 0);
+    else;
+        instrStd = stdc(instr);
+    endif;
     minPriceStd = minc(priceStd);
     minInstrStd = minc(instrStd);
+    if noInstr;
+        minInstrStd = miss(0, 0);
+    endif;
     lowPriceVar = minPriceStd < 1e-10;
     lowTotexpVar = totexpStd < 1e-10;
-    lowInstrVar = minInstrStd < 1e-10;
+    lowInstrVar = 0;
+    if not noInstr;
+        lowInstrVar = minInstrStd < 1e-10;
+    endif;
     pOut.priceStd = priceStd;
     pOut.minPriceStd = minPriceStd;
     pOut.lowPriceVariation = lowPriceVar;
@@ -156,7 +179,11 @@ proc (struct quaidsPreflightOut) = quaidsPreflight(w, intcpt, prices, totexp, in
 
     pricesHybrid = prices;
     pricesHybrid[., 1:n-1] = prices[., 1:n-1] - prices[., n];
-    X = intcptFull~pricesHybrid[., 1:n1]~totexp~instr;
+    if noInstr;
+        X = intcptFull~pricesHybrid[., 1:n1]~totexp;
+    else;
+        X = intcptFull~pricesHybrid[., 1:n1]~totexp~instr;
+    endif;
     designCols = cols(X);
     designDf = nobs - designCols;
     pOut.designCols = designCols;
@@ -203,7 +230,9 @@ proc (struct quaidsPreflightOut) = quaidsPreflight(w, intcpt, prices, totexp, in
     weakIV = miss(0, 0);
     fstat = miss(0, 0);
     pvf = miss(0, 0);
-    if designInvOk;
+    partialF = miss(0, 0);
+    weakThreshold = miss(0, 0);
+    if designInvOk and not noInstr;
         oldtrp = trapchk(1);
         trap 1,1;
         { pRel, u, zzi, m1, nz, nu, enam, b, se, t, pvt, cor, tv, df,
@@ -212,13 +241,28 @@ proc (struct quaidsPreflightOut) = quaidsPreflight(w, intcpt, prices, totexp, in
         trap oldtrp,1;
         if not scalmiss(fstat) and sumc(sumc(fstat .== fstat)) == rows(fstat)*cols(fstat);
             ivValid = 1;
-            weakIV = minc(fstat) < 10;
+            /* D-C2.3 (owner decision Q4, CHANGELOG "Changed"): weakIV now
+               uses the classical excluded-instrument (partial) F against the
+               Stock-Yogo 2SLS 10% maximal-size value for ninst instruments
+               (10 beyond the tabulated range). ivFstat keeps its meaning,
+               the overall first-stage F, which strong price effects can make
+               large even with irrelevant instruments. */
+            { wkNobs, wkL, wkK1, wkCl, wkG, wkPi2, partialF, wkPF, wkDf2, wkFr, wkPFr, wkDfr,
+                wkRt, wkRsq, wkSize, wkBias }
+                = _quaidsWeakIVStats(intcptFull, prices, totexp, instr, weightForIV, 0, "quaidsPreflight");
+            weakThreshold = wkSize[1];
+            if scalmiss(weakThreshold);
+                weakThreshold = 10;
+            endif;
+            weakIV = partialF < weakThreshold;
         endif;
     endif;
     pOut.ivDiagnosticsValid = ivValid;
     pOut.ivFstat = fstat;
     pOut.ivPvf = pvf;
     pOut.weakIV = weakIV;
+    pOut.ivPartialF = partialF;
+    pOut.ivWeakThreshold = weakThreshold;
 
     clusterScalar = rows(clusterId)*cols(clusterId) == 1;
     if clusterScalar and clusterId == 0;
@@ -295,6 +339,10 @@ proc (struct quaidsPreflightOut) = quaidsPreflight(w, intcpt, prices, totexp, in
     if weakIV == 1;
         nWarnings = nWarnings + 1;
     endif;
+    if exogP and noInstr;
+        /* D-C2.3: exogenous mode without instruments -- exogeneity untested */
+        nWarnings = nWarnings + 1;
+    endif;
     if clusterWarning == 1;
         nWarnings = nWarnings + 1;
     endif;
@@ -332,6 +380,7 @@ proc 0 = printQuaidsPreflight(struct quaidsPreflightOut pOut);
     print "Min price std:" pOut.minPriceStd "Totexp std:" pOut.totexpStd "Min instrument std:" pOut.minInstrStd;
     print "Design columns:" pOut.designCols "Design df:" pOut.designDf "Design invertible:" pOut.designInvOk;
     print "IV diagnostics valid:" pOut.ivDiagnosticsValid "First-stage F:" pOut.ivFstat "Weak IV flag:" pOut.weakIV;
+    print "Partial (excluded-instrument) F:" pOut.ivPartialF "Weak-IV threshold:" pOut.ivWeakThreshold;
     print "Cluster valid:" pOut.clusterValid "Clusters:" pOut.nClusters "Min cluster size:" pOut.minClusterSize
         "Singleton clusters:" pOut.singletonClusters;
     print "Weight valid:" pOut.weightValid "Weight sum:" pOut.weightSum "Effective N:" pOut.effN;

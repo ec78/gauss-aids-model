@@ -40,7 +40,12 @@
 proc (struct quaidsWorkflowOut) = quaidsWorkflowFit(w, intcpt, prices, totexp, instr, struct quaidsControl aCtl, clusterId=0, weight=0);
 
     local n, nint, m_, intcptPt, pricesPt, totexpPt, statQ, pvalQ, dfQ,
-        robustBFull, robustVFull, isWeighted, weightScalar;
+        robustBFull, robustVFull, isWeighted, weightScalar,
+        isExog, weightArg, instrGiven, okIV, reasonIV, eValid, eStat, ePval, eDf, eReason,
+        eU, eUse, isW, wN, wSum, wEffN, wkNobs, wkL, wkK1, wkCl, wkG,
+        wkPi2, wkF, wkPF, wkDf2, wkFr, wkPFr, wkDfr, wkRt, wkRsq, wkSize, wkBias;
+    struct quaidsControl aCtlFit;
+    struct quaidsOut qIV;
     struct quaidsOut qOut;
     struct quaidsSharesOut sharesOut;
     struct quaidsSharesOut sharesRobustOut;
@@ -64,12 +69,28 @@ proc (struct quaidsWorkflowOut) = quaidsWorkflowFit(w, intcpt, prices, totexp, i
     endif;
     isWeighted = not weightScalar;
 
+    /* D-C2.3: in exogenous mode the core fit is run as an internal fit (no
+       warning, no auxiliary IV fit); this helper runs the auxiliary IV fit
+       once below, for the classical and robust endogeneity tests, and
+       prints the warning once. aCtlFit == aCtl in the default IV mode. */
+    isExog = _quaidsExogMode(aCtl, "quaidsWorkflowFit");
+    aCtlFit = aCtl;
+    if isExog;
+        aCtlFit._exogInner = 1;
+    endif;
+    instrGiven = not (rows(instr)*cols(instr) == 1);
+    if isWeighted;
+        weightArg = weight;
+    else;
+        weightArg = 0;
+    endif;
+
     if isWeighted;
         pOut = quaidsPreflight(w, intcpt, prices, totexp, instr, aCtl, clusterId, weight);
-        qOut = quaidsFit(w, intcpt, prices, totexp, instr, aCtl, weight);
+        qOut = quaidsFit(w, intcpt, prices, totexp, instr, aCtlFit, weight);
     else;
         pOut = quaidsPreflight(w, intcpt, prices, totexp, instr, aCtl, clusterId, 0);
-        qOut = quaidsFit(w, intcpt, prices, totexp, instr, aCtl);
+        qOut = quaidsFit(w, intcpt, prices, totexp, instr, aCtlFit);
     endif;
 
     n = qOut.n;
@@ -208,9 +229,15 @@ proc (struct quaidsWorkflowOut) = quaidsWorkflowFit(w, intcpt, prices, totexp, i
        post-estimation branch below are unchanged. The cheap tier never
        establishes stability (only quaidsStabilityMultiStart()'s
        startStable = 1 does), so stabilityEstablished is always 0 here. */
-    stOut = quaidsStabilityDiagnostics(qOut);
-    wfOut.stabilityStatus = stOut.status;
-    wfOut.stabilityLabel = stOut.statusLabel;
+    if isExog;
+        /* D-C2.3: the stability diagnostic is defined for IV fits only */
+        wfOut.stabilityStatus = miss(0, 0);
+        wfOut.stabilityLabel = "NOT-SUPPORTED-EXOGENOUS";
+    else;
+        stOut = quaidsStabilityDiagnostics(qOut);
+        wfOut.stabilityStatus = stOut.status;
+        wfOut.stabilityLabel = stOut.statusLabel;
+    endif;
     wfOut.stabilityEstablished = 0;
 
     if qOut.converged == 1;
@@ -250,6 +277,71 @@ proc (struct quaidsWorkflowOut) = quaidsWorkflowFit(w, intcpt, prices, totexp, i
         wfOut.incomeElasRobustSE = elasRobustOut.ser;
         wfOut.priceElasRobustSE = elasRobustOut.sep;
         wfOut.compPriceElasRobustSE = elasRobustOut.sepc;
+    endif;
+
+    /* D-C2.3 (design section 4.5): expenditure-endogeneity test and weak-IV
+       report, by default in both modes. IV mode: the test uses this
+       helper's own IV fit. Exogenous mode: the auxiliary IV fit started at
+       the H0 point. The robust (HC1/CR1) version is withheld -- see
+       _quaidsEndogRobustWithheld() in src/quaidsrobust.src. */
+    if isExog;
+        wfOut.expenditureMode = "exogenous";
+    else;
+        wfOut.expenditureMode = "iv";
+    endif;
+    wfOut.endogTestValid = 0;
+    wfOut.endogTestStat = miss(0, 0);
+    wfOut.endogTestPval = miss(0, 0);
+    wfOut.endogTestDf = n-1;
+    wfOut.endogTestReject05 = miss(0, 0);
+    wfOut.endogRobustStat = miss(0, 0);
+    wfOut.endogRobustPval = miss(0, 0);
+    wfOut.endogRobustReason = _quaidsEndogRobustWithheld();
+    wfOut.ivPartialF = miss(0, 0);
+    wfOut.ivRobustF = miss(0, 0);
+    wfOut.ivPartialRsq = miss(0, 0);
+    wfOut.ivWeak10Size = miss(0, 0);
+    if instrGiven;
+        if isExog;
+            { okIV, qIV, reasonIV } = _quaidsAuxIVFit(qOut, w, intcpt, prices, totexp, instr, aCtl, weightArg);
+        else;
+            qIV = qOut;
+            okIV = qOut.converged == 1;
+            reasonIV = "";
+            if not okIV;
+                reasonIV = "IV fit did not converge";
+            endif;
+        endif;
+        eValid = 0;
+        eStat = miss(0, 0);
+        ePval = miss(0, 0);
+        eDf = n-1;
+        eReason = reasonIV;
+        if okIV;
+            { eValid, eStat, ePval, eDf, eReason, eU, eUse } = _quaidsUWald(qIV.bestB, qIV.bestV, n);
+            wfOut.endogTestValid = eValid;
+            wfOut.endogTestStat = eStat;
+            wfOut.endogTestPval = ePval;
+            wfOut.endogTestDf = eDf;
+            if eValid == 1;
+                wfOut.endogTestReject05 = ePval < .05;
+            endif;
+        endif;
+        { isW, wN, wSum, wEffN } = _quaidsNormalizeWeight(weightArg, rows(w), "quaidsWorkflowFit");
+        { wkNobs, wkL, wkK1, wkCl, wkG, wkPi2, wkF, wkPF, wkDf2, wkFr, wkPFr, wkDfr,
+            wkRt, wkRsq, wkSize, wkBias }
+            = _quaidsWeakIVStats(qOut.intcptFull, prices, totexp, instr, wN, clusterId, "quaidsWorkflowFit");
+        wfOut.ivPartialF = wkF;
+        wfOut.ivRobustF = wkFr;
+        wfOut.ivPartialRsq = wkRsq;
+        if not scalmiss(wkSize[1]);
+            wfOut.ivWeak10Size = wkF < wkSize[1];
+        endif;
+        if isExog;
+            _quaidsExogWarn(cols(instr), eValid, eStat, ePval, eDf, eReason);
+        endif;
+    elseif isExog;
+        _quaidsExogWarn(0, 0, miss(0, 0), miss(0, 0), n-1, "no instruments");
     endif;
 
     retp(wfOut);

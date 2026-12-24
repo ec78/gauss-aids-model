@@ -130,6 +130,36 @@ pWeightScalar = quaidsPreflight(w, intcpt, prices, totexp, instr, aCtl, 0, 1);
 call check(pWeightScalar.weightValid == 0 and pWeightScalar.ok == 0,
     "scalar nonzero weight is invalid; scalar 0 is the only unweighted sentinel");
 
+/* D-C2.3 (owner decision Q4): weakIV uses the excluded-instrument partial
+   F against the Stock-Yogo 10% size value, not the overall first-stage F */
+call check(pOut.ivPartialF > pOut.ivWeakThreshold and pOut.ivWeakThreshold == 16.38,
+    "D-C2.3: clean fixture partial F exceeds the Stock-Yogo L=1 10% size value 16.38");
+s7 = 201;
+s8 = 202;
+totexpP = prices*(1|-1|.5) + .5*rndns(tobs, 1, s7);
+instrIrr = rndns(tobs, 1, s8);
+pIrr = quaidsPreflight(w, intcpt, prices, totexpP, instrIrr, aCtl, 0, 0);
+call check(pIrr.ivDiagnosticsValid == 1 and pIrr.ivFstat > 10 and pIrr.ivPartialF < 10 and pIrr.weakIV == 1,
+    "D-C2.3: prices explain totexp, instrument irrelevant -- overall F > 10 but the partial-F weakIV flag is set");
+aEx = quaidsSetExpenditureMode(aCtl, "exogenous");
+pEx0 = quaidsPreflight(w, intcpt, prices, totexp, 0, aEx, 0, 0);
+call check(pEx0.ok == 1 and pEx0.dimensionsOk == 1 and pEx0.ivDiagnosticsValid == 0 and scalmiss(pEx0.ivPartialF)
+    and pEx0.nWarnings == pOut.nWarnings + 1,
+    "D-C2.3: exogenous mode, instr = 0 -- dimensions ok, IV checks skipped, one extra (untested) warning");
+s9 = 203;
+zExtra = rndns(tobs, 30, s9);
+p4 = quaidsPreflight(w, intcpt, prices, totexp, instr~zExtra[., 1:3], aCtl, 0, 0);
+call check(p4.ivWeakThreshold == 24.58 and p4.weakIV == (p4.ivPartialF < 24.58),
+    "D-C2.3: L = 4 instruments -- threshold is the tabulated Stock-Yogo value 24.58, not 10");
+p31 = quaidsPreflight(w, intcpt, prices, totexp, instr~zExtra, aCtl, 0, 0);
+call check(p31.ivWeakThreshold == 10 and p31.weakIV == (p31.ivPartialF < 10),
+    "D-C2.3: L = 31 instruments (beyond the Stock-Yogo table) -- threshold falls back to 10");
+pIv0 = quaidsPreflight(w, intcpt, prices, totexp, 0, aCtl, 0, 0);
+call check(pIv0.ok == 0 and pIv0.dimensionsOk == 0, "D-C2.3: IV mode, instr = 0 -- still a dimension error");
+pEx = quaidsPreflight(w, intcpt, prices, totexp, instr, aEx, 0, 0);
+call check(pEx.ivDiagnosticsValid == 1 and pEx.ivPartialF == pOut.ivPartialF and pEx.nWarnings == pOut.nWarnings,
+    "D-C2.3: exogenous mode with instruments -- same IV diagnostics, no extra warning");
+
 print;
 print "-----------------------------------------------------------";
 if nfail == 0;

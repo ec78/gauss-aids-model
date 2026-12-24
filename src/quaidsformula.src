@@ -65,7 +65,19 @@ proc (struct quaidsOut) = quaidsFull(data, shareVars, priceVars, totexpVar, inst
     w = data[., shareVars];
     prices = data[., priceVars];
     totexp = data[., totexpVar];
-    instr = data[., instrVars];
+    /* D-C2.3: scalar instrVars = 0 means no instruments, which quaidsFit()
+       accepts only in exogenous mode. Anything else selects columns exactly
+       as before (names, or numeric column indices), so a numeric selector
+       is never silently turned into "no instruments". */
+    if (type(instrVars) == 6 or type(instrVars) == 13) and rows(instrVars)*cols(instrVars) == 1;
+        if type(instrVars) == 6 and instrVars == 0;
+            instr = 0;
+        else;
+            instr = data[., instrVars];
+        endif;
+    else;
+        instr = data[., instrVars];
+    endif;
 
     if type(extraVars) == 15 or type(extraVars) == 13;
         intcpt = data[., extraVars];

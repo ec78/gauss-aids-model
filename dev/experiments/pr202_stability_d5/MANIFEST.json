@@ -3657,14 +3657,14 @@
   ]
  },
  "files": {
-  "src/quaidsstability.src": "7713a628e10e5d33398456bfa6696a51eb6461150ae690387ef395bf327039ac",
-  "src/quaids.sdf": "e4a8e9f3adf12c68c809035b3d91ff1bf3908da028ce86b889189314fe884079",
-  "src/quaidsutil.src": "c52995bb10d8b1ffbb0646efb89ca6432a3a59dacbd4a49325da99f70c360983",
+  "src/quaidsstability.src": "3253c3e56b4825ddec3236856a4ed0b9f4644d043b97d54775c454aad96ab787",
+  "src/quaids.sdf": "1bd60ba2dcc56c5bf2eb8bc5472a2a7d3591367dbc6ec506d6c6551dfa1a6972",
+  "src/quaidsutil.src": "8c35a998784e443753988d0ab5f461392e7ee9b23a0bb3ec895f76294c0030af",
   "src/quaidsiv.src": "a2116024212210e54232ab7771b2861fbd18044a348442b987670261f074d735",
   "src/quaidselas.src": "f957c56103653800f6bdc347fb24aa5854bd2e62cd4ca3b4cec505dc69493862",
   "src/quaidsslutzky.src": "8a0599390f7baddd69c75b13acf08cf15640f2a25ce4a1dcdd55f298ff1f15b6",
-  "src/quaids.src": "25144c2cd19a552e896d390a59bbcd28ed11ba0fe7517c24bb93cc81f773d1af",
-  "tests/quaidsfixtures.src": "3954a764cc15fa652c6c3e91d0dffb31512c770a6bd5f666562de01a37e76372",
+  "src/quaids.src": "115d0e0bd5d70103e913afcdceb51315daad441964049991c05c3276ac0ebcd1",
+  "tests/quaidsfixtures.src": "3c736a09ca1e15c48e56bef5b1e54077f6f13af1462ef8a407db33f0b504c3df",
   "tests/fixtures/published/blanciforti86_food32.csv": "0278e4f0011ae41f6122502ca196342be6d53afee0039e503ed3f89d8bc6333d",
   "dev/experiments/convergence-anderson/direct_objective.src": "5d0b761f81a50d69f9631455ca8cd099e27eeb60fd71b7030860e53df24f3b8e",
   "dev/experiments/convergence-anderson/pilot_lib.src": "55361d219e663f12cfd3cf8b9a839cbd7079c969388886a1e0ffc2112450e498",
@@ -3685,10 +3685,10 @@
   "dev/experiments/pr202_stability_d5/d5_lib.py": "37189aed2bfeac1c7257c99fe4826fd361a04aab18dc528c0172e79e001db49d",
   "dev/experiments/pr202_stability_d5/d5_analyze.py": "213c98d8cad2680c004740e006d05a437a34ec3a0fcf81e483e87e7f74896090",
   "dev/experiments/pr202_stability_d5/test_d5_analyze.py": "86b3cfa92998ee3498ea0586a3040208669108ae11189acecd21f6e34bd9e924",
-  "dev/experiments/pr202_stability_d2/FREEZE_MANIFEST.json": "6ca9796fa234d4e2f159045979e66a58253e11fb9404cde6e60c552c91ab5be2",
-  "dev/experiments/pr202_stability_d2/FREEZE_MANIFEST.sha256": "805c5183992016dcd43ff169380d2aa6df1df8299ba918039e7f98bc80e042f5",
+  "dev/experiments/pr202_stability_d2/FREEZE_MANIFEST.json": "b8a04adc17f9f3909569edc4460ee43e703d41e1d2c6a98a3445fdd6c27d818e",
+  "dev/experiments/pr202_stability_d2/FREEZE_MANIFEST.sha256": "02a6a194e4050f15379b1cf8ba5d875a3ba701050b9f1f67e05dc388ce26b0dd",
   "dev/experiments/pr202_stability_d5/RESULTS.md": "3e686480e602fd1e6abdaea8efd8b9428b866d3765119fcee80963f9e82f5cac",
-  "dev/experiments/pr202_stability_d5/PRERUN_MANIFEST.json": "106ea616317d1cfcf541d1d9dafd2f49ec6251b6a14f056d74ace202ad75c8f1",
+  "dev/experiments/pr202_stability_d5/PRERUN_MANIFEST.json": "abcf7651682c08fd08d78e66c182d693eabd42c32419ec5c352b7ec3623967da",
   "dev/experiments/pr202_stability_d5/out/G6_HARNESS_ERROR.md": "7bbf4407cc52bb7186c721affe04b6557141573e0e71b9b1102c41c8e47eb1a1",
   "dev/experiments/pr202_stability_d5/out/G6_RERUN.txt": "547bfcd5fd9dd63d0f6fc5bff8c5fe32090194b515d70a2720c34a5dfb6c41fe",
   "dev/experiments/pr202_stability_d5/out/H1/logs/m0_s100.log": "8a205eae96f95247b8eda73079052a5be30e70d2f9f8afc296b08fbb5fe06d08",
@@ -7281,5 +7281,79 @@
   "dev/experiments/pr202_stability_d5/.gitignore": "af552a4c181d648506e6f293b14116ac8399a95ac642ef8424f7bba8f3648ccb",
   "dev/experiments/pr202_stability_d5/INDEPENDENT_REVIEW.md": "b973ae79ba2f06ec71813d073126e8b59a07ee9d1871ed2a057fb8a455e8e4ba",
   "dev/experiments/pr202_stability_d5/reissue_manifest.py": "a9eb487b87b9b80af4672ef489d2850f35443405b56625db410b1b3b56f0161f"
- }
+ },
+ "reissues": [
+  {
+   "stage": "D-C2.3",
+   "date": "2026-12-23",
+   "decision": "Q1 (owner, 2026-12-23; dev/EXOGENOUS_EXPENDITURE_MODE_DESIGN.md section 12, stage D-C2.3)",
+   "reason": "additions-only changes to frozen files (D-C2.3 exogenous-expenditure mode, plus any earlier additions-only drift not re-issued before), and digests of re-issued manifests of the same chain; checked by the tool; behaviour identity: G0 golden check + manual review (dev/experiments/dc2_exogenous/README.md)",
+   "previousManifestSha256": "3bcb1d32a0c858ea912e6ebd1e3dc6d2e78d6c6ca70b018036c9a5fb0fb3c334",
+   "previousManifestCopy": "dev/experiments/pr202_stability_d5/MANIFEST.pre-dc23.json",
+   "gitHead": "699072ca7d96a0a6237985a8b7c28e69c513a588",
+   "entries": {
+    "src/quaidsstability.src": {
+     "kind": "frozen-additions-only",
+     "old": "7713a628e10e5d33398456bfa6696a51eb6461150ae690387ef395bf327039ac",
+     "new": "3253c3e56b4825ddec3236856a4ed0b9f4644d043b97d54775c454aad96ab787",
+     "frozenBase": "b5b7a3616949076363e4288436c452d83d6c0e72",
+     "hashForm": "blob",
+     "linesAdded": 6,
+     "linesDeleted": 0
+    },
+    "src/quaids.sdf": {
+     "kind": "frozen-additions-only",
+     "old": "e4a8e9f3adf12c68c809035b3d91ff1bf3908da028ce86b889189314fe884079",
+     "new": "1bd60ba2dcc56c5bf2eb8bc5472a2a7d3591367dbc6ec506d6c6551dfa1a6972",
+     "frozenBase": "e9dea8f6213758405dbcbe295fe5655c322c4ca1",
+     "hashForm": "blob",
+     "linesAdded": 51,
+     "linesDeleted": 0
+    },
+    "src/quaidsutil.src": {
+     "kind": "frozen-additions-only",
+     "old": "c52995bb10d8b1ffbb0646efb89ca6432a3a59dacbd4a49325da99f70c360983",
+     "new": "8c35a998784e443753988d0ab5f461392e7ee9b23a0bb3ec895f76294c0030af",
+     "frozenBase": "eea25bf06e90e4381a6793a478062d31f1b2700c",
+     "hashForm": "blob",
+     "linesAdded": 298,
+     "linesDeleted": 0
+    },
+    "src/quaids.src": {
+     "kind": "frozen-additions-only",
+     "old": "25144c2cd19a552e896d390a59bbcd28ed11ba0fe7517c24bb93cc81f773d1af",
+     "new": "115d0e0bd5d70103e913afcdceb51315daad441964049991c05c3276ac0ebcd1",
+     "frozenBase": "5ca377b29765d7428352e458bfe2488883b620b1",
+     "hashForm": "blob",
+     "linesAdded": 296,
+     "linesDeleted": 0
+    },
+    "tests/quaidsfixtures.src": {
+     "kind": "frozen-additions-only",
+     "old": "3954a764cc15fa652c6c3e91d0dffb31512c770a6bd5f666562de01a37e76372",
+     "new": "3c736a09ca1e15c48e56bef5b1e54077f6f13af1462ef8a407db33f0b504c3df",
+     "frozenBase": "ccd406654efee8bbbe7d2602eee32db899c3d577",
+     "hashForm": "blob",
+     "linesAdded": 73,
+     "linesDeleted": 0
+    },
+    "dev/experiments/pr202_stability_d2/FREEZE_MANIFEST.json": {
+     "kind": "chained-manifest",
+     "old": "6ca9796fa234d4e2f159045979e66a58253e11fb9404cde6e60c552c91ab5be2",
+     "new": "b8a04adc17f9f3909569edc4460ee43e703d41e1d2c6a98a3445fdd6c27d818e"
+    },
+    "dev/experiments/pr202_stability_d2/FREEZE_MANIFEST.sha256": {
+     "kind": "chained-sidecar",
+     "old": "805c5183992016dcd43ff169380d2aa6df1df8299ba918039e7f98bc80e042f5",
+     "new": "02a6a194e4050f15379b1cf8ba5d875a3ba701050b9f1f67e05dc388ce26b0dd"
+    },
+    "dev/experiments/pr202_stability_d5/PRERUN_MANIFEST.json": {
+     "kind": "chained-manifest",
+     "old": "106ea616317d1cfcf541d1d9dafd2f49ec6251b6a14f056d74ace202ad75c8f1",
+     "new": "abcf7651682c08fd08d78e66c182d693eabd42c32419ec5c352b7ec3623967da"
+    }
+   },
+   "tool": "dev/experiments/dc2_exogenous/reissue_frozen_manifests.py"
+  }
+ ]
 }

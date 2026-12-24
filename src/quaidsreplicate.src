@@ -182,6 +182,7 @@ proc (struct quaidsReplicateOut) = quaidsReplicateWeightFit(w, intcpt, prices, t
         dev, vAll, seAllVec, seAll, scaleScalar, nendog, designCols, effNMin;
     struct quaidsOut qOutFull;
     struct quaidsReplicateOut rOut;
+    struct quaidsControl aCtlR;
 
     nobs = rows(w);
 
@@ -245,6 +246,12 @@ proc (struct quaidsReplicateOut) = quaidsReplicateWeightFit(w, intcpt, prices, t
     designCols = (1+nint) + qOutFull.n1 + nendog + qOutFull.nu;
     effNMin = 2*designCols;
 
+    /* D-C2.3: exogenous mode -- the base fit printed the warning and ran
+       the endogeneity test once; replicate refits are internal (no
+       warning, no auxiliary IV fit). No effect in the default IV mode. */
+    aCtlR = aCtl;
+    aCtlR._exogInner = 1;
+
     bReplicate = zeros(R, bVecDim);
     scaleCompleted = zeros(R, 1);
     completed = 0;
@@ -252,7 +259,7 @@ proc (struct quaidsReplicateOut) = quaidsReplicateWeightFit(w, intcpt, prices, t
 
     i = 1;
     do while i <= R;
-        { status, bVec } = _quaidsReplicateOneRep(w, intcpt, prices, totexp, instr, aCtl, replicateWeights[., i], effNMin);
+        { status, bVec } = _quaidsReplicateOneRep(w, intcpt, prices, totexp, instr, aCtlR, replicateWeights[., i], effNMin);
         if status == 1;
             completed = completed + 1;
             bReplicate[completed, .] = bVec;

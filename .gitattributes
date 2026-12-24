@@ -5,3 +5,6 @@
 # the LF form, so keep it LF in every checkout (core.autocrlf would
 # otherwise produce CRLF and a non-matching raw hash).
 dev/experiments/tvp_diagnostics_public_d5/results/public_p6.txt text eol=lf
+
+# D-C2.3 G0 golden fixture: a GAUSS binary matrix file, never text-normalized.
+tests/fixtures/g0/*.fmt binary
