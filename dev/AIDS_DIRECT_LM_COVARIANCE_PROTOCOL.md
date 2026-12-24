@@ -1,11 +1,19 @@
 # A1: protocol for the covariance study of the private AIDS direct-LM symmetric estimator
 
-Status: **DRAFT v1, owner-decided (2026-12-23). Not frozen.** Roadmap
+Status: **DRAFT v2, owner-decided, revised after the independent pre-freeze
+review (2026-12-23). Not frozen.** Roadmap
 stage A1 (`dev/ROADMAP.md`, workstream A). The owner accepted all ten
 recommendations of §15 (Q1-Q10) on 2026-12-23, including the 72 h run
-cap; they are binding and recorded in §15's Decision column. Freezing
-still needs, in this order: an independent pre-freeze review of this document by an agent that did
-not write it, then the freeze manifest of §14. PR #21 (DGP catalogue, stage E1;
+cap; they are binding and recorded in §15's Decision column. The
+independent pre-freeze review (verdict FREEZE AFTER FIXES, findings
+F1-F22) is answered in §16; v2 applies its fixes as text edits only (no
+design, seed, band or owner decision changed). Freezing still needs, in
+this order: the reviewer's confirmation that the fixes close F1-F12, the
+P3 freeze-time items of §12 (`a1_seeds.py`, its `--check` test,
+`seeds.csv`, `make_freeze_manifest.py`) written and reviewed, the
+seed-inventory search repeated on the then-current master and open PRs
+(§8.1), `quaidsdirectmvp_test.e` passing on the freeze commit (§10.1),
+then the freeze manifest of §14. PR #21 (DGP catalogue, stage E1;
 designs D21 and D22 meet §6.4; P1, §12) is merged (`55dd33e`). After the freeze, any
 change to §2-§11 is a new protocol version, recorded in this Status line,
 with a new freeze manifest and the revision seed blocks (§8.2, §10.3).
@@ -31,9 +39,21 @@ Estimator: the private symmetric point-estimate MVP `_quaidsSymMvpFit()`
 sandwich covariance is primary and a full-procedure bootstrap is the check,
 both prespecified before any inference is added. The symmetry protocol
 (`dev/prototypes/aids_direct_lm/SYMMETRY_PROTOCOL.md`, verdict PROCEED) and
-its freeze manifest, re-issued in stage A0
-(`symmetry/SYM_FREEZE_MANIFEST.json`, SHA-256 `6e4d9b4c…2b2eb`), fix the
-point estimator. This protocol changes none of them.
+its freeze manifest `symmetry/SYM_FREEZE_MANIFEST.json` fix the point
+estimator. That manifest was re-issued twice for additions-only drift:
+in stage A0 (`adce0bd`, digest `6e4d9b4c…2b2eb`) and again in D-C2.3
+(`92574e7`; `src/quaids.src`, `src/quaids.sdf`, `src/quaidsutil.src` and
+`tests/quaidsfixtures.src` changed additions-only; the previous version is
+kept as `SYM_FREEZE_MANIFEST.v2.json`). Its current sidecar digest at
+`55dd33e` is
+`85860db9d4b0c8db24f9b4353755dbd09814e5ba8b1393b676575224fc3e71aa`
+(`sym_reissue_manifest.py verify`: manifest OK, 25 files). The binding
+value is the digest recorded in the A1 freeze manifest (§14), not this
+prose. Because the shipped files the MVP includes changed after A0,
+`quaidsdirectmvp_test.e` (bit-exact reproduction of the stored stage C
+and real-data results) must pass on the freeze commit; on the `55dd33e`
+tree it reports ALL 53 CHECKS PASSED (§16, note on F3). This protocol changes none of these
+files.
 
 No study seed was generated, run or scored to write this document. The
 only GAUSS run was the timing probe of §11.1, on seeds outside every A1
@@ -61,13 +81,21 @@ and nothing wider:
 > iterated AIDS, homogeneity and symmetry imposed in the objective,
 > unweighted, no user start, point-estimate MVP scope), nominal 95%
 > Wald intervals built from the two-step-corrected sandwich covariance of
-> §3 had empirical coverage inside the prespecified band (§9) for the
+> §3 had empirical coverage inside the prespecified band for the
 > structural parameters and for the price and expenditure elasticities at
-> the population reference point, on each of the eight binding synthetic
-> designs of §6 (N = 5 goods; T = 100, 250 and 3000; strong and moderate
-> instruments; interior and near-boundary curvature; heteroskedastic and
-> clustered errors, the latter with the cluster form of §3.5), counting a
-> missing result as a miss.
+> the population reference point, on each of eight binding synthetic
+> designs of §6. Each design is a one-at-a-time departure from a single
+> baseline (D01: N = 5 goods, T = 3000, strong instrument, iid errors);
+> the departures are T = 100 and T = 250, a moderate instrument
+> (concentration parameter `mu2` = 100), interior and near-boundary
+> curvature (a second parameter vector, so two parameter vectors in
+> total), heteroskedastic errors, and clustered errors (100 clusters of
+> 30, with the cluster form of §3.5). The band, per design and per
+> target family, with R = 1000 replications: mean coverage over targets
+> 0.930-0.970, every target 0.900-0.990, and at least 98% of replications
+> with a result and a covariance; a missing result counts as a miss.
+> Combinations of departures (for example small T with clustered errors)
+> were not tested.
 
 ### 2.2 What it never allows
 
@@ -122,8 +150,12 @@ code it calls:
   `quaidsFit()` with `maxiter = 1`): `x_t = totexp_t`,
   `z_t' = [intcpt_t, prices_t with columns 1..n1 relative to good n, instr_t]`
   (`kz` columns), `π̂ = (Z'Z)⁻¹Z'x`, `û_t = x_t − z_t'π̂`. The
-  implementation must take `Z` from exactly this construction; P2's test
-  checks `x − Zπ̂ == mOut.u` bitwise.
+  implementation uses `mOut.u` itself as `û` (the covariance needs `Z`,
+  `û`, `Q` and `C`, not `π̂`) and builds `Z` from exactly this
+  construction; P2's test checks it by
+  `max_t |x_t − z_t'π̂ − mOut.u_t| ≤ 1e-12`, with `π̂` recomputed in the
+  test (a bitwise match is not required: `mOut` does not expose `π̂`, and a
+  different operation order changes the last bits).
 - Residuals `e_t(θ, π) = w_t[1:n1] − f_t(θ, π)`, with `f_t` the
   `_quaidsDirectResid` fitted value: the translog price index uses the same
   `θ` (iterated AIDS, `alpha0 = 0`), and `u_t(π) = x_t − z_t'π` enters
@@ -217,19 +249,35 @@ estimation.
 
 ### 3.7 Numerical details (frozen)
 
-- `J_t`: the residual Jacobian of `_quaidsDirectSymJacobian` (forward
-  differences, `h = 1e-6`, in S's scaled parameter `θ ./ scaleSym`) at the
-  selected endpoint, mapped back with `diag(1 ./ scaleSym)`. The covariance
-  is computed in the scaled parameter and transformed with
-  `diag(scaleSym)` on both sides. P2 checks the Jacobian against central
-  differences (relative difference ≤ 1e-5 on each entry with
-  `|entry| > 1e-8`).
+- **Tolerance convention.** Every numerical check in this protocol is
+  mixed absolute/relative, entry by entry:
+  `|a − b| ≤ rtol·max(|a|, |b|) + atol`, with the `rtol` and `atol`
+  stated at each check.
+- `J_t`: the residual Jacobian of the frozen `_quaidsDirectSymJacobian`
+  (**central** differences, `(resid(θ+h) − resid(θ−h))/(2h)`, `h = 1e-6`,
+  in S's scaled parameter `θ_s = θ ./ scaleSym`) at the selected endpoint.
+  It is the derivative of the residual, `−∂f/∂θ_s'`; the sign cancels in
+  `ψ` (it flips `g` and `C` together) and in every quadratic form. **One
+  scaling route only:** the Jacobian is mapped to the unscaled parameter
+  once, `J_θ = J_s·diag(1 ./ scaleSym)`, and `A`, `C`, `ψ` and `V_SW` are
+  computed in `θ`; no further transform is applied.
+- **Jacobian check (P2).** For fixed `u` the fitted values are a
+  polynomial of degree 2 in `θ` (the price index is linear in `α` and `Γ`,
+  and enters through `β·a(p)`), so central differences have no truncation
+  error and differ from the exact Jacobian only by rounding. P2 checks the
+  frozen Jacobian against an **analytic** Jacobian written for the test
+  (regressors for the linear terms, `−β_i ∂a/∂θ` for the index terms),
+  with `rtol = 1e-6`, `atol = 1e-9`.
 - `A`, `Q`: inverted with `invpd` under `trap 1`; failure, or any
-  non-finite entry of `V_SW`, or a negative diagonal, sets
-  `swAvailable = 0`. No pseudo-inverse, ridge or fallback.
+  non-finite entry of `V_SW`, or a negative diagonal, sets the
+  availability flag of that form to 0. No pseudo-inverse, ridge or
+  fallback. There is one flag per form: `swAvailHC` and, on D22,
+  `swAvailCR`; `swAvailable` means `swAvailHC` on k ≠ 8 and `swAvailCR`
+  on D22 (k = 8), the binding form there.
 - Elasticity standard errors: delta method with the analytic gradient of
   §7.2. P2 checks it against central differences (step
-  `1e-6·max(1, |θ_j|)`, agreement ≤ 1e-6 relative).
+  `1e-6·max(1, |θ_j|)`, `rtol = 1e-6`, `atol = 1e-10`; analytically zero
+  entries are covered by the `atol`).
 
 ## 4. Comparators (descriptive, never gated)
 
@@ -271,8 +319,10 @@ original sample's values.
 **WB, warp-speed bootstrap, every design.** For Monte Carlo replication
 `r`, one bootstrap sample is drawn from that replication's data and
 `θ̂*_r` is computed (Giacomini, Politis and White 2013). Over the
-replications of a design that returned a result in both fits, let
-`q_α` be the α-quantile of `θ̂*_r − θ̂_r` (per target). Intervals:
+replications of a design that returned a result in both fits (the
+**quantile pool**), let `q_α` be the α-quantile of `θ̂*_r − θ̂_r` (per
+target; numpy `quantile` with its default `method="linear"`, fixed in
+the analysis script). Intervals:
 
 - basic: `[θ̂_r − q_.975, θ̂_r − q_.025]`;
 - percentile: `[θ̂_r + q_.025, θ̂_r + q_.975]`.
@@ -280,11 +330,25 @@ replications of a design that returned a result in both fits, let
 WB costs one extra fit per replication. It measures the coverage of
 bootstrap intervals; it gives no per-replication bootstrap standard error.
 
+WB bookkeeping (frozen):
+
+- a replication whose original fit has `ok = 0` is a **miss** for WB too
+  (as §7.3), and no WB fit is attempted for it;
+- a replication with `ok = 1` whose WB fit failed (`ok = 0`, or an abort
+  or timeout under §10.2) still receives WB intervals from the pooled
+  quantiles; the failed fit only removes that pair from the quantile pool;
+- the WB failure rate (§5.3) is failed WB fits over replications with an
+  original `ok = 1` (the WB fits attempted).
+
 **PB, per-replication bootstrap, a subset (§6.3).** For each selected
-replication, `B = 199` bootstrap replicates; per target the bootstrap SE
-(standard deviation over the eligible replicates), the percentile interval
-(ranks 5 and 195 of 199) and `SE_boot / SE_SW`. PB checks WB and gives
-the SE ratio.
+replication, `B = 199` bootstrap replicates; with `B_eff` the number of
+eligible replicates (`ok = 1`), per target: the bootstrap SE (standard
+deviation over the eligible replicates), a robust SE (interquartile range
+/ 1.349, descriptive), the percentile interval from the order statistics
+at ranks `ceil(0.025·(B_eff+1))` and `floor(0.975·(B_eff+1))` (5 and 195
+when `B_eff = 199`), and `SE_boot / SE_SW`. PB checks WB and gives the SE
+ratio. A PB replication whose original fit has `ok = 0` gets no PB run
+and is a PB miss.
 
 ### 5.3 Non-converged replicates
 
@@ -292,8 +356,11 @@ A replicate with `ok == 0` (no eligible start) is recorded with its
 status and **excluded** from the bootstrap distribution; it is never
 replaced, redrawn or refitted.
 
+- A replicate that aborts or exceeds the per-fit wall limit (§10.2) and
+  reproduces that outcome in a fresh process is a failed replicate, the
+  same as `ok == 0`.
 - WB: the failure count per design is reported. If more than 5% of a
-  design's bootstrap fits fail, WB for that design is labelled
+  design's attempted WB fits (§5.2) fail, WB for that design is labelled
   **UNRELIABLE** and its coverage is shown but not interpreted.
 - PB: a replication with more than 10 of 199 failed replicates gives no PB
   interval (counted as a miss in PB coverage, and listed).
@@ -306,7 +373,9 @@ Reported per binding design: WB basic and percentile coverage with the
 same summaries as §9 (labelled with whether they would fall inside the §9
 bands), and on the PB designs the median of `SE_boot / SE_SW` over
 targets and replications. The check **agrees** on a design when WB basic
-falls inside the §9 bands and the median SE ratio (where PB ran) is in
+meets the C1 and C2 bands of §9 (integer forms, both families; C3 is not
+part of the check, the WB failure rate is reported instead), WB is not
+labelled UNRELIABLE, and the median SE ratio (where PB ran) is in
 [0.8, 1.25]. Agreement or disagreement is published next to the gate
 result and never changes it.
 
@@ -389,7 +458,12 @@ correlation 0.3 for `v` and every noise component, 90% of every log-price
 component's variance between clusters, and `z`, `d` at observation level.
 
 - **both:** D01's truth exactly (same spec fields 3, 9-13, 15-20), N = 5,
-  T = 3000; shares strictly in (0, 1) on seeds 1-2000; rows sum to 1 within
+  T = 3000; shares strictly in (0, 1) on seeds 1-2000 (and for every seed:
+  `_quaidsDGPShareBounds` gives guaranteed bounds 0.0280-0.3720 for D21
+  and 0.0363-0.3637 for D22, so no confirmatory seed can make the
+  generator stop; P3 asserts guaranteed lower bound > 0 and upper bound
+  < 1 for all ten §6.2 specs, including the A1-T250 edit, before any
+  run); rows sum to 1 within
   1e-12; the existing RNG isolation and drift-guard rules;
 - **D21 HET-AIDS:** the share noise `eps_t` and the first-stage error
   `v_t` are both multiplied by `h_t = a + b·q_t`, where
@@ -416,9 +490,15 @@ Every distinct entry of `bFull` (all `n` goods, relative-price layout of
 `d` row (`2n`), the upper triangle of the full symmetric gamma
 (`n(n+1)/2`), `beta` (`n`) and `rho`, the u row (`n`). For N = 5:
 10 + 15 + 5 + 5 = **35 targets**. Truth: `trueParams` from the
-generator. P3 first confirms the layout: on a noiseless `rho = 0` variant
-of D01 (spec field 9 = 0, field 8 = 0) `bFull` equals `trueParams` within
-1e-8.
+generator. P3 first confirms the layout without a fit (a noiseless fit
+is not usable: zero residuals make `det Σ̂ = 0`, which the objective treats
+as infeasible). Binding check: for every §6.2 design, `bRaw_true` is built
+from `trueParams` by the inverse of `_quaidsDirectFull` (drop the `n`-th
+gamma row and the `n`-th column), and `_quaidsDirectFull(bRaw_true)` must
+equal `trueParams` (`rtol = 0`, `atol = 1e-12`); the true elasticities of
+§7.2 computed from it must match the catalogue (§7.2). Descriptive only: an
+MVP fit on a tiny-noise variant of D01 (spec field 9 = 1e-6, field 8 = 0,
+seed 5), with `max |bFull − trueParams|` recorded.
 
 ### 7.2 Elasticity family (E)
 
@@ -451,8 +531,13 @@ with every sample.
 For every target `τ` and covariance method `m`:
 `τ̂ ± 1.959964·SE_m(τ̂)`. A replication **covers** `τ` when the interval
 contains the true value. A replication where the estimator returned no
-result (`ok == 0`) or the sandwich is unavailable (`swAvailable == 0`)
-**counts as a miss for every target** (decision Q4). Conditional
+result (`ok == 0`, including a reproducing abort or timeout, §10.2) or
+the binding sandwich form is unavailable (`swAvailable == 0`, §3.7)
+**counts as a miss for every target** (decision Q4). A target whose SE is
+non-finite or not positive while `swAvailable == 1` (possible, for
+example, for an elasticity with a fitted share near 0) is a **miss for
+that target** only; such cases are counted and listed, and they do not
+enter C3. The same rules apply per method to the comparators. Conditional
 coverage (over available replications only) is reported next to it.
 
 ## 8. Seeds
@@ -460,7 +545,11 @@ coverage (over available replications only) is reported next to it.
 ### 8.1 Seed blocks used elsewhere (inventory, 2026-12-23)
 
 Searched: every file under `dev/`, `tests/`, `examples/`, the open PRs #21
-and #24, `PROJECT_STATUS.md` and `dev/ROADMAP.md`.
+and #24, `PROJECT_STATUS.md` and `dev/ROADMAP.md`; the pre-freeze review
+repeated the search on `55dd33e` (also `scripts/`, `src/`, CSV/JSON/TXT
+outputs) and open PRs #24-#26. The search is repeated once more on the
+then-current master and open PRs in the freeze PR, and its result is
+recorded there.
 
 | Range | Used by | Generator |
 | --- | --- | --- |
@@ -475,6 +564,8 @@ and #24, `PROJECT_STATUS.md` and `dev/ROADMAP.md`.
 | 1-2000 (data and curvature scans), 1-200 (first-stage F, correlations), 1, 2 (test; pseudo-true fits at T = 200000) | E1 catalogue validity scan (all 24 designs at #21 head `3b2d4c3`), calibration script `dev/dgp_catalogue_calibrate.e` and test | `quaidsdgp.src` |
 | 70,000,000-72,999,999 | TVP B2 stream seeds (`seeds.csv`, `seeds_smoke.csv`) | `mrg32k3a` |
 | 81,121,001-81,424,200 | TVP B3 (v1-v3.1) stream seeds | `mrg32k3a` |
+| 70,000,000-89,999,999 (rule space) | TVP B-family rules `70e6/80e6 + cell·1e6 + …`: reserved for those rules; an extension to `cell ≥ 10` would reach 90,000,000, so any extension must stay below 90,000,000 | |
+| 31,010,001-33,801,000; 41,010,001-43,801,000; 51,010,001-53,801,000 | D-C2.2 size/power protocol (PR #26, open): primary, revision and robust-v2 blocks | `quaidsdgp.src` |
 | 20261009 | direct-LM internal start stream (fixed, not a data seed) | `rndKMn` |
 | 20261103 | TVP B3 analysis resampling | |
 | 20261223 | E1 paramSeed; D-C4 scenario generator (PR #24) | |
@@ -498,6 +589,11 @@ and #24, `PROJECT_STATUS.md` and `dev/ROADMAP.md`.
 The timing probe used catalogue seed 5 on D01, D06 and D04 (inside E1's
 validity-scan range, never an A1 block).
 
+The dev WB draw and the first dev PB resample on k = 2 (r ≤ 5) share the
+dev bootstrap seed, so they coincide. This is accepted for dev (no claim
+rests on dev output) and the seed rule is not changed; the confirmatory
+WB (92,000,000) and PB (93,000,000) blocks are separate.
+
 ### 8.3 Seed guard
 
 `a1_seeds.py --write seeds.csv` writes the frozen table (one row per
@@ -512,20 +608,48 @@ Computed for **SW only**, per binding design `k ∈ {1..8}` and per family
 `f ∈ {S, E}`, with R = 1000 and misses counted as in §7.3. Monte Carlo
 error: at true coverage 0.95 one target's coverage has standard error
 `sqrt(0.95·0.05/1000) = 0.0069`; every reported coverage has a Wilson 95%
-interval (half-width about 0.0135 at 0.95).
+interval (half-width about 0.0135 at 0.95). **The gates are evaluated on
+point coverage (covered / R), in integer counts; Wilson intervals are
+descriptive and never enter a gate.**
 
 | Gate | Definition | Rationale |
 | --- | --- | --- |
-| **C1 average** | mean coverage over the family's targets ∈ **[0.930, 0.970]** | ±2.9 MC SE even if all targets were perfectly correlated |
-| **C2 worst target** | every target's coverage ∈ **[0.900, 0.990]** | 0.90 is 7.2 MC SE below nominal, 0.99 is 5.8 above, so MC noise alone essentially never fails it across 90 targets; it catches a target that is off by about 5 points |
-| **C3 availability** | replications with `ok == 0` or `swAvailable == 0` ≤ **2%** (20 of 1000) | above that the coverage is about whether the method returns anything |
+| **C1 average** | mean coverage over the family's targets ∈ **[0.930, 0.970]**; in integer counts, `Σ_τ covered_τ ∈ [930·K, 970·K]` with `K` the family's target count (S: K = 35, [32550, 33950]; E: K = 55, [51150, 53350]) | ±2.9 MC SE even if all targets were perfectly correlated |
+| **C2 worst target** | every target's coverage ∈ **[0.900, 0.990]**, i.e. `covered_τ ∈ [900, 990]` | 0.90 is 7.2 MC SE below nominal, 0.99 is 5.8 above, so MC noise alone essentially never fails it across 90 targets; it catches a target that is off by about 5 points |
+| **C3 availability** | replications with `ok == 0` or `swAvailable == 0` ≤ **2%**, i.e. at most 20 of 1000 (on D22 the CR flag, §3.7) | above that the coverage is about whether the method returns anything |
 
 Families are gated separately; a design passes when C1, C2 and C3 pass
-for both families. On D22 the gates use the cluster form.
+for both families. On D22 the gates use the cluster form. All bounds are
+inclusive. P3's boundary unit tests use these integer forms.
 
-**Pass rule.** A1's claim (§2.1) holds only if every binding design passes,
-the integrity requirements of §10 held for the whole run, and the A2
-independent review has no unresolved blocking finding.
+**Operating characteristics (stated so a FAIL is read honestly).** C2's
+bounds are 7.2 and 5.8 MC SE from nominal, so MC noise alone essentially
+never fails C2. C1 is tighter in the worst case: if a family's targets
+were perfectly correlated with true mean coverage 0.94, the margin to
+0.930 is 1.45 MC SE and one design-family fails C1 by chance with
+probability about 7%, across 16 design-families. At a true mean of 0.92
+C1 detects the shortfall with probability about 88% under the same
+assumption (93% if the MC SE at 0.95 is used). Weaker correlation makes both the false-fail probability
+smaller and the power higher. This follows from decision Q5 and is not
+changed here.
+
+**Verdicts (closed set).** A2 ends with exactly one of:
+
+| Verdict | When | Publication |
+| --- | --- | --- |
+| **PASS** | every binding design passes C1-C3, the integrity requirements of §10 held, and the A2 independent review has no unresolved blocking finding | §2.1 may be written. |
+| **FAIL** | the confirmatory run completed with integrity, and any binding design fails any gate | Every design's numbers, as is. |
+| **STOPPED-FEASIBILITY** | the interim projection exceeded the 72 h cap (§11.2) | Integrity and timing data only; no coverage statistic is computed or published for the confirmatory blocks. |
+| **STOPPED-INTEGRITY** | the second integrity failure (§10.2) | All outputs so far, labelled as integrity-stopped; any coverage numbers are shown as not interpretable. |
+| **WITHHELD-REVIEW** | the run completed but the A2 review has an unresolved blocking finding | Results published with the finding; no claim. |
+
+Only PASS licenses §2.1. Every other verdict is published as is with its
+label. A blocking A2-review finding is resolved only by a documented
+integrity rerun (§10.2) or a protocol revision (§10.3), never by
+reinterpreting a gate; until then the verdict is WITHHELD-REVIEW, and it
+becomes PASS or FAIL only by the gate results of the resolved run.
+
+**Pass rule.** A1's claim (§2.1) holds only with the verdict PASS.
 
 **Fail rule.** Any binding design failing any gate → verdict **FAIL**,
 published as is in `RESULTS.md` with every design's numbers. No gate is
@@ -546,40 +670,82 @@ two-step correction size (`median SE_SW / SE_NV`); wrong-basin replications
 
 1. **Freeze verification.** `python -I dev/experiments/a1_covariance/make_freeze_manifest.py --verify`
    prints `MANIFEST OK`.
-2. **Symmetry manifest.** `sym_reissue_manifest.py verify` passes, and
-   `quaidsdirectmvp_test.e` reports ALL CHECKS PASSED on the run commit:
-   the point estimator is the studied one.
-3. **Pre-run manifest.** `dev/experiments/a2_covariance/PRERUN_MANIFEST.json`
-   records SHA-256 of the P2 and P3 code, `seeds.csv`, the analysis script
-   and its unit tests, the A1 manifest digest, git HEAD and versions. It is
-   committed before step 5. Nothing it lists changes afterwards.
-4. **Dev run (A2-dev).** The dev blocks only: every design, r = 1..50,
+2. **Symmetry manifest.** `sym_reissue_manifest.py verify` passes against
+   the `SYM_FREEZE_MANIFEST.json` digest recorded in the A1 freeze
+   manifest, and `quaidsdirectmvp_test.e` reports ALL CHECKS PASSED on the
+   run commit: the point estimator is the studied one.
+3. **Dev run (A2-dev).** The dev blocks only: every design, r = 1..50,
    WB, and PB on k = 2 for r ≤ 5. Checks integrity, determinism and
    timing. It prints no coverage statistic to the operator until A2-dev
    is closed. It may lead to implementation or harness fixes only, never
-   to a change of a formula, constant, design or gate. Its coverage
-   numbers are published in A2 as development data, labelled as such.
-5. **Seed guard** active (§8.3).
+   to a change of a formula, constant, design or gate; any fix is
+   committed with the reason, and the affected dev blocks are rerun. Its
+   coverage numbers are published in A2 as development data, labelled as
+   such.
+4. **Pre-run manifest**, after A2-dev and every fix it led to.
+   `dev/experiments/a2_covariance/PRERUN_MANIFEST.json` records SHA-256
+   of, explicitly: `quaidsdirectcov.src`; the P2 GAUSS tests, Python
+   replica and guard scripts; the GAUSS harness; the run script with its
+   frozen timeout values (§10.2); `a2_analyze.py` and its unit tests; the
+   A1 freeze manifest digest (which covers `seeds.csv`, `a1_seeds.py` and
+   the manifest script, §14); git HEAD; GAUSS, Python and numpy versions.
+   It is committed before step 5. Nothing it lists changes afterwards,
+   except under the integrity-fix rule of §10.2.
+5. **Seed guard** active (§8.3); then the confirmatory run.
 
 ### 10.2 Confirmatory execution (once)
 
 Designs in order k = 1..10, replications in ascending `r`, PB after the
 design's main loop. One tgauss job per (design, block of 50 replications),
 appending to per-design CSVs, so the run is resumable after a crash: a
-block is rerun from its first replication, never from the middle, and the
-rerun must reproduce any rows already written bit for bit.
+block is rerun from its first replication, never from the middle.
+
+**Compared fields.** Every CSV column except the excluded ones, which are
+named in the harness: the wall times (`wallMvp`, `wallWb`, `wallCov`,
+and per PB replicate `wallPb`), and any host, process or timestamp
+column. "Bit for bit" below always means equal `%.17g` text on the
+compared fields.
+
+**Resume.** Rows of a rerun block that were already written are compared
+with the earlier rows on the compared fields: equal → the earlier copy is
+kept and the duplicate dropped (one copy per `(k, r)`); different → an
+integrity failure.
+
+**In-fit aborts and timeouts (frozen).** Some inputs make a frozen proc
+stop the whole job instead of returning `ok = 0`, for example the input
+guards of `_quaidsDirectCheckInputs`, the MVP's first-stage agreement
+check, or an untrapped `invpd` in `_quaidsIVFirstStage`. The **per-fit
+wall limit** is **1800 s** for each MVP fit and each bootstrap fit (more
+than 200 times the probe's 8.2 s at T = 3000); the per-block job limit is
+50 × the per-replication limit. The harness writes each replication's
+main-fit record before starting its WB fit. When a job aborts or hits a
+limit, the replication (or bootstrap replicate) at which it stopped is
+identified from the last written row and rerun **alone in a fresh
+process** with the per-fit limit. If the abort or timeout reproduces, the
+fit is recorded as `ok = 0` with status `ABORT` or `TIMEOUT` (a miss,
+counted in C3; for a bootstrap fit, a failed replicate, §5.3), and the
+block resumes at the next replication. Only an abort or timeout that does
+**not** reproduce is an integrity failure. The harness may pre-check
+known triggers (for example `rank(Z) < kz`) and record `ABORT` without
+calling the proc; the pre-check is part of the pre-run manifest.
 
 - **Interim look:** one, after the first 50 replications of k = 1, for
   integrity and runtime only; it prints no coverage.
 - **Determinism (integrity gate I1):** after the run, r = 1, 500, 1000 of
   k = 1, and r = 1 of every other design, rerun in a fresh process,
-  reproduce every recorded field bit for bit, and the caller's `rndseed`
+  reproduce every compared field bit for bit, and the caller's `rndseed`
   state is unchanged by each call.
-- **Integrity failure** (crash not explained by a resumable block, harness
-  error, seed-guard trip, I1 difference, a manifest mismatch) → fix the
-  cause, keep the failed outputs with a written reason, and rerun **all**
-  replications of the affected design. After two integrity failures A2
-  stops and the protocol needs a revision.
+- **Integrity failure** (a non-reproducing abort or timeout, harness
+  error, seed-guard trip, an I1 or resume difference, a manifest
+  mismatch) → keep the failed outputs with a written reason and fix the
+  cause. A fix after any confirmatory output exists needs all of: a new
+  pre-run manifest version with the code diff committed; an independent
+  check (an agent that did not write the fix) that the diff touches no
+  §3-§4 formula, no constant, design, seed or gate; a rerun of **all**
+  replications of every affected design; and publication of the
+  superseded outputs next to the new ones. Integrity failures are counted
+  across all fixes in the run: after the second, A2 stops with the verdict
+  STOPPED-INTEGRITY (§9) and the protocol needs a revision.
 
 ### 10.3 Revision
 
@@ -633,9 +799,14 @@ T = 100 and about 3.8 s at T = 250.
 | A2-dev | about 5% of the main loops plus PB r ≤ 5 on D06 | 1.5 h |
 | **Total** | | **about 43 h** |
 
-**Runtime cap: 72 h wall for the confirmatory run.** If the interim
-projection exceeds it, A2 stops for feasibility. The owner may then reduce
-the design list or PB, which is a protocol revision (§10.3). Per-fit wall
+**Runtime cap: 72 h wall for the confirmatory run** (decision Q7),
+measured as cumulative wall time from the start of the first
+confirmatory job, resumes and reruns included. The cap is enforced at
+the interim look only: if the interim projection exceeds it, A2 stops
+with the verdict STOPPED-FEASIBILITY (§9). The owner may then reduce the
+design list or PB, which is a protocol revision (§10.3). If the
+projection was within the cap, the run continues to completion even if
+it passes 72 h; the overrun is reported and does not change the verdict. Per-fit wall
 times are recorded; any fit over 900 s is listed. Timing is never a
 decision input or a speed claim.
 
@@ -644,28 +815,34 @@ decision input or a speed claim.
 | Stage | Content | Gate |
 | --- | --- | --- |
 | **P1** catalogue extension (E1) | Add D21 HET-AIDS and D22 CLUSTER-AIDS to `tests/quaidsdgp.src` and `dev/DGP_CATALOGUE.md` on PR #21 before it merges, satisfying §6.4; extend `quaids_dgp_test.e` (properties of §6.4, fingerprints pinned for the new designs). **Done at #21 head `3b2d4c3`** (catalogue §4.5), together with the #21 review revision, which re-pinned D16, D17 and D18 (D16 margin 1e-3, D17 rescaled, D18 `piz` 0.35) and added D23-D24; the fingerprints of D01-D15, D19 and D20 are unchanged, so D01, D06, D10, D11 and D15 are bit-identical, and D16 and D17 are used here in their revised form. **Merged** as `55dd33e`; fingerprints rechecked there (Status line). | E1 review; owner approval. Done. |
-| **P2** covariance implementation | New private file `dev/prototypes/aids_direct_lm/quaidsdirectcov.src` (never `src/`, never an edit to a frozen file): `_quaidsSymMvpCov(mOut, w, intcpt, prices, totexp, instr, aCtl, clusterId)` returning a private struct with `V_SW` (HC and CR), `NV`, `IG`, `H1`, `swAvailable`, `V_full`, the elasticities at `P0` with their gradient, and SEs per method. Tests (CLAUDE.md: two independent checks): **(1)** a Python (numpy) replica of §3-§4, written by a different agent from this protocol's equations (not from the GAUSS code), on Blanciforti86 and one D01 draw (catalogue seed 5): every `V` within 1e-6 relative; **(2)** internal identities: the influence-function `V_SW` equals the stacked-GMM sandwich built from brute-force central differences of the stacked moments `[g; h]` in `(θ, π)` (1e-5 relative); `V_SW == NV` exactly when `ρ̂` is set to 0; cluster form with one observation per cluster equals the HC form up to `c_CR/c_HC`; `H1` equals `quaidsRobustFit()` on a shipped fit (1e-10); Jacobian and elasticity-gradient checks of §3.7; `û` bitwise equal to `mOut.u`. Guard scripts for a non-ok `mOut` and a bad `clusterId`. | Review; owner approval. |
-| **P3** harness and analysis | `dev/experiments/a2_covariance/`: GAUSS harness (per design and block; resumable; records every field of §13.1), `a1_seeds.py` (seed table and `--check`), `a2_analyze.py` (gates exactly as §9) with unit tests on synthetic coverage tables (including the boundary values 0.930, 0.970, 0.900, 0.990 and 2%), `make_freeze_manifest.py` (in `dev/experiments/a1_covariance/`), the run script with per-job timeouts. | Review; then the freeze. |
+| **P2** covariance implementation | New private file `dev/prototypes/aids_direct_lm/quaidsdirectcov.src` (never `src/`, never an edit to a frozen file): `_quaidsSymMvpCov(mOut, w, intcpt, prices, totexp, instr, aCtl, clusterId)` returning a private struct with `V_SW` (HC and CR), `NV`, `IG`, `H1`, `swAvailHC`, `swAvailCR`, `swAvailable` (§3.7), `V_full`, the elasticities at `P0` with their gradient, and SEs per method. Tests (CLAUDE.md: two independent checks; tolerances in the mixed form of §3.7): **(1)** a Python (numpy) replica of §3-§4, written by a different agent from this protocol's equations (not from the GAUSS code), with its own analytic Jacobian. Its inputs are fixed to GAUSS output so that optimizer differences cannot enter: `θ̂` (`mOut.bRaw`), `û` (`mOut.u`) and the data. Run on Blanciforti86, called exactly as `quaidsdirectmvp_test.e` block "real" (`w` = `wFood1..4`, `prices` = ln `pFood1..4`, `totexp` = ln `xFood`, `instr` = ln `xAgg`, `intcpt = 0`, so `nIntFull = 1`, `ng = 6`, `n1 = 3`, T = 32), and on one D01 draw (catalogue seed 5). Agreement: for every `V`, `‖V_py − V_gauss‖_F ≤ 1e-6·‖V_gauss‖_F`, and every SE with `rtol = 1e-6`, `atol = 1e-12`. **(2)** internal identities: (a) the influence-function `V_SW` equals the stacked-GMM sandwich built by brute-force central differences of the stacked moments `[g; h]` in `(θ, π)` **with `J_t` and `Σ̂` held at `(θ̂, π̂)`**, so that only `e_t` and `h_t` are differenced (this checks the assembly of `A`, `C`, `Q` and `ψ`; `e_t` is polynomial in `(θ, π)`, so the differences are exact up to rounding), `rtol = 1e-6`, `atol = 1e-12`; the exact-Hessian sandwich (differencing `J_t` too) is reported separately as descriptive, with no tolerance, to show the size of the Q9 approximation; (b) `V_SW == NV` exactly when `ρ̂` is set to 0; (c) the cluster form with one observation per cluster equals the HC form times `c_CR/c_HC`; (d) `H1` equals `quaidsRobustFit()` on a shipped fit (`rtol = 1e-10`); (e) the Jacobian and elasticity-gradient checks of §3.7; (f) the `Z` check of §3.1. Guard scripts for a non-ok `mOut` and a bad `clusterId`. | Review; owner approval. |
+| **P3** harness and analysis | `dev/experiments/a2_covariance/`: GAUSS harness (per design and block; resumable; records every field of §13.1; the abort/timeout handling, compared fields and resume rule of §10.2; the layout check of §7.1 and the share-bound assertion of §6.4 before any run), `a2_analyze.py` (verdicts and gates exactly as §9, in integer counts; WB bookkeeping of §5.2; PB quantile rule of §5.2; target-level SE misses of §7.3) with unit tests on synthetic coverage tables (including the integer boundaries of §9 and C3 = 20 and 21), the run script with the frozen per-fit (1800 s) and per-block limits. **Freeze-time items** (must exist and be reviewed **before** the freeze, §14): `a1_seeds.py` (seed table and `--check`) with a unit test of `--check`, the generated `seeds.csv`, and `make_freeze_manifest.py` (in `dev/experiments/a1_covariance/`). | Review of the freeze-time items before the freeze; review of the rest before the pre-run manifest. |
 
-P2 and P3 are written after this protocol is approved and may be written
-before or after the freeze, but no confirmatory seed may run before the
-freeze and the pre-run manifest (§10.1).
+P2 and the non-freeze-time parts of P3 may be written before or after the
+freeze; they are hashed in the pre-run manifest (§10.1 step 4). The P3
+freeze-time items are hashed in the freeze manifest and must exist before
+it. No confirmatory seed may run before the freeze and the pre-run
+manifest.
 
 ## 13. Outputs and analysis
 
 ### 13.1 Per replication (`out/k<k>_reps.csv`)
 
-Design, `r`, seeds, MVP `ok`/`status`/`selStart`/`nEligible`/`crit`/
-`marginOtherBasin`/`nearTie`, H fields `hOk`/`hCrit`, `pfErr` of S, wall
-times (MVP, S-WB, covariance), `swAvailable`, and per target: estimate,
-truth, SE for SW (HC and, on D22, CR), NV, IG and H1, the WB replicate
-value, and the WB fit status. Values are written `%.17g`.
+Design, `r`, seeds, MVP `ok`/`status` (including `ABORT`/`TIMEOUT`,
+§10.2)/`selStart`/`nEligible`/`crit`/`marginOtherBasin`/`nearTie`, H fields
+`hOk`/`hCrit`, `pfErr` of S, wall times `wallMvp`, `wallWb`, `wallCov`
+(excluded from comparisons, §10.2), `swAvailHC`, `swAvailCR`,
+`swAvailable`, and per target: estimate, truth, SE for SW (HC and, on
+D22, CR), NV, IG and H1, the WB replicate value, and the WB fit status.
+Values are written `%.17g`.
 
-PB: `out/k<k>_pb.csv` with every replicate's status and target values.
+PB: `out/k<k>_pb.csv` with every replicate's status, target values and
+`wallPb`.
 
 ### 13.2 Analysis (`a2_analyze.py`, run once over all outputs)
 
-- the gate table of §9 per binding design and family, with Wilson intervals;
+- the verdict (§9, closed set) and the gate table of §9 per binding
+  design and family, in integer counts, with descriptive Wilson intervals;
 - the descriptive tables of §9 (every method, every design, per target and
   per family summaries; tails; widths; SE/SD ratios);
 - WB quantiles per design and the check verdict of §5.4;
@@ -692,8 +869,8 @@ recorded. It covers:
 - this protocol and `dev/AIDS_DIRECT_LM_DESIGN.md`;
 - the estimator: `quaidsdirect.src`, `quaidsdirectsym.src`,
   `quaidsdirectmvp.src`, `quaidsdirectmvp_test.e`, and
-  `symmetry/SYM_FREEZE_MANIFEST.json` (the re-issued A0 manifest, by
-  digest);
+  `symmetry/SYM_FREEZE_MANIFEST.json` and its sidecar (the current,
+  twice re-issued manifest, by digest; `85860db9…3e71aa` at `55dd33e`);
 - the designs: `tests/quaidsdgp.src`, `tests/quaids_dgp_test.e` and
   `dev/DGP_CATALOGUE.md` at #21's merge commit `55dd33e` (with D21 and D22, the
   revised D16 and D17, and `dev/dgp_catalogue_calibrate.e`);
@@ -702,13 +879,21 @@ recorded. It covers:
   `src/quaidsslutzky.src`, `src/quaids.src`, and `src/quaidsrobust.src`
   (the H1 reference);
 - the Blanciforti86 CSV (P2's cross-check data);
-- `seeds.csv` and `a1_seeds.py` (seed rule), and the manifest script.
+- the P3 freeze-time items: `seeds.csv`, `a1_seeds.py` and its `--check`
+  unit test, and the manifest script `make_freeze_manifest.py`. These
+  must exist and be reviewed before the freeze (§12).
 
-P2/P3 code, the analysis script and its tests are covered by the A2
-pre-run manifest (§10.1), not this one, so they can be written after the
-freeze. If a later shipped change touches a hashed `src/` file before A2
-runs, the F4 rule applies (a documented additions-only re-issue after an
-independent check, as in A0), or A2 waits.
+The rest of P3, all of P2, the analysis script and its tests are covered
+by the A2 pre-run manifest (§10.1 step 4), not this one, so they can be
+written after the freeze. If a later shipped change touches a hashed
+file before A2 runs, this rule applies (it is stated here because the
+roadmap's F4 item is not yet an adopted rule): the change must be
+additions-only (`git diff` from the freeze commit deletes no line of the
+file); an agent that did not make the change checks that, and that no
+added definition shadows a name the frozen code uses; the A1 manifest is
+re-issued with a `reissues` record (date, reason, old and new digest per
+file, git HEAD), keeping the previous manifest on record. Otherwise A2
+waits.
 
 ## 15. Owner questions and decisions
 
@@ -728,3 +913,42 @@ rationale.
 | **Q8** | Cluster count on D22. | (a) G = 100 only. (b) Also a G = 30 variant (fewer clusters, where CR1 is known to undercover; +4 h). | **(a)** for the binding claim; add (b) as descriptive if the owner wants the small-G picture before D-C1. | **Decided (a)**, 2026-12-23: G = 100 only. |
 | **Q9** | Bread. | (a) Gauss-Newton `A` (§3.3). (b) Exact Hessian by finite differences of the gradient. | **(a).** They agree under correct specification, `A` reuses the frozen Jacobian code and is PD by construction; the exact Hessian adds second-difference noise. | **Decided (a)**, 2026-12-23: Gauss-Newton bread. |
 | **Q10** | Elasticity evaluation point. | (a) Population reference point `P0` (§7.2). (b) Sample means per replication. | **(a).** The target is then fixed across replications; (b) would mix estimation and evaluation-point noise into "coverage". | **Decided (a)**, 2026-12-23: population reference point P0. |
+
+## 16. Response to the independent pre-freeze review
+
+Review: `INDEPENDENT_PREFREEZE_REVIEW_A1.md` (independent agent, 2026-12-23,
+of PR #27 head `fad4433`; verdict FREEZE AFTER FIXES). Every fix below is
+a text edit. No design, seed rule, band or owner decision (§15) was
+changed. "P2/P3" says what the fix changes for the parallel
+implementations.
+
+| Finding | Severity | Response | Effect on P2 / P3 |
+| --- | --- | --- | --- |
+| F1 Jacobian | Blocking | Fixed (§3.7): the frozen Jacobian uses central differences; the check is now against an analytic Jacobian (fitted values are degree 2 in `θ` for fixed `u`), mixed tolerance. | P2: write an analytic Jacobian in the test; use the frozen central-difference Jacobian in the code. |
+| F2 brute-force identity | Blocking | Fixed (§12 P2 (2a)): brute force differences only `e_t` and `h_t`, with `J_t` and `Σ̂` held at `(θ̂, π̂)`; the exact-Hessian sandwich is descriptive only. | P2: change test (2a) as stated; add the descriptive exact-Hessian output. |
+| F3 symmetry digest | Blocking | Fixed (Estimator paragraph, §10.1 step 2, §14): cites the D-C2.3 re-issue and the current digest `85860db9…3e71aa`; the binding value is the one in the A1 freeze manifest; `quaidsdirectmvp_test.e` must pass on the freeze commit. Rerun on the `55dd33e` tree for this response: see the note below the table. | None. |
+| F4 pre-run manifest vs fixes | Blocking | Fixed (§10.1, §10.2): A2-dev and its fixes come before the pre-run manifest; an integrity fix after confirmatory output needs a new manifest version, an independent diff check, a full rerun of the affected designs and publication of the superseded outputs; integrity failures count across all fixes. | P3: run script and manifest tooling follow the new order. |
+| F5 aborts and timeouts | Blocking | Fixed (§10.2, §5.3, §7.3): frozen per-fit limit 1800 s; a reproducing abort or timeout in a fresh process is `ok = 0` (`ABORT`/`TIMEOUT`), a failed replicate for a bootstrap fit; only non-reproducing ones are integrity failures. | P3: per-replication isolation and retry, main-fit record written before the WB fit, status codes, optional `rank(Z)` pre-check. |
+| F6 wall times in I1 | Blocking | Fixed (§10.2, §13.1): named excluded columns; compared fields defined; resume keeps one verified copy. | P3: name the columns exactly; implement the resume comparison. |
+| F7 gate arithmetic | Major | Fixed (§9): gates on point coverage in integer counts, inclusive; Wilson descriptive. | P3: `a2_analyze.py` and its boundary tests use the integer forms. |
+| F8 verdict set | Major | Fixed (§9, §10.2, §11.2): closed set PASS / FAIL / STOPPED-FEASIBILITY / STOPPED-INTEGRITY / WITHHELD-REVIEW with publication rules; only PASS licenses §2.1. The 72 h cap (Q7) is enforced at the interim look only, measured cumulatively; a run projected within it continues to completion and an overrun is reported. This clarifies Q7, it does not change it. | P3: analysis emits the verdict label. |
+| F9 freeze ordering | Major | Fixed (§12, §14, Status): `a1_seeds.py`, its `--check` test, `seeds.csv` and `make_freeze_manifest.py` are freeze-time items reviewed before the freeze; the pre-run manifest's content is listed explicitly. | P3: deliver the freeze-time items first. |
+| F10 scaling twice | Major | Fixed (§3.7): one route, `J_θ = J_s·diag(1 ./ scaleSym)`, everything in `θ`. | P2: no second transform. |
+| F11 noiseless layout check | Major | Fixed (§7.1): binding direct mapping through `_quaidsDirectFull` for every design; tiny-noise fit descriptive. | P3: implement the mapping check. |
+| F12 claim sentence | Major | Fixed (§2.1): one-at-a-time departures from one baseline, two parameter vectors, band and R stated, `mu2 = 100`, untested combinations named. | None. |
+| F13 WB bookkeeping | Minor | Fixed (§5.2, §5.4): original `ok = 0` is a WB miss; a failed WB fit only leaves the quantile pool; failure rate over attempted WB fits; "agrees" = C1 and C2 on WB basic, not UNRELIABLE, plus the SE ratio. | P3: analysis as stated. |
+| F14 PB rules | Minor | Fixed (§5.2): rank rule for `B_eff`; robust SE (IQR/1.349) descriptive. | P3: analysis as stated. |
+| F15 tolerance floors | Minor | Fixed (§3.7, §12): mixed `rtol`/`atol` convention; Frobenius-norm criterion for the replica's `V`; replica inputs fixed to GAUSS output. | P2: tests use the stated tolerances and inputs. |
+| F16 availability edges | Minor | Fixed (§3.7, §7.3, §9): one flag per form, C3 on the CR flag on D22; a non-finite or non-positive SE is a miss for that target only. | P2: return `swAvailHC`, `swAvailCR`, `swAvailable`. P3: count target-level misses. |
+| F17 seeds | Minor | Partly: PR #26 blocks and the TVP B-family rule space added to §8.1, and the search is repeated in the freeze PR. Not changed: the dev PB seed offset. That would be a seed-rule change, which this revision does not make; the coincidence of the dev WB draw and the first dev PB resample is stated and accepted, since no claim rests on dev output. | P3: `a1_seeds.py` keeps the rule as in §8.2. |
+| F18 F4 rule | Minor | Fixed (§14): the re-issue rule stated inline. | None. |
+| F19 bitwise `û` | Minor | Fixed (§3.1): `mOut.u` is `û`; `Z` checked by `max|x − Zπ̂ − mOut.u| ≤ 1e-12`. | P2: use `mOut.u`; test as stated. |
+| F20 validity for all seeds | Info | Adopted (§6.4): cites `_quaidsDGPShareBounds`; P3 asserts the bounds for all ten specs before any run. | P3: add the assertion. |
+| F21 C1 operating characteristics | Info | Adopted (§9): false-fail and power under perfect correlation stated; Q5 unchanged. | None. |
+| F22 P2 test data | Info | Adopted (§12 P2): the exact Blanciforti86 call of `quaidsdirectmvp_test.e` block "real". | P2: use that call. |
+
+Note on F3: `quaidsdirectmvp_test.e`, run from `tests/` on this branch
+(at `fad4433`; its `src/`, `tests/` and `dev/prototypes/` trees equal
+`55dd33e`'s), reported ALL 53 CHECKS PASSED on 2026-12-23. That includes
+the bit-exact reproduction of stored stage C seeds 2001, 2019, 2051 and
+2170 and of the real-data run. It is rerun on the freeze commit (§10.1).

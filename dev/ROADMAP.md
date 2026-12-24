@@ -113,7 +113,7 @@ Symmetry study verdict PROCEED. Private symmetric point-estimate MVP
 decisions D1-D6 in `AIDS_DIRECT_LM_DESIGN.md` section 12 fix the order:
 covariance (D4), then comparison (D6), then QUAIDS no-result seeds (D5).
 A0 done (PR #18). A1 drafted (2026-12-23):
-[covariance protocol](AIDS_DIRECT_LM_COVARIANCE_PROTOCOL.md), draft v1, not
+[covariance protocol](AIDS_DIRECT_LM_COVARIANCE_PROTOCOL.md), draft v2 (pre-freeze review fixes, section 16), not
 frozen; owner accepted all ten recommendations Q1-Q10 on 2026-12-23
 (including the 72 h run cap). Before the freeze:
 P1 done (D21 HET-AIDS and D22 CLUSTER-AIDS built to the protocol's
