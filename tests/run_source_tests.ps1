@@ -114,6 +114,11 @@
 # stored SYMMETRY_PROTOCOL.md v1 results bit for bit (read-only against
 # dev/prototypes/aids_direct_lm/symmetry/; no optmt needed), and four
 # directlm_mvp_*.e refusal guards; both always run with the prototype.
+# The private P2 covariance of that MVP (quaidsdirectcov.src, A1 covariance
+# protocol section 12) adds quaidsdirectcov_test.e (checked against the
+# committed numpy replicas in dev/prototypes/aids_direct_lm/cov_reference/;
+# no Python at test time) and six directlm_cov_*.e refusal guards; both
+# always run with the prototype.
 #
 # PR-202 D3 (solution-stability diagnostic, src/quaidsstability.src):
 # quaids_stability_test.e and six stability_*.e guards always run. The
@@ -192,6 +197,7 @@ $directLMMissing = $false
 if ($hasDirectLM) {
     $gaussTests += "..\dev\prototypes\aids_direct_lm\quaidsdirect_test.e"
     $gaussTests += "..\dev\prototypes\aids_direct_lm\quaidsdirectmvp_test.e"
+    $gaussTests += "..\dev\prototypes\aids_direct_lm\quaidsdirectcov_test.e"
     if (-not $SkipDirectEvidence) {
         $gaussTests += "..\dev\prototypes\aids_direct_lm\quaidsdirect_evidence_test.e"
         $gaussTests += "..\dev\experiments\pr202_stability_d3\quaidsstability_equiv_test.e"
@@ -202,7 +208,7 @@ if ($hasDirectLM) {
     Write-Host "FAIL  private direct-LM prototype missing from a git checkout: $directLMDir"
     $directLMMissing = $true
 } else {
-    Write-Host "SKIP  private direct-LM prototype tests (quaidsdirect_test.e, quaidsdirectmvp_test.e, quaidsdirect_evidence_test.e, pr202_stability_d3 quaidsstability_equiv_test.e, 5 directlm_*.e and 4 directlm_mvp_*.e guards): $directLMDir not present (dev/ is not shipped in release artifacts)"
+    Write-Host "SKIP  private direct-LM prototype tests (quaidsdirect_test.e, quaidsdirectmvp_test.e, quaidsdirectcov_test.e, quaidsdirect_evidence_test.e, pr202_stability_d3 quaidsstability_equiv_test.e, 5 directlm_*.e, 4 directlm_mvp_*.e and 6 directlm_cov_*.e guards): $directLMDir not present (dev/ is not shipped in release artifacts)"
 }
 
 if (-not $SkipPubtable) {
@@ -565,6 +571,30 @@ if ($hasDirectLM) {
     [pscustomobject]@{
         Script = "..\dev\prototypes\aids_direct_lm\guard_error_cases\directlm_mvp_quaids_rejected.e"
         Expected = "_quaidsSymMvpFit: aCtl.linear must be 1 (AIDS only; QUAIDS is not supported)."
+    },
+    [pscustomobject]@{
+        Script = "..\dev\prototypes\aids_direct_lm\guard_error_cases\directlm_cov_not_ok.e"
+        Expected = "_quaidsSymMvpCov: mOut.ok must be 1 (no symmetric estimate to compute a covariance for)."
+    },
+    [pscustomobject]@{
+        Script = "..\dev\prototypes\aids_direct_lm\guard_error_cases\directlm_cov_bad_cluster.e"
+        Expected = "_quaidsSymMvpCov: clusterId must be scalar 0 or a T x 1 vector of cluster labels"
+    },
+    [pscustomobject]@{
+        Script = "..\dev\prototypes\aids_direct_lm\guard_error_cases\directlm_cov_data_mismatch.e"
+        Expected = "_quaidsSymMvpCov: the data do not reproduce mOut's first stage"
+    },
+    [pscustomobject]@{
+        Script = "..\dev\prototypes\aids_direct_lm\guard_error_cases\directlm_cov_w_mismatch.e"
+        Expected = "_quaidsSymMvpCov: -ln det(Sigma) at mOut.bRaw does not reproduce mOut.crit"
+    },
+    [pscustomobject]@{
+        Script = "..\dev\prototypes\aids_direct_lm\guard_error_cases\directlm_cov_alpha0.e"
+        Expected = "_quaidsSymMvpCov: aCtl.alpha0 must be 0"
+    },
+    [pscustomobject]@{
+        Script = "..\dev\prototypes\aids_direct_lm\guard_error_cases\directlm_cov_one_cluster.e"
+        Expected = "_quaidsSymMvpCov: clusterId must be scalar 0 or a T x 1 vector of cluster labels"
     }
     )
 }

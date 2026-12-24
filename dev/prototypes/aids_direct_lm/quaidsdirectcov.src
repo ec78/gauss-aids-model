@@ -1,0 +1,740 @@
+/*
+** quaidsdirectcov.src
+**
+** PRIVATE EXPERIMENTAL PROTOTYPE -- covariance of the private symmetric
+** direct-LM MVP (_quaidsSymMvpFit, quaidsdirectmvp.src). Roadmap stage
+** P2 of the A1 covariance protocol
+** (dev/AIDS_DIRECT_LM_COVARIANCE_PROTOCOL.md, draft v2.3 as merged to
+** master in 8fc4eb9 (PR #27), owner decisions Q1-Q10 of 2026-12-23,
+** pre-freeze review responses F1-F22, v2.2 P2 check tolerances, v2.3
+** Z-check route), sections 3, 4, 7.2 and
+** 12 (P2).
+**
+** Status:
+**   - Not public API, not shipped, not loaded by `library quaids;`. Lives
+**     under dev/, outside src/. No version bump. Nothing in
+**     docs/public-api.json or the command reference.
+**   - quaidsdirect.src, quaidsdirectsym.src and quaidsdirectmvp.src are
+**     called, never modified (symmetry freeze manifest; A1 section 14).
+**   - Coverage of these intervals is UNVALIDATED until the A2 study runs
+**     under a frozen protocol. Nothing here is a shipped standard error.
+**
+** A caller #includes quaids.sdf, quaidsutil.src, quaidsiv.src,
+** quaidselas.src, quaidsslutzky.src, quaids.src, quaidsdirect.src,
+** quaidsdirectsym.src and quaidsdirectmvp.src first, then this file.
+**
+** === What is computed (protocol section 3) ===
+**
+** Notation: n goods, n1 = n-1 equations, ng = nIntFull+n1+2 regressors per
+** equation, theta (kS x 1) S's free symmetric parameters with
+** vec(bRaw) = T*theta, T = design(_quaidsDirectSymIndex(ng, n1)).
+**
+** First stage (protocol 3.1, v2 F19): u-hat IS mOut.u. Z is built as
+** _quaidsIVFirstStage builds it: z_t = [intcptFull_t, prices_t with
+** columns 1..n1 relative to good n (column n left absolute, as
+** quaidsiv.src does), instr_t], kz columns. pi-hat is recomputed only to
+** check Z, by the SAME normal-equations route as _quaidsIVFirstStage
+** (moment(), invpd(Z'Z), (Z'Z)^-1 Z'x, unweighted), so the check
+** measures Z rather than solver differences (another solver, e.g. QR,
+** leaves about 1e-11 on Blanciforti86 because mOut.u itself carries the
+** normal equations' rounding). max |x - Z*pi - mOut.u| is returned in
+** uMaxDiff (the P2 test requires <= 1e-12, protocol 3.1).
+**
+** Data-consistency refusals (implementation choices, not protocol
+** constants): uMaxDiff > 1e-8 (x, prices, instr or intcpt are not the
+** fit's), and |-ln det(Sigma-hat) - mOut.crit| > 1e-8*max(1, |mOut.crit|)
+** (w, bRaw or u are not the fit's; mOut.crit is the selected critExact).
+** critDiff returns that difference.
+**
+** Stacked exactly identified M-estimator, moments
+**     g_t = J_t' Sigma^-1 e_t   (kS)      h_t = z_t u_t   (kz)
+** with J_t = d f_t / d theta' (n1 x kS), e_t = w_t[1:n1] - f_t, Sigma =
+** e'e/T at the estimate (held fixed, section 3.2).
+**     A = (1/T) sum J_t' Sigma^-1 J_t          Gauss-Newton bread (Q9)
+**     C = (1/T) sum J_t' Sigma^-1 rho z_t'     (rho = u row of bRaw)
+**     Q = Z'Z/T
+**     psi_t = A^-1 (g_t + C Q^-1 h_t)
+**     V_SW   = c_HC /T^2 sum psi_t psi_t',     c_HC = T/(T-ng)
+**     V_SW,CR = c_CR /T^2 sum_g (sum_{t in g} psi_t)(...)',
+**              c_CR = G/(G-1) (T-1)/(T-ng)
+** Comparators (section 4, descriptive): NV (psi without the C Q^-1 h
+** term; HC and CR), IG = A^-1/T, H1 = the 0.6.1 quaidsRobustFit() HC1
+** (CR1) formula on X = [intcptFull, relative prices 1..n1, lx(theta),
+** u] at the MVP endpoint, symmetry not imposed, mapped to theta by
+** P V P' with P the unweighted projection _quaidsDirectSymProj.
+**
+** J_t (section 3.7) is the frozen _quaidsDirectSymJacobian at the
+** selected endpoint: central differences, h = 1e-6, in S's scaled
+** coordinates theta./scaleSym, of the RESIDUAL (= -df/dtheta_s'). One
+** scaling route only (v2 F10): J_theta = J_s*diag(1./scaleSym) once,
+** then A, C, psi and every V are computed in theta, no further
+** transform. The residual sign is kept as returned; it flips g and C
+** together and cancels in psi and every quadratic form. Sigma, A and Q
+** are inverted with invpd under trap 1; a failure, a non-finite V or a
+** negative diagonal sets that form's flag to 0 (no pseudo-inverse, ridge
+** or fallback). Flags (v2 F16): swAvailHC, swAvailCR (0 when not
+** clustered), and swAvailable = the binding form's flag: swAvailCR when
+** clusterId is a vector (D22), else swAvailHC.
+**
+** Restrictions (section 3.6) enter by reparameterization only:
+** vec(bFull) = M*T*theta + m0 (M, m0 the linear map of
+** _quaidsDirectFull), V_full = M T V T' M' (singular by construction).
+**
+** Elasticities (section 7.2) at the population reference point P0 (log
+** prices 0, d = 0, u = 0, ln x = lnx0; protocol: lnx0 = mu = 1 on every
+** design), w_i = alpha_i + beta_i lnx0:
+**     eta_i  = 1 + beta_i/w_i
+**     eps_ij = -delta_ij + (gamma_ij - beta_i alpha_j)/w_i
+**     epsc_ij = eps_ij + eta_i w_j
+** elasVec = eta | vec(eps') | vec(epsc') (row-major, n + 2n^2), analytic
+** gradient, delta-method SEs from each method's theta covariance.
+** P0 needs a(p0) = alpha0 = 0, so aCtl.alpha0 must be 0.
+**
+** Method order of seFull/seElas columns (constant):
+**     1 SW_HC  2 SW_CR  3 NV_HC  4 NV_CR  5 IG  6 H1_HC1  7 H1_CR1
+** CR columns are missing unless clusterId is a T x 1 vector.
+**
+** Usage (working directory tests/):
+**     mOut = _quaidsSymMvpFit(w, intcpt, prices, totexp, instr, aCtl);
+**     cOut = _quaidsSymMvpCov(mOut, w, intcpt, prices, totexp, instr, aCtl, 0);
+**     if cOut.swAvailHC; ... cOut.seFull[., 1] ...; endif;
+*/
+
+struct _quaidsSymCovOut {
+    string model;               // "AIDS direct LM symmetric MVP covariance (private prototype)"
+    string methodOrder;         // "SW_HC,SW_CR,NV_HC,NV_CR,IG,H1_HC1,H1_CR1"
+    matrix experimental;        // always 1
+    matrix swAvailHC;           // 1 = V_SW (HC) computed, finite, diag >= 0
+    matrix swAvailCR;           // same for the cluster form; 0 if not clustered
+    matrix swAvailable;         // binding form: swAvailCR if clustered, else swAvailHC
+    matrix clustered;           // 1 when clusterId is a T x 1 vector
+    matrix nClusters;           // G (nobs when not clustered)
+    matrix nobs;
+    matrix n;
+    matrix n1;
+    matrix ng;
+    matrix nIntFull;
+    matrix kS;                  // free symmetric parameters
+    matrix kz;                  // first-stage regressors
+    matrix cHC;                 // T/(T-ng)
+    matrix cCR;                 // G/(G-1)(T-1)/(T-ng); missing if not clustered
+    matrix lnx0;                // ln x at P0
+
+    matrix theta;               // kS x 1, unscaled
+    matrix scaleSym;            // kS x 1 (mOut.scaleSym)
+    matrix tMap;                // (ng*n1) x kS, vec(bRaw) = tMap*theta
+    matrix mMap;                // ((ng+1)*n) x (ng*n1), linear part of _quaidsDirectFull
+    matrix m0;                  // ((ng+1)*n) x 1, constant part
+    matrix bFull;               // (ng+1) x n, reshape(mMap*tMap*theta + m0)
+    matrix bFullErr;            // max |bFull - mOut.bFull|
+    matrix piHat;               // kz x 1 first-stage coefficients (Z check only)
+    matrix uMaxDiff;            // max |x - Z*piHat - mOut.u| (test: <= 1e-12)
+    matrix sigma;               // n1 x n1 residual covariance at the estimate
+    matrix critDiff;            // |-ln det(sigma) - mOut.crit| (refused above 1e-8*max(1,|crit|))
+    matrix jac;                 // (T*n1) x kS frozen residual Jacobian in theta (J_s diag(1/scaleSym))
+    matrix bread;               // A (kS x kS), theta
+    matrix cross;               // C (kS x kz), theta (residual-sign convention)
+    matrix qzz;                 // Q = Z'Z/T
+
+    matrix vSW;                 // kS x kS, unscaled theta; missing if unavailable
+    matrix vSWCR;
+    matrix vNV;
+    matrix vNVCR;
+    matrix vIG;
+    matrix vH1;                 // H1 HC1, mapped to theta
+    matrix vH1CR;
+    matrix vH1Raw;              // H1 HC1 in vec(bRaw) coordinates (ng*n1 square)
+    matrix vH1RawCR;
+
+    matrix vFullSW;             // ((ng+1)*n) square, V_full for SW HC
+    matrix vFullSWCR;
+    matrix seFull;              // ((ng+1)*n) x 7, SE of vec(bFull) per method
+    matrix seTheta;             // kS x 7, SE of theta per method
+
+    matrix elasW;               // n x 1 model shares at P0
+    matrix elasEta;             // n x 1
+    matrix elasUnc;             // n x n
+    matrix elasComp;            // n x n
+    matrix elasVec;             // (n + 2n^2) x 1
+    matrix elasGradFull;        // nTau x ((ng+1)*n), d elasVec / d vec(bFull)'
+    matrix elasGrad;            // nTau x kS, d elasVec / d theta'
+    matrix vElasSW;             // nTau x nTau
+    matrix vElasSWCR;
+    matrix seElas;              // nTau x 7
+};
+
+/* ---- Refusals, before any computation. ---- */
+proc (0) = _quaidsSymCovCheck(struct _quaidsSymMvpOut mOut, w, intcpt, prices, totexp, instr, struct quaidsControl aCtl, clusterId, lnx0);
+    local nobs, ng;
+
+    if rows(mOut.ok)*cols(mOut.ok) /= 1;
+        errorlog "_quaidsSymMvpCov: mOut.ok must be 1 (no symmetric estimate to compute a covariance for).";
+        end;
+    endif;
+    if mOut.ok /= 1;
+        errorlog "_quaidsSymMvpCov: mOut.ok must be 1 (no symmetric estimate to compute a covariance for).";
+        end;
+    endif;
+    if rows(aCtl.linear)*cols(aCtl.linear) /= 1 or aCtl.linear /= 1;
+        errorlog "_quaidsSymMvpCov: aCtl.linear must be 1 (AIDS only).";
+        end;
+    endif;
+    if rows(aCtl.homogenous)*cols(aCtl.homogenous) /= 1 or aCtl.homogenous /= 1;
+        errorlog "_quaidsSymMvpCov: aCtl.homogenous must be 1.";
+        end;
+    endif;
+    if rows(aCtl.b0)*cols(aCtl.b0) /= 1 or aCtl.b0 /= 0;
+        errorlog "_quaidsSymMvpCov: aCtl.b0 must be scalar 0.";
+        end;
+    endif;
+    if _quaidsExogMode(aCtl, "_quaidsSymMvpCov") /= 0;
+        errorlog "_quaidsSymMvpCov: exogenous-expenditure mode is not supported (the MVP is the IV control-function estimator).";
+        end;
+    endif;
+    if rows(aCtl.alpha0)*cols(aCtl.alpha0) /= 1 or aCtl.alpha0 /= 0;
+        errorlog "_quaidsSymMvpCov: aCtl.alpha0 must be 0 (the reference point P0 assumes a(p0) = 0).";
+        end;
+    endif;
+
+    /* the studied procedure's own shape and missing-value guards */
+    _quaidsDirectCheckInputs(w, intcpt, prices, totexp, instr, aCtl);
+
+    nobs = rows(w);
+    ng = mOut.ng;
+    if nobs /= mOut.nobs or cols(w) /= mOut.n or rows(mOut.u) /= nobs
+        or rows(mOut.intcptFull) /= nobs;
+        errorlog "_quaidsSymMvpCov: the data do not match mOut (sample size or number of goods differs).";
+        end;
+    endif;
+    if nobs <= ng;
+        errorlog "_quaidsSymMvpCov: not enough observations (T must exceed ng for the HC1 factor).";
+        end;
+    endif;
+
+    if rows(clusterId)*cols(clusterId) == 1;
+        if scalmiss(clusterId) or clusterId /= 0;
+            errorlog "_quaidsSymMvpCov: clusterId must be scalar 0 or a T x 1 vector of cluster labels (no missing values, at least two clusters).";
+            end;
+        endif;
+    else;
+        if rows(clusterId) /= nobs or cols(clusterId) /= 1;
+            errorlog "_quaidsSymMvpCov: clusterId must be scalar 0 or a T x 1 vector of cluster labels (no missing values, at least two clusters).";
+            end;
+        endif;
+        if ismiss(clusterId);
+            errorlog "_quaidsSymMvpCov: clusterId must be scalar 0 or a T x 1 vector of cluster labels (no missing values, at least two clusters).";
+            end;
+        endif;
+        if rows(unique(clusterId, 1)) < 2;
+            errorlog "_quaidsSymMvpCov: clusterId must be scalar 0 or a T x 1 vector of cluster labels (no missing values, at least two clusters).";
+            end;
+        endif;
+    endif;
+
+    if rows(lnx0)*cols(lnx0) /= 1;
+        errorlog "_quaidsSymMvpCov: lnx0 must be a finite scalar.";
+        end;
+    endif;
+    if scalmiss(lnx0);
+        errorlog "_quaidsSymMvpCov: lnx0 must be a finite scalar.";
+        end;
+    endif;
+    if abs(lnx0) >= 1e300;
+        errorlog "_quaidsSymMvpCov: lnx0 must be a finite scalar.";
+        end;
+    endif;
+endp;
+
+/*
+** First stage, with _quaidsIVFirstStage's unweighted operation order
+** (rootWt = 1 exactly, so the products are bitwise the same).
+** Returns (piHat, u, z, zz = Z'Z).
+*/
+proc (4) = _quaidsSymCovFirstStage(intcptFull, prices, totexp, instr);
+    local nobs, n, pr, z, nz, rootWt, m1, zz, zzi, ze, piHat, u;
+
+    nobs = rows(prices);
+    n = cols(prices);
+    pr = prices;
+    pr[., 1:n-1] = pr[., 1:n-1] - pr[., n];
+    z = intcptFull~pr~instr;
+    nz = cols(z);
+    rootWt = sqrt(ones(nobs, 1));
+    m1 = moment(rootWt.*(z~totexp), 0);
+    zz = m1[1:nz, 1:nz];
+    zzi = invpd(zz);
+    ze = m1[1:nz, nz+1];
+    piHat = zzi*ze;
+    u = totexp - z*piHat;
+    retp(piHat, u, z, zz);
+endp;
+
+/*
+** Linear maps: vec(bRaw) = tm*theta; vec(bFull) = mm*vec(bRaw) + m0
+** (columns of mm: _quaidsDirectFull of each unit raw minus its constant).
+*/
+proc (3) = _quaidsSymCovMaps(ng, n1, nIntFull);
+    local idx, tm, nRaw, base, m0, mm, k, ev, raw;
+
+    idx = _quaidsDirectSymIndex(ng, n1);
+    tm = design(idx);
+    nRaw = ng*n1;
+    base = _quaidsDirectFull(zeros(ng, n1), nIntFull);
+    m0 = vec(base);
+    mm = zeros(rows(m0), nRaw);
+    k = 1;
+    do while k <= nRaw;
+        ev = zeros(nRaw, 1);
+        ev[k] = 1;
+        raw = reshape(ev, n1, ng)';
+        mm[., k] = vec(_quaidsDirectFull(raw, nIntFull)) - m0;
+        k = k+1;
+    endo;
+    retp(tm, mm, m0);
+endp;
+
+/*
+** Per-observation moments and the bread pieces from a stacked Jacobian jf
+** ((T*n1) x k, rows (i-1)*T+1:i*T = equation i; residual or fitted-value
+** sign, see the header): gmat (T x k, row t = g_t'), a (k x k), c (k x kz).
+*/
+proc (3) = _quaidsSymCovPieces(jf, ehat, sigInv, rho, z);
+    local nobs, n1, k, eS, gmat, a, sr, jrho, i, j, jfi, jfj, c;
+
+    nobs = rows(ehat);
+    n1 = cols(ehat);
+    k = cols(jf);
+    eS = ehat*sigInv;
+    sr = sigInv*rho;
+    gmat = zeros(nobs, k);
+    jrho = zeros(nobs, k);
+    a = zeros(k, k);
+    i = 1;
+    do while i <= n1;
+        jfi = jf[(i-1)*nobs+1:i*nobs, .];
+        gmat = gmat + eS[., i].*jfi;
+        jrho = jrho + sr[i]*jfi;
+        j = 1;
+        do while j <= n1;
+            jfj = jf[(j-1)*nobs+1:j*nobs, .];
+            a = a + sigInv[i, j]*(jfi'jfj);
+            j = j+1;
+        endo;
+        i = i+1;
+    endo;
+    a = a/nobs;
+    a = .5*(a + a');
+    c = (jrho'z)/nobs;
+    retp(gmat, a, c);
+endp;
+
+/* Sum of outer products of per-observation (clusterId = 0) or per-cluster
+   sums of the rows of psi. Returns (meat, G). */
+proc (2) = _quaidsSymCovMeat(psi, clusterId);
+    local un, dmat, psiG;
+    if rows(clusterId)*cols(clusterId) == 1;
+        retp(psi'psi, rows(psi));
+    endif;
+    un = unique(clusterId, 1);
+    dmat = clusterId .== un';
+    psiG = dmat'psi;
+    retp(psiG'psiG, rows(un));
+endp;
+
+/* 1 when every element is finite and the diagonal is non-negative. */
+proc (1) = _quaidsSymCovValid(v);
+    if ismiss(v);
+        retp(0);
+    endif;
+    if not (maxc(abs(vec(v))) < 1e308);
+        retp(0);
+    endif;
+    retp(minc(diag(v)) >= 0);
+endp;
+
+/* invpd under trap 1; returns a missing scalar on failure. */
+proc (1) = _quaidsSymCovInv(a);
+    local oldtrp, ai;
+    if ismiss(a);
+        retp(miss(0, 0));
+    endif;
+    oldtrp = trapchk(1);
+    trap 1, 1;
+    ai = invpd(a);
+    trap oldtrp, 1;
+    if scalmiss(ai);
+        retp(miss(0, 0));
+    endif;
+    if not (maxc(abs(vec(ai))) < 1e308);
+        retp(miss(0, 0));
+    endif;
+    retp(ai);
+endp;
+
+/* Deflated expenditure lx = totexp - a(p) at bRaw, with the translog index
+   in _quaidsDirectResid's (frozen) relative-price form. */
+proc (1) = _quaidsSymCovRealExp(bRaw, intcptFull, prices, totexp, struct quaidsControl aCtl);
+    local nIntFull, nGoods, nReduced, alpha, priceCoef, relativePrices, priceIndex;
+
+    nIntFull = cols(intcptFull);
+    nGoods = cols(prices);
+    nReduced = nGoods - 1;
+    relativePrices = (prices[., 1:nReduced] - prices[., nGoods])~prices[., nGoods];
+    alpha = intcptFull*bRaw[1:nIntFull, 1:nReduced];
+    priceCoef = bRaw[nIntFull+1:nIntFull+nReduced, 1:nReduced]|zeros(1, nReduced);
+    priceIndex = aCtl.alpha0 + prices[., nGoods]
+        + sumc((relativePrices[., 1:nReduced].*alpha)')
+        + .5*sumc(((relativePrices*priceCoef).*relativePrices[., 1:nReduced])');
+    retp(totexp - priceIndex);
+endp;
+
+/*
+** H1: the 0.6.1 quaidsRobustFit() formula (src/quaidsrobust.src, steps
+** 2-7, unweighted) on X = [intcptFull, relative prices 1..n1, lx, u] and
+** U = w[.,1:n1] - X*bRaw at the given reduced raw (ng x n1).
+** v = (I (x) (X'X)^-1) c (Infl_G'Infl_G) (I (x) (X'X)^-1),
+** c = G/(G-1) (T-1)/(T-k), k = cols(X) = ng. Returns (v, X, U); v is
+** in vec(bRaw) order, or a missing scalar when X'X is not invertible.
+*/
+proc (3) = _quaidsSymCovH1(bRaw, w, intcptFull, prices, totexp, u, struct quaidsControl aCtl, clusterId);
+    local nobs, n, n1, lx, pr, x, k, uRes, infl, i, meat, nClu, cc, ggInv, br;
+
+    nobs = rows(w);
+    n = cols(prices);
+    n1 = n-1;
+    lx = _quaidsSymCovRealExp(bRaw, intcptFull, prices, totexp, aCtl);
+    pr = prices[., 1:n1] - prices[., n];
+    x = intcptFull~pr~lx~u;
+    k = cols(x);
+    uRes = _quaidsDirectResid(w, bRaw[., 1:n1]~zeros(rows(bRaw), 1), intcptFull, prices, totexp, u, aCtl);
+    uRes = uRes[., 1:n1];
+
+    infl = zeros(nobs, n1*k);
+    i = 1;
+    do while i <= n1;
+        infl[., (i-1)*k+1:i*k] = x.*uRes[., i];
+        i = i+1;
+    endo;
+    { meat, nClu } = _quaidsSymCovMeat(infl, clusterId);
+    cc = (nClu/(nClu-1))*((nobs-1)/(nobs-k));
+    meat = cc*meat;
+
+    ggInv = _quaidsSymCovInv(moment(x, 0));
+    if scalmiss(ggInv);
+        retp(miss(0, 0), x, uRes);
+    endif;
+    br = eye(n1).*.ggInv;
+    retp(br*meat*br, x, uRes);
+endp;
+
+/*
+** Elasticities at P0 (protocol 7.2) and their analytic gradient with
+** respect to vec(bFull) (column-major, (ng+1)*n). bFull layout:
+** [intercepts (nIntFull) | gamma (n rows: price k, column good i) | beta | u].
+** Returns (tau, grad, wv, eta, unc, comp).
+*/
+proc (6) = _quaidsSymCovElas(bFull, nIntFull, lnx0);
+    local n, nR, al, ga, be, wv, eta, unc, comp, tau, nTau, grad, i, j,
+        pAi, pAj, pBi, pBj, pGji, rU, rC, nij;
+
+    n = cols(bFull);
+    nR = rows(bFull);
+    al = bFull[1, .]';
+    ga = bFull[nIntFull+1:nIntFull+n, .];
+    be = bFull[nIntFull+n+1, .]';
+    wv = al + be*lnx0;
+    eta = 1 + be./wv;
+    unc = -eye(n) + (ga' - be*al')./wv;
+    comp = unc + eta.*wv';
+    tau = eta | vec(unc') | vec(comp');
+
+    nTau = n + 2*n*n;
+    grad = zeros(nTau, nR*n);
+    i = 1;
+    do while i <= n;
+        pAi = (i-1)*nR + 1;
+        pBi = (i-1)*nR + nIntFull + n + 1;
+        grad[i, pAi] = grad[i, pAi] - be[i]/(wv[i]^2);
+        grad[i, pBi] = grad[i, pBi] + 1/wv[i] - be[i]*lnx0/(wv[i]^2);
+        i = i+1;
+    endo;
+    i = 1;
+    do while i <= n;
+        pAi = (i-1)*nR + 1;
+        pBi = (i-1)*nR + nIntFull + n + 1;
+        j = 1;
+        do while j <= n;
+            pAj = (j-1)*nR + 1;
+            pBj = (j-1)*nR + nIntFull + n + 1;
+            pGji = (i-1)*nR + nIntFull + j;
+            rU = n + (i-1)*n + j;
+            rC = n + n*n + (i-1)*n + j;
+            nij = ga[j, i] - be[i]*al[j];
+            grad[rU, pGji] = grad[rU, pGji] + 1/wv[i];
+            grad[rU, pBi] = grad[rU, pBi] - al[j]/wv[i] - nij*lnx0/(wv[i]^2);
+            grad[rU, pAj] = grad[rU, pAj] - be[i]/wv[i];
+            grad[rU, pAi] = grad[rU, pAi] - nij/(wv[i]^2);
+            grad[rC, .] = grad[rU, .] + wv[j]*grad[i, .];
+            grad[rC, pAj] = grad[rC, pAj] + eta[i];
+            grad[rC, pBj] = grad[rC, pBj] + eta[i]*lnx0;
+            j = j+1;
+        endo;
+        i = i+1;
+    endo;
+    retp(tau, grad, wv, eta, unc, comp);
+endp;
+
+/* sqrt(diag(f*v*f')) or a missing column when v is missing. */
+proc (1) = _quaidsSymCovSE(f, v);
+    local d;
+    if ismiss(v);
+        retp(miss(zeros(rows(f), 1), 0));
+    endif;
+    d = sumc(((f*v).*f)');
+    retp(sqrt(d));
+endp;
+
+/*
+** _quaidsSymMvpCov -- private P2 entry point. mOut: an ok == 1 result of
+** _quaidsSymMvpFit on exactly these data and aCtl; clusterId: scalar 0
+** (HC forms only) or a T x 1 vector of cluster labels (adds the cluster
+** forms); lnx0: ln x at the reference point P0 (protocol: mu = 1).
+*/
+proc (struct _quaidsSymCovOut) = _quaidsSymMvpCov(struct _quaidsSymMvpOut mOut, w, intcpt, prices, totexp, instr, struct quaidsControl aCtl, clusterId, lnx0=1);
+    local nobs, n, n1, ng, nIntFull, idx, tm, mm, m0, kS, theta, scaleSym,
+        thS, intcptFull, piHat, u, uChk, uDiff, critDiff, z, zz, kz, jf, ehat, sigma, sigInv, rho,
+        gmat, aS, cS, qzz, aInvS, qInv, hmat, psiNV, psiSW, isCl, cHC, cCR,
+        meat, nClu, ok, okCR, vSW, vSWCR, vNV, vNVCR, vIG, vH1Raw,
+        vH1RawCR, xH1, uH1, pj, vH1, vH1CR, fmap, tau, gradFull, wv, eta,
+        unc, comp, gradTh, seFull, seTheta, seElas, bFullV, k, vlist;
+    struct _quaidsSymCovOut cOut;
+
+    _quaidsSymCovCheck(mOut, w, intcpt, prices, totexp, instr, aCtl, clusterId, lnx0);
+
+    nobs = rows(w);
+    n = mOut.n;
+    n1 = mOut.n1;
+    ng = mOut.ng;
+    nIntFull = mOut.nIntFull;
+    intcptFull = mOut.intcptFull;
+    scaleSym = mOut.scaleSym;
+    idx = _quaidsDirectSymIndex(ng, n1);
+    { tm, mm, m0 } = _quaidsSymCovMaps(ng, n1, nIntFull);
+    kS = cols(tm);
+    theta = _quaidsDirectSymProj(vec(mOut.bRaw), idx);
+    if maxc(abs(tm*theta - vec(mOut.bRaw))) /= 0;
+        errorlog "_quaidsSymMvpCov: internal error: mOut.bRaw is not exactly symmetric in its gamma block.";
+        end;
+    endif;
+    thS = theta./scaleSym;
+
+    /* first stage: u-hat = mOut.u; Z checked through a recomputed pi */
+    { piHat, uChk, z, zz } = _quaidsSymCovFirstStage(intcptFull, prices, totexp, instr);
+    kz = cols(z);
+    u = mOut.u;
+    uDiff = maxc(abs(uChk - u));
+    if not (uDiff <= 1e-8);
+        errorlog "_quaidsSymMvpCov: the data do not reproduce mOut's first stage (x - Z*pi differs from mOut.u); pass the data and aCtl the fit used.";
+        end;
+    endif;
+    if nobs <= kz;
+        errorlog "_quaidsSymMvpCov: not enough observations (T must exceed the first-stage regressor count).";
+        end;
+    endif;
+
+    isCl = rows(clusterId)*cols(clusterId) /= 1;
+    cHC = nobs/(nobs - ng);
+
+    cOut.model = "AIDS direct LM symmetric MVP covariance (private prototype)";
+    cOut.methodOrder = "SW_HC,SW_CR,NV_HC,NV_CR,IG,H1_HC1,H1_CR1";
+    cOut.experimental = 1;
+    cOut.clustered = isCl;
+    cOut.nobs = nobs;
+    cOut.n = n;
+    cOut.n1 = n1;
+    cOut.ng = ng;
+    cOut.nIntFull = nIntFull;
+    cOut.kS = kS;
+    cOut.kz = kz;
+    cOut.cHC = cHC;
+    cOut.lnx0 = lnx0;
+    cOut.theta = theta;
+    cOut.scaleSym = scaleSym;
+    cOut.tMap = tm;
+    cOut.mMap = mm;
+    cOut.m0 = m0;
+    fmap = mm*tm;
+    bFullV = fmap*theta + m0;
+    cOut.bFull = reshape(bFullV, n, ng+1)';
+    cOut.bFullErr = maxc(maxc(abs(cOut.bFull - mOut.bFull)));
+    cOut.piHat = piHat;
+    cOut.uMaxDiff = uDiff;
+    qzz = zz/nobs;
+    cOut.qzz = qzz;
+
+    if isCl;
+        nClu = rows(unique(clusterId, 1));
+        cCR = (nClu/(nClu-1))*((nobs-1)/(nobs-ng));
+    else;
+        nClu = nobs;
+        cCR = miss(0, 0);
+    endif;
+    cOut.nClusters = nClu;
+    cOut.cCR = cCR;
+
+    /* residuals, Sigma, Jacobian (scaled), pieces */
+    ehat = _quaidsDirectResid(w, mOut.bRaw~zeros(ng, 1), intcptFull, prices, totexp, u, aCtl);
+    ehat = ehat[., 1:n1];
+    sigma = ehat'ehat/nobs;
+    cOut.sigma = sigma;
+    critDiff = miss(0, 0);
+    if det(sigma) > 0;
+        critDiff = abs(-ln(det(sigma)) - mOut.crit);
+    endif;
+    if scalmiss(critDiff) or not (critDiff <= 1e-8*maxc(1|abs(mOut.crit)));
+        errorlog "_quaidsSymMvpCov: -ln det(Sigma) at mOut.bRaw does not reproduce mOut.crit; pass the data (w included) and the mOut of the same fit.";
+        end;
+    endif;
+    cOut.critDiff = critDiff;
+    rho = mOut.bRaw[ng, .]';
+    /* frozen residual Jacobian, mapped to theta once (v2 F10) */
+    jf = _quaidsDirectSymJacobian(thS, 1e-6, w, intcptFull, prices, totexp, u, aCtl, ng, n1, scaleSym, idx)./scaleSym';
+    cOut.jac = jf;
+    sigInv = _quaidsSymCovInv(sigma);
+    qInv = _quaidsSymCovInv(qzz);
+    vSW = miss(0, 0);
+    vSWCR = miss(0, 0);
+    vNV = miss(0, 0);
+    vNVCR = miss(0, 0);
+    vIG = miss(0, 0);
+    cOut.bread = miss(0, 0);
+    cOut.cross = miss(0, 0);
+    ok = 0;
+    okCR = 0;
+    if not scalmiss(sigInv);
+        { gmat, aS, cS } = _quaidsSymCovPieces(jf, ehat, sigInv, rho, z);
+        cOut.bread = aS;
+        cOut.cross = cS;
+        aInvS = _quaidsSymCovInv(aS);
+        if not scalmiss(aInvS);
+            psiNV = gmat*aInvS;
+            vIG = aInvS/nobs;
+            { meat, nClu } = _quaidsSymCovMeat(psiNV, 0);
+            vNV = cHC*meat/(nobs^2);
+            if isCl;
+                { meat, nClu } = _quaidsSymCovMeat(psiNV, clusterId);
+                vNVCR = cCR*meat/(nobs^2);
+            endif;
+            if not scalmiss(qInv);
+                hmat = z.*u;
+                psiSW = (gmat + hmat*(qInv*cS'))*aInvS;
+                { meat, nClu } = _quaidsSymCovMeat(psiSW, 0);
+                vSW = cHC*meat/(nobs^2);
+                ok = _quaidsSymCovValid(vSW);
+                if isCl;
+                    { meat, nClu } = _quaidsSymCovMeat(psiSW, clusterId);
+                    vSWCR = cCR*meat/(nobs^2);
+                    okCR = _quaidsSymCovValid(vSWCR);
+                endif;
+            endif;
+        endif;
+    endif;
+    if not ok;
+        vSW = miss(0, 0);
+    endif;
+    if not okCR;
+        vSWCR = miss(0, 0);
+    endif;
+    cOut.swAvailHC = ok;
+    cOut.swAvailCR = okCR;
+    if isCl;
+        cOut.swAvailable = okCR;
+    else;
+        cOut.swAvailable = ok;
+    endif;
+
+    /* H1 */
+    { vH1Raw, xH1, uH1 } = _quaidsSymCovH1(mOut.bRaw, w, intcptFull, prices, totexp, u, aCtl, 0);
+    vH1RawCR = miss(0, 0);
+    if isCl;
+        { vH1RawCR, xH1, uH1 } = _quaidsSymCovH1(mOut.bRaw, w, intcptFull, prices, totexp, u, aCtl, clusterId);
+    endif;
+    pj = tm'./sumc(tm);
+    vH1 = miss(0, 0);
+    vH1CR = miss(0, 0);
+    if not scalmiss(vH1Raw);
+        vH1 = pj*vH1Raw*pj';
+    endif;
+    if not scalmiss(vH1RawCR);
+        vH1CR = pj*vH1RawCR*pj';
+    endif;
+
+    cOut.vSW = vSW;
+    cOut.vSWCR = vSWCR;
+    cOut.vNV = vNV;
+    cOut.vNVCR = vNVCR;
+    cOut.vIG = vIG;
+    cOut.vH1 = vH1;
+    cOut.vH1CR = vH1CR;
+    cOut.vH1Raw = vH1Raw;
+    cOut.vH1RawCR = vH1RawCR;
+
+    cOut.vFullSW = miss(0, 0);
+    if ok;
+        cOut.vFullSW = fmap*vSW*fmap';
+    endif;
+    cOut.vFullSWCR = miss(0, 0);
+    if okCR;
+        cOut.vFullSWCR = fmap*vSWCR*fmap';
+    endif;
+
+    /* elasticities at P0 */
+    { tau, gradFull, wv, eta, unc, comp } = _quaidsSymCovElas(cOut.bFull, nIntFull, lnx0);
+    gradTh = gradFull*fmap;
+    cOut.elasW = wv;
+    cOut.elasEta = eta;
+    cOut.elasUnc = unc;
+    cOut.elasComp = comp;
+    cOut.elasVec = tau;
+    cOut.elasGradFull = gradFull;
+    cOut.elasGrad = gradTh;
+    cOut.vElasSW = miss(0, 0);
+    if ok;
+        cOut.vElasSW = gradTh*vSW*gradTh';
+    endif;
+    cOut.vElasSWCR = miss(0, 0);
+    if okCR;
+        cOut.vElasSWCR = gradTh*vSWCR*gradTh';
+    endif;
+
+    seFull = zeros(rows(fmap), 7);
+    seTheta = zeros(kS, 7);
+    seElas = zeros(rows(gradTh), 7);
+    k = 1;
+    do while k <= 7;
+        if k == 1;
+            vlist = vSW;
+        elseif k == 2;
+            vlist = vSWCR;
+        elseif k == 3;
+            vlist = vNV;
+        elseif k == 4;
+            vlist = vNVCR;
+        elseif k == 5;
+            vlist = vIG;
+        elseif k == 6;
+            vlist = vH1;
+        else;
+            vlist = vH1CR;
+        endif;
+        seFull[., k] = _quaidsSymCovSE(fmap, vlist);
+        seTheta[., k] = _quaidsSymCovSE(eye(kS), vlist);
+        seElas[., k] = _quaidsSymCovSE(gradTh, vlist);
+        k = k+1;
+    endo;
+    cOut.seFull = seFull;
+    cOut.seTheta = seTheta;
+    cOut.seElas = seElas;
+
+    retp(cOut);
+endp;
