@@ -296,7 +296,7 @@ class AnalyzeTests(unittest.TestCase):
         self.assertEqual(self.cells()[cell_id("ANCHOR3", 3, 500, 204, 2, "1")]["cat_B"], "CONV-LOCAL")
         self.assertEqual(self.outcome(md, 3), A.OUT_NOTEQ)   # EA fails
         rc, md = self.run_on(s, smoke=False)
-        s2 = Synth(); s2.anchor("ANCHOR3", 3)
+        s2 = Synth(); s2.anchor("ANCHOR3", 3); s2.state["mode"] = "smoke"
         for r in s2.runs:
             r["llfit"] = A.PHASEC_ANCHOR_BEST[3] - 1e-3
         s2.write(self.d)
@@ -466,11 +466,49 @@ class AnalyzeTests(unittest.TestCase):
         rc, md = self.run_on(s)
         self.assertEqual(rc, 0)
 
-    def test_smoke_is_unrestricted(self):
+    def test_smoke_state_is_unrestricted(self):
+        s = Synth()
+        s.stage("N2")
+        s.state["mode"] = "smoke"
+        s.write(self.d)
+        self.assertEqual(A.analyse(self.d, smoke=True), 0)
+
+    # ---- re-check R2: the flag never bypasses the guard on a study state
+    def test_smoke_flag_on_study_state_refused(self):
         s = Synth()
         s.stage("N2")
         s.write(self.d)
-        self.assertEqual(A.analyse(self.d, smoke=True), 0)
+        self.assertEqual(A.analyse(self.d, smoke=True), 6)
+        self.assertFalse(os.path.exists(os.path.join(self.d, "cells.csv")))
+        with open(os.path.join(self.d, "analysis.md"), encoding="utf-8") as fh:
+            self.assertNotIn("geometric mean", fh.read())
+
+    def test_smoke_flag_on_finished_study_refused(self):
+        s = Synth()
+        s.full(n4=False)
+        s.write(self.d)
+        self.assertEqual(A.analyse(self.d, smoke=True), 6)
+
+    # ---- re-check R1: an integrity stop is not terminal
+    def test_integrity_stop_refuses(self):
+        s = Synth()
+        s.stage("N2")
+        s.state.update(stopped=True, stop_kind="integrity", integrity_stage="N3",
+                       stop_reason="[N3] job ... was started and did not finish", stages_done=["N2"])
+        s.write(self.d)
+        self.assertEqual(A.analyse(self.d), 6)
+        self.assertFalse(os.path.exists(os.path.join(self.d, "cells.csv")))
+        with open(os.path.join(self.d, "analysis.md"), encoding="utf-8") as fh:
+            md = fh.read()
+        self.assertIn("integrity stop is pending", md)
+        self.assertNotIn("geometric mean", md)
+
+    def test_integrity_limit_stop_is_analysed(self):
+        s = Synth()
+        s.stage("N2")
+        s.state.update(stopped=True, stop_kind="integrity-limit", stop_reason="second integrity failure", stages_done=["N2"])
+        rc, md = self.run_on(s)
+        self.assertEqual(rc, 0)
 
     # ---- review nit 7
     def test_zero_bfgs_median_is_a_clear_error(self):

@@ -74,7 +74,11 @@ Stage 6 fixture, Phase C seed 1001 and synthetic inputs. The first
 independent harness review (CHANGES REQUESTED at `4f5def4`) was answered
 in PR 35: a started job that does not finish is now an integrity stop
 (B1), `-Calibration` requires the approved harness commit (C1), and
-`analyze_t2.py` refuses while the study is running (C2), plus the 10 nits.
+`analyze_t2.py` refuses while the study is running (C2), plus the 10 nits. Re-check 1
+(at `0422db2`) asked for R1 (an integrity stop is not terminal for the
+analysis; `-IntegrityRerun` only on the recorded affected stage), R2
+(`--smoke` cannot bypass the guard on a study state) and three nits, all
+addressed in PR 35.
 Next: the re-check (`reviews/INDEPENDENT_HARNESS_REVIEW_T2.md`
 with its `Approved commit:` line), calibration (7901-7910 only, on a
 quiet machine), then the pre-run manifest and the run. No study seed

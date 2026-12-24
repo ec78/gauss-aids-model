@@ -179,6 +179,20 @@ $r = Invoke-Driver $sc "N2"
 $st = Get-St $sc
 Check ($r.code -eq 2 -and $st.stop_kind -eq "integrity" -and $st.stop_reason -match "was started and did not finish") "s5c interrupted redo: integrity stop"
 
+# Re-check R1: -IntegrityRerun accepts only the stage the stop recorded as affected.
+$idN3 = "N3-n13-t200-s1001-Horacle-q1"
+$sc = New-Scenario "s5d_rerun_affected_only" @{ kill_driver = @{ $idN3 = 3 } }
+$r = Invoke-Driver $sc
+$r = Invoke-Driver $sc
+$st = Get-St $sc
+Check ($r.code -eq 2 -and $st.stop_kind -eq "integrity" -and $st.integrity_stage -eq "N3") "s5d interruption during N3: integrity stop records N3 as the affected stage"
+$r = Invoke-Driver $sc $ALL @("-IntegrityRerun", "N2", "-Reason", "selftest re-draw attempt")
+$st = Get-St $sc
+Check ($r.code -ne 0 -and $r.out -match "recorded stage N3 as affected" -and $st.stopped -eq $true -and $st.run_index -eq 1 -and [int]$st.integrity_failures -eq 0) "s5d -IntegrityRerun N2 after an N3 stop is refused, state unchanged (re-check R1)"
+$r = Invoke-Driver $sc $ALL @("-IntegrityRerun", "N3", "-Reason", "selftest recovery")
+$st = Get-St $sc
+Check ($r.code -eq 0 -and $st.run_index -eq 2 -and (@($st.stages_done) -join ",") -eq $ALL -and @(Import-Csv (Join-Path $sc.rd "runs.csv") | Where-Object { $_.stage -eq "N2" -and $_.run_index -eq "2" }).Count -eq 0) "s5d -IntegrityRerun N3 accepted; N2 is not re-drawn"
+
 # ---------------------------------------------------------------- 6. gate stop (E2)
 $idG = "N3-n13-t200-s1001-Horacle-q1"
 $sc = New-Scenario "s6_gate" @{ dll = @{ $idG = 1e-3 } }
@@ -252,6 +266,34 @@ $o = & powershell @a 2>&1 | Out-String
 $code = $LASTEXITCODE
 $o | Out-File -Encoding utf8 (Join-Path $sc.dir "driver_console.txt")
 Check ($code -ne 0 -and $o -match "calibration refused" -and -not (Test-Path (Join-Path $sc.rd "runs.csv"))) "s12b calibration without an approved harness review record is refused, no job run (review C1)"
+
+# Re-check nit 2: an existing baseline is never kept or overwritten silently; refused before any job.
+$calHooks = 'function Test-CleanTree([string]$p) { return @() }' + "`n" + 'function Get-ApprovedHarness { return "0123456789abcdef0123456789abcdef01234567" }'
+function Invoke-Cal($sc, [string[]]$extra = @()) {
+    $a = @("-NoProfile", "-ExecutionPolicy", "Bypass", "-File", $driver, "-Calibration", "-ResultsDir", $sc.rd, "-GaussExe", $fake, "-TestHooks", $sc.hooks) + $extra
+    $o = & powershell @a 2>&1 | Out-String
+    $code = $LASTEXITCODE
+    $o | Out-File -Append -Encoding utf8 (Join-Path $sc.dir "driver_console.txt")
+    return [pscustomobject]@{ code = $code; out = $o }
+}
+$sc = New-Scenario "s12c_stale_baseline" @{} 16 $calHooks
+New-Item -ItemType Directory -Force (Join-Path $sc.rd "calibration_record") | Out-Null
+'{ "median_ref_s": 9.9, "approved_commit": "fedcba9876543210fedcba9876543210fedcba98" }' | Out-File -Encoding ascii (Join-Path $sc.rd "calibration_record\REFERENCE_BASELINE.json")
+$r = Invoke-Cal $sc
+$bl = Get-Content -Raw (Join-Path $sc.rd "calibration_record\REFERENCE_BASELINE.json") | ConvertFrom-Json
+Check ($r.code -ne 0 -and $r.out -match "already exists" -and -not (Test-Path (Join-Path $sc.rd "runs.csv")) -and [double]$bl.median_ref_s -eq 9.9) "s12c calibration with an existing baseline is refused before any job (re-check nit 2)"
+# Re-check nit 3: an interrupted calibration recovers with -IntegrityRerun CAL (restart, failed outputs kept).
+$idCal = "CAL-n12-t200-s7901-Horacle-q1"
+$sc = New-Scenario "s12d_calibration_recovery" @{ kill_driver = @{ $idCal = 3 } } 16 $calHooks
+$r = Invoke-Cal $sc
+$r = Invoke-Cal $sc
+$st = Get-St $sc
+Check ($r.code -eq 2 -and $st.stop_kind -eq "integrity" -and $st.integrity_stage -eq "CAL") "s12d interrupted calibration job: integrity stop, affected stage CAL"
+$r = Invoke-Cal $sc @("-IntegrityRerun", "CAL", "-Reason", "selftest calibration restart")
+$st = Get-St $sc
+$bl = if (Test-Path (Join-Path $sc.rd "calibration_record\REFERENCE_BASELINE.json")) { Get-Content -Raw (Join-Path $sc.rd "calibration_record\REFERENCE_BASELINE.json") | ConvertFrom-Json } else { $null }
+Check ($r.code -eq 0 -and $st.run_index -eq 2 -and @($st.calibration_restarts).Count -eq 1 -and $bl -and $bl.n_jobs -eq 10 -and (Test-Path (Join-Path $sc.rd "STOP_integrity_1.txt"))) "s12d -IntegrityRerun CAL restarts the calibration and writes the baseline (re-check nit 3)"
+Check (@(Import-Csv (Join-Path $sc.rd "runs.csv") | Where-Object { $_.run_index -eq "2" } | ForEach-Object { $_.cell_id } | Sort-Object -Unique).Count -eq 10) "s12d the restart reruns all ten calibration jobs"
 
 # ---------------------------------------------------------------- 13. clean-tree check sees renames and ignored files (review nit 10)
 $sc = New-Scenario "s13_cleantree" @{} 16 ('$out = Join-Path $env:T2_SELFTEST_DIR "clean.txt"' + "`n" +

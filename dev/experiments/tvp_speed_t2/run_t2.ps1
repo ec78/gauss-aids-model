@@ -44,10 +44,15 @@
                   nothing under this directory changed since (review C1).
    -IntegrityRerun <stage> -Reason <text>
                   protocol section 7 integrity rerun after an integrity stop
-                  (GAUSS error or an endpoint mismatch) once the harness is
-                  fixed: keeps the failed outputs, records the reason and
-                  reruns the affected stage in full. Refused after one
-                  integrity failure (the second stops the study).
+                  (GAUSS error, an endpoint mismatch or a started job that did
+                  not finish): keeps the failed outputs, records the reason and
+                  reruns the affected stage in full. <stage> must be the stage
+                  the stop recorded as affected (integrity_stage in the state;
+                  re-check R1) -- never one the operator chooses. Refused after
+                  one integrity failure (the second stops the study). With
+                  -Calibration the stage is CAL: the calibration is restarted
+                  from its first job under a new run index (calibration is never
+                  study evidence, section 9 step 4, so no failure limit applies).
    -TestHooks <file>  synthetic tests only (requires -Smoke): dot-sourced
                   after the definitions to replace load sampling, sleeping,
                   memory reading or the baseline. Refused in study mode.
@@ -202,6 +207,11 @@ function Update-Budget($st) {
 function Get-UsedMin($st) { Update-Budget $st; return [double]$st.budget_used_s / 60.0 }
 function N($v) { if ($null -eq $v -or $v -eq "") { return $null }; if ($v -is [string]) { return D $v }; return [double]$v }
 function Stop-Study($st, [string]$kind, [string]$reason) {
+    # Re-check R1: an integrity stop records the affected stage, the only one
+    # -IntegrityRerun accepts. Every integrity reason starts with "[<stage>]".
+    if ($kind -eq "integrity") {
+        $st.integrity_stage = $(if ($reason -match '^\[([A-Z0-9]+)\]') { $Matches[1] } else { $null })
+    }
     $st.stopped = $true
     $st.stop_kind = $kind
     $st.stop_reason = $reason
@@ -557,14 +567,14 @@ function Test-EndpointsMatch([string]$oldText, [string]$newText) {
 # finish (the driver was killed, crashed, or the machine went down) is an
 # integrity event, never a silent rerun -- a rerun would draw a new timing for
 # that cell after its partial log (which shows each fit's CMLMT seconds as it
-# runs) could have been seen. Recovery is only -IntegrityRerun <stage>, which
-# reruns the stage in full and counts toward the two-failure limit. An
+# runs) could have been seen. Recovery is only -IntegrityRerun <that job's
+# stage> (the recorded affected stage, re-check R1), which reruns it in full and counts toward the two-failure limit. An
 # interruption between jobs (no job in progress) resumes normally.
 function Assert-NoInterruptedJob($st) {
     $ip = $st.job_in_progress
     if (-not $ip) { return }
     Add-LoadRow "interrupted_job" $ip.id $ip.attempt $ip.kind $null $null $null "" $null $null $null "started job did not finish (log $($ip.log)); integrity stop"
-    Stop-Study $st "integrity" "[$(($ip.id -split '-')[0])] job $($ip.id) attempt $($ip.attempt) ($($ip.kind)) was started and did not finish (log $($ip.log)). A started job is never rerun silently; recover with -IntegrityRerun <stage> -Reason <text> (protocol section 7)."
+    Stop-Study $st "integrity" "[$(($ip.id -split '-')[0])] job $($ip.id) attempt $($ip.attempt) ($($ip.kind)) was started and did not finish (log $($ip.log)). A started job is never rerun silently; recover with -IntegrityRerun $(($ip.id -split '-')[0]) -Reason <text> (protocol section 7)."
 }
 
 # ---------------------------------------------------------------- categories and gates (protocol section 6)
@@ -854,7 +864,8 @@ function Write-InterimLook($st) {
 # Calibration runs only on the independently reviewed harness (review C1): the
 # committed harness review record names exactly one "Approved commit", that
 # commit is an ancestor of HEAD, and nothing under the T2 directory changed
-# between it and HEAD except the record itself (not even calibration\).
+# between it and HEAD except the record itself and calibration/ (S2, as
+# make_freeze_manifest.py --prerun-write applies it).
 # Returns the approved SHA; refuses (throws) otherwise.
 function Get-ApprovedHarness {
     $rel = "$T2REL/reviews/INDEPENDENT_HARNESS_REVIEW_T2.md"
@@ -878,6 +889,19 @@ function Get-ApprovedHarness {
         return $sha
     } finally { Pop-Location }
 }
+# The calibration record directory (a -ResultsDir test run writes it under that directory).
+function Get-CalRecordDir { if ($ResultsDir) { return (Join-Path $resultsDir "calibration_record") } return (Join-Path $here "calibration") }
+# Re-check nit 2: a REFERENCE_BASELINE.json from an earlier calibration (for
+# example on an earlier approved commit) must never survive a new calibration.
+# Refused at start-up, before any job; to recalibrate, remove the old record
+# (git rm calibration/...) and commit, so the replacement is visible in history.
+function Assert-NoStaleBaseline {
+    $b = Join-Path (Get-CalRecordDir) "REFERENCE_BASELINE.json"
+    if (Test-Path $b) {
+        $old = try { (Get-Content -Raw $b | ConvertFrom-Json).approved_commit } catch { "?" }
+        throw "calibration refused: $b already exists (approved commit $old). Remove the old calibration record (git rm) and commit before recalibrating; a baseline is never kept or overwritten silently."
+    }
+}
 function Invoke-CalibrationRun($st) {
     Invoke-P0 "CAL" $st
     foreach ($c in $CAL_CELLS) {
@@ -896,9 +920,10 @@ function Invoke-CalibrationRun($st) {
     # The calibration record (protocol section 9): the baseline and the summary
     # files; per-job logs stay local (gitignored). A -ResultsDir test run writes
     # its record under that directory instead.
-    $calDir = if ($ResultsDir) { Join-Path $resultsDir "calibration_record" } else { Join-Path $here "calibration" }
+    $calDir = Get-CalRecordDir
     $out = Join-Path $calDir "REFERENCE_BASELINE.json"
-    if (Test-Path $out) { Write-RunLog "calibration: $out exists; not overwritten (median of this run: $med s)"; return }
+    # Checked at start-up too (Assert-NoStaleBaseline); never keep an old baseline silently.
+    if (Test-Path $out) { throw "calibration: $out appeared during the run; refusing to overwrite or keep it (median of this run: $med s)" }
     New-Item -ItemType Directory -Force $calDir | Out-Null
     [ordered]@{ median_ref_s = $med; n_jobs = $refs.Count; ref_s = $refs; seeds = @($CAL_SEEDS); n_eval = $REF_NEVAL; harness_head = $st.run_head; approved_commit = $st.approved_commit; note = "protocol section 5 item 3 baseline: median reference-probe time over the calibration jobs (first attempts)" } |
         ConvertTo-Json -Depth 4 | Out-File -Encoding ascii $out
@@ -942,13 +967,28 @@ if ($st.mode -ne $mode) { throw "results directory $resultsDir holds a '$($st.mo
 if ($IntegrityRerun) {
     if (-not $st.stopped -or $st.stop_kind -ne "integrity") { throw "-IntegrityRerun applies only after an integrity stop (state: stopped=$($st.stopped) kind=$($st.stop_kind))" }
     if (-not $Reason) { throw "-IntegrityRerun requires -Reason" }
+    # Re-check R1: only the stage the stop recorded as affected (section 7: "the affected stage is rerun in full").
+    if (-not $st.integrity_stage) { throw "-IntegrityRerun refused: the integrity stop recorded no affected stage" }
+    if ($IntegrityRerun -ne $st.integrity_stage) { throw "-IntegrityRerun refused: the integrity stop recorded stage $($st.integrity_stage) as affected; section 7 reruns the affected stage in full, not a chosen one (got $IntegrityRerun)" }
+}
+if ($IntegrityRerun -and $mode -eq "calibration") {
+    # Re-check nit 3: recovery for an interrupted or failed calibration. The
+    # calibration restarts from its first job under a new run index (failed
+    # outputs kept); the baseline uses only the new run's first attempts.
+    $st.calibration_restarts = @(@($st.calibration_restarts | Where-Object { $_ }) + @{ time = (Get-Date).ToString('s'); reason = $Reason; stop_reason = $st.stop_reason; old_run_index = $st.run_index })
+    Move-Item $stopFile (Join-Path $resultsDir "STOP_integrity_$($st.run_index).txt")
+    $st.run_index = [int]$st.run_index + 1
+    $st.stopped = $false; $st.stop_kind = $null; $st.stop_reason = $null; $st.integrity_stage = $null; $st.run_head = $null; $st.job_in_progress = $null
+    Save-State $st
+    Write-RunLog "CALIBRATION RESTART (run index $($st.run_index)): $Reason. Failed outputs kept (run index $($st.run_index - 1)). Calibration is never study evidence (section 9 step 4)."
+} elseif ($IntegrityRerun) {
     if ($STAGE_ORDER -notcontains $IntegrityRerun) { throw "unknown stage $IntegrityRerun" }
     if ([int]$st.integrity_failures -ge 1) { Stop-Study $st "integrity-limit" "second integrity failure: the study stops and the protocol needs a revision (protocol section 7)" }
     $st.integrity_failures = [int]$st.integrity_failures + 1
     $st.integrity_reruns = @(@($st.integrity_reruns) + @{ time = (Get-Date).ToString('s'); stage = $IntegrityRerun; reason = $Reason; stop_reason = $st.stop_reason; old_run_index = $st.run_index })
     Move-Item $stopFile (Join-Path $resultsDir "STOP_integrity_$($st.run_index).txt")
     $st.run_index = [int]$st.run_index + 1
-    $st.stopped = $false; $st.stop_kind = $null; $st.stop_reason = $null; $st.run_head = $null; $st.job_in_progress = $null
+    $st.stopped = $false; $st.stop_kind = $null; $st.stop_reason = $null; $st.integrity_stage = $null; $st.run_head = $null; $st.job_in_progress = $null
     $st.stages_done = @($st.stages_done | Where-Object { $STAGE_ORDER.IndexOf($_) -lt $STAGE_ORDER.IndexOf($IntegrityRerun) })
     Save-State $st
     Write-RunLog "INTEGRITY RERUN of stage $IntegrityRerun (run index $($st.run_index)): $Reason. Failed outputs kept (run index $($st.run_index - 1)). The logged N4 decision, if any, stands (S4)."
@@ -958,6 +998,7 @@ Assert-NoInterruptedJob $st
 if ($st.env_stop) { Write-RunLog "resuming after the environmental stop of $($st.env_stop.started) (mandatory resumption)" }
 
 if ($mode -eq "calibration") {
+    Assert-NoStaleBaseline
     $st.approved_commit = Get-ApprovedHarness
     Save-State $st
     Write-RunLog "calibration on the approved harness commit $($st.approved_commit)"

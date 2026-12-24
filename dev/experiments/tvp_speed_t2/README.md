@@ -24,8 +24,8 @@ seed 1001, and all driver control flow was tested with a fake `tgauss`
 | `t2_equiv.e` | P0 equivalence: arm SHIP == `quaidsTVPFit()` (Qfit, bFinal, mleRetcode) and == a direct `_quaidsTVPMLEFit()` (iterations, final_params, retcode), exactly, on the Stage 6 fixture and the calibration cell (seed 7901) |
 | `run_t2.ps1` | driver (stage order, P0, load controls, outlier redo, environmental stop/resume, gates, budget, N4 decision); `-DryRun`, `-Smoke`, `-Calibration`, `-IntegrityRerun` |
 | `analyze_t2.py` | analysis: recomputes every gate from `runs.csv`, cross-checks the driver's `gates.csv`, computes `r` and the outcome per `n1`; writes `cells.csv` and `analysis.md` |
-| `test_analyze_t2.py` | unit tests of `analyze_t2.py` on synthetic results (33 tests) |
-| `selftest/` | `fake_tgauss.py`/`.cmd` (synthetic stand-in for tgauss) and `test_run_t2.ps1` (72 control-flow checks of the driver, calibration mode included) |
+| `test_analyze_t2.py` | unit tests of `analyze_t2.py` on synthetic results (37 tests) |
+| `selftest/` | `fake_tgauss.py`/`.cmd` (synthetic stand-in for tgauss) and `test_run_t2.ps1` (79 control-flow checks of the driver, calibration mode included) |
 
 ## Running
 
@@ -97,7 +97,11 @@ mandatory: rerun the same command once the condition clears).
   during a redo) is never rerun silently: the next invocation makes it an
   integrity stop (section 7; `load.csv` event `interrupted_job`), and the
   only way on is `-IntegrityRerun <stage> -Reason <text>`, which reruns
-  the whole stage under a new run index (at most once). No timing of the
+  the whole stage under a new run index (at most once). `<stage>` must be
+  the affected stage the stop recorded (`integrity_stage` in the state:
+  the interrupted job's stage, or the stage being run); any other stage
+  is refused, so nobody can choose which stage's timing to re-draw
+  (re-check R1). No timing of the
   interrupted attempt is recorded.
 - **Gates (section 6):** E2, E3, E4 (where SHIP is not CONV-FAILC3) and
   the rc half of E1 halt at the job; the category half of E1 waits for the
@@ -137,15 +141,28 @@ mandatory: rerun the same command once the condition clears).
   mode `analyze_t2.py` computes nothing while the study is still running
   (exit 6, `analysis.md` says so): it runs only once the study is
   finished (N2, N3, ANCHOR3 and the N4 decision done, and N4 and ANCHOR4
-  done if included), halted (a gate, integrity or budget stop), or under
-  an environmental stop with route (a) or (b). `-Smoke` results are not
-  restricted.
+  done if included), halted for good (a gate, budget or integrity-limit
+  stop), or under an environmental stop with route (a) or (b). An
+  integrity stop is not terminal (its stage rerun is pending), so it is
+  refused like a running study (re-check R1). The restriction follows the
+  state's `mode`: `--smoke` on a study-mode state is refused (exit 6,
+  re-check R2); smoke-mode results are not restricted.
 - **Calibration needs an approved harness (review C1, S2):** `-Calibration`
   refuses unless `reviews/INDEPENDENT_HARNESS_REVIEW_T2.md` is committed
   and unmodified, has exactly one `Approved commit: <40-hex SHA>` line,
   that commit is an ancestor of HEAD, and nothing under this directory
   other than `calibration/` and the record changed since. The approved
   commit goes into `run_state.json` and `REFERENCE_BASELINE.json`.
+  An existing `REFERENCE_BASELINE.json` is refused at start-up, before any
+  job (never kept or overwritten silently): to recalibrate, `git rm` the
+  old record and commit first (re-check nit 2). An interrupted or failed
+  calibration job is an integrity stop with affected stage `CAL`;
+  `-Calibration -IntegrityRerun CAL -Reason <text>` restarts the
+  calibration from its first job under a new run index, keeping the
+  failed outputs (`calibration_restarts` in the state). Calibration is
+  never study evidence (section 9 step 4), so the study's one-rerun limit
+  does not apply; deleting `results/calibration_run` and starting again
+  is equivalent (re-check nit 3).
 - **Outcomes (section 8):** per `n1`; EXCLUDED only from a logged N4
   decision; NOT EQUIVALENT on any failed gate; INCOMPLETE if any expected
   cell (72 / 36 + 3 / 12 + 3) or EA is missing; else MATERIAL GAIN if the

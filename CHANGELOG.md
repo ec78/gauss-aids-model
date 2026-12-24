@@ -133,6 +133,15 @@ documented as public API. The size and power study is D-C2.4.
   wall times in `run_log.txt`, `git status -z` clean-tree check, README
   notes on `flagged` and later-stage P0 stops). 33 unit tests and 72
   self-test checks; the new ones fail on `4f5def4`.
+- T2 harness revised for re-check 1 of the harness review (at `0422db2`):
+  `analyze_t2.py` treats an integrity stop as not terminal and refuses it
+  (exit 6), and `-IntegrityRerun` accepts only the affected stage the stop
+  recorded (R1); `--smoke` no longer bypasses the running-study guard on a
+  study-mode state (R2); a stale `REFERENCE_BASELINE.json` is refused at
+  calibration start-up, an interrupted calibration recovers with
+  `-Calibration -IntegrityRerun CAL`, and the `Get-ApprovedHarness`
+  comment matches the code (nits). 37 unit tests and 79 self-test
+  checks; the new ones fail on `0422db2`.
 
 ### Development (dev-only, roadmap A1)
 
