@@ -1,12 +1,17 @@
 # TVP-AIDS speed stage T2: frozen protocol for the CMLMT BFGS candidate
 
-Status: **DRAFT v0.1, not frozen; owner-approved content.**
+Status: **DRAFT v0.2, not frozen; owner-approved content.**
 - 2026-12-23: the owner approved section 11 items P1-P6 as drafted
   (binding; see section 11).
 - The independent pre-freeze review of v0 (`ad591e3`) returned "freeze
   after fixes". Its findings F1-F15 were applied on 2026-12-23 as
   pre-freeze edits (section 12), and the owner accepted all of its
   recommendations.
+- The review's re-check of v0.1 (`bdc1704`) closed F1-F15 and gave
+  "FREEZE once R1 and R2 are applied". R1-R5 were applied on 2026-12-24
+  (v0.2, section 13), together with the owner-approved split into a
+  freeze manifest and a pre-run manifest (section 9), because the T2
+  harness and calibration record do not exist at the freeze.
 
 This draft becomes binding only on its freeze commit, the merge of the PR
 that adds the freeze manifest (section 9). From then on, any change to
@@ -38,7 +43,7 @@ It fixes:
 - the prespecified material-gain threshold;
 - the endpoint-equivalence gates;
 - the stop and resume rules, the outcome categories, the pass and fail
-  rules, and the freeze manifest.
+  rules, and the freeze and pre-run manifests.
 
 The T2 harness may choose its internal code structure. It may not change
 any constant, rule or name here.
@@ -127,6 +132,18 @@ ANCHOR4 run only if all of the following hold:
   check). That is 473 s against 1800 s for an N4 job, and the largest
   ANCHOR4 job is 636 s against 2700 s.
 
+**Automatic decision (review R2).** The driver takes the N4 decision
+itself, immediately after ANCHOR3's last job, with no operator pause,
+prompt or intervention between that job and the decision. It reads free
+physical memory once, computes the two projections and the per-job
+checks above, and logs the memory reading, both projections, the
+remaining budget and the decision in `load.csv` and `run_log.txt`. That
+single reading is final: it is never retaken, and the decision is never
+revisited or overridden. If an environmental stop (section 7) falls
+between ANCHOR3's last job and the decision, the decision is taken
+automatically by the driver as its first action on resume, under the
+same rule.
+
 Otherwise N4 and ANCHOR4 are recorded as **excluded**, which is not a
 failure, and no claim covers `n1 = 4`. The 3 in S0's `3 x 1.5 x` was the
 repetition count. It is not applied twice here.
@@ -137,7 +154,7 @@ repetition count. It is not applied twice here.
 |---|---|---|---|
 | **T2 study** | **7001-7008** (`n1=2`), **7001-7006** (`n1=3`), **7001-7004** (`n1=4`) | fresh for any TVP/QUAIDS DGP | binding grid |
 | T2 reserve | 7101-7120, per (`n1`, tobs), in order | fresh | admissibility replacements only |
-| T2 calibration | 7901-7910 | fresh; **not yet run**; pre-freeze only | harness smoke, budget calibration, reference-probe baseline (section 5); never study evidence |
+| T2 calibration | 7901-7910 | fresh; **not yet run**; after the freeze and before the pre-run manifest only (section 9) | harness smoke, budget calibration, reference-probe baseline (section 5); never study evidence |
 | Revision block | 7201-7208 | reserved, never run | replaces the study block only after a protocol revision (section 7) |
 | Revision reserve | 7301-7320 | reserved, never run | admissibility replacements for the revision block |
 | **Already in use, not used by T2** | 7 (Stage 6 fixture); 204 (example 14 / P6 anchor, used here only as the fixed anchor); 1001-1008 (Phase C study; S0 pilot 1001; T1 probes 1001); 1101-1110 (Phase C/S0 reserve); B2 `70,000,000 + ...` and B3 `80,000,000 + ...` blocks and 20261103 (boundary inference); 1-200, 501-503, 601-602, 1001-1030, 2001-2170, 2201-2370, 3001-3050, 6001-6400 (PR-202/symmetry studies, other DGP); 4242 (convergence-anderson, `quaidstvp_elas_test.e`); **7001-7004** as `rndns` seeds for index round-trip matrices in `dev/prototypes/aids_direct_lm/quaidsdirectsym_test.e` (not a TVP/QUAIDS DGP, so there is no statistical overlap with T2) | – | – |
@@ -202,7 +219,8 @@ divided by BFGS objective calls) is reported next to it.
    shipped start).
    - **Baseline:** the median reference-probe time over the calibration
      jobs (seeds 7901-7910), run on the harness exactly as frozen. It is
-     recorded in `calibration/` and covered by the freeze manifest. If no
+     recorded in `calibration/` and covered by the pre-run manifest
+     (section 9). If no
      calibration baseline exists, the baseline is the minimum over the
      stage's first three jobs.
    - **Load outlier:** a job whose reference time is more than 1.5x the
@@ -228,7 +246,7 @@ LL (`n1 = 3`: -6841.8654840494210; `n1 = 4`: -5093.0797856105437).
 
 | gate | definition | binding |
 |---|---|---|
-| **P0 preflight** | Freeze manifest verifies, including the CMLMT source hashes and the cfg override (section 9). HEAD equals the freeze-or-later run commit, and the tree is clean except `results/`. `verify_sslib_pin.ps1 -Strict` passes. `quaidstvpfit_test.e` reports ALL 30 and `quaidstvp_loglik_xcheck_test.e` ALL 12 CHECKS PASSED. `t2_equiv.e` passes (section 2). | yes |
+| **P0 preflight** | The freeze manifest (`--verify`, including the CMLMT hashes and the cfg override) and the pre-run manifest (`--prerun-verify`, harness and calibration record) both verify (section 9). HEAD equals the pre-run-manifest-or-later run commit, and the tree is clean except `results/`. `verify_sslib_pin.ps1 -Strict` passes. `quaidstvpfit_test.e` reports ALL 30 and `quaidstvp_loglik_xcheck_test.e` ALL 12 CHECKS PASSED. `t2_equiv.e` passes (section 2). | yes |
 | **E1 status** | Per cell: `rc_SHIP == rc_BFGS`, and the category of BFGS equals the category of SHIP. A cell where SHIP is itself not CONV-GLOBAL is reported. It passes E1 only if BFGS has the same category and the same rc. | yes |
 | **E2 log-likelihood** | Per cell: `abs(LL_BFGS - LL_SHIP) <= tol`. | yes |
 | **E3 determinism** | Within each arm of a cell, all repetitions give byte-identical `Qfit`, `bFinal`, rc and iterations. | yes |
@@ -268,6 +286,20 @@ job** once the condition clears:
   attempt wrote;
 - all attempts are logged with reasons.
 
+**Resumption is mandatory (review R1).** An environmental stop must be
+resumed; neither the operator nor the coordinator may leave it
+unresumed. The study may be declared INCOMPLETE on the ground of an
+environmental stop only if either:
+- (a) the condition has not cleared, so that resumption was impossible,
+  for **14 calendar days** after the stop began (the prespecified
+  deadline); or
+- (b) the owner decides in writing not to resume **before anyone reads**
+  that study's `runs.csv`, `cells.csv`, `analysis.md` or job logs after
+  the stop. The decision is committed to `results/` with its date.
+
+`RESULTS.md` records which of (a) or (b) applied, with dates. No other
+route leads from an environmental stop to INCOMPLETE.
+
 **Integrity reruns only.** A crash or harness error is fixed in the
 harness, and the affected stage is rerun in full. The failed run's
 outputs are kept, with a written reason. After two integrity failures the
@@ -293,7 +325,7 @@ Each `n1` gets exactly one outcome:
 | **MATERIAL GAIN** | Every cell of that `n1` passes E1-E4, EA passes for that `n1` (where it has an anchor stage), the **geometric mean of the per-cell DGP speed ratios `r` is at least 1.50**, and **no DGP cell has `r < 1.00`**. |
 | **GAIN BELOW THRESHOLD** | All of those gates pass, but the geometric mean is under 1.50, or some DGP cell has `r < 1.00`. |
 | **NOT EQUIVALENT** | Any gate of that `n1` fails. The study has then stopped (section 7). |
-| **INCOMPLETE (no claim)** | A budget stop, environmental stop that was not resumed, timeout or exhausted reserves left any cell or anchor fit of that `n1` unrun or ungated (F2). |
+| **INCOMPLETE (no claim)** | A budget stop, timeout or exhausted reserves left any cell or anchor fit of that `n1` unrun or ungated (F2); or an environmental stop did, and it was declared unresumable only under rule (a) or (b) of section 7 (R1). |
 | **EXCLUDED** | `n1 = 4` only, under the N4 inclusion rule (section 3). |
 
 `r` uses the CMLMT-call seconds that the section 5 rules assign (the redo
@@ -338,25 +370,37 @@ the `n1` values that are MATERIAL GAIN.
 `dev/experiments/tvp_speed_t2/RESULTS.md`. `src/` is unchanged, the "no
 speed claim" caveat stays, and the threshold is not reinterpreted.
 
-## 9. Freeze manifest plan
+## 9. Freeze manifest and pre-run manifest
 
-`dev/experiments/tvp_speed_t2/FREEZE_MANIFEST.json` is written by
-`make_freeze_manifest.py --write` and checked by `--verify` (exit 0 and
-`MANIFEST OK` only if every hash matches). It follows the PR-202 D2
-convention:
-- repository-relative paths;
+Two manifests, as in A1 (`AIDS_DIRECT_LM_COVARIANCE_PROTOCOL.md`
+section 14): the **freeze manifest** fixes everything that exists at the
+freeze; the **pre-run manifest** fixes the T2 harness and the calibration
+record, which are written after the freeze. Both live in
+`dev/experiments/tvp_speed_t2/` and are written and checked by the one
+script `make_freeze_manifest.py`, which is itself in the freeze manifest:
+- `--write` / `--verify`: `FREEZE_MANIFEST.json` and its sidecar
+  `FREEZE_MANIFEST.sha256`;
+- `--prerun-write` / `--prerun-verify`: `PRERUN_MANIFEST.json` and its
+  sidecar `PRERUN_MANIFEST.sha256`.
+
+Each `--verify` mode exits 0 and prints `MANIFEST OK` only if the
+sidecar digest and every hash match and the listed files are exactly the
+covered list. Both follow the PR-202 D2 / A1 convention:
+- repository-relative paths (absolute paths for the installed CMLMT
+  files);
 - SHA-256 of each file's bytes with CRLF normalized to LF;
 - no timestamp;
-- GAUSS, sslib and package versions and git HEAD recorded;
-- the manifest's own digest in the sidecar `FREEZE_MANIFEST.sha256`.
+- GAUSS, sslib and package versions and git HEAD recorded
+  (informational);
+- the manifest's own digest in its sidecar;
+- each `--write` mode refuses to overwrite and requires every covered
+  repository file to be tracked by git and unmodified against HEAD.
 
-It covers:
-- **Documents:** this protocol and `TVP_SPEED_DESIGN.md`.
-- **The T2 harness:** `t2_lib.src`, `t2_includes.inc`,
-  `t2_fit.template.e`, `t2_anchor.template.e`, `t2_equiv.e`,
-  `run_t2.ps1`, `analyze_t2.py` and its unit tests.
-- **The calibration record:** `calibration/`, including the
-  reference-probe baseline (section 5).
+**The freeze manifest covers:**
+- **Documents:** this protocol, `TVP_SPEED_DESIGN.md` and the
+  independent pre-freeze review with its re-check addendum,
+  `experiments/tvp_speed_t2/reviews/INDEPENDENT_PREFREEZE_REVIEW_T1.md`
+  (R4).
 - **Reused study definitions:**
   - Phase C: `tvp_conv_study/conv_lib.src`, `conv_chain.inc`,
     `results/summary.csv` and `FREEZE.sha256`;
@@ -370,21 +414,65 @@ It covers:
   - `src/quaidstvp.src`, `quaidstvpkalman.src`, `quaidstvpmle.src`,
     `quaidstvpsmooth.src`, `quaidstvpelas.src`, `quaidstvpfit.src`.
   - `tests/quaidsfixtures.src` and `examples/example_data.src`.
+  - The two P0 gate tests, `tests/quaidstvpfit_test.e` and
+    `tests/quaidstvp_loglik_xcheck_test.e`, and every file of their
+    fixture directory `tests/fixtures/tvp_loglik/`, on which P0's meaning
+    depends (R3).
 - **Environment (F4):**
   - `tests/gauss26_cfg_override/gauss.cfg`;
   - `sslib.pin.json`;
-  - **SHA-256 of the installed CMLMT sources**
-    `C:\gauss26\pkgs\cmlmt\src\cmlmt.src` and `cmlmtutil.src`, recorded
-    as absolute-path entries. Arm SHIP *is* CMLMT's defaults, and the
-    installed `cmlmt/package.json` version (`0.0.0`) pins nothing. P0
-    verifies these hashes before every stage; a mismatch is a P0 failure.
+  - **SHA-256 of the installed CMLMT files** under
+    `C:\gauss26\pkgs\cmlmt\`: `src\cmlmt.src`, `src\cmlmtutil.src`,
+    `src\cmlmt.sdf` (the `cmlmtControl` structure), `src\cmlmt.dec` and
+    `src\cmlmt.ext` (global declarations and defaults) (R3). Arm SHIP
+    *is* CMLMT's defaults, and the installed `cmlmt/package.json`
+    version (`0.0.0`) pins nothing. A mismatch in any of these five is a
+    P0 failure. `lib\cmlmt.lcg` (which file resolves each proc under
+    `library cmlmt`) is hashed too, but recorded as **informational**
+    because, as for `sslib.lcg` (which `sslib.pin.json` does not hash),
+    byte-for-byte catalog determinism is not established: `--verify`
+    reports a mismatch but does not fail on it.
 - **The manifest script itself.**
 
-The pre-freeze calibration (seeds 7901-7910 only) is recorded in
-`calibration/` with the harness. Calibration may set the outer timeouts
-(within section 7's values), the reference-probe baseline and the budget
-projections. It may not set the threshold or any gate. The freeze commit
-precedes every study-seed simulation.
+**The pre-run manifest covers** every git-tracked file under
+`dev/experiments/tvp_speed_t2/` except `results/`, `reviews/` and the
+four manifest files, which is:
+- **the T2 harness:** `t2_lib.src`, `t2_includes.inc`,
+  `t2_fit.template.e`, `t2_anchor.template.e`, `t2_equiv.e`,
+  `run_t2.ps1`, `analyze_t2.py` and its unit tests (the harness may
+  choose its file structure, section 1; the manifest covers whatever is
+  tracked there);
+- **the calibration record:** `calibration/`, including the
+  reference-probe baseline (section 5) and the calibration logs'
+  summary.
+
+It also records the freeze manifest's sidecar digest, and
+`--prerun-verify` fails unless `--verify` passes and that digest matches.
+
+**Order of events.**
+1. The freeze: this protocol is marked FROZEN and the freeze manifest is
+   written on a clean committed tree (`--write`) and verified.
+2. The harness and analysis are written. Every constant, rule and name
+   comes from sections 2-8 unchanged.
+3. An independent review (a session with no authoring role in T1/T2)
+   checks the harness and `analyze_t2.py` against sections 2-8 before
+   calibration.
+4. **Calibration**, on the reviewed harness, with seeds **7901-7910
+   only**, after the freeze and before the pre-run manifest. Calibration
+   may set the outer timeouts (within section 7's values), the
+   reference-probe baseline and the budget projections. It may **not**
+   set or change the threshold, any gate, any outcome rule or any other
+   constant of sections 2-8, and its results are never study evidence.
+   No study seed (7001-7008, the reserves or the revision blocks) is
+   simulated, fitted or read before step 5.
+5. The pre-run manifest is written on a clean committed tree
+   (`--prerun-write`) and verified. Only then may Stage N2's preflight
+   run.
+
+P0 (section 6) runs `--verify` and `--prerun-verify` before every stage.
+A harness fix under section 7's integrity rule re-issues the pre-run
+manifest (the previous one kept, with a written reason); it is not a
+protocol revision, and the freeze manifest is unchanged.
 
 ## 10. Outputs
 
@@ -435,8 +523,9 @@ section 12.
 
 ## 12. Pre-freeze review edits (v0 to v0.1, 2026-12-23)
 
-The review is at `INDEPENDENT_PREFREEZE_REVIEW_T1.md` (reviewer
-workspace), of PR #28 at `ad591e3`. Its verdict was "freeze after fixes",
+The review is committed at
+`experiments/tvp_speed_t2/reviews/INDEPENDENT_PREFREEZE_REVIEW_T1.md` (R4), of PR #28 at `ad591e3`, with its
+re-check of v0.1 (`bdc1704`) appended. Its verdict was "freeze after fixes",
 and the owner accepted every recommendation.
 
 **Owner decisions and threshold.** No owner decision (Q1-Q6, P1-P6) and
@@ -470,3 +559,28 @@ environmental stops is excluded from it, which is the resume rule of F11.
 | F13 | Seed inventory: 7001-7004 `rndns` use listed; DC2 cross-reference corrected here; revision reserve 7301-7320 added (section 4). |
 | F14 | Ship rule names all three affected public procedures, their tests and the within-tolerance value change (section 8). |
 | F15 | Informational note added (section 8); no change. |
+
+## 13. Re-check edits (v0.1 to v0.2, 2026-12-24)
+
+The re-check of v0.1 (`bdc1704`), appended to the committed review
+(section 12), closed F1-F15 and gave "not FREEZE as is; FREEZE once R1
+and R2 are applied". No owner decision (Q1-Q6, P1-P6), threshold, gate,
+seed, cap or budget changed.
+
+| finding | edit |
+|---|---|
+| R1 (must fix) | An environmental stop must be resumed. INCOMPLETE on that ground only after the condition has not cleared for 14 calendar days, or by a written owner decision committed before anyone reads that study's results files; `RESULTS.md` records which applied (sections 7, 8). |
+| R2 (must fix) | The driver takes the N4 decision automatically, immediately after ANCHOR3's last job, with no operator pause; one memory reading, logged with the projections in `load.csv`/`run_log.txt`, never retaken (section 3). |
+| R3 (nit) | Freeze manifest adds `cmlmt.sdf`, `cmlmt.dec`, `cmlmt.ext` (binding) and `lib\cmlmt.lcg` (informational), the two P0 gate tests and `tests/fixtures/tvp_loglik/` (section 9). |
+| R4 (nit) | The review and its re-check are committed at `experiments/tvp_speed_t2/reviews/INDEPENDENT_PREFREEZE_REVIEW_T1.md` and covered by the freeze manifest (sections 9, 12; design section 6). |
+| R5 (note) | `experiments/tvp_speed_t1/probe_summary.txt` and its README state that the `p_first_job.e` lines are a condensed transcription of the gitignored log. |
+
+**Two manifests (owner decision, 2026-12-24).** Section 9 previously put
+the T2 harness and the calibration record in the freeze manifest, but
+neither exists at the freeze. Following A1, the freeze manifest now
+covers what exists at the freeze, and a pre-run manifest, written before
+Stage N2's preflight, covers the harness, the analysis and its tests and
+the calibration record. P0 verifies both (section 6). Calibration uses
+seeds 7901-7910 only, runs after the freeze on the independently
+reviewed harness, and may not set the threshold or any gate (sections 4,
+5, 9).

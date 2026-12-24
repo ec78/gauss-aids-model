@@ -20,7 +20,9 @@ P6 anchor only. No T2 seed (7001-7999) was touched.
 - `p_first_job.e`: the first probe job (n12 t200 oracle q1, earlier
   5-column variant format with the gradient method left at its default),
   which holds the pure-Newton, DFP and BHHH variants. Its log summary is
-  at the end of `probe_summary.txt`.
+  at the end of `probe_summary.txt`; that summary is a condensed
+  transcription of the gitignored log, not `summarize.py` output
+  (pre-freeze review R5).
 - `summarize.py`: condenses the job logs. `probe_summary.txt` holds every
   probe result cited in the design.
 

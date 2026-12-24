@@ -365,7 +365,9 @@ The owner accepted every recommendation below:
 ## 6. Pre-freeze review corrections (2026-12-23)
 
 The independent pre-freeze review of PR #28 at `ad591e3`
-(`INDEPENDENT_PREFREEZE_REVIEW_T1.md`, reviewer workspace) returned
+(committed at
+`experiments/tvp_speed_t2/reviews/INDEPENDENT_PREFREEZE_REVIEW_T1.md`,
+with its re-check of v0.1) returned
 "freeze after fixes". It reproduced the probe numbers and confirmed the
 choice of Candidate A. The design-side findings were applied as follows:
 - **F7:** both arms use central differences (CMLMT's default). The BFGS

@@ -183,7 +183,9 @@ T1 (2026-12-23): profile, probes and choice in
 quaids-only, no repin). Draft protocol
 [TVP_SPEED_PROTOCOL.md](TVP_SPEED_PROTOCOL.md) was owner-approved 2026-12-23
 (Q1-Q6, P1-P6 as recommended). Pre-freeze review findings F1-F15
-applied (protocol v0.1; not frozen).
+applied (protocol v0.1); re-check findings R1-R5 and the two-manifest
+split applied (v0.2, 2026-12-24; not frozen, awaiting reviewer
+confirmation).
 
 | Stage | Content | Gate |
 | --- | --- | --- |

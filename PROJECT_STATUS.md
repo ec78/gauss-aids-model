@@ -60,7 +60,12 @@ seeds 7001-7008, a threshold of geometric mean at least 1.5x per `n1`,
 and the Phase C gates) was approved by the owner on 2026-12-23 (design Q1-Q6, protocol
 P1-P6, all as recommended). The independent pre-freeze review
 ("freeze after fixes", F1-F15) has been applied as pre-freeze edits (protocol
-v0.1, section 12). Not frozen. No `src/` change.
+v0.1, section 12). Its re-check (FREEZE once R1-R2 land) was applied
+2026-12-24 with R3-R5 (protocol v0.2, section 13), plus the
+owner-approved split into a freeze manifest and a pre-run manifest
+(harness and calibration, section 9); `make_freeze_manifest.py` added.
+Not frozen yet: awaiting reviewer confirmation of the v0.2 edits before
+`--write`. No `src/` change.
 
 **D-C2.3 (exogenous-expenditure mode) implemented, 2026-12-23, PR open on
 branch `ec78/exogenous-expenditure-mode-dc2`, not merged.** It adds
