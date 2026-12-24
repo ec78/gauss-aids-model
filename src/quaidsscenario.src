@@ -1300,8 +1300,44 @@ endp;
 ** of the full sample (cut points fixed, Q4). A replicate is dropped and
 ** counted when the refit fails or a statistic defined in the full sample
 ** is not finite under it.
+**
+** Bootstrap draws (isBoot = 1) are refitted on EXPLICITLY duplicated rows
+** (_qsBootRefit), not through a frequency weight: design check I7 found
+** that a weighted LA-AIDS fit is not the duplicated-row fit (quaidsFit()'s
+** Stone index uses unweighted sample-mean shares; max |dB| 4.5e-5 on the
+** fixture), while iterated AIDS and QUAIDS agree to 1e-13. The
+** reaggregation still uses the frequency weight s_h * m_c(h) on the
+** original households, which is exactly the duplicated-row sum.
 */
-proc (struct quaidsIncidenceOut) = _qsRepLoop(struct quaidsIncidenceOut inc, struct quaidsHHWelfareOut hw, bBase, intcpt, grp, struct quaidsControl aCtl, repW, scaleVec, method, isBoot, refit, w, prices, totexp, instr, effNMin, caller);
+/* Refit on the sample with row h repeated mult[h] times, each copy with
+   its base weight sBase[h]. */
+proc (2) = _qsBootRefit(w, intcpt, prices, totexp, instr, struct quaidsControl aCtl, sBase, mult, effNMin);
+    local H, idx, k, sel, iI, iX, status, bVec;
+    H = rows(w);
+    idx = {};
+    k = 1;
+    do while k <= maxc(mult);
+        sel = selif(seqa(1, 1, H), mult .>= k);
+        if not scalmiss(sel);
+            idx = idx | sel;
+        endif;
+        k = k + 1;
+    endo;
+    if rows(intcpt)*cols(intcpt) == 1;
+        iI = intcpt;
+    else;
+        iI = intcpt[idx, .];
+    endif;
+    if rows(instr)*cols(instr) == 1;
+        iX = instr;
+    else;
+        iX = instr[idx, .];
+    endif;
+    { status, bVec } = _quaidsReplicateOneRep(w[idx, .], iI, prices[idx, .], totexp[idx], iX, aCtl, sBase[idx], effNMin);
+    retp(status, bVec);
+endp;
+
+proc (struct quaidsIncidenceOut) = _qsRepLoop(struct quaidsIncidenceOut inc, struct quaidsHHWelfareOut hw, bBase, intcpt, grp, struct quaidsControl aCtl, repW, scaleVec, method, isBoot, refit, w, prices, totexp, instr, effNMin, sBase, caller);
     local H, R, gIdx, codes, G, G1, Dall, DA, Z, th0, i, status, bVec, bR,
         thR, okR, store, used, scl, completed, failed, dev, V, ci, lo, hi, s;
     struct quaidsControl aCtlR;
@@ -1324,7 +1360,9 @@ proc (struct quaidsIncidenceOut) = _qsRepLoop(struct quaidsIncidenceOut inc, str
     failed = 0;
     i = 1;
     do while i <= R;
-        if refit;
+        if refit and isBoot;
+            { status, bVec } = _qsBootRefit(w, intcpt, prices, totexp, instr, aCtlR, sBase, round(repW[., i]./sBase), effNMin);
+        elseif refit;
             { status, bVec } = _quaidsReplicateOneRep(w, intcpt, prices, totexp, instr, aCtlR, repW[., i], effNMin);
         else;
             status = 1;
@@ -1429,7 +1467,7 @@ proc (struct quaidsIncidenceOut) = _quaidsScenarioRepCore(w, intcpt, prices, tot
     designCols = (1+qFull.nint) + qFull.n1 + nendog + qFull.nu;
     effNMin = 2*designCols;
 
-    inc = _qsRepLoop(inc, hw, qFull.bestB, intcpt, grp, aCtl, repW, scaleVec, method, isBoot, refit, w, prices, totexp, instr, effNMin, caller);
+    inc = _qsRepLoop(inc, hw, qFull.bestB, intcpt, grp, aCtl, repW, scaleVec, method, isBoot, refit, w, prices, totexp, instr, effNMin, des.weight, caller);
     retp(inc);
 endp;
 
@@ -1523,10 +1561,13 @@ endp;
 ** QUAIDSSCENARIOBOOTSTRAPFIT
 **
 ** Purpose:  cluster bootstrap of the incidence statistics: B draws of
-**           PSUs with replacement within strata, each expressed as the
-**           frequency-weight replicate s_h * m_c(h) and run through the
-**           refit-and-reaggregate loop with c = 1/(nCompleted - 1);
-**           percentile intervals (2.5%, 97.5%) in <m>CiLow/<m>CiHigh.
+**           PSUs with replacement within strata (households are their own
+**           PSU without des.psu). Each draw is refitted on the explicitly
+**           duplicated rows (base weights kept; design check I7) and
+**           reaggregated with the frequency weight s_h * m_c(h);
+**           V = sum_r (theta_r - theta)^2 / (nCompleted - 1), centred at
+**           the full-sample value; percentile intervals (2.5%, 97.5%,
+**           GAUSS quantile()) in <m>CiLow/<m>CiHigh.
 **
 ** Format:   inc = quaidsScenarioBootstrapFit(w, intcpt, prices, totexp, instr, aCtl, sc, P0, grp, des, B, seed=0);
 **

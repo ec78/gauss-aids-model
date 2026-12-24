@@ -239,7 +239,7 @@ do while m <= 2;
             endif;
             inc = quaidsWelfareIncidence(hw, desD, grp);
             if dsn == 5;
-                inc = _qsRepLoop(inc, hw, b, intcpt, grp, aC, repW, scl, "JKn", 0, 0, 0, 0, 0, 0, 0, "test");
+                inc = _qsRepLoop(inc, hw, b, intcpt, grp, aC, repW, scl, "JKn", 0, 0, 0, 0, 0, 0, 0, s, "test");
                 inc.cvSeDesign = inc.cvSeRep;
                 inc.evSeDesign = inc.evSeRep;
             endif;
