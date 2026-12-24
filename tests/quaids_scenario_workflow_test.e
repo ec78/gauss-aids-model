@@ -64,7 +64,7 @@ grp = quaidsWeightedQuantileGroups(hh[., 13], s, 5);
 sc = _qsfScenario(3, hh);
 
 aL = quaidsControlCreate();
-aL.alpha0 = _qsfAlpha0();
+aL.alpha0 = 0;
 aL.linear = 1;
 aL.maxiter = 1;
 
@@ -100,6 +100,7 @@ print "--- QUAIDS workflow ---";
 aQ = aL;
 aQ.linear = 0;
 aQ.maxiter = 100;
+aQ.alpha0 = _qsfAlpha0();
 scOutQ = quaidsScenarioWorkflowFit(wq, ziq, prq, txq, instrq, aQ, _qsfScenario(1, hh), des, grp);
 call check(scOutQ.model $== "QUAIDS" and scOutQ.tier $== "Experimental" and scOutQ.converged == 1, "QUAIDS workflow: converged, tier Experimental");
 call printQuaidsScenarioWorkflow(scOutQ);

@@ -101,6 +101,14 @@ endp;
 ** uses when aCtl.maxiter = 1), 2 = QUAIDS data (translog, alpha0 from the
 ** config). Expenditure is exogenous; instr = lnx + noise is a valid,
 ** strong instrument. Returns { w, intcpt, prices, totexp, instr, bTrue }.
+**
+** alpha0 convention: a Stone-index fit has no constant in its deflator
+** (quaidsFit() reads aCtl.alpha0 only when maxiter > 1), so its
+** intercepts are on the alpha0 = 0 scale. The LA-AIDS bTrue therefore
+** carries the constant-row intercepts alpha - alpha0*beta of the fixture's
+** translog parameters, and LA-AIDS welfare is evaluated with
+** aCtl.alpha0 = 0 (the quaidsControlCreate() default). QUAIDS bTrue is the
+** fixture's translog matrix, evaluated with aCtl.alpha0 = alpha0.
 */
 proc (6) = quaidsScenarioFixture(model, noise, seed);
     local hh, H, Z, P, lnx, b, alpha0, AL, G, be, la, wbar, it, lx, w, e,
@@ -113,6 +121,7 @@ proc (6) = quaidsScenarioFixture(model, noise, seed);
     alpha0 = _qsfAlpha0();
     if model == 1;
         b = _qsfParams(1);
+        b[1, .] = b[1, .] - alpha0*b[8, .];
     else;
         b = _qsfParams(2);
     endif;

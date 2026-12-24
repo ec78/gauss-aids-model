@@ -361,6 +361,7 @@ print "--- I2: seParam against quaidsWelfareFit / quaidsWorkflowScenarioFit ---"
 { w, zi, pr, tx, instr, bTrue } = quaidsScenarioFixture(1, .02, 77);
 aL = aA;
 aL.maxiter = 1;
+aL.alpha0 = 0;
 h0 = 17;
 d = .1~0~-.05~.02;
 wf = quaidsWorkflowScenarioFit(w, zi, pr, tx, instr, aL, 1|zi[h0, .]', pr[h0, .]', (pr[h0, .] + d)', tx[h0]);

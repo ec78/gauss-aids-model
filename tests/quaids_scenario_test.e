@@ -20,6 +20,13 @@
 **   Validity flags on constructed out-of-domain households.
 **   T5  LA-AIDS alpha0 sensitivity reported (finiteness only).
 **   T9  exogenous-mode fit (no u row): same household evaluation.
+**   TVP alpha0 convention (design section 5): a TVP state recovered by
+**       quaidsTVPStateToFullB() is a valid b with intcpt = 0 and
+**       aCtl.linear = 1; the second-order term uses the same compensated
+**       elasticities as quaidsTVPElasFit() under the same aCtl, so welfare
+**       and TVP elasticities share one alpha0 (aCtl.alpha0). TVP estimation
+**       itself has no alpha0 (fixed Stone index), so alpha0 is a caller
+**       assumption exactly as for LA-AIDS (T5); sensitivity reported.
 **
 ** Run from the tests/ directory:
 **   tgauss -b -x quaids_scenario_test.e
@@ -42,6 +49,8 @@ new;
 #include ../src/quaidsworkflow.src
 #include ../src/quaidsreplicate.src
 #include ../src/quaidsscenario.src
+#include ../src/quaidstvp.src
+#include ../src/quaidstvpelas.src
 #include quaidsscenariofixtures.src
 #include quaidsfixtures.src;
 
@@ -347,6 +356,7 @@ call check(_qsAllFinite(sens), "T5: alpha0 sensitivity of LA-AIDS CV is finite (
 
 print "--- T9: exogenous-mode fit (no u row) ---";
 { w, zi, pr, tx, instr, bTrue } = quaidsScenarioFixture(1, .01, 4321);
+aL.alpha0 = 0;
 aX = aL;
 aX = quaidsSetExpenditureMode(aX, "exogenous");
 qX = quaidsFit(w, zi, pr, tx, 0, aX);
@@ -356,6 +366,54 @@ call check(hwX.nInvalid == 0 and _qsAllFinite(hwX.cv~hwX.ev~hwX.cv2), "exogenous
 qI = quaidsFit(w, zi, pr, tx, instr, aL);
 hwIV = quaidsHouseholdWelfareFit(qI.bestB, zi, pr, _qsfScenario(1, hh), tx, aL);
 call check(rows(qI.bestB) == 9 and maxRel(hwIV.cv, hwX.cv, 1e-300) < .05, "IV-mode fit (u row) gives household CV close to the exogenous fit on exogenous data");
+
+print "--- TVP alpha0 convention ---";
+struct quaidsControl aV;
+n1 = 3;
+gidx = _quaidsTVPGammaIndex(n1);
+state = zeros(2*n1 + n1*(n1+1)/2, 1);
+state[1:n1] = bA[1, 1:n1]';
+state[n1+n1*(n1+1)/2+1:2*n1+n1*(n1+1)/2] = bA[8, 1:n1]';
+i = 1;
+do while i <= n1;
+    j = 1;
+    do while j <= n1;
+        state[n1 + gidx[i, j]] = bA[3+i, j];
+        j = j + 1;
+    endo;
+    i = i + 1;
+endo;
+bV = quaidsTVPStateToFullB(state, n1);
+call check(rows(bV) == 6 and maxc(maxc(abs(bV - (bA[1, .]|bA[4:8, .])))) < 1e-15, "TVP: quaidsTVPStateToFullB() gives the (n+2) x n layout intercept | gamma | beta (no shifters)");
+/* A Stone-index (TVP) state is on the alpha0 = 0 scale: intercepts
+   alpha - alpha0*beta of the fixture's translog parameters. */
+state[1:n1] = (bA[1, 1:n1] - alpha0*bA[8, 1:n1])';
+bV = quaidsTVPStateToFullB(state, n1);
+aV = quaidsControlCreate();
+aV.linear = 1;
+aV.maxiter = 1;
+hwV = quaidsHouseholdWelfareFit(bV, 0, P0, _qsfScenario(2, hh), lnx, aV);
+call check(hwV.nint == 0 and hwV.model $== "LA-AIDS" and hwV.nInvalid == 0 and _qsAllFinite(hwV.cv~hwV.ev), "TVP: Stone-scale b from the state, intcpt = 0, aCtl.linear = 1, aCtl.alpha0 = 0 (the quaidsTVPElasFit() convention): every household valid");
+dV = 0;
+sel = 3|500|1500;
+i = 1;
+do while i <= rows(sel);
+    h0 = sel[i];
+    { er, ep, epc } = quaidsTVPElasFit(state, n1, P0[h0, .]', lnx[h0], aV);
+    rr = exp(hwV.P1[h0, .] - P0[h0, .]) - 1;
+    c2 = x[h0]*(hwV.w0[h0, .]*rr' + .5*(hwV.w0[h0, .].*rr)*epc*rr');
+    dV = maxc(dV | abs(c2 - hwV.cv2[h0])/abs(c2));
+    i = i + 1;
+endo;
+call check(dV < 1e-12, "TVP: second-order CV uses the compensated elasticities of quaidsTVPElasFit() under the same aCtl (one alpha0)");
+aV.alpha0 = alpha0;
+hwV5 = quaidsHouseholdWelfareFit(bV, 0, P0, _qsfScenario(2, hh), lnx, aV);
+print "" $+ "   TVP-style b, mean CV with alpha0 = 0: " $+ ftos(meanc(missrv(hwV.cv, 0)), "%*.*lf", 1, 4) $+ "; with alpha0 = " $+ ftos(alpha0, "%*.*lf", 1, 1) $+ ": " $+ ftos(meanc(missrv(hwV5.cv, 0)), "%*.*lf", 1, 4) $+ " (invalid households " $+ ftos(hwV.nInvalid, "%*.*lf", 1, 0) $+ " and " $+ ftos(hwV5.nInvalid, "%*.*lf", 1, 0) $+ ")";
+/* A mismatched alpha0 is NOT detectable from the output here: the shift
+   -alpha0*beta keeps every share in [0, 1], yet mean CV moves by about a
+   quarter. alpha0 is a caller assumption that must match the deflator the
+   coefficients were estimated with (0 for Stone-index fits). */
+call check(hwV5.nInvalid == 0 and abs(meanc(hwV5.cv)/meanc(hwV.cv) - 1) > .1, "TVP: alpha0 mismatch is silent (all households valid) but material (mean CV moves > 10%): alpha0 must match the estimation deflator");
 
 print;
 if nfail == 0;

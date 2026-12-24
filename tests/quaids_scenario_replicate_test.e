@@ -120,7 +120,7 @@ endo;
 
 { w, zi, pr, tx, instr, bT } = quaidsScenarioFixture(1, .02, 2024);
 aL = quaidsControlCreate();
-aL.alpha0 = _qsfAlpha0();
+aL.alpha0 = 0;
 aL.linear = 1;
 aL.maxiter = 1;
 

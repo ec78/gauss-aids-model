@@ -13,7 +13,9 @@
 ** expenditure deciles and the All row, the mean CV and the CV loss ratio
 ** (ratio of totals) computed from the estimated coefficients must lie
 ** within 4 seParam (delta method, bestV, households and weights fixed) of
-** the same statistic computed from the true coefficients. Seeds 501
+** the same statistic computed from the true coefficients. LA-AIDS is
+** evaluated at aCtl.alpha0 = 0, the scale of Stone-index coefficients (see
+** quaidsScenarioFixture()). Seeds 501
 ** (LA-AIDS) and 502 (QUAIDS), scenarios S2 (mixed price change) and S3
 ** (ad valorem). A QUAIDS fit that does not converge fails the test (the
 ** estimator is Experimental; the failure would be reported, not hidden).
@@ -69,6 +71,7 @@ do while m <= 2;
     aC = quaidsControlCreate();
     aC.alpha0 = _qsfAlpha0();
     if m == 1;
+        aC.alpha0 = 0;
         aC.linear = 1;
         aC.maxiter = 1;
         { w, zi, pr, tx, instr, bT } = quaidsScenarioFixture(1, .02, 501);
