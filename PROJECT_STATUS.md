@@ -45,7 +45,8 @@ alongside the mandatory-IV default (D-C2). Still open: the diagnostics
 excluded from 0.5.0 (deferred until after the new estimator), whether a new
 estimator becomes the default, GAUSS 27 pre-release information.
 
-**TVP speed stage T1 (design), 2026-12-23, PR open, not merged.**
+**TVP speed stages T1 (design, PR 28) and T2 (study, PR 35), 2026-12-23
+to 2026-12-25, both merged; T2 result: BFGS does not ship.**
 `dev/TVP_SPEED_DESIGN.md` profiles `quaidsTVPFit()`: over 99% of its time
 is CMLMT objective evaluations, because CMLMT's default Newton start costs
 about `k^2` filter passes per iteration. Probes ran in a gitignored scratch
@@ -68,7 +69,7 @@ The second re-check gave FREEZE; S1-S5 applied, and the protocol was
 **frozen v0.2 on 2026-12-24** (freeze manifest
 `dev/experiments/tvp_speed_t2/FREEZE_MANIFEST.json`, digest
 `066fabf5...479aeb`). **T2 harness written 2026-12-24** (branch
-`ec78/tvp-speed-t2-harness`, draft PR; `dev/experiments/tvp_speed_t2/README.md`):
+`ec78/tvp-speed-t2-harness`, PR 35, merged as `e693d25`; `dev/experiments/tvp_speed_t2/README.md`):
 driver, analysis, equivalence job and self-tests, tested only on the
 Stage 6 fixture, Phase C seed 1001 and synthetic inputs. The first
 independent harness review (CHANGES REQUESTED at `4f5def4`) was answered
@@ -88,7 +89,9 @@ THRESHOLD (geo-mean r 1.64, but 4 of 72 cells below 1.00); `n1 = 4`
 INCOMPLETE (N4 decision not reached). BFGS does not ship; `src/` is
 unchanged and the no-speed-claim caveat stays. Follow-up:
 `run_t2.ps1` `Get-CalRecordDir` (line 893) case-insensitive
-`$ResultsDir`/`$resultsDir` defect.
+`$ResultsDir`/`$resultsDir` defect. The independent results review (verdict MERGE) is
+`dev/experiments/tvp_speed_t2/reviews/INDEPENDENT_RESULTS_REVIEW_T2.md`;
+its nits N2, N5 and N7 are open follow-ups.
 
 **D-C2.3 (exogenous-expenditure mode) implemented, 2026-12-23, PR open on
 branch `ec78/exogenous-expenditure-mode-dc2`, not merged.** It adds

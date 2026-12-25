@@ -130,8 +130,11 @@ integrity stop occurred.
      (not an outlier), `r` used 1.8947;
    - `N2-n12-t200-s7002-Horacle-q1`, 08:43:42-08:44:02, `r` 1.5661.
 
-   Total `Win32_Processor.LoadPercentage` stayed at about 6-29%, so the
-   harness's 50% load gate did not trip. The driver was stopped at
+   The harness's pre-job `Win32_Processor.LoadPercentage` readings for
+   these jobs in `load.csv` were 7.4-15.2% (16.8% at most over the whole
+   run), so its 50% load gate did not trip. The external watcher, whose record
+   is not in the repository, saw total CPU at about 6-29% over the same
+   period. The driver was stopped at
    08:44:09 between jobs: no tgauss process, `job_in_progress` null,
    state and log idle.
 3. **13:34:11, resume.** The machine was quiet again, and an unrelated
@@ -191,3 +194,20 @@ working directory `calibration_run/` (not its per-job logs), and
 `FINAL_MANIFEST.json` with `.sha256` (written by `results/make_final_manifest.py`).
 Per-job logs (`results/logs/`, `results/calibration_run/logs/`) are
 gitignored and kept locally (section 10).
+
+`make_freeze_manifest.py --prerun-verify` exits 1 after publication by
+construction: section 9's pre-run coverage is every tracked file under
+`dev/experiments/tvp_speed_t2/` outside `results/`, and section 8 puts
+`RESULTS.md` (and the later results review under `reviews/`) in that
+directory, so they show as "covered but not listed". Every file the
+pre-run manifest lists still hashes correctly, and the final manifest
+pins the post-run state.
+
+The final manifest hashes this file. It verifies
+(`results/make_final_manifest.py --verify`, digest
+`bc50e68238c0aac44ab0087b477cf287cb6c435c344e8a79b30ee3984135587f`) at
+`fb80e50`, the merged run head. This file was edited after the merge
+(this paragraph, the one above and the CPU wording under "Driver starts
+and pauses", from the results review nits N1 and N3), so on later
+commits `--verify` reports `RESULTS.md` as changed; check it out at
+`fb80e50` to verify.
