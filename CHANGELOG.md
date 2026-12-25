@@ -112,6 +112,15 @@ documented as public API. The size and power study is D-C2.4.
 
 ### Development (dev-only, roadmap A1)
 
+- Ran stage A2, the direct-LM covariance study, under protocol v2.3
+  (`dev/experiments/a2_covariance/RESULTS.md`). The pre-run manifest v1 is
+  `748fe21`. A2-dev closed with no fixes. The confirmatory run took
+  16.2 h, with no integrity failure and no abort, and I1 passed on 12
+  reruns. The analysis verdict is **PASS** (k = 1..8 pass C1-C3 in both
+  families). The A2 independent review
+  (`dev/experiments/a2_covariance/INDEPENDENT_REVIEW.md`) found no blocking
+  finding, so the PASS is final under protocol section 9. The section 2.1
+  claim is in `RESULTS.md`, in its exact wording. No `src/` change.
 - Added the A2 covariance-study harness (prerequisite P3, PR #29) in
   `dev/experiments/a2_covariance/`: the job templates, runner, preflight,
   analysis, pre-run/final manifests and their tests, for protocol v2.3.

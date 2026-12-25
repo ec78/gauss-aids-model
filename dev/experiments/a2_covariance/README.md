@@ -113,8 +113,12 @@ Each one answers a finding of the independent review of PR #29
   job, from `runlog.csv`, harness overhead included) / 12.3 s. 41.5 h is
   11.2's 43 h total minus 1.5 h of A2-dev, and 12.3 s is 11.2's
   per-replication estimate at T = 3000. The protocol states no formula, so
-  this is the harness's reading, **to be confirmed by the protocol author
-  before `--prerun`**. `results.json` and `tables.md` repeat it. The
+  this is the harness's reading. The independent P3 re-review accepted
+  it as a faithful reading of 11.2, without a protocol revision: 72 h ×
+  12.3 s / 41.5 h makes the run feasible iff the observed time is at most
+  21.3 s per replication. That acceptance is recorded next to the rule as
+  `INTERIM_RULE_REVIEW` in `a2_analyze.py`. `results.json`, `tables.md`
+  and `interim.json` repeat both. The
   interim look prints availability and runtime only: no coverage and no
   estimator-accuracy counts (nit 16).
 - **PB completeness and RNG (findings 9, 10).** In conf and rev, every

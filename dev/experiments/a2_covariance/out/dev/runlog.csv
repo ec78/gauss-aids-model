@@ -1,0 +1,16 @@
+part,k,unit,segment,kind,result,seconds
+main,1,b1,0,job,DONE,276.41
+main,2,b1,0,job,DONE,24.07
+main,3,b1,0,job,DONE,37.69
+main,4,b1,0,job,DONE,282.13
+main,5,b1,0,job,DONE,448.21
+main,6,b1,0,job,DONE,255.28
+main,7,b1,0,job,DONE,255.42
+main,8,b1,0,job,DONE,271.54
+main,9,b1,0,job,DONE,212.9
+main,10,b1,0,job,DONE,211.46
+pb,2,r1,0,job,DONE,23.82
+pb,2,r2,0,job,DONE,24.13
+pb,2,r3,0,job,DONE,25.4
+pb,2,r4,0,job,DONE,24.19
+pb,2,r5,0,job,DONE,23.16
