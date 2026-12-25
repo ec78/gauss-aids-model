@@ -1,0 +1,201 @@
+/*
+** t2_lib.src -- TVP speed stage T2 harness helpers (dev/TVP_SPEED_PROTOCOL.md,
+** FROZEN v0.2). Study-only code under dev/experiments/tvp_speed_t2; NOT
+** package source, never listed in package.json and never #include-d by src/.
+**
+** Arms (protocol section 2), built from ONE private copy of
+** src/quaidstvpmle.src's _quaidsTVPMLEFit() with one switch argument (S0's
+** _s0MLEFit pattern):
+**   arm 0 = SHIP: _quaidsTVPMLEFit() exactly, ssControlCreate() defaults
+**           (ctl.algorithm = ., ctl.switch = ., gradMethod = . = central);
+**   arm 1 = BFGS: identical, except ctl.algorithm = 1 and ctl.switch = 0,
+**           set immediately after ssCtl.ctl.maxTime = maxTime;.
+** The only other difference from the shipped proc is the counting
+** updateproc (../tvp_speed_study/s0_lib.src: _s0CountQUpdate, F4 reuse),
+** which calls the shipped _quaidsTVPQUpdate unchanged. t2_equiv.e shows
+** that arm 0 reproduces quaidsTVPFit() and _quaidsTVPMLEFit() exactly.
+**
+** Requires t2_includes.inc's chain (the TVP sources, quaidsfixtures.src,
+** example_data.src, ../tvp_conv_study/conv_lib.src and
+** ../tvp_speed_study/s0_lib.src) and `library cmlmt, tsmt, sslib;`.
+*/
+
+/*
+** _t2Ctl: the ssControl _quaidsTVPMLEFit() builds, line for line, plus
+** the BFGS settings for arm 1.
+*/
+proc (struct ssControl) = _t2Ctl(Zarr, H, q0, n1, maxIters, maxTime, arm);
+    local ord, nobs, k_states;
+    struct ssControl ssCtl;
+    ord = getorders(Zarr);
+    nobs = ord[1];
+    k_states = ord[3];
+    ssCtl = ssControlCreate(k_states, n1, k_states, nobs);
+    ssCtl.init = "diffuse";
+    ssCtl.positive_vars = seqa(1, 1, k_states);
+    ssCtl.ctl.maxIters = maxIters;
+    ssCtl.ctl.maxTime = maxTime;
+    if arm == 1;
+        ssCtl.ctl.algorithm = 1;
+        ssCtl.ctl.switch = 0;
+    endif;
+    ssCtl.tvp = _quaidsTVPBuildModel(Zarr, diagrv(eye(k_states), q0), H, n1);
+    retp(ssCtl);
+endp;
+
+/*
+** _t2MLEFit: _quaidsTVPMLEFit() line for line (its input guards are
+** omitted: inputs come from the frozen harness), with the counting
+** updateproc and the arm switch. arm 0 must reproduce the shipped path
+** exactly (t2_equiv.e).
+*/
+proc (struct ssOut) = _t2MLEFit(Zarr, H, y, q0, n1, maxIters, maxTime, arm);
+    local param_vec0;
+    struct ssControl ssCtl;
+    struct ssOut sOut;
+    ssCtl = _t2Ctl(Zarr, H, q0, n1, maxIters, maxTime, arm);
+    param_vec0 = ssUntransformParms(q0, ssCtl);
+    sOut = ssFitTVP(&_s0CountQUpdate, param_vec0, y, ssCtl);
+    retp(sOut);
+endp;
+
+/*
+** _t2Chain: ../tvp_conv_study/conv_chain.inc (quaidsTVPFit()'s private
+** chain, line for line) as a proc, with _quaidsTVPMLEFit() replaced by
+** _t2MLEFit(.., arm), so one job can repeat fits. Returns
+**   Qfit, rc, iterations, Fct, max |gradient| (CMLMT's stored Gradient,
+**   raw parameters), bFinal,
+**   cmlmtSec  -- CMLMT-call wall seconds: CMLMT's own hsec timer
+**                (cmlmtResults.ElapsedTime, minutes, = (hsec - t0)/6000
+**                around cmlmt()'s iterations and final Hessian; 0.01 s
+**                resolution). The timed quantity of protocol section 5;
+**   mleSec    -- hsec around the whole _t2MLEFit() call (reported);
+**   chainSec  -- hsec around the whole chain, _t2MLEFit() plus the
+**                smoother (protocol section 5's whole-chain seconds);
+**   nUpd      -- updateproc calls during the MLE call (objective
+**                evaluations, including ssFitTVP's final filter pass).
+*/
+proc (10) = _t2Chain(w, prices, totexp, H, q0, capIters, capTime, arm);
+    local tChain0, tMle0, n, n1, nobs, pricesRel, lx, Zarr, Qfit, rc, aTS, pTS, bFinal, mleSec, nUpd;
+    struct ssOut sOut;
+    struct tvpModel tvpFinalChain;
+    tChain0 = hsec;
+    n = cols(prices);
+    n1 = n - 1;
+    nobs = rows(w);
+    pricesRel = prices[., 1:n1] - prices[., n];
+    lx = _quaidsTVPStoneIndex(w, prices, totexp, n);
+    Zarr = _quaidsTVPBuildZ(pricesRel, lx, n1);
+    _s0NUpd = 0;
+    tMle0 = hsec;
+    sOut = _t2MLEFit(Zarr, H, w[., 1:n1], q0, n1, capIters, capTime, arm);
+    mleSec = (hsec - tMle0)/100;
+    nUpd = _s0NUpd;
+    Qfit = sOut.final_params;
+    rc = sOut.mleResults.retcode;
+    aTS = 0;
+    pTS = 0;
+    tvpFinalChain = sOut.tvpFinal;
+    { aTS, pTS } = _quaidsTVPSmoothFit(tvpFinalChain, sOut.kfResults);
+    bFinal = quaidsTVPStateToFullB(aTS[., nobs], n1);
+    retp(Qfit, rc, sOut.mleResults.NumIterations, sOut.mleResults.Fct, maxc(abs(sOut.mleResults.Gradient)), bFinal, 60*sOut.mleResults.ElapsedTime, mleSec, (hsec - tChain0)/100, nUpd);
+endp;
+
+/*
+** _t2Data: one dataset (protocol section 3).
+**   mode 1 = known-truth DGP cell: _quaidsTVPRawSyntheticDGP with Phase C's
+**            frozen _convState0(n1), true Q _convTrueQ(n1, qscale), true H
+**            _convTrueH(n1); harm 1 = oracle (true H), 2 = static H
+**            (_convStaticH).
+**   mode 2 = P6 anchor (Phase C mode 2, conv_fit.template.e line for line):
+**            quaidsExampleData(tobs, seed), the first n1+1 goods
+**            renormalised, example-14 static H from quaidsFit()'s homogSse.
+** Returns { w, prices, totexp, H, trueQ (missing for the anchor) }.
+*/
+proc (5) = _t2Data(mode, n1, tobs, seed, harm, qscale);
+    local kCell, trueQ, trueH, w, prices, totexp, trueStateArr, lxTrue, H, wFull, intcpt, pricesFull, instr, wRaw;
+    struct quaidsControl aCtl;
+    struct quaidsOut qOut;
+    kCell = 2*n1 + n1*(n1+1)/2;
+    if mode == 1;
+        trueQ = _convTrueQ(n1, qscale);
+        trueH = _convTrueH(n1);
+        { w, prices, totexp, trueStateArr, lxTrue } = _quaidsTVPRawSyntheticDGP(tobs, seed, _convState0(n1), trueQ, trueH);
+        if harm == 1;
+            H = trueH;
+        else;
+            H = _convStaticH(w, prices, totexp, n1);
+        endif;
+    else;
+        { wFull, intcpt, pricesFull, totexp, instr } = quaidsExampleData(tobs, seed);
+        wRaw = wFull[., 1:n1+1];
+        w = wRaw ./ sumc(wRaw');
+        prices = pricesFull[., 1:n1+1];
+        aCtl = quaidsControlCreate();
+        aCtl.linear = 1;
+        aCtl.homogenous = 1;
+        screen off;
+        qOut = quaidsFit(w, intcpt, prices, totexp, instr, aCtl);
+        screen on;
+        H = diagrv(eye(n1), qOut.homogSse[1:n1]/qOut.nobs);
+        trueQ = miss(0, 0)*ones(kCell, 1);
+    endif;
+    retp(w, prices, totexp, H, trueQ);
+endp;
+
+/* _t2QShipped: the shipped start rule q0 = 0.1 * mean(diag(H)) * ones. */
+proc (1) = _t2QShipped(H, n1);
+    retp(0.1*meanc(diag(H))*ones(2*n1 + n1*(n1+1)/2, 1));
+endp;
+
+/*
+** _t2WarmUp: one untimed objective evaluation per arm at the start
+** (protocol section 5), each through that arm's own ssControl.
+*/
+proc (0) = _t2WarmUp(w, prices, totexp, H, q0, capIters, capTime);
+    local n1, Zarr, arm, ll, dum;
+    struct ssControl ssW;
+    n1 = cols(prices) - 1;
+    Zarr = _s0Zarr(w, prices, totexp);
+    arm = 0;
+    do while arm <= 1;
+        ssW = _t2Ctl(Zarr, H, q0, n1, capIters, capTime, arm);
+        { ll, dum } = _s0Eval(ssUntransformParms(q0, ssW), w[., 1:n1], ssW, 0);
+        arm = arm + 1;
+    endo;
+    _s0NUpd = 0;
+endp;
+
+/*
+** _t2RefProbe: the reference probe (protocol section 5, item 3) -- the
+** hsec seconds of nEval plain objective evaluations on the fixed Stage 6
+** fixture (n1 = 2, tobs 120, seed 7, Phase C draft truth Q (qscale 1),
+** H = 2.5e-5*eye(2), shipped start). Returns { seconds, LL at the start }.
+*/
+proc (2) = _t2RefProbe(nEval);
+    local w, prices, totexp, H, trueQ, q0, Zarr, p, y, i, t0, ll, dum, sec;
+    struct ssControl ssR;
+    { w, prices, totexp, H, trueQ } = _t2Data(1, 2, 120, 7, 1, 1);
+    q0 = _t2QShipped(H, 2);
+    Zarr = _s0Zarr(w, prices, totexp);
+    ssR = _t2Ctl(Zarr, H, q0, 2, 500, 600, 0);
+    p = ssUntransformParms(q0, ssR);
+    y = w[., 1:2];
+    t0 = hsec;
+    i = 1;
+    do while i <= nEval;
+        { ll, dum } = _s0Eval(p, y, ssR, 0);
+        i = i + 1;
+    endo;
+    sec = (hsec - t0)/100;
+    _s0NUpd = 0;
+    retp(sec, ll);
+endp;
+
+/*
+** _t2RunRow: one timed fit's T2_RUN row (protocol section 5):
+** arm rep rc iters nUpd cmlmtSec mleSec chainSec Fct LL(Qfit) maxgrad sum(Qfit).
+*/
+proc (1) = _t2RunRow(arm, rep, rc, iters, nUpd, cmlmtSec, mleSec, chainSec, fct, llFit, mxg, Qfit);
+    retp(arm~rep~rc~iters~nUpd~cmlmtSec~mleSec~chainSec~fct~llFit~mxg~sumc(Qfit));
+endp;

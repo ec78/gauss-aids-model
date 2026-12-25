@@ -1,0 +1,4 @@
+﻿INTERIM LOOK after N2 (integrity, budget and budget projection only; protocol section 7)
+  cells run: 72; gated: 72; all gates passed: True
+  load-outlier redos: 2; env stops so far: 0
+  budget used: 46.9 of 300 min; worst-case projection N3 + ANCHOR3: 184.7 min

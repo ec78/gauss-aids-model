@@ -1,0 +1,21 @@
+time,event,job_id,attempt,kind,free_gb,cpu_pct,other_gauss,waits,wait_s,condition,ref_s,baseline_s,outlier,note
+2026-12-25T08:34:53,job,CAL-n12-t200-s7901-Horacle-q1,1,first,4.052,6.2,False,0,0,,0.07,,,
+2026-12-25T08:35:10,job,CAL-n12-t200-s7902-Hstatic-q1,1,first,4.051,2.2,False,0,0,,0.073000000002793969,,,
+2026-12-25T08:35:35,job,CAL-n12-t500-s7903-Horacle-q1,1,first,4.067,4.2,False,0,0,,0.071000000000931318,,,
+2026-12-25T08:35:35,outlier_check,CAL-n12-t200-s7901-Horacle-q1,1,first,,,,,,,0.07,0.07,False,baseline: first-three-jobs minimum
+2026-12-25T08:35:35,outlier_check,CAL-n12-t200-s7902-Hstatic-q1,1,first,,,,,,,0.073000000002793969,0.07,False,baseline: first-three-jobs minimum
+2026-12-25T08:35:35,outlier_check,CAL-n12-t500-s7903-Horacle-q1,1,first,,,,,,,0.071000000000931318,0.07,False,baseline: first-three-jobs minimum
+2026-12-25T08:35:52,job,CAL-n12-t200-s7904-Horacle-q10,1,first,4.066,5.6,False,0,0,,0.07,,,
+2026-12-25T08:35:52,outlier_check,CAL-n12-t200-s7904-Horacle-q10,1,first,,,,,,,0.07,0.07,False,baseline: first-three-jobs minimum
+2026-12-25T08:36:08,job,CAL-n12-t200-s7905-Horacle-q0.1,1,first,4.054,4,False,0,0,,0.07,,,
+2026-12-25T08:36:08,outlier_check,CAL-n12-t200-s7905-Horacle-q0.1,1,first,,,,,,,0.07,0.07,False,baseline: first-three-jobs minimum
+2026-12-25T08:36:42,job,CAL-n13-t200-s7906-Horacle-q1,1,first,4.06,4,False,0,0,,0.071000000000931318,,,
+2026-12-25T08:36:42,outlier_check,CAL-n13-t200-s7906-Horacle-q1,1,first,,,,,,,0.071000000000931318,0.07,False,baseline: first-three-jobs minimum
+2026-12-25T08:37:14,job,CAL-n13-t200-s7907-Hstatic-q1,1,first,5.333,4,False,0,0,,0.07299999999813736,,,
+2026-12-25T08:37:14,outlier_check,CAL-n13-t200-s7907-Hstatic-q1,1,first,,,,,,,0.07299999999813736,0.07,False,baseline: first-three-jobs minimum
+2026-12-25T08:37:50,job,CAL-n13-t200-s7908-Horacle-q10,1,first,5.793,3.8,False,0,0,,0.07,,,
+2026-12-25T08:37:50,outlier_check,CAL-n13-t200-s7908-Horacle-q10,1,first,,,,,,,0.07,0.07,False,baseline: first-three-jobs minimum
+2026-12-25T08:38:23,job,CAL-n13-t200-s7909-Horacle-q0.1,1,first,5.801,3.6,False,0,0,,0.073999999999068672,,,
+2026-12-25T08:38:23,outlier_check,CAL-n13-t200-s7909-Horacle-q0.1,1,first,,,,,,,0.073999999999068672,0.07,False,baseline: first-three-jobs minimum
+2026-12-25T08:38:54,job,CAL-n12-t500-s7910-Horacle-q10,1,first,5.773,4.2,False,0,0,,0.071000000000931318,,,
+2026-12-25T08:38:54,outlier_check,CAL-n12-t500-s7910-Horacle-q10,1,first,,,,,,,0.071000000000931318,0.07,False,baseline: first-three-jobs minimum

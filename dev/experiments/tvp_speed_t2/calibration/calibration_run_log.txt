@@ -1,0 +1,23 @@
+﻿2026-12-25T08:32:04 calibration on the approved harness commit 5f5488f436c82271b5a30a0980749c9fb3306988
+2026-12-25T08:32:04 [CAL] P0 preflight start (mode calibration)
+2026-12-25T08:32:48 [CAL] P0 PASS (HEAD 6481fb8d9c5c8f4673a9a03823f15245b69a1c98; freeze manifest; clean tree; sslib pin strict; quaidstvpfit_test.e 30/30; quaidstvp_loglik_xcheck_test.e 12/12; t2_equiv exact)
+2026-12-25T08:34:53 [CAL] CAL-n12-t200-s7901-Horacle-q1 attempt 1 (first) done: rc SHIP/BFGS 0/0; E2=True E3=True; budget used 2.8 min
+2026-12-25T08:34:53 [CAL] gates CAL-n12-t200-s7901-Horacle-q1: cat SHIP/BFGS=CONV-GLOBAL/CONV-GLOBAL rc=0/0 E1=True E2=True E3=True E4=True
+2026-12-25T08:35:10 [CAL] CAL-n12-t200-s7902-Hstatic-q1 attempt 1 (first) done: rc SHIP/BFGS 0/0; E2=True E3=True; budget used 3.1 min
+2026-12-25T08:35:10 [CAL] gates CAL-n12-t200-s7902-Hstatic-q1: cat SHIP/BFGS=CONV-GLOBAL/CONV-GLOBAL rc=0/0 E1=True E2=True E3=True E4=True
+2026-12-25T08:35:35 [CAL] CAL-n12-t500-s7903-Horacle-q1 attempt 1 (first) done: rc SHIP/BFGS 0/0; E2=True E3=True; budget used 3.5 min
+2026-12-25T08:35:35 [CAL] gates CAL-n12-t500-s7903-Horacle-q1: cat SHIP/BFGS=CONV-GLOBAL/CONV-GLOBAL rc=0/0 E1=True E2=True E3=True E4=True
+2026-12-25T08:35:52 [CAL] CAL-n12-t200-s7904-Horacle-q10 attempt 1 (first) done: rc SHIP/BFGS 0/0; E2=True E3=True; budget used 3.8 min
+2026-12-25T08:35:52 [CAL] gates CAL-n12-t200-s7904-Horacle-q10: cat SHIP/BFGS=CONV-GLOBAL/CONV-GLOBAL rc=0/0 E1=True E2=True E3=True E4=True
+2026-12-25T08:36:08 [CAL] CAL-n12-t200-s7905-Horacle-q0.1 attempt 1 (first) done: rc SHIP/BFGS 0/0; E2=True E3=True; budget used 4.1 min
+2026-12-25T08:36:08 [CAL] gates CAL-n12-t200-s7905-Horacle-q0.1: cat SHIP/BFGS=CONV-GLOBAL/CONV-GLOBAL rc=0/0 E1=True E2=True E3=True E4=True
+2026-12-25T08:36:42 [CAL] CAL-n13-t200-s7906-Horacle-q1 attempt 1 (first) done: rc SHIP/BFGS 0/0; E2=True E3=True; budget used 4.6 min
+2026-12-25T08:36:42 [CAL] gates CAL-n13-t200-s7906-Horacle-q1: cat SHIP/BFGS=CONV-GLOBAL/CONV-GLOBAL rc=0/0 E1=True E2=True E3=True E4=True
+2026-12-25T08:37:14 [CAL] CAL-n13-t200-s7907-Hstatic-q1 attempt 1 (first) done: rc SHIP/BFGS 0/0; E2=True E3=True; budget used 5.2 min
+2026-12-25T08:37:14 [CAL] gates CAL-n13-t200-s7907-Hstatic-q1: cat SHIP/BFGS=CONV-GLOBAL/CONV-GLOBAL rc=0/0 E1=True E2=True E3=True E4=True
+2026-12-25T08:37:50 [CAL] CAL-n13-t200-s7908-Horacle-q10 attempt 1 (first) done: rc SHIP/BFGS 0/0; E2=True E3=True; budget used 5.8 min
+2026-12-25T08:37:51 [CAL] gates CAL-n13-t200-s7908-Horacle-q10: cat SHIP/BFGS=CONV-GLOBAL/CONV-GLOBAL rc=0/0 E1=True E2=True E3=True E4=True
+2026-12-25T08:38:23 [CAL] CAL-n13-t200-s7909-Horacle-q0.1 attempt 1 (first) done: rc SHIP/BFGS 0/0; E2=True E3=True; budget used 6.3 min
+2026-12-25T08:38:23 [CAL] gates CAL-n13-t200-s7909-Horacle-q0.1: cat SHIP/BFGS=CONV-GLOBAL/CONV-GLOBAL rc=0/0 E1=True E2=True E3=True E4=True
+2026-12-25T08:38:54 [CAL] CAL-n12-t500-s7910-Horacle-q10 attempt 1 (first) done: rc SHIP/BFGS 0/0; E2=True E3=True; budget used 6.8 min
+2026-12-25T08:38:54 [CAL] gates CAL-n12-t500-s7910-Horacle-q10: cat SHIP/BFGS=CONV-GLOBAL/CONV-GLOBAL rc=0/0 E1=True E2=True E3=True E4=True

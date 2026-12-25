@@ -67,9 +67,28 @@ owner-approved split into a freeze manifest and a pre-run manifest
 The second re-check gave FREEZE; S1-S5 applied, and the protocol was
 **frozen v0.2 on 2026-12-24** (freeze manifest
 `dev/experiments/tvp_speed_t2/FREEZE_MANIFEST.json`, digest
-`066fabf5...479aeb`). Next: the T2 harness, its independent review,
-calibration (7901-7910 only), then the pre-run manifest. No study seed
-run. No `src/` change.
+`066fabf5...479aeb`). **T2 harness written 2026-12-24** (branch
+`ec78/tvp-speed-t2-harness`, draft PR; `dev/experiments/tvp_speed_t2/README.md`):
+driver, analysis, equivalence job and self-tests, tested only on the
+Stage 6 fixture, Phase C seed 1001 and synthetic inputs. The first
+independent harness review (CHANGES REQUESTED at `4f5def4`) was answered
+in PR 35: a started job that does not finish is now an integrity stop
+(B1), `-Calibration` requires the approved harness commit (C1), and
+`analyze_t2.py` refuses while the study is running (C2), plus the 10 nits. Re-check 1
+(at `0422db2`) asked for R1 (an integrity stop is not terminal for the
+analysis; `-IntegrityRerun` only on the recorded affected stage), R2
+(`--smoke` cannot bypass the guard on a study state) and three nits, all
+addressed in PR 35.
+Harness approved (`5f5488f`); calibrated and run 2026-12-25 (pre-run
+manifest `09b9d530...c39e87`). **T2 result (published as is,
+`dev/experiments/tvp_speed_t2/RESULTS.md`):** the study halted on an E2
+gate stop in N3 (`N3-n13-t200-s7003-Horacle-q1`, BFGS converged 0.017
+below SHIP, tol 2e-4). `n1 = 3` NOT EQUIVALENT; `n1 = 2` GAIN BELOW
+THRESHOLD (geo-mean r 1.64, but 4 of 72 cells below 1.00); `n1 = 4`
+INCOMPLETE (N4 decision not reached). BFGS does not ship; `src/` is
+unchanged and the no-speed-claim caveat stays. Follow-up:
+`run_t2.ps1` `Get-CalRecordDir` (line 893) case-insensitive
+`$ResultsDir`/`$resultsDir` defect.
 
 **D-C2.3 (exogenous-expenditure mode) implemented, 2026-12-23, PR open on
 branch `ec78/exogenous-expenditure-mode-dc2`, not merged.** It adds
