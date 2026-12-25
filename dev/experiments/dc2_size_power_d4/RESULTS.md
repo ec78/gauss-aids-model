@@ -2,17 +2,17 @@
 
 Results as run, published as is (protocol §8.3, §11.1). Generated tables:
 `out/tables.md`, `out/summary.json`, `out/power_curves.png`. Run log:
-`out/run_log.txt`. **The §8.3 pass also needs the independent review
-(§12), which has not happened yet**; until then each model is a pass
-*candidate* only, and the §2.2 claim below may not be used.
+`out/run_log.txt`. The §12 independent results review has been done and
+found **no blocking finding** (`INDEPENDENT_REVIEW.md` in this directory,
+verdict MERGE); with it, the §8.3 pass holds for all three models.
 
-## Verdict (before the independent review)
+## Verdict (§8.3, after the §12 review)
 
 | Model | G-SIZE (V1 and V2) | G-ID | G-DET | G-COMPAT | Unavailable | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| LA-AIDS | holds (6/6 gated cells, both variants) | holds | PASS | PASS | 0 | pass candidate |
-| iterated AIDS | holds (6/6) | holds | PASS | PASS | 0 | pass candidate |
-| QUAIDS | holds (6/6) | holds | PASS | PASS | 0 | pass candidate |
+| LA-AIDS | holds (6/6 gated cells, both variants) | holds | PASS | PASS | 0 | **pass** (review: `INDEPENDENT_REVIEW.md`) |
+| iterated AIDS | holds (6/6) | holds | PASS | PASS | 0 | **pass** (review: `INDEPENDENT_REVIEW.md`) |
+| QUAIDS | holds (6/6) | holds | PASS | PASS | 0 | **pass** (review: `INDEPENDENT_REVIEW.md`) |
 
 - No failing (variant, gated cell) pair. All 36 gated (cell, variant)
   pairs pass the §8.1 overlap rule; 26 are "clean" (CP interval inside
@@ -32,10 +32,28 @@ Results as run, published as is (protocol §8.3, §11.1). Generated tables:
   example max |V1 - V2| 1.6e-07 in cell 113, 1.2e-05 in cell 115; full
   table in `out/tables.md`).
 
-If the independent review has no unresolved blocking finding, §2.2 allows
-for each of the three models exactly the template sentence with `<x>` = 0
-and `<results file>` = this file. No other wording (in particular not
-"size between 3% and 7%").
+With the §12 review recorded with no blocking finding, §2.2 allows for
+each of the three models only its template sentence, in exactly this
+wording, with `<model>` = LA-AIDS, iterated AIDS or QUAIDS (one sentence
+per model), `<x>` = 0 and `<results file>` =
+`dev/experiments/dc2_size_power_d4/RESULTS.md`:
+
+> Under the D-C2.2 protocol (catalogue DGP with N = 5 goods, one excluded
+> instrument, homoskedastic i.i.d. errors, no weights or clusters,
+> homogeneity and symmetry imposed, default `err`, `maxiter = 100` for the
+> iterated models, T = 250, 1000 and 3000, first-stage concentration
+> parameter at least 100; for LA-AIDS: LA-AIDS fitted to AIDS-generated
+> data), the classical expenditure-endogeneity test for `<model>`, both as
+> `quaidsExogeneityTest()` on an IV fit (the same number
+> `quaidsWorkflowFit()` reports in IV mode) and as the exogenous-mode
+> `endogTestStat`, had an empirical rejection rate at the nominal 5% level
+> whose 95% Clopper-Pearson interval overlaps [3%, 7%] in every cell,
+> conditional on the test being available; the test was unavailable in at
+> most `<x>`% of replications per cell. Power under the stated
+> alternatives is reported in `<results file>` and is descriptive.
+
+No other wording (in particular not "size between 3% and 7%" or "empirical
+size within [3%, 7%]").
 
 ## Reported, not gated
 
@@ -86,10 +104,12 @@ and `<results file>` = this file. No other wording (in particular not
 
 ## Defects found and fixed during the run phase (published as is)
 
-All three were fixed with a test and a new committed pre-run manifest,
-following the README's mid-run procedure (`out/` committed as it was
-first). None changed a GAUSS file, a cell file, a seed or a protocol
-constant.
+Each was fixed with a test. Defect 1 was fixed before the first pre-run
+manifest (`3835d8c`) was written, so that manifest already covers it;
+defects 2 and 3 each got a new committed pre-run manifest (`23375c3`,
+`485ff83`), following the README's mid-run procedure (`out/` committed as
+it was first). None changed a GAUSS file, a cell file, a seed or a
+protocol constant.
 
 1. **Round-3 review nit N3-1** (before the run): the runner now checks the
    `DIAGNOSIS c=N` line that `-AfterIntegrityFix` needs (`eaea091`). Not
@@ -108,18 +128,66 @@ constant.
    carry it; the first `--mode final` stopped on it. The cell files are
    kept as run; the analysis reads the token as 5e-324 (`ee39f6c`, test
    added), which gives the same decision at every level for any value in
-   that interval. V3 is not gated and no size cell has the token. Final
-   manifest after this fix.
+   that interval. V3 is not gated and no size cell has the token. New
+   manifest `485ff83` after this fix; final manifest after RESULTS.md.
+
+**How each defect was classified (§9.2, §9.3) and why no cell was
+rerun** (review nit N2):
+- Defect 1 was a review nit fixed before any pre-run manifest; not a
+  failure of any kind.
+- Defect 2 was a **failed prerequisite** (§9.3 first bullet, §11.3
+  step 0): the runner's own G-COMPAT guard refused the first study start
+  before any GAUSS job or study seed, so it is not an integrity failure
+  during the run and does not count toward the two-failure stop. No cell
+  existed, so none could be rerun.
+- Defect 3 was found after the run had closed (G-DET PASS), in the
+  analysis script's parsing, not in the harness output. It is logged as
+  `ANALYSIS-DEFECT`, not counted as an integrity failure, so
+  `summary.json` says "integrity failures logged: 0". A strict reading of
+  §9.2 ("a harness error") could count it as one; it would then be the
+  only integrity failure, below the two-failure stop, so nothing changes.
+  No cell rerun was needed because the cell data are correct: `+DEN` is
+  GAUSS's text for a value in (0, 2.2251e-308), and the review's own GAUSS
+  rerun of c235 r = 1-5 printed the same `+DEN` rows bit for bit.
+
+**What was opened during the diagnoses (§9.3; review nit N3)**, as far as
+the record (run log and session transcript) shows:
+- Defect 2: `out/prerun_checks/study_pass1.err` (the runner's refusal
+  text) and the runner and analysis source. No cell file existed.
+- Defect 3, after the run had closed and before any rate was tabulated:
+  (a) a scan of every column except the `reason*` columns of every
+  `out/cells/*.csv` and `out/determinism/*.csv` for non-numeric tokens
+  other than `NA`, which printed only (column, token, count, cell names):
+  `pV3`, `+DEN`, 1604 rows, 12 cells; (b) in the `+DEN` rows, `statV3`
+  (its minimum, 1430.03) and the first characters of a few `pV1` values;
+  (c) across all cells, the `pV3` values that were finite and below
+  1e-250 (printed, to see whether denormals also appeared as numbers);
+  (d) the header row and the GAUSS probe `out/prerun_checks/denprobe.e`.
+  No rejection indicator, rate or p-value summary was tabulated before
+  the fix; the only tabulation was the single `--mode final` after it.
 
 ## Manifests and commits
 
 - Freeze: `f0769df`, D-C2.2 v1 digest `0017b9c0...d89219` (`MANIFEST OK`).
-- Pre-run manifest used by the study and det runs: `23375c3`.
-- Final manifest (after the `+DEN` fix and this file): the last
-  `PRERUN_MANIFEST.json` commit on the branch; `make_prerun_manifest.py
-  --verify` prints `PRERUN MANIFEST OK`. Note for the review: a later
-  commit of `INDEPENDENT_REVIEW.md` in this directory makes `--verify`
-  report it as a non-`out/` change after the recorded HEAD; that is
-  expected and is not a harness change.
+- Pre-run manifests: `3835d8c` (first; its study start was refused by
+  defect 2), `23375c3` (used by the study and det runs), `485ff83` (after
+  the `+DEN` fix, used by the final analysis).
+- Final manifest: the last `PRERUN_MANIFEST.json` commit on the branch,
+  written after RESULTS.md, `INDEPENDENT_REVIEW.md` and the README update
+  (the manifest only allows later changes to itself and `out/`, so it is
+  refreshed after any other commit here); `make_prerun_manifest.py
+  --verify` prints `PRERUN MANIFEST OK`. The harness file hashes are
+  unchanged since `485ff83`.
+- **Where these verify (review B3):** the freeze manifest, the pre-run
+  manifest and G-COMPAT are verified at the run and review-commit heads
+  on the run branch `dc2-size-power-d4` (run commit `23375c3`, results
+  head `33320c2`, and the final head after the review commit), not on
+  `master` after a merge. On `master`, the freeze manifest is the
+  additions-only re-issue and other files have changed since `f0769df`,
+  so `--verify` and `dc2_analyze.py`'s "G-COMPAT (git diff, now)" would
+  report a failure there; that is expected. The PR is to be merged with a
+  merge commit (not squash) so these commits stay reachable from
+  `master`, and the CHANGELOG entry goes in a follow-up commit on
+  `master` after the merge.
 - GAUSS 26.1.4 (Aug 17 2026, 5565) 64-bit; Python 3.12, scipy 1.18.0,
   pandas 3.0.3.

@@ -11,11 +11,12 @@ has later commits (for example PR #24's `src/quaidsscenario.src`), and the
 run commit must differ from `f0769df` only under
 `dev/experiments/dc2_size_power_d4/`.
 
-Status: **phase 1 (harness built, prerequisites 0, 1, 3, 4 and the step 5
-smoke run done on catalogue seeds 1-5).** No study seed (31,010,001 -
-33,801,000) has been generated, read or scored. The pre-run manifest
-(s11.3 step 2) is not written yet; the runner refuses a study run without
-it.
+Status: **closed run (2026-12-25).** The study ran on the pre-run
+manifest commit `23375c3` (all 219 cells, 0 integrity failures, G-DET
+PASS), the final analysis ran once, and the s12 independent results
+review found no blocking finding. Results as run: **`RESULTS.md`**; review:
+`INDEPENDENT_REVIEW.md`. The sections below are the harness description
+and the record of how it got there.
 
 ## Files
 
@@ -228,8 +229,9 @@ covariance study was running on the same machine.
   description). It was run with `-SkipBootstrap -SkipTVPKalman
   -SkipDirectEvidence` to keep the load on the shared machine low; the
   protocol's named tests (`quaids_dgp_test.e`, the D-C2.3 tests) are not
-  in the skipped groups. The full run with no skip is still owed on the
-  run commit (G-COMPAT, checked again at the end).
+  in the skipped groups. (Later: the full run with no skip passed on
+  `3835d8c` before the study and on the run commit `23375c3` after it;
+  see `RESULTS.md`.)
 - **Prerequisite 4:** `dc2_prereq.e`: ALL 34 CHECKS PASSED. The replay
   reproduces `homogB`, `homogV` and `bestV` with max abs difference 0 (bit
   for bit) for LA-AIDS, iterated AIDS and QUAIDS on cells 101, 113, 125
@@ -310,25 +312,13 @@ gated, and no size cell has the token. Test:
 `out/` committed as run, the fix, a new pre-run manifest, then the final
 analysis.
 
-## Still to do (run phase)
+## Run phase: done
 
-1. A check of the round-2 fixes if the owner wants one.
-2. `python -I make_prerun_manifest.py --write` on a clean tree, then
-   commit `PRERUN_MANIFEST.json` on its own (s11.3 step 2) before the run;
-   then redo prerequisite 5 on that commit (smoke, `-GuardCheck`, the
-   `out_smoke` refusal, `dc2_prereq.e`) and record it (review item 1).
-   The manifest hashes (CRLF -> LF) the 12 harness files listed in
-   `HARNESS_FILES`; it records the D-C2.2 v1 freeze digest (pinned, and
-   checked against `FREEZE_MANIFEST.json`), git HEAD, the
-   Python/numpy/pandas/scipy versions and the GAUSS version detected from
-   `tgauss -v` (item 9). `--verify` (run by `run_dc2.ps1`) also fails on
-   any unhashed `*.e`/`*.src`/`*.inc`/`*.py`/`*.ps1` in this directory, on
-   a recorded HEAD that is not an ancestor of HEAD, on a manifest that is
-   not committed or differs from its committed copy, on later commits
-   touching anything but the manifest and `out/` (item 2), and on a
-   different installed GAUSS version.
-3. Full `tests/run_source_tests.ps1` (no skips) on the run commit,
-   recorded as a `SOURCE-TESTS PASS ...` line in `out/run_log.txt`
-   (review item 3).
-4. After the A2 study has finished: the study run, the interim look, G-DET,
-   the final analysis, `RESULTS.md` and `INDEPENDENT_REVIEW.md`.
+Everything that was listed here is done; see `RESULTS.md` ("How the run
+went", "Defects found and fixed during the run phase", "Manifests and
+commits") and `INDEPENDENT_REVIEW.md` (s12 results review, no blocking
+finding). The pre-run manifest was committed and verified, prerequisite 5
+was redone on it, the full `tests/run_source_tests.ps1` passed with no
+skips, and the study, the interim look, G-DET and the final analysis ran.
+Nothing is left on this branch; the CHANGELOG entry goes in a follow-up
+commit on `master` after the merge (see `RESULTS.md`).
