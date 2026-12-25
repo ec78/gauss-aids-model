@@ -51,7 +51,9 @@ in `out/conf/analysis/results.json`.
 | 10 | 500 | 0 | False | 0.9429/0.9457 | 0.9437/0.9466 | False | 0 | . | False |
 
 k = 10 (D17 SHARE-BOUNDARY, descriptive, R = 500) is the one
-disagreement: WB basic misses the C1+C2 bands there. Under section 5.4
+disagreement. WB basic meets C1 in both families and C2 on E, but misses
+C2 on S: the lowest S target is `beta_1` at 447/500 = 0.894, below 0.900.
+WB percentile gives the same pattern (`beta_1` 448/500). Under section 5.4
 the bootstrap check never changes the gate result. Under section 9,
 k = 10 is never gated.
 
@@ -78,7 +80,11 @@ k = 10 is never gated.
     reproduced); see `A2_DEV_RECORD.md`.
   - One confirmatory driver launch was stopped during preflight, before
     any job of k = 1 block 2 started, and relaunched. No output was
-    affected.
+    affected. That launch left no artefact: `run_a2.ps1` overwrites
+    `out/conf/logs/preflight.log` on every invocation, so the surviving
+    copy is from the k = 10 launch. `out/conf/runlog.csv` has no extra or
+    duplicate job: there are 190 main jobs (9 x 20 + 10 blocks) and 225 PB
+    jobs (25 + 100 + 100), each unit exactly once, all DONE.
 - **Timer artefact (reported as is).** k = 9 r = 497 records
   `wallMvp = -86395.648`. The job crossed midnight, and GAUSS `hsec`
   counts from midnight; the true value is about 4.35 s. `wallMvp` is an
@@ -88,14 +94,25 @@ k = 10 is never gated.
 
 ## Development data (A2-dev, labelled as such)
 
-`out/dev/analysis/tables.md` and `results.json`: block 1 of every design
-and PB k = 2, r <= 5. Not a study result.
+Block 1 of every design and PB k = 2, r <= 5. Not a study result.
+
+- `out/dev/analysis_closed/{results.json,tables.md}` holds the dev
+  coverage numbers (section 10.1 step 3), from
+  `a2_analyze.py --mode dev --dev-closed --outdir out/dev/analysis_closed`.
+  It was produced after the confirmatory run, from the unchanged dev
+  outputs, and is labelled `NOT A STUDY RESULT (dev)`.
+- `out/dev/analysis/` is the earlier `--mode dev` run without
+  `--dev-closed`, which withholds coverage. It is kept unchanged because
+  the final manifest hashes it. The independent review (before-merge
+  item 1) found that the dev coverage had at first been published only in
+  this withheld form.
 
 ## Files
 
 Committed: this file; `out/conf/analysis/{results.json,tables.md}`;
 `out/conf/{integrity.csv,aborts.csv,runlog.csv,budget.json,interim.json}`;
-`out/det/aborts.csv`; `out/dev/analysis/*` and the dev accounting files;
+`out/det/aborts.csv`; `out/dev/analysis/*`, `out/dev/analysis_closed/*`
+and the dev accounting files;
 `MANIFEST.json` and `MANIFEST.sha256`. `make_manifest.py --final` hashes
 every file under `out/` (raw block files, segments, PB files, logs,
 iso, and the 13.1 CSV export under `out/conf/analysis/csv/`).
@@ -103,3 +120,21 @@ iso, and the 13.1 CSV export under `out/conf/analysis/csv/`).
 The raw outputs (about 700 MB) are not committed. They stay on the run
 machine, and the final manifest hashes each one, so any copy can be
 checked later.
+
+## Notes for later readers
+
+- **Interim rule acceptance.** The interim projection rule
+  (`INTERIM_RULE`) was accepted as a faithful reading of section 11.2,
+  without a protocol revision, by the P3 re-review of PR #29 (merged as
+  `544bade`) at head `153d542`. It was recorded as `INTERIM_RULE_REVIEW`
+  in commit `ce8484c`.
+- **`test_make_manifest.py` is environment-dependent after the run.**
+  `test_verify_requires_commit_and_current_a1_digest` fails
+  (`AssertionError: 0 != 1`) once the real `PRERUN_MANIFEST.json` is
+  committed (`748fe21` onwards). The test expects `--verify-prerun` to
+  report "not committed", but `committed()` finds the real committed
+  manifest at the same relative path. It passes at `2cadd42`. The code
+  under test is correct, so the failure is not a regression. The test
+  file is hashed in the pre-run manifest and is left unchanged. It is not
+  part of `run_source_tests.ps1` or CI. The harness `README.md` is also
+  hashed in the pre-run manifest, so this note is here rather than there.

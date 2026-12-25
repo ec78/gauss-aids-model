@@ -32,3 +32,7 @@ WB), then `-Part pb` (k = 2, r = 1..5, B = 199).
   coverage numbers are development data and are published with the A2
   results, labelled as such. Nobody looked at them before this record and
   the pre-run manifest.
+- Dev coverage tables (added after the independent review of PR #36):
+  `out/dev/analysis_closed/`, from `a2_analyze.py --mode dev --dev-closed`.
+  `out/dev/analysis/` is the earlier run without `--dev-closed`, which
+  withholds coverage.
