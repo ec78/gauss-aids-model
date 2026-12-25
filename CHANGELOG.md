@@ -143,6 +143,43 @@ documented as public API. The size and power study is D-C2.4.
   comment matches the code (nits). 37 unit tests and 79 self-test
   checks; the new ones fail on `0422db2`.
 
+### Development (dev-only, TVP speed stage T2 results)
+
+- Ran the T2 TVP-AIDS speed study under the frozen protocol
+  `dev/TVP_SPEED_PROTOCOL.md` v0.2 (freeze manifest `066fabf5...479aeb`,
+  harness approved at `5f5488f`, pre-run manifest `09b9d530...c39e87`
+  committed at `079f843`; PR #35, merged with a merge commit as
+  `e693d25`). Results as run, published as is:
+  `dev/experiments/tvp_speed_t2/RESULTS.md` (generated tables in
+  `results/analysis.md`). The independent section 8 results review found
+  no blocking finding (verdict MERGE,
+  `reviews/INDEPENDENT_RESULTS_REVIEW_T2.md`).
+  - **BFGS does not ship.** The section 8 ship rule needs every `n1` that
+    ran to be MATERIAL GAIN, and none is, so the fail rule applies.
+  - `n1 = 2`: **GAIN BELOW THRESHOLD.** All 72 cells pass E1-E4. The
+    geometric mean of per-cell `r` is 1.6434 (at least 1.50), but 4 cells
+    have `r` below 1.00 (minimum 0.7319), so the floor fails.
+  - `n1 = 3`: **NOT EQUIVALENT.** The study halted on an E2 gate stop in
+    `N3-n13-t200-s7003-Horacle-q1` (BFGS converged 0.017 below SHIP,
+    against a tolerance of 2e-4). The owner decided to publish as is, with
+    no rerun and no setting changed (`results/OWNER_DECISION_GATE_STOP.md`).
+  - `n1 = 4`: **INCOMPLETE (no claim).** The N4 decision was never reached.
+  - `src/` is unchanged, the "no speed claim" caveat for `quaidsTVPFit()`
+    stays, and the 1.50 / 1.00 threshold is not reinterpreted.
+  - A harness defect was found in calibration: `run_t2.ps1`
+    `Get-CalRecordDir` (line 893) reads the internal `$resultsDir`
+    instead of the `-ResultsDir` parameter (PowerShell names are
+    case-insensitive), so the calibration record went to
+    `results/calibration_run/calibration_record/`. Study mode is
+    unaffected. The five record files were copied byte for byte into
+    `calibration/` before the pre-run manifest, with no harness file
+    changed. The fix is a follow-up that needs its own review.
+  - Added `results/make_final_manifest.py` and the final manifest
+    `results/FINAL_MANIFEST.json` (117 files, digest `bc50e682...35587f`).
+    It verifies at `fb80e50`, the merged run head; the follow-up edit to
+    `RESULTS.md` changes one hashed file, so it does not verify on
+    `master`. No `src/` change.
+
 ### Development (dev-only, roadmap A1)
 
 - Ran stage A2, the direct-LM covariance study, under protocol v2.3
