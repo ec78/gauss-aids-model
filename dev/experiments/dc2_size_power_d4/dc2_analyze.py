@@ -139,8 +139,16 @@ def read_cell(path, c, usecols=None):
     return df
 
 
+# GAUSS sprintf("%.17g") prints a denormal (0 < |x| < 2.2251e-308) as
+# "+DEN"/"-DEN" (found in pV3 at the final analysis; RESULTS.md). It is
+# read as +-5e-324, the smallest positive double: every comparison with a
+# level (0.01, 0.05, 0.10) or any normal number gives the same answer for
+# any value in that interval, so no result depends on the choice.
+DEN_TOKENS = {"+DEN": 5e-324, "-DEN": -5e-324}
+
+
 def num(s):
-    return pd.to_numeric(s.replace("NA", np.nan), errors="raise")
+    return pd.to_numeric(s.replace("NA", np.nan).replace(DEN_TOKENS), errors="raise")
 
 
 # ------------------------------------------------------------ statistics --

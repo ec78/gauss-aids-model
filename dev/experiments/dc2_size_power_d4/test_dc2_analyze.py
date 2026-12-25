@@ -14,6 +14,7 @@ from contextlib import redirect_stdout
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import dc2_analyze as A  # noqa: E402
+import pandas as pd  # noqa: E402
 
 from scipy import stats  # noqa: E402
 
@@ -146,6 +147,20 @@ class TestRates(Base):
         self.assertTrue(s["assessable"])
         self.assertTrue(per[101]["gidOk"])
         self.assertEqual(per[101]["V2"]["reasons"]["NC-AUX"], 20)
+
+    def test_gauss_denormal_token_is_a_tiny_positive_p(self):
+        # GAUSS prints a denormal p (0 < p < 2.2e-308) as "+DEN" (found in
+        # pV3 at the final analysis): read as a rejection at every level,
+        # never as missing or an error
+        rows = make_rows(205, n_rej=40)
+        for r in rows[:40]:
+            r[A.COLUMNS.index("pV3")] = "+DEN"
+        write_cell(self.out, 205, rows)
+        per, _ = A.summarise(A.load_cells(self.out), A.parse_run_log("nofile"))
+        v3 = per[205]["V3"]
+        self.assertEqual((v3["rej1"], v3["rej5"], v3["rej10"]), (40, 40, 40))
+        self.assertEqual(v3["available"], 1000)
+        self.assertEqual(list(A.num(pd.Series(["+DEN", "-DEN", "NA", "0.5"]))[:2]), [5e-324, -5e-324])
 
     def test_reject_iff_p_below_level(self):
         # p exactly 0.05 is not a rejection at 5% (section 8.1)

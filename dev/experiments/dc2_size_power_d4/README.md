@@ -296,6 +296,20 @@ checks were redone on it, and `run_source_tests.ps1` (first passed on
 3835d8c, same tree outside this directory) is rerun on the final run
 commit. No study seed was used before the fix.
 
+## Final-analysis defect (2026-12-25)
+
+After the study and G-DET PASS, `--mode final` stopped with a ValueError on
+the token `+DEN` in `pV3` (1604 rows of the 12 k = 5 power cells at T = 250
+and T = 1000 of all three models; `statV3` >= 1430 there). GAUSS
+`sprintf("%.17g")` prints a positive denormal (0 < p < 2.2251e-308) as
+`+DEN` (probe `out/prerun_checks/denprobe.e`). The cell files are kept as
+run. `dc2_analyze.py` now reads `+DEN`/`-DEN` as +-5e-324: any value in
+that interval gives the same decision at every level, V3 is reported, not
+gated, and no size cell has the token. Test:
+`test_gauss_denormal_token_is_a_tiny_positive_p`. Procedure as above:
+`out/` committed as run, the fix, a new pre-run manifest, then the final
+analysis.
+
 ## Still to do (run phase)
 
 1. A check of the round-2 fixes if the owner wants one.
