@@ -1,0 +1,59 @@
+PASS  A1 cells 101-136, 141-143, 201-380 decode and re-encode by the section 5 formulas; R_c = 2000/2000/1000
+PASS  A2 total replications 258,000 (section 6)
+PASS  A3 no other cell number in 100-400 decodes as valid
+PASS  A4 block P seeds: 31,010,001 (101, r 1) .. 33,801,000 (380, r 1000)
+PASS  A5 seed rules: study only block P of the requested cell, smoke only seeds 1-5, det only its subset
+PASS  A5b det seeds only r in {1, R_c} (+ 500 for a power cell, s9.3 reduction) -- review item 10
+PASS  A5c _dc2AllFinite rejects missing and +-Inf inside a non-scalar matrix (scalinfnanmiss does not) -- review item 8
+PASS  A5d TRAPPED: a non-finite bestB matrix or a missing converged is trapped; a finite fit is not -- review item 8
+PASS  A5e LA-AIDS G-ID: V1 = V2 to 1e-8 relative, and different availability is a violation (iterated models exempt) -- review item 12
+PASS  A5f GAUSS version read from the running process: 26.1.4 -- review item 9
+PASS  A6 cell 109 (LA-AIDS, T 3000, S, size) is D13-EXOG-NULL
+PASS  A7 cell 245 (T 3000, S, rhoMult 1) is D01-BASE-AIDS
+PASS  A8 cells 250, 255, 260 (T 3000, M/W/V, rhoMult 1) are D10, D11, D12
+PASS  A9 cells 141, 142 are D06-SMALL-T100-AIDS with rhoScale 0
+PASS  A10 cell 143 is D02 at T 100 with rhoScale 0
+PASS  A11 cell 325 (QUAIDS, T 250, S, rhoMult 1) is D07-SMALL-T250-QUAIDS
+PASS  A12 cell 133 (QUAIDS, T 3000, S, size) is D02/rho0
+PASS  A13 cell 244 (rhoMult 0.2) rho row within 4e-5 of D14's re-rounded row (max diff 4.00e-05)
+PASS  A14 size cells: true rho row is exactly zero
+PASS  A15 mu2: S 9T (2250 at T 250), M 100, W 10, V 2, small T 900
+PASS  A16 power grid rhoMult 0.025/0.05/0.1/0.2/1 at rhoScale 0.1
+    cell 101 seed 1: homogV diff 0.000e+00, bestV diff 0.000e+00, iter 0, V3 valid 1
+    cell 101 seed 2: homogV diff 0.000e+00, bestV diff 0.000e+00, iter 0, V3 valid 1
+    cell 101 seed 3: homogV diff 0.000e+00, bestV diff 0.000e+00, iter 0, V3 valid 1
+    cell 101 seed 4: homogV diff 0.000e+00, bestV diff 0.000e+00, iter 0, V3 valid 1
+    cell 101 seed 5: homogV diff 0.000e+00, bestV diff 0.000e+00, iter 0, V3 valid 1
+PASS  B1a cell 101 (LA-AIDS): all 5 IV fits converged with symValid = 1
+PASS  B1b replayed homogB = qOut.homogB, max abs 0.000e+00
+PASS  B1c replay with O reproduces qOut.homogV to 1e-10, max abs 0.000e+00
+PASS  B1d replay with O reproduces qOut.bestV to 1e-10, max abs 0.000e+00
+PASS  B1e O = 0 covariance: symmetry-step inversions succeed on all 5 seeds
+    cell 113 seed 1: homogV diff 0.000e+00, bestV diff 0.000e+00, iter 3, V3 valid 1
+    cell 113 seed 2: homogV diff 0.000e+00, bestV diff 0.000e+00, iter 4, V3 valid 1
+    cell 113 seed 3: homogV diff 0.000e+00, bestV diff 0.000e+00, iter 3, V3 valid 1
+    cell 113 seed 4: homogV diff 0.000e+00, bestV diff 0.000e+00, iter 3, V3 valid 1
+    cell 113 seed 5: homogV diff 0.000e+00, bestV diff 0.000e+00, iter 3, V3 valid 1
+PASS  B2a cell 113 (AIDS): all 5 IV fits converged with symValid = 1
+PASS  B2b replayed homogB = qOut.homogB, max abs 0.000e+00
+PASS  B2c replay with O reproduces qOut.homogV to 1e-10, max abs 0.000e+00
+PASS  B2d replay with O reproduces qOut.bestV to 1e-10, max abs 0.000e+00
+PASS  B2e O = 0 covariance: symmetry-step inversions succeed on all 5 seeds
+    cell 125 seed 1: homogV diff 0.000e+00, bestV diff 0.000e+00, iter 4, V3 valid 1
+    cell 125 seed 2: homogV diff 0.000e+00, bestV diff 0.000e+00, iter 3, V3 valid 1
+    cell 125 seed 3: homogV diff 0.000e+00, bestV diff 0.000e+00, iter 3, V3 valid 1
+    cell 125 seed 4: homogV diff 0.000e+00, bestV diff 0.000e+00, iter 3, V3 valid 1
+    cell 125 seed 5: homogV diff 0.000e+00, bestV diff 0.000e+00, iter 4, V3 valid 1
+PASS  B3a cell 125 (QUAIDS): all 5 IV fits converged with symValid = 1
+PASS  B3b replayed homogB = qOut.homogB, max abs 0.000e+00
+PASS  B3c replay with O reproduces qOut.homogV to 1e-10, max abs 0.000e+00
+PASS  B3d replay with O reproduces qOut.bestV to 1e-10, max abs 0.000e+00
+PASS  B3e O = 0 covariance: symmetry-step inversions succeed on all 5 seeds
+    Blanciforti86: V1 = 24.9032733590, V3 = 98.3790538649, V3 rel. diff from 98.3790538654 = 5.546e-12
+PASS  C1 homogenous = 0 replay with O reproduces bestV to 1e-10 (non-homogeneous recovery branch)
+PASS  C2 V3 (O = 0) equals the independent numpy plain-covariance Wald 98.3790538654 to 1e-8 relative
+PASS  C3 V1 on the same fit is the pinned 24.9032733587 (bestV) -- V1 and V3 differ only in the covariance
+
+-----------------------------------------------------------
+DC2 PREREQ: ALL 39 CHECKS PASSED
+-----------------------------------------------------------

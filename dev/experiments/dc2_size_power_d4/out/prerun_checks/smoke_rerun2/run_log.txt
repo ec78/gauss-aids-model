@@ -1,0 +1,26 @@
+HARNESS mode=0 cell=101 rows=5 gidViolations=0 v1HandRelMax=2.8432955095814923e-16 auxMismatchMax=0 laV1V2RelMax=0 replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=0.016999999999534339 gauss=26.1.4 DONE
+2026-12-25T01:57:14 CELL-COMPLETE c=101 sec=0.813 rows=5 mode=smoke
+HARNESS mode=0 cell=104 rows=5 gidViolations=0 v1HandRelMax=3.3886259645171501e-16 auxMismatchMax=0 laV1V2RelMax=0 replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=0.025000000000000001 gauss=26.1.4 DONE
+2026-12-25T01:57:15 CELL-COMPLETE c=104 sec=0.804 rows=5 mode=smoke
+HARNESS mode=0 cell=113 rows=5 gidViolations=0 v1HandRelMax=4.3013935961976844e-16 auxMismatchMax=0 laV1V2RelMax=NA replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=0.059999999999999998 gauss=26.1.4 DONE
+2026-12-25T01:57:16 CELL-COMPLETE c=113 sec=0.817 rows=5 mode=smoke
+HARNESS mode=0 cell=125 rows=5 gidViolations=0 v1HandRelMax=5.3427126096879837e-16 auxMismatchMax=0 laV1V2RelMax=NA replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=0.026000000000931323 gauss=26.1.4 DONE
+2026-12-25T01:57:17 CELL-COMPLETE c=125 sec=0.929 rows=5 mode=smoke
+HARNESS mode=0 cell=136 rows=5 gidViolations=0 v1HandRelMax=4.8794862256496469e-16 auxMismatchMax=0 laV1V2RelMax=NA replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=0.13400000000023282 gauss=26.1.4 DONE
+2026-12-25T01:57:17 CELL-COMPLETE c=136 sec=0.827 rows=5 mode=smoke
+HARNESS mode=0 cell=141 rows=5 gidViolations=0 v1HandRelMax=2.801283050313012e-16 auxMismatchMax=0 laV1V2RelMax=0 replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=0.017000000000698491 gauss=26.1.4 DONE
+2026-12-25T01:57:18 CELL-COMPLETE c=141 sec=0.766 rows=5 mode=smoke
+HARNESS mode=0 cell=142 rows=5 gidViolations=0 v1HandRelMax=3.9905071660763721e-16 auxMismatchMax=0 laV1V2RelMax=NA replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=0.016999999999534339 gauss=26.1.4 DONE
+2026-12-25T01:57:19 CELL-COMPLETE c=142 sec=0.742 rows=5 mode=smoke
+HARNESS mode=0 cell=143 rows=5 gidViolations=0 v1HandRelMax=4.1347532921966754e-16 auxMismatchMax=0 laV1V2RelMax=NA replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=0.028000000000465663 gauss=26.1.4 DONE
+2026-12-25T01:57:20 CELL-COMPLETE c=143 sec=0.714 rows=5 mode=smoke
+HARNESS mode=0 cell=201 rows=5 gidViolations=0 v1HandRelMax=4.913272362320505e-16 auxMismatchMax=0 laV1V2RelMax=0 replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=0.018999999999068679 gauss=26.1.4 DONE
+2026-12-25T01:57:20 CELL-COMPLETE c=201 sec=0.699 rows=5 mode=smoke
+HARNESS mode=0 cell=205 rows=5 gidViolations=0 v1HandRelMax=4.72353109956234e-16 auxMismatchMax=0 laV1V2RelMax=0 replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=0.017999999999301509 gauss=26.1.4 DONE
+2026-12-25T01:57:22 CELL-COMPLETE c=205 sec=1.105 rows=5 mode=smoke
+HARNESS mode=0 cell=261 rows=5 gidViolations=0 v1HandRelMax=2.7373518342204391e-16 auxMismatchMax=0 laV1V2RelMax=NA replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=0.027999999999301507 gauss=26.1.4 DONE
+2026-12-25T01:57:22 CELL-COMPLETE c=261 sec=0.772 rows=5 mode=smoke
+HARNESS mode=0 cell=321 rows=5 gidViolations=0 v1HandRelMax=2.7099055769334714e-16 auxMismatchMax=0 laV1V2RelMax=NA replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=0.025999999999767168 gauss=26.1.4 DONE
+2026-12-25T01:57:23 CELL-COMPLETE c=321 sec=0.733 rows=5 mode=smoke
+HARNESS mode=0 cell=380 rows=5 gidViolations=0 v1HandRelMax=1.0911190408527183e-15 auxMismatchMax=0 laV1V2RelMax=NA replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=0.13699999999953433 gauss=26.1.4 DONE
+2026-12-25T01:57:24 CELL-COMPLETE c=380 sec=0.853 rows=5 mode=smoke

@@ -1,0 +1,5 @@
+dc2_job.txt
+prereq_out.txt
+prereq_err.txt
+__pycache__/
+out_smoke/logs/

@@ -1,0 +1,8 @@
+DC2 GUARD: G-COMPAT fails: HEAD differs from the freeze commit outside dev/experiments/dc2_size_power_d4/.
+At C:\Users\Owner\orca\workspaces\gauss-aids-model\coral\dev\experiments\dc2_size_power_d4\run_dc2.ps1:165 char:32
++ ... DE -ne 0) { throw "DC2 GUARD: G-COMPAT fails: HEAD differs from the f ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : OperationStopped: (DC2 GUARD: G-CO...size_power_d4/.:String) [], RuntimeException
+    + FullyQualifiedErrorId : DC2 GUARD: G-COMPAT fails: HEAD differs from the freeze commit outside dev/experiments/d 
+   c2_size_power_d4/.
+ 

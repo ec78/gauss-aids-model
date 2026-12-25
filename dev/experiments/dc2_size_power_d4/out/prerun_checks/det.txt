@@ -1,0 +1,8 @@
+cell 101 done: 2 rows, 0.7 s
+cell 136 done: 2 rows, 0.8 s
+cell 143 done: 2 rows, 0.7 s
+cell 201 done: 2 rows, 0.7 s
+cell 380 done: 2 rows, 0.8 s
+G-DET PASS cells=101,136,143,201,380
+
+run_dc2.ps1 -Mode det finished.

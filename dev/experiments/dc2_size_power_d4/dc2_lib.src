@@ -1,0 +1,841 @@
+/*
+** dc2_lib.src -- D-C2.4 run harness library for the D-C2.2 endogeneity-test
+** size and power study (protocol dev/DC2_ENDOGENEITY_SIZE_POWER_PROTOCOL.md
+** v1, frozen at f0769df; freeze manifest dev/experiments/dc2_size_power_d2).
+** Private, dev-only; #included through dc2_includes.inc.
+**
+** Section references (sN) are to the protocol.
+**
+** Modes (job file row 1): 0 smoke, 1 study, 2 determinism (G-DET rerun).
+**   smoke  seeds 1-5 only (seed = r, r = 1..5, any cell), output to
+**          out_smoke/ (s11.1); refused by dc2_analyze.py.
+**   study  block P only: seed = 30,000,000 + 10,000*c + r, 1 <= r <= R_c
+**          (s7.2), output to out/cells/.
+**   det    the G-DET subset of block P: cells 101, 136, 143, 201, 380 and
+**          r in {1, R_c} (r = 1 and r = R of a cell), plus r = 500 for a
+**          power cell (R after the one-off s9.3 reduction), output to
+**          out/determinism/.
+** The seed guard (_dc2GuardJob) runs before any data are generated and
+** ends the job on any seed outside the mode's range.
+**
+** Cells (s5): m model (1 LA-AIDS, 2 iterated AIDS, 3 QUAIDS), ti sample
+** size (1: 250, 2: 1000, 3: 3000), il instrument level (1 S, 2 M, 3 W,
+** 4 V), k rhoMult index (s4.3 order).
+**   size   c = 100 + 12(m-1) + 4(ti-1) + il          101-136, R = 2000
+**   small  c = 140 + m (T = 100, S)                   141-143, R = 2000
+**   power  c = 200 + 60(m-1) + 20(ti-1) + 5(il-1) + k 201-380, R = 1000
+*/
+
+/* ------------------------------------------------------------ cells -- */
+
+/* { ok, blk, m, ti, il, k } for cell c; blk 1 size, 2 small T, 3 power. */
+proc (6) = _dc2CellInfo(c);
+    local x;
+    if c /= round(c);
+        retp(0, 0, 0, 0, 0, 0);
+    endif;
+    if c >= 101 and c <= 136;
+        x = c - 101;
+        retp(1, 1, floor(x/12) + 1, floor((x % 12)/4) + 1, (x % 4) + 1, 0);
+    elseif c >= 141 and c <= 143;
+        retp(1, 2, c - 140, 0, 1, 0);
+    elseif c >= 201 and c <= 380;
+        x = c - 201;
+        retp(1, 3, floor(x/60) + 1, floor((x % 60)/20) + 1, floor((x % 20)/5) + 1, (x % 5) + 1);
+    endif;
+    retp(0, 0, 0, 0, 0, 0);
+endp;
+
+/* Protocol replications R_c (s6): 2000 size and small T, 1000 power. */
+proc (1) = _dc2CellR(c);
+    local ok, blk, m, ti, il, k;
+    { ok, blk, m, ti, il, k } = _dc2CellInfo(c);
+    if not ok;
+        retp(0);
+    endif;
+    if blk == 3;
+        retp(1000);
+    endif;
+    retp(2000);
+endp;
+
+/* The DGP spec of cell c (s4): D01 (AIDS truth, m = 1, 2) or D02 (QUAIDS
+   truth, m = 3); edits of fields 2 (T), 6 (piz), 8 (rhoScale, 0 in size
+   and small-T cells) and 26 (rhoMult, power cells) only. piz of levels
+   M, W, V is recomputed from the edited T exactly as the catalogue's D10,
+   D11 and D12 branches do. */
+proc (1) = _dc2Spec(c);
+    local ok, blk, m, ti, il, k, s, tv, rm;
+    { ok, blk, m, ti, il, k } = _dc2CellInfo(c);
+    if not ok;
+        errorlog "_dc2Spec: invalid cell number.";
+        end;
+    endif;
+    if m == 3;
+        s = _quaidsDGPSpec(2);
+    else;
+        s = _quaidsDGPSpec(1);
+    endif;
+    tv = 250|1000|3000;
+    if blk == 2;
+        s[2] = 100;
+    else;
+        s[2] = tv[ti];
+    endif;
+    if il == 2;
+        s[6] = sqrt(100/s[2])*s[7];
+    elseif il == 3;
+        s[6] = sqrt(10/s[2])*s[7];
+    elseif il == 4;
+        s[6] = sqrt(2/s[2])*s[7];
+    endif;
+    if blk == 3;
+        rm = .025|.05|.1|.2|1;
+        s[26] = rm[k];
+    else;
+        s[8] = 0;
+    endif;
+    retp(s);
+endp;
+
+/* Concentration parameter T*L*piz^2/sv^2 (s4.2). */
+proc (1) = _dc2Mu2(spec);
+    retp(spec[2]*spec[25]*spec[6]^2/spec[7]^2);
+endp;
+
+/* Estimator settings (s4.4). */
+proc (struct quaidsControl) = _dc2Ctl(m);
+    struct quaidsControl aCtl;
+    aCtl = quaidsControlCreate();
+    aCtl.homogenous = 1;
+    aCtl.relax = 1;
+    if m == 1;
+        aCtl.linear = 1;
+        aCtl.maxiter = 1;
+    elseif m == 2;
+        aCtl.linear = 1;
+        aCtl.maxiter = 100;
+    else;
+        aCtl.linear = 0;
+        aCtl.maxiter = 100;
+    endif;
+    retp(aCtl);
+endp;
+
+/* ------------------------------------------------------------ seeds -- */
+
+proc (1) = _dc2Seed(mode, c, r);
+    if mode == 0;
+        retp(r);
+    endif;
+    retp(30000000 + 10000*c + r);
+endp;
+
+/* 1 if (mode, c, r, seed) is allowed (s7.2, s11.1). */
+proc (1) = _dc2SeedOK(mode, c, r, seed);
+    local rc, dc;
+    rc = _dc2CellR(c);
+    if rc == 0 or r /= round(r) or r < 1 or seed /= round(seed);
+        retp(0);
+    endif;
+    if mode == 0;
+        retp(seed >= 1 and seed <= 5 and seed == r);
+    elseif mode == 1;
+        retp(r <= rc and seed == 30000000 + 10000*c + r
+            and seed >= 31010001 and seed <= 33801000);
+    elseif mode == 2;
+        dc = 101|136|143|201|380;
+        /* r = 1 or r = R of the cell (s7.2): R = R_c, or 500 for a power
+           cell after the one-off s9.3 reduction */
+        retp(sumc(dc .== c) == 1 and (r == 1 or r == rc or (rc == 1000 and r == 500))
+            and seed == 30000000 + 10000*c + r);
+    endif;
+    retp(0);
+endp;
+
+/* Seed guard: before any data are generated. Ends the job on refusal. */
+proc (0) = _dc2GuardJob(mode, c, rv, sv);
+    local j, ok;
+    ok = (mode == 0 or mode == 1 or mode == 2) and rows(rv) == rows(sv) and rows(rv) >= 1;
+    j = 1;
+    do while ok and j <= rows(rv);
+        ok = _dc2SeedOK(mode, c, rv[j], sv[j]);
+        j = j + 1;
+    endo;
+    if not ok;
+        print "DC2 SEED GUARD: REFUSED mode " $+ ftos(mode, "%*.*lf", 1, 0) $+ " cell "
+            $+ ftos(c, "%*.*lf", 1, 0) $+ " -- a seed or replication is outside the mode's range"
+            $+ " (smoke: seeds 1-5; study/det: block P, 30,000,000 + 10,000*c + r). No data generated.";
+        end;
+    endif;
+endp;
+
+/* Output file of a cell (temporary name; the runner renames it). */
+proc (1) = _dc2OutRoot(mode);
+    if mode == 0;
+        retp("out_smoke");
+    endif;
+    retp("out");
+endp;
+
+proc (1) = _dc2OutTmp(mode, c);
+    local sub;
+    if mode == 2;
+        sub = "/determinism/";
+    else;
+        sub = "/cells/";
+    endif;
+    retp(_dc2OutRoot(mode) $+ sub $+ "c" $+ ftos(c, "%0*.*lf", 3, 0) $+ ".csv.tmp");
+endp;
+
+/* ---------------------------------------------------------- formats -- */
+
+proc (1) = _dc2Num(x);
+    if rows(x)*cols(x) /= 1;
+        retp("NA");
+    endif;
+    if scalinfnanmiss(x);
+        retp("NA");
+    endif;
+    retp("" $+ sprintf("%.17g", x));
+endp;
+
+proc (1) = _dc2Header();
+    retp("cell,seed,r,model,T,ivLevel,mu2,rhoScale,rhoMult,convIV,iterIV,finalErrIV,"
+        $+ "symValidIV,statV1,pV1,availV1,reasonV1,statV3,pV3,availV3,reasonV3,convEX,"
+        $+ "iterEX,symValidEX,endogTestValid,convAux,iterAux,finalErrAux,symValidAux,"
+        $+ "statV2,pV2,availV2,reasonV2,ivPartialF,ivRobustF,ivPartialRsq,secIV,secEX,secAux");
+endp;
+
+proc (1) = _dc2Join(sv);
+    local s, j;
+    s = "" $+ sv[1];
+    j = 2;
+    do while j <= rows(sv);
+        s = s $+ "," $+ sv[j];
+        j = j + 1;
+    endo;
+    retp(s);
+endp;
+
+/* Seconds since t0 (hsec), wrapping at midnight. */
+proc (1) = _dc2Sec(t0);
+    local d;
+    d = hsec - t0;
+    if d < 0;
+        d = d + 8640000;
+    endif;
+    retp(d/100);
+endp;
+
+/* 1 iff every element of the numeric matrix x is finite (no missing, NaN
+   or +-Inf). scalinfnanmiss() cannot be used for this: it returns 0 for
+   any non-scalar matrix, even one full of NaN (independent review, item 8). */
+proc (1) = _dc2AllFinite(x);
+    retp(sumc(sumc(abs(x) .< __INFP)) == rows(x)*cols(x));
+endp;
+
+proc (1) = _dc2MaxAbs(a, b);
+    retp(maxc(maxc(abs(a - b))));
+endp;
+
+/* 1 if a quaidsFit() result looks like a trapped failure: converged is
+   not a finite 0/1 scalar, or bestB is not finite (README, "TRAPPED"). */
+proc (1) = _dc2Trapped(struct quaidsOut q);
+    if rows(q.converged)*cols(q.converged) /= 1;
+        retp(1);
+    endif;
+    if scalinfnanmiss(q.converged);
+        retp(1);
+    endif;
+    if q.converged /= 0 and q.converged /= 1;
+        retp(1);
+    endif;
+    if not _dc2AllFinite(q.bestB);
+        retp(1);
+    endif;
+    retp(0);
+endp;
+
+/* Independent hand Wald on the u row of bestB (G-ID): the u entries of
+   equations 1..n-1 are at vec positions j*rows(bestB), j = 1..n-1. */
+proc (1) = _dc2HandWald(bestB, V, n);
+    local nr, idx, uu, vu, vi, oldtrp;
+    nr = rows(bestB);
+    idx = nr*seqa(1, 1, n-1);
+    uu = bestB[nr, 1:n-1]';
+    vu = V[idx, idx];
+    vu = (vu + vu')/2;
+    oldtrp = trapchk(1);
+    trap 1,1;
+    vi = inv(vu);
+    trap oldtrp,1;
+    if scalmiss(vi);
+        retp(miss(0, 0));
+    endif;
+    retp(uu'vi*uu);
+endp;
+
+/* --------------------------------------------- V3 replay (s3.3, s11.2) --
+
+   _dc2Replay rebuilds J, S, gg, D, zzi and O exactly as quaidsFit()
+   (src/quaids.src at f0769df = 55dd33e) leaves them on the IV path,
+   unweighted: the IV first stage (_quaidsIVFirstStage, for m1/zzi), the
+   Stone starting value, the iteration loop (lines 356-438) and the
+   variance block (lines 442-492), replayed from the same start. Every
+   statement below is copied from those lines with the exogenous-mode
+   branches removed (exog = 0 here); comments mark the source lines.
+   Returns { b, vO, v0 } -- the homogeneity-stage coefficients (= homogB),
+   and the adding-up-extended homogeneity covariance with the generated-
+   regressor term O (= homogV, the positive control) and with O = 0 (V3). */
+proc (3) = _dc2Replay(w, intcpt, prices, totexp, instr, struct quaidsControl aCtl);
+    local nobs, n, n1, nint, isWeighted, weight, rawWeightSum, effN, rootWt,
+        u, zzi, m1, nz, nu, enam, b, stderr, tt, pvt, cor, tv, df, rsq, rbsq, sse,
+        stdest, fstat, pvf, stone, lx, endog, nendog, m, ng, gg, gw, b0Scalar, ok,
+        iter, b0, alpha, gama, a_p, _beta, b_p, lx2, err, J, nr, mi, ma, ii, g,
+        y1, y2, lambda, iw, ww, S, D, iu, R, O, Ji, sg1, sg0, v1, v0;
+
+    nobs = rows(w);                                         /* 124 */
+    n = cols(prices);                                       /* 129 */
+    n1 = n - aCtl.homogenous;                               /* 130 */
+    { isWeighted, weight, rawWeightSum, effN } =
+        _quaidsNormalizeWeight(0, nobs, "quaidsFit");       /* 175-176 */
+    rootWt = sqrt(weight);                                  /* 177 */
+    if intcpt == 0;                                         /* 179-192 */
+        intcpt = ones(nobs, 1);
+        nint = 0;
+    else;
+        nint = cols(intcpt);
+        intcpt = ones(nobs, 1)~intcpt;
+    endif;
+
+    { prices, u, zzi, m1, nz, nu, enam,                     /* 264-266 */
+        b, stderr, tt, pvt, cor, tv, df, rsq, rbsq, sse, stdest, fstat, pvf }
+        = _quaidsIVFirstStage(intcpt, prices, instr, totexp, n, weight);
+
+    stone = (prices[., 1:n-1] + prices[., n])~prices[., n]; /* 313-321 */
+    stone = stone*meanc(w);
+    lx = totexp -stone;
+    if not aCtl.linear;
+        endog = lx~lx^2;
+    else;
+        endog = lx;
+    endif;
+    nendog = cols(endog);                                   /* 322 */
+    m = moment(rootWt.*(intcpt~prices[., 1:n1]~endog~u~w), 0); /* 329 */
+    ng = 1+nint+n1+nendog+nu;                               /* 331 */
+    gg = m[1:ng, 1:ng];
+    gw = m[1:ng, ng+1:ng+n];
+
+    b0Scalar = rows(aCtl.b0)*cols(aCtl.b0) == 1;           /* 335-345 */
+    if b0Scalar and aCtl.b0==0;
+        b = solpd(gw, gg);
+    else;
+        b = aCtl.b0;
+    endif;
+
+    ok = aCtl.maxiter>1;                                    /* 358-423 */
+    iter = 1;
+    do while ok;
+        b0 = b;
+        alpha = intcpt*b[1:1+nint, 1:n-1];
+        if aCtl.homogenous;
+            gama = b[1+nint+1:1+nint+n1, 1:n-1] | zeros(1, n-1);
+        else;
+            gama = b[1+nint+1:1+nint+n, 1:n-1];
+        endif;
+        a_p = aCtl.alpha0 + prices[., n]
+            + sumc((prices[., 1:n-1].*alpha)')
+            + .5*sumc(((prices*gama).*prices[., 1:n-1])');
+        lx = totexp - a_p;
+        if not aCtl.linear;
+            _beta = b[1+nint+n1+1, 1:n-1];
+            b_p = exp(prices[., 1:n-1]*_beta');
+            lx2 = (lx^2)./b_p;
+            endog = lx~lx2;
+        else;
+            endog = lx;
+        endif;
+        m[1+nint+n1+1:1+nint+n1+nendog, .]
+            = endog'(weight.*(intcpt~prices[., 1:n1]~endog~u~w));
+        m[., 1+nint+n1+1:1+nint+n1+nendog]
+            = m[1+nint+n1+1:1+nint+n1+nendog, .]';
+        gg = m[1:ng, 1:ng];
+        gw = m[1:ng, ng+1:ng+n];
+        b = solpd(gw, gg);
+        b = aCtl.relax*b + (1-aCtl.relax)*b0;
+        err = maxc(maxc(abs((b-b0)./(b0 + (b0 .== 0)))));
+        if err <= aCtl.err or iter>=aCtl.maxiter;
+            ok = 0;
+        endif;
+        iter = iter+1;
+    endo;
+
+    J = eye(n-1).*.gg;                                      /* 444-469 */
+    if aCtl.maxiter > 1;
+        _beta = b[1+nint+n1+1, 1:n-1];
+        nr = 500;
+        mi = 1;
+        ma = minc(nr|nobs);
+        do while mi<=nobs;
+            ii = seqa(mi, 1, ma-mi+1);
+            g = weight[ii].*(intcpt[ii, .]~prices[ii, 1:n1]~endog[ii, .]~u[ii, .]);
+            y1 = intcpt[ii, .]~.5*prices[ii, 1:n1];
+            y2 = prices[ii, 1:n-1]*~(y1~zeros(ma-mi+1, nendog+nu));
+            J = J - _beta'.*.(g'y2);
+            if not aCtl.linear;
+                lambda = b[1+nint+n1+2, 1:n-1];
+                y2 = prices[ii, 1:n-1]*~( 2*y1.*lx[ii, .]./b_p[ii, .] ~ lx2[ii, .] ~ zeros(ma-mi+1, 1+nu) );
+                J = J - lambda'.*.( g'y2);
+            endif;
+            mi = ma+1;
+            ma = minc(ma+nr|nobs);
+        endo;
+    endif;
+
+    iw = seqa(ng+1, 1, n);                                  /* 471-474 */
+    ww = m[iw, iw];
+    sse = ww-b'gw;
+    S = sse/nobs;
+    D = m1[1:1+nint+n1, 1:nz]                               /* 479-485 */
+        |endog'(weight.*(intcpt~prices~instr));
+    D = D|zeros(nu, nz);
+    iu = seqa(ng-nu+1, 1, nu);
+    R = b[iu, 1:n-1];
+    O = R'm[iu, iu]/nobs*R;
+    sg1 =  S[1:n-1, 1:n-1].*.gg + O.*.(D*zzi*D') ;          /* 485, with O */
+    sg0 =  S[1:n-1, 1:n-1].*.gg;                            /* 485, O = 0 (s3.3 step 1) */
+    Ji = inv(J);                                            /* 487-488 */
+    v1 = Ji'sg1*Ji;
+    v0 = Ji'sg0*Ji;
+
+    ii = -ones(1, n-1).*.eye(ng);                           /* 491-492 */
+    v1 = (v1|ii*v1)~(v1*ii'|ii*v1*ii');
+    v0 = (v0|ii*v0)~(v0*ii'|ii*v0*ii');
+    retp(b, v1, v0);
+endp;
+
+/* Symmetry minimum-distance COVARIANCE (lines 643-703; b_s not
+   recomputed, s3.3 step 2) and recovery to absolute prices (lines
+   739-796, s3.3 step 3) of an adding-up-extended homogeneity covariance
+   v, for a fit with ng rows, nint demographic columns, nendog (1 AIDS,
+   2 QUAIDS) and nu = 1. Returns { ok, vRec }: ok = 0 if either invpd of
+   step 2 fails (homogenous = 1 only), in which case vRec is quaidsFit()'s
+   symValid = 0 fallback (lines 687-688), recovered the same way. */
+proc (2) = _dc2SymRecover(v, ng, nint, n, nendog, nu, linear, homogenous);
+    local n1, ic, ig, i, R1, k, X, vi, xvix, oldtrp, v_s, ii, ok;
+
+    n1 = n - homogenous;
+    ok = 1;
+    if homogenous;
+        ic = seqa(1, 1, 1+nint)|seqa(1+nint+n1+1, 1, nendog+nu);   /* 645-657 */
+        ig = seqa(1+nint+1, 1, n1);
+        ic = vec(ic+seqa(0, ng, n1)');
+        ig = vec(ig+seqa(0, ng, n1)');
+        i = ic|ig;
+        i = sortind(i);
+        R1 = design(vec(xpnd(seqa(1, 1, n1*(n1+1)/2))));
+        k = (ng-n1)*n1;
+        X = ( eye(k)          ~zeros(k, cols(R1)) )|
+            ( zeros(rows(R1), k)~     R1           );
+        X = X[i, .];
+
+        xvix = 0;                                                 /* 669-690 */
+        oldtrp = trapchk(1);
+        trap 1,1;
+        vi = invpd(v[1:n1*ng, 1:n1*ng]);
+        trap oldtrp,1;
+        if not scalmiss(vi);
+            oldtrp = trapchk(1);
+            trap 1,1;
+            xvix = invpd(X'vi*X);
+            trap oldtrp,1;
+        endif;
+        if scalmiss(vi) or scalmiss(xvix);
+            ok = 0;
+            v_s = v[1:n1*ng, 1:n1*ng];
+        else;
+            v_s = X*xvix*X';
+        endif;
+
+        ii = -ones(1, n-1).*.eye(ng);                             /* 702-703 */
+        v_s = (v_s|ii*v_s)~(v_s*ii'|ii*v_s*ii');
+
+        ic = seqa(1, 1, 1+nint)|(1+nint+n1+seqa(1, 1, 2-linear+nu)); /* 764-793 */
+        ig = seqa(1+nint+1, 1, n1);
+        ic = vec(ic+seqa(0, ng, n)');
+        ig = vec(ig+seqa(0, ng, n)');
+        i = ic|ig;
+        i = sortind(i);
+        R1 =  eye(n1) |
+            -ones(1, n1);
+        R1 = eye(n).*.R1;
+        k = (ng-n1)*n;
+        X = ( eye(k)          ~zeros(k, cols(R1)) )|
+            ( zeros(rows(R1), k)~     R1           );
+        X = X[., i];
+        ic = seqa(1, 1, 1+nint)|(1+nint+n+seqa(1, 1, 2-linear+nu));
+        ig = seqa(1+nint+1, 1, n);
+        ic = vec(ic+seqa(0, ng+1, n)');
+        ig = vec(ig+seqa(0, ng+1, n)');
+        i = ic|ig;
+        i = sortind(i);
+        X = X[i, .];
+        v_s = X*v_s*X';
+    else;
+        ic = seqa(1, 1, 1+nint)|(1+nint+n+seqa(1, 1, 2-linear+nu)); /* 741-759 */
+        ig = seqa(1+nint+1, 1, n);
+        ic = vec(ic+seqa(0, ng, n)');
+        ig = vec(ig+seqa(0, ng, n)');
+        i = ic|ig;
+        i = sortind(i);
+        R1 = ( eye(n-1) ~ zeros(n-1, 1) ) |
+            ( -ones(1, n-1) ~ 1 );
+        R1 = eye(n).*.R1;
+        k = (ng-n)*n;
+        X = ( eye(k)          ~zeros(k, cols(R1)) )|
+            ( zeros(rows(R1), k)~     R1           );
+        X = X[i, i];
+        v_s = X*v*X';
+    endif;
+    retp(ok, v_s);
+endp;
+
+/* V3 and the positive-control covariances for an IV fit qI on the given
+   data. Returns { ok0, vb1, vh1, vb0 }: vh1/vb1 = replayed homogV/bestV
+   with O; vb0 = the s3.3 H0 covariance of vec(bestB) (O = 0); ok0 = 0 if
+   a step-2 inversion of the O = 0 covariance fails. */
+proc (4) = _dc2V3Cov(struct quaidsOut qI, w, intcpt, prices, totexp, instr, struct quaidsControl aCtl);
+    local b, vh1, vh0, ok1, vb1, ok0, vb0, nendog;
+    { b, vh1, vh0 } = _dc2Replay(w, intcpt, prices, totexp, instr, aCtl);
+    nendog = 2 - aCtl.linear;
+    { ok1, vb1 } = _dc2SymRecover(vh1, qI.ng, qI.nint, qI.n, nendog, 1, aCtl.linear, aCtl.homogenous);
+    { ok0, vb0 } = _dc2SymRecover(vh0, qI.ng, qI.nint, qI.n, nendog, 1, aCtl.linear, aCtl.homogenous);
+    retp(ok0, vb1, vh1, vb0);
+endp;
+
+/* ----------------------------------------------------- one replication --
+
+   Returns { row, gid } with row the CSV line and gid a 1x6 diagnostics
+   vector: { v1HandRelDiff, auxMismatch, laV1V2RelDiff, replayHomogVDiff,
+   replayBestVDiff, gidViolation }. Missing entries mean "not applicable". */
+proc (2) = _dc2Rep(c, r, seed, spec, m, il);
+    local w, d, lnp, totexp, z, tp, n, t0, secIV, secEX, secAux, oldtrp,
+        trI, trE, trA, convIV, iterIV, ferrIV, symIV, s1, p1, df1, hand,
+        a1, rs1, ok0, vb1, vh1, vb0, va3, s3, p3, dfx, rsx, ucx, usx, a3, rs3,
+        okA, rsnA, vaA, sA, pA, a2, rs2, s2, p2, gid, viol, mx, ms, rel, sv, row,
+        trV, g3, v3;
+    struct quaidsControl aCtl;
+    struct quaidsControl aE;
+    struct quaidsOut qI;
+    struct quaidsOut qE;
+    struct quaidsOut qa;
+    struct quaidsWeakIVOut wo;
+
+    ms = miss(0, 0);
+    { w, d, lnp, totexp, z, tp } = _quaidsDGPGenerate(spec, seed);
+    n = cols(w);
+    aCtl = _dc2Ctl(m);
+    aE = quaidsSetExpenditureMode(aCtl, "exogenous");
+    gid = ms~ms~ms~ms~ms~0;
+
+    /* (1) IV fit, V1 and V3 */
+    qI.converged = ms;
+    qI.bestB = ms;
+    t0 = hsec;
+    screen off;
+    oldtrp = trapchk(1);
+    trap 1,1;
+    qI = quaidsFit(w, d, lnp, totexp, z, aCtl);
+    trap oldtrp,1;
+    screen on;
+    secIV = _dc2Sec(t0);
+    trI = _dc2Trapped(qI);
+
+    convIV = ms; iterIV = ms; ferrIV = ms; symIV = ms;
+    s1 = ms; p1 = ms; a1 = 0;
+    s3 = ms; p3 = ms; a3 = 0;
+    if trI;
+        rs1 = "TRAPPED";
+        rs3 = "TRAPPED";
+    else;
+        convIV = qI.converged;
+        iterIV = qI.iterations;
+        ferrIV = qI.finalErr;
+        symIV = qI.symValid;
+        { s1, p1, df1 } = quaidsExogeneityTest(qI);
+        hand = _dc2HandWald(qI.bestB, qI.bestV, n);
+        if not scalmiss(s1);
+            if scalmiss(hand);
+                rel = 1;
+            else;
+                rel = abs(s1 - hand)/maxc(1|abs(hand));
+            endif;
+            gid[1] = rel;
+            if rel > 1e-10;
+                gid[6] = 1;
+            endif;
+        endif;
+
+        /* V3: H0 covariance from the replay (s3.3) */
+        trV = 0;
+        oldtrp = trapchk(1);
+        trap 1,1;
+        { ok0, vb1, vh1, vb0 } = _dc2V3Cov(qI, w, d, lnp, totexp, z, aCtl);
+        trap oldtrp,1;
+        if not _dc2AllFinite(vh1) or not _dc2AllFinite(vb1) or not _dc2AllFinite(vb0);
+            trV = 1;
+        endif;
+        if not trV;
+            gid[4] = _dc2MaxAbs(vh1, qI.homogV);
+            if qI.symValid == 1 and ok0 == 1;
+                gid[5] = _dc2MaxAbs(vb1, qI.bestV);
+            endif;
+        endif;
+        va3 = 0;
+        if not trV and ok0 == 1;
+            { va3, s3, p3, dfx, rsx, ucx, usx } = _quaidsUWald(qI.bestB, vb0, n);
+        endif;
+
+        if convIV /= 1;
+            rs1 = "NC-IV";
+        elseif symIV /= 1;
+            rs1 = "NO-SYM";
+        elseif scalmiss(s1);
+            rs1 = "NOT-PD";
+        else;
+            rs1 = "OK";
+            a1 = 1;
+        endif;
+        if not a1;
+            rs3 = rs1;
+        elseif trV;
+            rs3 = "TRAPPED";
+        elseif ok0 /= 1 or va3 /= 1;
+            rs3 = "NOT-PD";
+        else;
+            rs3 = "OK";
+            a3 = 1;
+        endif;
+        if not a1;
+            s1 = ms; p1 = ms;
+        endif;
+        if not a3;
+            s3 = ms; p3 = ms;
+        endif;
+    endif;
+
+    /* (2) exogenous-mode fit (V2) */
+    qE.converged = ms;
+    qE.bestB = ms;
+    t0 = hsec;
+    screen off;
+    oldtrp = trapchk(1);
+    trap 1,1;
+    qE = quaidsFit(w, d, lnp, totexp, z, aE);
+    trap oldtrp,1;
+    screen on;
+    secEX = _dc2Sec(t0);
+    trE = _dc2Trapped(qE);
+
+    /* (3) harness rerun of the auxiliary IV fit (s4.4), exactly as
+       _quaidsExogFinish() calls it: the exogenous fit's output, the
+       caller's raw intcpt, absolute prices and weight argument (0). */
+    t0 = hsec;
+    trA = 1;
+    okA = 0;
+    vaA = 0;
+    sA = ms;
+    pA = ms;
+    if not trE;
+        screen off;
+        { okA, qa, rsnA } = _quaidsAuxIVFit(qE, w, d, lnp, totexp, z, aE, 0);
+        screen on;
+        trA = _dc2Trapped(qa);
+        if okA and not trA;
+            { vaA, sA, pA, dfx, rsx, ucx, usx } = _quaidsUWald(qa.bestB, qa.bestV, n);
+        endif;
+    endif;
+    secAux = _dc2Sec(t0);
+
+    s2 = ms; p2 = ms; a2 = 0;
+    if trE or trA;
+        rs2 = "TRAPPED";
+    elseif okA /= 1;
+        rs2 = "NC-AUX";
+    elseif qa.symValid /= 1;
+        rs2 = "NO-SYM";
+    elseif qE.endogTestValid /= 1;
+        rs2 = "NOT-PD";
+    else;
+        rs2 = "OK";
+        a2 = 1;
+        s2 = qE.endogTestStat;
+        p2 = qE.endogTestPval;
+    endif;
+
+    /* G-ID: rerun bit-identical to endogTestStat whenever either is
+       available. */
+    if not trE;
+        if qE.endogTestValid == 1 or vaA == 1;
+            gid[2] = 0;
+            if qE.endogTestValid /= vaA;
+                gid[2] = 1;
+            elseif qE.endogTestStat /= sA or qE.endogTestPval /= pA;
+                gid[2] = 1;
+            endif;
+            if gid[2];
+                gid[6] = 1;
+            endif;
+        endif;
+    endif;
+    /* G-ID: LA-AIDS V1 = V2 to 1e-8 relative. V1 and V2 come from the
+       same fit for LA-AIDS, so different availability is also a defect:
+       recorded as laV1V2Rel = 1 (review item 12). */
+    { g3, v3 } = _dc2LaCheck(m, a1, a2, s1, s2);
+    gid[3] = g3;
+    if v3;
+        gid[6] = 1;
+    endif;
+
+    /* (4) weak-IV record (descriptive) */
+    wo = quaidsWeakIVFit(d, lnp, totexp, z);
+
+    sv = _dc2Num(c) $| _dc2Num(seed) $| _dc2Num(r) $| _dc2Num(m) $| _dc2Num(spec[2])
+        $| _dc2Num(il) $| _dc2Num(_dc2Mu2(spec)) $| _dc2Num(spec[8]) $| _dc2Num(spec[26])
+        $| _dc2Num(convIV) $| _dc2Num(iterIV) $| _dc2Num(ferrIV) $| _dc2Num(symIV)
+        $| _dc2Num(s1) $| _dc2Num(p1) $| _dc2Num(a1) $| rs1
+        $| _dc2Num(s3) $| _dc2Num(p3) $| _dc2Num(a3) $| rs3;
+    if trE;
+        sv = sv $| "NA" $| "NA" $| "NA" $| "NA";
+    else;
+        sv = sv $| _dc2Num(qE.converged) $| _dc2Num(qE.iterations) $| _dc2Num(qE.symValid)
+            $| _dc2Num(qE.endogTestValid);
+    endif;
+    if trE or trA;
+        sv = sv $| "NA" $| "NA" $| "NA" $| "NA";
+    else;
+        sv = sv $| _dc2Num(qa.converged) $| _dc2Num(qa.iterations) $| _dc2Num(qa.finalErr)
+            $| _dc2Num(qa.symValid);
+    endif;
+    sv = sv $| _dc2Num(s2) $| _dc2Num(p2) $| _dc2Num(a2) $| rs2
+        $| _dc2Num(wo.partialF) $| _dc2Num(wo.robustF) $| _dc2Num(wo.partialRsq)
+        $| _dc2Num(secIV) $| _dc2Num(secEX) $| _dc2Num(secAux);
+    row = _dc2Join(sv);
+    retp(row, gid);
+endp;
+
+/* ------------------------------------------------------------- a cell --
+
+   Runs replications rv of cell c in mode, writing the CSV to the
+   temporary name (the runner renames it when the cell is complete) and
+   one summary line to <outroot>/run_log.txt. A G-ID violation is an
+   integrity failure (s9.2): logged, and the job ends without the DONE
+   line, so the runner stops. */
+proc (0) = _dc2RunCell(mode, c, rv);
+    local sv, j;
+    sv = zeros(rows(rv), 1);
+    j = 1;
+    do while j <= rows(rv);
+        sv[j] = _dc2Seed(mode, c, rv[j]);
+        j = j + 1;
+    endo;
+    _dc2RunCellSeeds(mode, c, rv, sv);
+endp;
+
+/* The same with explicit seeds sv (dc2_guard_check.e calls this directly
+   to confirm that a study-mode call with seed 1 is refused). */
+proc (0) = _dc2RunCellSeeds(mode, c, rv, sv);
+    local j, spec, ok, blk, m, ti, il, k, f, lg, row, gid, gmax, nviol, t0, outf, lsum;
+
+    { ok, blk, m, ti, il, k } = _dc2CellInfo(c);
+    if not ok;
+        print "DC2 SEED GUARD: REFUSED -- invalid cell number " $+ ftos(c, "%*.*lf", 1, 0);
+        end;
+    endif;
+    _dc2GuardJob(mode, c, rv, sv);   /* before any data are generated */
+
+    spec = _dc2Spec(c);
+    outf = _dc2OutTmp(mode, c);
+    f = fopen(outf, "w");
+    if f == 0;
+        print "DC2 HARNESS: cannot open " $+ outf;
+        end;
+    endif;
+    call fputs(f, _dc2Header() $+ "\n");
+    gmax = miss(0, 0)~miss(0, 0)~miss(0, 0)~miss(0, 0)~miss(0, 0);
+    nviol = 0;
+    t0 = hsec;
+    j = 1;
+    do while j <= rows(rv);
+        { row, gid } = _dc2Rep(c, rv[j], sv[j], spec, m, il);
+        call fputs(f, row $+ "\n");
+        gmax = _dc2GidMax(gmax, gid[1:5]);
+        if gid[6];
+            nviol = nviol + 1;
+            call close(f);
+            lg = fopen(_dc2OutRoot(mode) $+ "/run_log.txt", "a");
+            call fputs(lg, "INTEGRITY G-ID cell=" $+ ftos(c, "%*.*lf", 1, 0) $+ " r=" $+ ftos(rv[j], "%*.*lf", 1, 0)
+                $+ " seed=" $+ ftos(sv[j], "%*.*lf", 1, 0) $+ " v1HandRel=" $+ _dc2Num(gid[1])
+                $+ " auxMismatch=" $+ _dc2Num(gid[2]) $+ " laV1V2Rel=" $+ _dc2Num(gid[3]) $+ "\n");
+            call close(lg);
+            print "DC2 INTEGRITY: G-ID violation at cell " $+ ftos(c, "%*.*lf", 1, 0) $+ " r " $+ ftos(rv[j], "%*.*lf", 1, 0);
+            end;
+        endif;
+        j = j + 1;
+    endo;
+    call close(f);
+    lsum = "HARNESS mode=" $+ ftos(mode, "%*.*lf", 1, 0) $+ " cell=" $+ ftos(c, "%*.*lf", 1, 0)
+        $+ " rows=" $+ ftos(rows(rv), "%*.*lf", 1, 0)
+        $+ " gidViolations=" $+ ftos(nviol, "%*.*lf", 1, 0)
+        $+ " v1HandRelMax=" $+ _dc2Num(gmax[1]) $+ " auxMismatchMax=" $+ _dc2Num(gmax[2])
+        $+ " laV1V2RelMax=" $+ _dc2Num(gmax[3]) $+ " replayHomogVMaxAbs=" $+ _dc2Num(gmax[4])
+        $+ " replayBestVMaxAbs=" $+ _dc2Num(gmax[5]) $+ " sec=" $+ _dc2Num(_dc2Sec(t0))
+        $+ " gauss=" $+ _dc2GaussVersion() $+ " DONE";
+    lg = fopen(_dc2OutRoot(mode) $+ "/run_log.txt", "a");
+    call fputs(lg, lsum $+ "\n");
+    call close(lg);
+    print lsum;
+endp;
+
+/* LA-AIDS G-ID item: { laV1V2Rel, violation }. Both available: relative
+   difference, violation above 1e-8. Availability differs: 1, violation.
+   Not LA-AIDS or neither available: missing, no violation. */
+proc (2) = _dc2LaCheck(m, a1, a2, s1, s2);
+    local d;
+    if m /= 1;
+        retp(miss(0, 0), 0);
+    endif;
+    if a1 and a2;
+        d = abs(s1 - s2)/abs(s1);
+        retp(d, d > 1e-8);
+    endif;
+    if a1 /= a2;
+        retp(1, 1);
+    endif;
+    retp(miss(0, 0), 0);
+endp;
+
+/* GAUSS version of the running process, e.g. "26.1.4" (sysstate case 1). */
+proc (1) = _dc2GaussVersion();
+    local v;
+    v = sysstate(1, 0);
+    retp(ftos(v[1], "%*.*lf", 1, 0) $+ "." $+ ftos(v[2], "%*.*lf", 1, 0) $+ "." $+ ftos(v[3], "%*.*lf", 1, 0));
+endp;
+
+/* Elementwise running max ignoring missing entries. */
+proc (1) = _dc2GidMax(gmax, g);
+    local j;
+    j = 1;
+    do while j <= cols(g);
+        if not scalmiss(g[j]);
+            if scalmiss(gmax[j]);
+                gmax[j] = g[j];
+            elseif g[j] > gmax[j];
+                gmax[j] = g[j];
+            endif;
+        endif;
+        j = j + 1;
+    endo;
+    retp(gmax);
+endp;
