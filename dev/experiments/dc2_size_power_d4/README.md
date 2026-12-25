@@ -280,6 +280,22 @@ functions, and with the a588f7d `run_dc2.ps1` all 9 end-to-end checks
 fail). No GAUSS file changed, so `dc2_prereq.e` and the smoke are not
 affected.
 
+## Run-start defect (2026-12-25)
+
+The first `-Mode study -StudyRun` on the first pre-run manifest commit
+(3835d8c) was refused by the runner's own G-COMPAT guard, before any cell
+ran: its `git diff ... -- . ':(exclude)dev/...'` pathspecs were relative
+to this directory, so `.` meant this directory only and the exclude
+matched nothing. `dc2_analyze.py`'s `git_compat()` had the same defect
+(it would have reported G-COMPAT FAIL in `summary.json`). Both now use
+top-relative pathspecs (`:/`, `:(exclude,top)...`; `Test-GCompat` in
+`dc2_runner_lib.ps1`), with tests that run from this directory. Following
+the mid-run manifest procedure above: `out/` committed as it was, the fix,
+then a new pre-run manifest; the smoke, `-GuardCheck` and `dc2_prereq.e`
+checks were redone on it, and `run_source_tests.ps1` (first passed on
+3835d8c, same tree outside this directory) is rerun on the final run
+commit. No study seed was used before the fix.
+
 ## Still to do (run phase)
 
 1. A check of the round-2 fixes if the owner wants one.

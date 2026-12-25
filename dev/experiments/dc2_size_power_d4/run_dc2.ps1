@@ -161,8 +161,7 @@ if ($Mode -ne "smoke") {
     }
     $others = Get-OtherGauss
     if ($others.Count -gt 0) { throw "DC2 GUARD: another tgauss.exe is running (PID $($others.Id -join ', ')); one study at a time (section 10.2)." }
-    & git diff --quiet $FreezeCommit HEAD -- . ':(exclude)dev/experiments/dc2_size_power_d4/' 2>$null
-    if ($LASTEXITCODE -ne 0) { throw "DC2 GUARD: G-COMPAT fails: HEAD differs from the freeze commit outside dev/experiments/dc2_size_power_d4/." }
+    if (-not (Test-GCompat $FreezeCommit "HEAD")) { throw "DC2 GUARD: G-COMPAT fails: HEAD differs from the freeze commit outside dev/experiments/dc2_size_power_d4/." }
     $dirty = & git status --porcelain -- ':/' ':(exclude,top)dev/experiments/dc2_size_power_d4/'
     if ($dirty) { throw "DC2 GUARD: G-COMPAT fails: uncommitted changes outside dev/experiments/dc2_size_power_d4/." }
     $fz = & python -I ..\dc2_size_power_d2\make_freeze_manifest.py --verify 2>&1 | Out-String

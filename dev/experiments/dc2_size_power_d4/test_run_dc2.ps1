@@ -120,6 +120,13 @@ Check ((Test-RunClosed ($gr + @("G-DET PASS cells=101,136,143,201,380"))) -ne ""
 $g2 = $gr + @("G-DET FAIL c=136: r=1 ivPartialF: 1 != 3")
 Check ((Get-IntegrityCount $g2) -ge 2) "a second G-DET FAIL is the second integrity failure (two-failure stop)"
 
+# ---------------------------------------------------------- G-COMPAT from this directory (run-start defect)
+Push-Location (Split-Path -Parent $MyInvocation.MyCommand.Path)
+try {
+    Check (Test-GCompat "f0769dff6ba3d0d53314679aaa1dd9ed984125f4" "HEAD") "G-COMPAT holds for HEAD when run from this directory (additions only under it)"
+    Check (-not (Test-GCompat "f0769dff6ba3d0d53314679aaa1dd9ed984125f4" "f0769dff6ba3d0d53314679aaa1dd9ed984125f4~1")) "G-COMPAT detects a difference outside this directory (freeze commit vs its parent)"
+} finally { Pop-Location }
+
 # ---------------------------------------------------------- run_dc2.ps1 end to end (review R2-1, R2-2)
 # The run-log refusals come before any GAUSS, git or manifest check, so the
 # real runner is run here on a scratch copy with a prepared out/run_log.txt.

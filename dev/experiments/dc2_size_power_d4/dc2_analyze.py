@@ -354,10 +354,13 @@ def mode_det_check(out):
     return msg, bad
 
 
-def git_compat():
+def git_compat(commit="HEAD"):
+    # Pathspecs from the repository top (":/", "top"), not from this
+    # directory: a cwd-relative "." would be this directory only and the
+    # exclude would then match nothing (found at the run start).
     try:
-        r = subprocess.run(["git", "diff", "--quiet", FREEZE_COMMIT, "HEAD", "--", ".",
-                            ":(exclude)dev/experiments/dc2_size_power_d4/"],
+        r = subprocess.run(["git", "diff", "--quiet", FREEZE_COMMIT, commit, "--", ":/",
+                            ":(exclude,top)dev/experiments/dc2_size_power_d4/"],
                            cwd=HERE, capture_output=True, text=True)
         return "PASS" if r.returncode == 0 else "FAIL"
     except OSError:

@@ -204,3 +204,13 @@ function Start-GdetRerun([string]$root, [int[]]$cells, [string]$manifestHead, [s
     }
     return $all
 }
+
+# G-COMPAT (section 8.2): no difference between the freeze commit and
+# $commit outside dev/experiments/dc2_size_power_d4/. Pathspecs are from
+# the repository top (":/", "top") so the result does not depend on the
+# current directory (a cwd-relative "." from this directory compared this
+# directory only, and the exclude matched nothing; found at the run start).
+function Test-GCompat([string]$freeze, [string]$commit) {
+    & git diff --quiet $freeze $commit -- ':/' ':(exclude,top)dev/experiments/dc2_size_power_d4/' 2>$null
+    return ($LASTEXITCODE -eq 0)
+}

@@ -340,6 +340,15 @@ class TestRates(Base):
         self.assertEqual(log["closed"], [])
 
 
+class TestGCompat(unittest.TestCase):
+    def test_git_compat_from_this_directory(self):
+        # run-start defect: a cwd-relative "." pathspec compared this
+        # directory only; G-COMPAT must hold for this branch and detect a
+        # difference outside the directory
+        self.assertEqual(A.git_compat("HEAD"), "PASS")
+        self.assertEqual(A.git_compat(A.FREEZE_COMMIT + "~1"), "FAIL")
+
+
 class TestRefusals(Base):
     def test_smoke_output_refused(self):
         smoke = os.path.join(self.tmp, "out_smoke")
