@@ -7,14 +7,36 @@ at `748fe21` (git blob sha256
 `--verify-prerun`: PRERUN OK, 37 files). Confirmatory run 2026-12-24
 09:25 to 2026-12-25 01:37 (EST), GAUSS 26.1.4, Python 3.12.0, numpy 2.5.1.
 
-## Verdict: **PASS**, subject to the A2 independent review
+## Verdict: **PASS** (final under section 9)
 
 `a2_analyze.py --mode conf --det` gives **PASS**: every binding design
 (k = 1..8) passes C1, C2 and C3 in both families, and the integrity
-requirements of section 10 held. Under section 9, PASS also requires
-that the A2 independent review has no unresolved blocking finding. That
-review has not been held yet. Until it closes, this is a PASS pending
-review, and section 2.1 is not yet written.
+requirements of section 10 held. The A2 independent review
+(`INDEPENDENT_REVIEW.md`, the section 13.2 file) found no blocking
+finding. Its before-merge items and nits were closed in `08008e0` and
+this commit, and its verdict is MERGE. So the PASS is final under
+section 9, and section 2.1 may be written. This is the claim, in the
+exact wording of section 2.1, and nothing wider:
+
+> For the private AIDS direct-LM symmetric estimator (`_quaidsSymMvpFit`:
+> iterated AIDS, homogeneity and symmetry imposed in the objective,
+> unweighted, no user start, point-estimate MVP scope), nominal 95%
+> Wald intervals built from the two-step-corrected sandwich covariance of
+> §3 had empirical coverage inside the prespecified band for the
+> structural parameters and for the price and expenditure elasticities at
+> the population reference point, on each of eight binding synthetic
+> designs of §6. Each design is a one-at-a-time departure from a single
+> baseline (D01: N = 5 goods, T = 3000, strong instrument, iid errors);
+> the departures are T = 100 and T = 250, a moderate instrument
+> (concentration parameter `mu2` = 100), interior and near-boundary
+> curvature (a second parameter vector, so two parameter vectors in
+> total), heteroskedastic errors, and clustered errors (100 clusters of
+> 30, with the cluster form of §3.5). The band, per design and per
+> target family, with R = 1000 replications: mean coverage over targets
+> 0.930-0.970, every target 0.900-0.990, and at least 98% of replications
+> with a result and a covariance; a missing result counts as a miss.
+> Combinations of departures (for example small T with clustered errors)
+> were not tested.
 
 ## Gates (protocol 9; SW, HC form, CR form on D22; integer counts)
 

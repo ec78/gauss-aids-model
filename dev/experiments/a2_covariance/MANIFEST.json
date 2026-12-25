@@ -1,7 +1,7 @@
 {
  "stage": "A2 final manifest",
  "hash_rule": "sha256 of file bytes after CRLF -> LF normalization (= git blob)",
- "source_commit": "c9f3b63c91ed1f986c58aa6c5d5d26ef520e44a0",
+ "source_commit": "08008e0992a09229aa9885decf5aa81c944db263",
  "versions": {
   "gauss": "GAUSS 26.1.4 (Aug 17 2026, 5565) 64-bit",
   "python": "3.12.0",
@@ -1905,7 +1905,7 @@
   "dev/experiments/a2_covariance/a2_lib.py": "8bac6d49946f8ec32a4345ef8d6f8e810bcb607c9e727f5e084132e5c2f5ae31",
   "dev/experiments/a2_covariance/a2_analyze.py": "054c37cc2cec633c3b9b44946216f4e6dc6b2c880c014267665eddd488550834",
   "dev/experiments/a2_covariance/test_a2_analyze.py": "847dd5c42cabd39f03a87e95aa2b8487f3d5f494c00e6d4c76f760d0fe0559e6",
-  "dev/experiments/a2_covariance/RESULTS.md": "7c094f7c660cd3f62d6322a43bbbd903ab29b49c399b95512999cb3f63c7a064",
+  "dev/experiments/a2_covariance/RESULTS.md": "b5e16386fccaa81827c8799152f674ecfc39200f7a4355ae337d625119b3d747",
   "dev/experiments/a2_covariance/PRERUN_MANIFEST.json": "11603051cb8c586ff4ae416876534c5cab3cab57bf94c9b043a99b6e47c32b5c",
   "dev/experiments/a2_covariance/out/conf/aborts.csv": "701e7c64d1e74553c170ed23c6e0958924e0ccf5b7e3aef9ba0998ed36489749",
   "dev/experiments/a2_covariance/out/conf/analysis/csv/k10_reps.csv": "efb37c129ac2bfd68e0ca49d2c8cfb0b55731e84a92ceb2570aa78adb5c6cd0b",
