@@ -143,3 +143,36 @@ git merge --no-ff 33320c2 on origin/master (scratch) ; make_prerun_manifest.py -
 ```
 
 **Verdict: MERGE** (after B1-B4; none of them changes a result).
+
+## Round 2 (PR #34 head `a343c4d`, 2026-12-25)
+
+I checked this on a fresh detached checkout of `a343c4d`, reading only. No GAUSS was run.
+
+**Commits since `33320c2`:** two.
+- `0ad330b` changes only four files under `dev/experiments/dc2_size_power_d4/`: it adds `INDEPENDENT_REVIEW.md` and edits `RESULTS.md` and `README.md`.
+- `a343c4d` changes only `PRERUN_MANIFEST.json`, and in it only `git_head` (from `16f68a5` to `0ad330b`). The harness hashes are unchanged.
+
+Nothing else changed: no harness, analysis, `out/` or cell file was touched.
+
+**Manifests and G-COMPAT at `a343c4d`:**
+- The freeze manifest prints `MANIFEST OK (42 files)` and the pre-run/final manifest prints `PRERUN MANIFEST OK (12 files, freeze digest 0017b9c0...)`.
+- The s8.2 command `git diff --exit-code f0769df a343c4d -- . ':(exclude)dev/experiments/dc2_size_power_d4/'` returns an empty diff.
+- No change since `f0769df` is anything other than an addition.
+
+**The committed review:** `INDEPENDENT_REVIEW.md` is byte-identical to this file's round-1 text once line endings are normalised (diff after stripping CR is empty).
+
+**The s2.2 wording:** the quoted block in RESULTS.md is identical, character for character, to the protocol's s2.2 template block (907 characters). RESULTS.md fills in `<model>` (one sentence per model), `<x>` = 0 and `<results file>` = `dev/experiments/dc2_size_power_d4/RESULTS.md`, and it repeats both forbidden paraphrases.
+
+| Item | Status |
+| --- | --- |
+| B1 PR title/body | **Closed.** The title and body now describe the completed run. They give the per-model pass status, the 10 pairs that pass without being clean (rates and CPs as in s3), the over-rejection at T = 100, the two defects, the manifests, where the checks verify, and the merge plan (merge commit, CHANGELOG in a follow-up on `master`). The claim is tied to the exact template and the paraphrase is forbidden. Accurate. |
+| B2 README status | **Closed.** The Status line is "closed run". The "full run still owed" remark is resolved, and "Still to do" is replaced by "Run phase: done". Accurate. |
+| B3 (ii) where verification holds | **Closed.** "Manifests and commits" says verification happens on the run branch, at `23375c3`, `33320c2` and the head after the review, and not on `master` after the merge. It says why, and sets out the merge-commit and CHANGELOG-follow-up plan. (Items (i) and (iii) are merge-time actions and are recorded in the PR body.) |
+| B4 review recorded | **Closed.** The review is committed as `INDEPENDENT_REVIEW.md`. The verdict table reads **pass** with a reference to the review, and the opening text states that the s12 review found no blocking finding. |
+| N2 classification | **Closed.** Each defect is classified: defect 1 is not a failure, defect 2 is a failed prerequisite, and defect 3 is an `ANALYSIS-DEFECT` (one integrity failure at most under a strict reading, still below the stop). The text explains why no cell was rerun. Accurate. |
+| N3 files opened | **Closed.** The text lists what was opened for each diagnosis, and says that before the fix no rate or p-value summary was tabulated. I cannot check the transcript-based detail independently, but it fits the run log and the commit order. |
+| N5 manifest history | **Closed.** Defect 1 now predates the first manifest `3835d8c`; defects 2 and 3 got `23375c3` and `485ff83`. |
+
+N1 and N4 needed no action, and none was taken. No new findings.
+
+**Final verdict: MERGE** (with a merge commit, not a squash; CHANGELOG entry in a follow-up commit on `master`, as the PR body says).
