@@ -4,7 +4,7 @@
  "freeze_commit": "f0769dff6ba3d0d53314679aaa1dd9ed984125f4",
  "freeze_manifest_digest": "0017b9c0a49a99ab384721500bb626907dd8dbe7bb22b7a81ab71d31a7d89219",
  "hash_rule": "sha256 of file bytes after CRLF -> LF normalization (content = git blob content; not a blob id)",
- "git_head": "eaea091882d51259525b23ad7069a4d563fc3069",
+ "git_head": "fb375c0d0dfa51592bff54598e9193a930131401",
  "versions": {
   "python": "3.12.0",
   "gauss": "GAUSS 26.1.4 (Aug 17 2026, 5565) 64-bit",
@@ -14,17 +14,17 @@
   "scipy": "1.18.0"
  },
  "files": {
-  "dev/experiments/dc2_size_power_d4/dc2_analyze.py": "57bb241a6377b330a25a75e0bb8ea7b3c8458d7bc34b133a4484007758a8a55f",
+  "dev/experiments/dc2_size_power_d4/dc2_analyze.py": "e4c862c95e98f32c3c99a1f2ba3828c20794b8548d8088b9e80f0e607f1e3c2f",
   "dev/experiments/dc2_size_power_d4/dc2_guard_check.e": "f144f16936a6e55d01f1824be23b116f4b3be57af8151d1d68dd489a0f765b19",
   "dev/experiments/dc2_size_power_d4/dc2_harness.e": "508dce6514822be71fc3198106c7f8872a4850f6d09c903edae09efe9852f0e6",
   "dev/experiments/dc2_size_power_d4/dc2_includes.inc": "a871544629f9bd0b4318a20a44c13ee8c3a12085bbe8714bf1c6854f5c6a809c",
   "dev/experiments/dc2_size_power_d4/dc2_lib.src": "a8b1ddc38f7f33755c581707cb55d9af930b40cc036fd547710d79cf27d62f3e",
   "dev/experiments/dc2_size_power_d4/dc2_prereq.e": "6adb29dd1e7fcffb7f7883980a13e113cf76ac6b44ec63b17828990a821197b5",
-  "dev/experiments/dc2_size_power_d4/dc2_runner_lib.ps1": "911d7345ee684a9f805281bf69d56f827e5e4eaa69343c42b6a93b67f2efc9f7",
+  "dev/experiments/dc2_size_power_d4/dc2_runner_lib.ps1": "0dba06595e102c9f5ec42511793937b086f87be36b4820ecd3a3df7eafbf48d7",
   "dev/experiments/dc2_size_power_d4/make_prerun_manifest.py": "d80aec70f36e8702570bdf315194c3ca6527395925408dfaec5318dc318ab281",
-  "dev/experiments/dc2_size_power_d4/run_dc2.ps1": "04775ce2de22336414d4698d5356940c948f8c72d0ee31252e6ef9bd6537d778",
-  "dev/experiments/dc2_size_power_d4/test_dc2_analyze.py": "30546176425de712e6eda462629a962f376fa01dba6e7b25123e26c2c101eeca",
+  "dev/experiments/dc2_size_power_d4/run_dc2.ps1": "05bc87b4a2fa4b37b611b9474a013c0f802266290567558a4b897fde737da2ce",
+  "dev/experiments/dc2_size_power_d4/test_dc2_analyze.py": "55fe4dc281d85a2c74776879fc045eea8958709e1da87181617442501089a692",
   "dev/experiments/dc2_size_power_d4/test_make_prerun_manifest.py": "697dca59565cdd9637d569901c0407205762d0e6f7aa7c5527f6ee614c4aa383",
-  "dev/experiments/dc2_size_power_d4/test_run_dc2.ps1": "5214232d5d73b99045162af29f0ee55271cf333c4fd293be56c0b13849d0563b"
+  "dev/experiments/dc2_size_power_d4/test_run_dc2.ps1": "fe19722d290a0169dfdf1e1f7dbcd3b280712bbac847b902a8f5623226cc14ad"
  }
 }
