@@ -145,6 +145,9 @@ python -I dc2_analyze.py --mode final
     the shared machine). Before using it, add the s9.3 diagnosis note to
     `out/run_log.txt` (a line `<timestamp> DIAGNOSIS c=N <cause and why no
     file changes>`); `-Reason` repeats it on the `INTEGRITY-RERUN` line.
+    The runner enforces this: `-AfterIntegrityFix` is refused unless a
+    non-empty `DIAGNOSIS c=N` line for that cell follows its latest
+    INTEGRITY line (review round 3, N3-1; `test_run_dc2.ps1`).
     It reuses the same seeds and still counts toward the two-failure stop.
     Any fix that changes a file needs a new committed pre-run manifest
     instead: `--verify` fails on any harness file that differs from the

@@ -74,16 +74,18 @@ function Test-PowerRDrop([string[]]$lines) {
 
 # Last runner event for cell c in mode m: CELL-COMPLETE | INTEGRITY |
 # INTEGRITY-RERUN | INTERRUPTION | "" (none), with the manifest head
-# recorded on an INTEGRITY line.
+# recorded on an INTEGRITY line, and diagnosed = a "<timestamp> DIAGNOSIS
+# c=N <text>" line (the section 9.3 diagnosis note, review N3-1) follows
+# that INTEGRITY line.
 function Get-CellLastEvent([string[]]$lines, [int]$c, [string]$m) {
-    $ev = ""; $head = ""
+    $ev = ""; $head = ""; $diag = $false
     foreach ($l in $lines) {
         if ($l -match "\b(CELL-COMPLETE|INTEGRITY-RERUN|INTEGRITY|INTERRUPTION) c=$c\b.*\bmode=$m\b") {
-            $ev = $matches[1]
+            $ev = $matches[1]; $diag = $false
             if ($ev -eq "INTEGRITY" -and $l -match '\bmanifest=(\S+)') { $head = $matches[1] } elseif ($ev -ne "INTEGRITY") { $head = "" }
-        }
+        } elseif ($ev -eq "INTEGRITY" -and $l -match "^\S+ DIAGNOSIS c=$c\b\s*\S") { $diag = $true }
     }
-    return @{ event = $ev; manifest = $head }
+    return @{ event = $ev; manifest = $head; diagnosed = $diag }
 }
 
 # What to do with cell c at start (section 9.3):
@@ -91,11 +93,16 @@ function Get-CellLastEvent([string[]]$lines, [int]$c, [string]$m) {
 #   "interruption"     a .tmp from an external interruption: move to aborted/
 #   "integrity-rerun"  the last event was INTEGRITY and the pre-run manifest
 #                      changed since (a fix with a new manifest), or the
-#                      operator passed -AfterIntegrityFix with a reason
+#                      operator passed -AfterIntegrityFix with a reason and
+#                      a DIAGNOSIS c=N line is logged after the failure
 #   "refuse:<why>"     the last event was INTEGRITY and nothing changed
 function Get-RestartAction([hashtable]$last, [bool]$tmpExists, [string]$manifestNow, [bool]$afterFix) {
     if ($last.event -eq "INTEGRITY") {
-        if ($afterFix -or ($manifestNow -ne "" -and $manifestNow -ne $last.manifest)) { return "integrity-rerun" }
+        if ($manifestNow -ne "" -and $manifestNow -ne $last.manifest) { return "integrity-rerun" }
+        if ($afterFix) {
+            if ($last.diagnosed) { return "integrity-rerun" }
+            return "refuse:-AfterIntegrityFix needs the section 9.3 diagnosis note first: add a line '<timestamp> DIAGNOSIS c=<cell> <cause; no harness file changed>' to run_log.txt after the INTEGRITY line"
+        }
         return "refuse:the last event of this cell is an INTEGRITY failure and the pre-run manifest is unchanged since (fix, write and commit a new manifest, or pass -AfterIntegrityFix -Reason)"
     }
     if ($tmpExists) { return "interruption" }

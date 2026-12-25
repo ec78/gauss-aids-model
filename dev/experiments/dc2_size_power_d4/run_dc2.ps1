@@ -38,7 +38,9 @@ dc2_runner_lib.ps1 and tested by test_run_dc2.ps1:
   - a cell whose last event is INTEGRITY is rerun (from r = 1, logged as
     INTEGRITY-RERUN, its .tmp moved to out/aborted/) only after the fix
     produced a new committed pre-run manifest (different git_head), or
-    with -AfterIntegrityFix -Reason "<text>" (logged); otherwise refused;
+    with -AfterIntegrityFix -Reason "<text>" (logged; needs a
+    "<timestamp> DIAGNOSIS c=N <text>" line in run_log.txt after the
+    failure, review N3-1); otherwise refused;
   - two INTEGRITY failures (G-DET FAIL counts) stop the run for a
     protocol revision (STOPPED-REVISION); the runner then refuses to start;
   - an incomplete cNNN.csv.tmp whose cell did not fail (an external

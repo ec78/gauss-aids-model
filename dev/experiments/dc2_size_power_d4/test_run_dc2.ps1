@@ -63,7 +63,15 @@ Check ((Get-CellLastEvent $li 10 "study").event -eq "") "cell numbers match exac
 Check ((Get-RestartAction $ev $true "aaa" $false) -like "refuse:*") "restart after INTEGRITY with an unchanged manifest is refused"
 Check ((Get-RestartAction $ev $false "aaa" $false) -like "refuse:*") "refused even without a .tmp"
 Check ((Get-RestartAction $ev $true "bbb" $false) -eq "integrity-rerun") "new pre-run manifest: integrity rerun"
-Check ((Get-RestartAction $ev $true "aaa" $true) -eq "integrity-rerun") "-AfterIntegrityFix: integrity rerun"
+Check ((Get-RestartAction $ev $true "aaa" $true) -like "refuse:*DIAGNOSIS*") "-AfterIntegrityFix without a DIAGNOSIS line is refused (review N3-1)"
+$ldg = $li + @("$ts DIAGNOSIS c=102 timeout from memory pressure on the shared machine; no harness file changed")
+$evd = Get-CellLastEvent $ldg 102 "study"
+Check ($evd.diagnosed -and (Get-RestartAction $evd $true "aaa" $true) -eq "integrity-rerun") "-AfterIntegrityFix after a DIAGNOSIS c=N line: integrity rerun"
+Check (-not (Get-CellLastEvent ($li + @("$ts DIAGNOSIS c=10 other cell")) 102 "study").diagnosed) "a DIAGNOSIS line for another cell does not count"
+Check (-not (Get-CellLastEvent ($li + @("$ts DIAGNOSIS c=102")) 102 "study").diagnosed) "an empty DIAGNOSIS line does not count"
+Check (-not (Get-CellLastEvent (@("$ts DIAGNOSIS c=102 early note") + $li) 102 "study").diagnosed) "a DIAGNOSIS line before the failure does not count"
+$ldg2 = $ldg + @("$ts INTEGRITY-RERUN c=102 mode=study manifest=aaa (-AfterIntegrityFix: x)", "$ts INTEGRITY c=102 mode=study sec=1.000 manifest=aaa timeout")
+Check ((Get-RestartAction (Get-CellLastEvent $ldg2 102 "study") $true "aaa" $true) -like "refuse:*") "a new INTEGRITY failure needs a new DIAGNOSIS line"
 $lr = $li + @("$ts INTEGRITY-RERUN c=102 mode=study manifest=bbb (new pre-run manifest)")
 Check ((Get-CellLastEvent $lr 102 "study").event -eq "INTEGRITY-RERUN") "INTEGRITY-RERUN supersedes INTEGRITY"
 Check ((Get-RestartAction (Get-CellLastEvent $lr 102 "study") $true "bbb" $false) -eq "interruption") "a .tmp after the rerun started is an interruption"
