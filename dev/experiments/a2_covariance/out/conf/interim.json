@@ -1,0 +1,25 @@
+{
+ "design": 1,
+ "R_seen": 50,
+ "projection_rule": "projected total hours = 41.5 h x (observed wall seconds per replication of the k = 1 block-1 job, from runlog.csv, harness overhead included) / 12.3 s; 41.5 h = protocol 11.2's 43 h total minus 1.5 h of A2-dev, 12.3 s = 11.2's per-replication estimate at T = 3000. A harness reading of 11.2 (the protocol states no formula); the projection is compared with the 72 h cap.",
+ "projection_rule_review": "Accepted by the independent P3 re-review as a faithful reading of protocol 11.2, without a protocol revision: projected hours = 41.5 h x observed s per replication of k = 1 / 12.3 s, against the 72 h cap; feasible iff the observed time is at most 21.3 s per replication.",
+ "availability_counts": {
+  "n_unavailable": 0,
+  "n_abort": 0,
+  "n_timeout": 0
+ },
+ "integrity": {
+  "rng_all_unchanged": true,
+  "cov_impl": [
+   1
+  ],
+  "dgp_impl": [
+   1
+  ]
+ },
+ "observed_seconds_per_replication": 3.7424,
+ "projected_total_hours": 12.626796747967479,
+ "cap_hours": 72.0,
+ "cumulative_seconds_so_far": 187.12,
+ "feasible": true
+}

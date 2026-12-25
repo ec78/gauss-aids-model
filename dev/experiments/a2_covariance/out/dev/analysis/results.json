@@ -1,0 +1,527 @@
+{
+ "mode": "dev",
+ "protocol": "dev/AIDS_DIRECT_LM_COVARIANCE_PROTOCOL.md v2.3",
+ "coverage_reported": false,
+ "integrity_log": [],
+ "interim": null,
+ "designs": {
+  "1": {
+   "k": 1,
+   "design": "D01 BASE-AIDS",
+   "role": "binding",
+   "R": 50,
+   "gate_method": "SW_HC",
+   "availability": {
+    "n_ok0": 0,
+    "n_abort": 0,
+    "n_timeout": 0,
+    "n_sw_unavailable": 0,
+    "n_unavailable": 0,
+    "ok0_r": [],
+    "n_wrong_basin": 0,
+    "n_near_tie": 0,
+    "n_h_ok0": 0
+   },
+   "integrity": {
+    "rng_all_unchanged": true,
+    "cov_impl": [
+     1
+    ],
+    "dgp_impl": [
+     1
+    ]
+   },
+   "runtime": {
+    "wallData": {
+     "mean": 0.0013800000002607705,
+     "median": 0.0010000000009313225,
+     "max": 0.002999999998137355
+    },
+    "wallMvp": {
+     "mean": 4.430959999999777,
+     "median": 4.271499999999069,
+     "max": 8.682000000001862
+    },
+    "wallCov": {
+     "mean": 0.04396000000014901,
+     "median": 0.04349999999860302,
+     "max": 0.105
+    },
+    "wallWb": {
+     "mean": 2.037280000000168,
+     "median": 2.041000000000931,
+     "max": 3.823000000002794
+    },
+    "fits_over_900s": []
+   }
+  },
+  "2": {
+   "k": 2,
+   "design": "D06 SMALL-T100-AIDS",
+   "role": "binding",
+   "R": 50,
+   "gate_method": "SW_HC",
+   "availability": {
+    "n_ok0": 0,
+    "n_abort": 0,
+    "n_timeout": 0,
+    "n_sw_unavailable": 0,
+    "n_unavailable": 0,
+    "ok0_r": [],
+    "n_wrong_basin": 0,
+    "n_near_tie": 0,
+    "n_h_ok0": 0
+   },
+   "integrity": {
+    "rng_all_unchanged": true,
+    "cov_impl": [
+     1
+    ],
+    "dgp_impl": [
+     1
+    ]
+   },
+   "runtime": {
+    "wallData": {
+     "mean": 9.999999990686774e-05,
+     "median": 0.0,
+     "max": 0.0010000000009313225
+    },
+    "wallMvp": {
+     "mean": 0.27201999999973925,
+     "median": 0.26449999999953433,
+     "max": 0.443000000002794
+    },
+    "wallCov": {
+     "mean": 0.002960000000242144,
+     "median": 0.002999999998137355,
+     "max": 0.005
+    },
+    "wallWb": {
+     "mean": 0.18290000000027942,
+     "median": 0.16449999999953435,
+     "max": 0.4560000000009313
+    },
+    "fits_over_900s": [],
+    "wallPb": {
+     "mean": 0.11806532663317519,
+     "median": 0.11400000000372529,
+     "max": 0.3010000000009313
+    }
+   }
+  },
+  "3": {
+   "k": 3,
+   "design": "A1-T250 (D01, T = 250)",
+   "role": "binding",
+   "R": 50,
+   "gate_method": "SW_HC",
+   "availability": {
+    "n_ok0": 0,
+    "n_abort": 0,
+    "n_timeout": 0,
+    "n_sw_unavailable": 0,
+    "n_unavailable": 0,
+    "ok0_r": [],
+    "n_wrong_basin": 0,
+    "n_near_tie": 0,
+    "n_h_ok0": 0
+   },
+   "integrity": {
+    "rng_all_unchanged": true,
+    "cov_impl": [
+     1
+    ],
+    "dgp_impl": [
+     1
+    ]
+   },
+   "runtime": {
+    "wallData": {
+     "mean": 7.999999998137355e-05,
+     "median": 0.0,
+     "max": 0.0010000000009313225
+    },
+    "wallMvp": {
+     "mean": 0.4677400000005029,
+     "median": 0.4119999999995343,
+     "max": 0.8470000000018626
+    },
+    "wallCov": {
+     "mean": 0.0047199999996460976,
+     "median": 0.004500000001862645,
+     "max": 0.01
+    },
+    "wallWb": {
+     "mean": 0.2614,
+     "median": 0.23850000000093133,
+     "max": 0.5370000000018627
+    },
+    "fits_over_900s": []
+   }
+  },
+  "4": {
+   "k": 4,
+   "design": "D10 IV-MODERATE",
+   "role": "binding",
+   "R": 50,
+   "gate_method": "SW_HC",
+   "availability": {
+    "n_ok0": 0,
+    "n_abort": 0,
+    "n_timeout": 0,
+    "n_sw_unavailable": 0,
+    "n_unavailable": 0,
+    "ok0_r": [],
+    "n_wrong_basin": 0,
+    "n_near_tie": 0,
+    "n_h_ok0": 0
+   },
+   "integrity": {
+    "rng_all_unchanged": true,
+    "cov_impl": [
+     1
+    ],
+    "dgp_impl": [
+     1
+    ]
+   },
+   "runtime": {
+    "wallData": {
+     "mean": 0.0013399999999441207,
+     "median": 0.0010000000009313225,
+     "max": 0.002000000001862645
+    },
+    "wallMvp": {
+     "mean": 3.806040000000037,
+     "median": 3.7185000000009314,
+     "max": 5.445999999996275
+    },
+    "wallCov": {
+     "mean": 0.03927999999988824,
+     "median": 0.035999999996274706,
+     "max": 0.11300000000279396
+    },
+    "wallWb": {
+     "mean": 1.7765599999995902,
+     "median": 1.7394999999995344,
+     "max": 3.4579999999981372
+    },
+    "fits_over_900s": []
+   }
+  },
+  "5": {
+   "k": 5,
+   "design": "D15 CURV-INTERIOR-AIDS",
+   "role": "binding",
+   "R": 50,
+   "gate_method": "SW_HC",
+   "availability": {
+    "n_ok0": 0,
+    "n_abort": 0,
+    "n_timeout": 0,
+    "n_sw_unavailable": 0,
+    "n_unavailable": 0,
+    "ok0_r": [],
+    "n_wrong_basin": 0,
+    "n_near_tie": 0,
+    "n_h_ok0": 0
+   },
+   "integrity": {
+    "rng_all_unchanged": true,
+    "cov_impl": [
+     1
+    ],
+    "dgp_impl": [
+     1
+    ]
+   },
+   "runtime": {
+    "wallData": {
+     "mean": 0.0018399999994784593,
+     "median": 0.0010000000009313225,
+     "max": 0.015
+    },
+    "wallMvp": {
+     "mean": 6.104939999999945,
+     "median": 4.841999999999534,
+     "max": 14.386999999997206
+    },
+    "wallCov": {
+     "mean": 0.0743000000005588,
+     "median": 0.04550000000279397,
+     "max": 0.8870000000018626
+    },
+    "wallWb": {
+     "mean": 2.7582599999999626,
+     "median": 2.046000000000931,
+     "max": 9.872999999998138
+    },
+    "fits_over_900s": []
+   }
+  },
+  "6": {
+   "k": 6,
+   "design": "D16 CURV-BOUNDARY-AIDS",
+   "role": "binding",
+   "R": 50,
+   "gate_method": "SW_HC",
+   "availability": {
+    "n_ok0": 0,
+    "n_abort": 0,
+    "n_timeout": 0,
+    "n_sw_unavailable": 0,
+    "n_unavailable": 0,
+    "ok0_r": [],
+    "n_wrong_basin": 0,
+    "n_near_tie": 0,
+    "n_h_ok0": 0
+   },
+   "integrity": {
+    "rng_all_unchanged": true,
+    "cov_impl": [
+     1
+    ],
+    "dgp_impl": [
+     1
+    ]
+   },
+   "runtime": {
+    "wallData": {
+     "mean": 0.0011799999996088444,
+     "median": 0.0010000000009313225,
+     "max": 0.002000000001862645
+    },
+    "wallMvp": {
+     "mean": 3.44915999999987,
+     "median": 3.096999999999534,
+     "max": 7.281000000000931
+    },
+    "wallCov": {
+     "mean": 0.03624000000040978,
+     "median": 0.03450000000186265,
+     "max": 0.056000000000931326
+    },
+    "wallWb": {
+     "mean": 1.5867199999998323,
+     "median": 1.4264999999990686,
+     "max": 3.065
+    },
+    "fits_over_900s": []
+   }
+  },
+  "7": {
+   "k": 7,
+   "design": "D21 HET-AIDS",
+   "role": "binding",
+   "R": 50,
+   "gate_method": "SW_HC",
+   "availability": {
+    "n_ok0": 0,
+    "n_abort": 0,
+    "n_timeout": 0,
+    "n_sw_unavailable": 0,
+    "n_unavailable": 0,
+    "ok0_r": [],
+    "n_wrong_basin": 0,
+    "n_near_tie": 0,
+    "n_h_ok0": 0
+   },
+   "integrity": {
+    "rng_all_unchanged": true,
+    "cov_impl": [
+     1
+    ],
+    "dgp_impl": [
+     1
+    ]
+   },
+   "runtime": {
+    "wallData": {
+     "mean": 0.0011200000001117586,
+     "median": 0.0010000000009313225,
+     "max": 0.002000000001862645
+    },
+    "wallMvp": {
+     "mean": 3.4262000000004655,
+     "median": 3.1675,
+     "max": 4.545
+    },
+    "wallCov": {
+     "mean": 0.034819999999739226,
+     "median": 0.030999999998603017,
+     "max": 0.05800000000279397
+    },
+    "wallWb": {
+     "mean": 1.6259599999996834,
+     "median": 1.4410000000009313,
+     "max": 2.7539999999990687
+    },
+    "fits_over_900s": []
+   }
+  },
+  "8": {
+   "k": 8,
+   "design": "D22 CLUSTER-AIDS",
+   "role": "binding (cluster form)",
+   "R": 50,
+   "gate_method": "SW_CR",
+   "availability": {
+    "n_ok0": 0,
+    "n_abort": 0,
+    "n_timeout": 0,
+    "n_sw_unavailable": 0,
+    "n_unavailable": 0,
+    "ok0_r": [],
+    "n_wrong_basin": 0,
+    "n_near_tie": 0,
+    "n_h_ok0": 0
+   },
+   "integrity": {
+    "rng_all_unchanged": true,
+    "cov_impl": [
+     1
+    ],
+    "dgp_impl": [
+     1
+    ]
+   },
+   "runtime": {
+    "wallData": {
+     "mean": 0.0012200000000186265,
+     "median": 0.0010000000009313225,
+     "max": 0.003000000002793968
+    },
+    "wallMvp": {
+     "mean": 3.4932799999998885,
+     "median": 3.131500000001397,
+     "max": 5.105
+    },
+    "wallCov": {
+     "mean": 0.041260000000428405,
+     "median": 0.038999999999068675,
+     "max": 0.06600000000093133
+    },
+    "wallWb": {
+     "mean": 1.868660000000149,
+     "median": 1.686500000001397,
+     "max": 3.3060000000009313
+    },
+    "fits_over_900s": []
+   }
+  },
+  "9": {
+   "k": 9,
+   "design": "D11 IV-WEAK",
+   "role": "stress, descriptive",
+   "R": 50,
+   "gate_method": "SW_HC",
+   "availability": {
+    "n_ok0": 0,
+    "n_abort": 0,
+    "n_timeout": 0,
+    "n_sw_unavailable": 0,
+    "n_unavailable": 0,
+    "ok0_r": [],
+    "n_wrong_basin": 0,
+    "n_near_tie": 0,
+    "n_h_ok0": 0
+   },
+   "integrity": {
+    "rng_all_unchanged": true,
+    "cov_impl": [
+     1
+    ],
+    "dgp_impl": [
+     1
+    ]
+   },
+   "runtime": {
+    "wallData": {
+     "mean": 0.0010000000001862644,
+     "median": 0.0010000000009313225,
+     "max": 0.002000000001862645
+    },
+    "wallMvp": {
+     "mean": 2.872200000000186,
+     "median": 2.853000000000466,
+     "max": 3.27
+    },
+    "wallCov": {
+     "mean": 0.028739999999944123,
+     "median": 0.02800000000046566,
+     "max": 0.03600000000093132
+    },
+    "wallWb": {
+     "mean": 1.3368000000003724,
+     "median": 1.3254999999981374,
+     "max": 1.7139999999990687
+    },
+    "fits_over_900s": []
+   }
+  },
+  "10": {
+   "k": 10,
+   "design": "D17 SHARE-BOUNDARY",
+   "role": "descriptive",
+   "R": 50,
+   "gate_method": "SW_HC",
+   "availability": {
+    "n_ok0": 0,
+    "n_abort": 0,
+    "n_timeout": 0,
+    "n_sw_unavailable": 0,
+    "n_unavailable": 0,
+    "ok0_r": [],
+    "n_wrong_basin": 0,
+    "n_near_tie": 0,
+    "n_h_ok0": 0
+   },
+   "integrity": {
+    "rng_all_unchanged": true,
+    "cov_impl": [
+     1
+    ],
+    "dgp_impl": [
+     1
+    ]
+   },
+   "runtime": {
+    "wallData": {
+     "mean": 0.0009799999997951092,
+     "median": 0.0010000000009313225,
+     "max": 0.002000000001862645
+    },
+    "wallMvp": {
+     "mean": 2.7642,
+     "median": 2.7464999999990685,
+     "max": 3.1179999999981374
+    },
+    "wallCov": {
+     "mean": 0.028180000000074507,
+     "median": 0.027000000001862645,
+     "max": 0.035
+    },
+    "wallWb": {
+     "mean": 1.4159200000000185,
+     "median": 1.4130000000004657,
+     "max": 1.6410000000009313
+    },
+    "fits_over_900s": []
+   }
+  }
+ },
+ "stand_in_covariance": false,
+ "runtime_cap": {
+  "first_job": "2026-12-24T08:44:26.4221377-05:00",
+  "last_job_end": "2026-12-24T09:24:41.2543599-05:00",
+  "elapsed_wall_hours": 0.6707867283291287,
+  "summed_job_hours": 0.6655027777777779,
+  "cap_hours": 72.0,
+  "over_cap": false,
+  "note": "the cap is enforced at the interim look only; an overrun after it is reported and does not change the verdict (11.2)"
+ },
+ "interim_projection_rule": "projected total hours = 41.5 h x (observed wall seconds per replication of the k = 1 block-1 job, from runlog.csv, harness overhead included) / 12.3 s; 41.5 h = protocol 11.2's 43 h total minus 1.5 h of A2-dev, 12.3 s = 11.2's per-replication estimate at T = 3000. A harness reading of 11.2 (the protocol states no formula); the projection is compared with the 72 h cap.",
+ "interim_projection_rule_review": "Accepted by the independent P3 re-review as a faithful reading of protocol 11.2, without a protocol revision: projected hours = 41.5 h x observed s per replication of k = 1 / 12.3 s, against the 72 h cap; feasible iff the observed time is at most 21.3 s per replication.",
+ "verdict": "NOT A STUDY RESULT (dev)"
+}
