@@ -1,0 +1,2 @@
+cell 101 done: 2000 rows, 6.7 s
+Interim look: run python -I dc2_analyze.py --mode interim (counts, runtime, integrity only), then rerun.

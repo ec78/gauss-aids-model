@@ -1,0 +1,1 @@
+HARNESS mode=1 cell=218 rows=1000 gidViolations=0 v1HandRelMax=1.2886539760210418e-15 auxMismatchMax=0 laV1V2RelMax=0 replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=3.1440000000002328 gauss=26.1.4 DONE

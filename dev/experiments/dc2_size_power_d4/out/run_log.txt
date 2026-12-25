@@ -1,3 +1,674 @@
 2026-12-25T01:55:16 SOURCE-TESTS PASS run_source_tests.ps1 (no skips) on the run commit 3835d8c5d995839ddb1202d41cb871258ece3e7b: run_source_tests.ps1: PASS, 42 test files ALL CHECKS PASSED, 0 failed; output out/prerun_checks/source_tests_out.txt
 2026-12-25T01:55:16 PRERUN-CHECKS on 3835d8c5d995839ddb1202d41cb871258ece3e7b: PRERUN MANIFEST OK (12 files); freeze MANIFEST OK (42 files); G-COMPAT diff empty, every change vs f0769df is an addition under dev/experiments/dc2_size_power_d4/; smoke rerun 13 cells seeds 1-5 identical to committed out_smoke in all 2340 non-timing values (out/prerun_checks/smoke_rerun); -GuardCheck PASSED; dc2_analyze.py --mode final --out out_smoke REFUSED (exit 2); dc2_prereq.e ALL 39 CHECKS PASSED
 2026-12-25T01:57:00 PRERUN-DEFECT the first study start (on 3835d8c) was refused by the runner's own G-COMPAT guard before any cell or GAUSS job: its git diff pathspec ('.' plus a non-top exclude) was relative to this directory, so it compared this directory only (dc2_analyze.py git_compat had the same defect). No study seed used. Fix: top-relative pathspecs (Test-GCompat, git_compat), tests added; new pre-run manifest follows; smoke, guard and prereq checks redone on it; run_source_tests rerun at the end on the final run commit.
+2026-12-25T01:57:36 PRERUN-CHECKS on 23375c3a4e8af67a36bc97e18217c3c9998dbc6b: PRERUN MANIFEST OK (12 files); freeze MANIFEST OK; G-COMPAT (Test-GCompat) holds; smoke rerun 13 cells identical to committed out_smoke in all 2340 non-timing values (out/prerun_checks/smoke_rerun2); -GuardCheck PASSED; out_smoke final REFUSED (exit 2); dc2_prereq.e ALL 39 CHECKS PASSED; test_run_dc2.ps1 73/73, test_dc2_analyze.py 33 OK
+HARNESS mode=1 cell=101 rows=2000 gidViolations=0 v1HandRelMax=1.0598588977086626e-15 auxMismatchMax=0 laV1V2RelMax=0 replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=5.8529999999993017 gauss=26.1.4 DONE
+2026-12-25T01:57:46 CELL-COMPLETE c=101 sec=6.653 rows=2000 mode=study
+2026-12-25T01:57:46 PROJECTION after c=101 elapsed=6.7s projected_total=2255.4s cap=21600s powerR=1000
+HARNESS mode=1 cell=102 rows=2000 gidViolations=0 v1HandRelMax=1.0934089993672114e-15 auxMismatchMax=0 laV1V2RelMax=0 replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=6.0669999999995348 gauss=26.1.4 DONE
+2026-12-25T01:58:05 CELL-COMPLETE c=102 sec=6.819 rows=2000 mode=study
+2026-12-25T01:58:05 PROJECTION after c=102 elapsed=13.5s projected_total=2283.5s cap=21600s powerR=1000
+HARNESS mode=1 cell=103 rows=2000 gidViolations=0 v1HandRelMax=1.0823233242291342e-15 auxMismatchMax=0 laV1V2RelMax=0 replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=6.2980000000004654 gauss=26.1.4 DONE
+2026-12-25T01:58:12 CELL-COMPLETE c=103 sec=7.048 rows=2000 mode=study
+2026-12-25T01:58:13 PROJECTION after c=103 elapsed=20.5s projected_total=2318.8s cap=21600s powerR=1000
+HARNESS mode=1 cell=104 rows=2000 gidViolations=0 v1HandRelMax=1.1568725036609387e-15 auxMismatchMax=0 laV1V2RelMax=0 replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=6.2709999999997672 gauss=26.1.4 DONE
+2026-12-25T01:58:20 CELL-COMPLETE c=104 sec=6.998 rows=2000 mode=study
+2026-12-25T01:58:20 PROJECTION after c=104 elapsed=27.5s projected_total=2332.2s cap=21600s powerR=1000
+HARNESS mode=1 cell=105 rows=2000 gidViolations=0 v1HandRelMax=1.0751546404173479e-15 auxMismatchMax=0 laV1V2RelMax=0 replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=10.643999999999069 gauss=26.1.4 DONE
+2026-12-25T01:58:31 CELL-COMPLETE c=105 sec=11.470 rows=2000 mode=study
+2026-12-25T01:58:31 PROJECTION after c=105 elapsed=39.0s projected_total=2643.4s cap=21600s powerR=1000
+HARNESS mode=1 cell=106 rows=2000 gidViolations=0 v1HandRelMax=8.6197268539748896e-16 auxMismatchMax=0 laV1V2RelMax=0 replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=14.124000000000233 gauss=26.1.4 DONE
+2026-12-25T01:58:46 CELL-COMPLETE c=106 sec=15.060 rows=2000 mode=study
+2026-12-25T01:58:46 PROJECTION after c=106 elapsed=54.0s projected_total=3053.7s cap=21600s powerR=1000
+HARNESS mode=1 cell=107 rows=2000 gidViolations=0 v1HandRelMax=8.1575521153958279e-16 auxMismatchMax=0 laV1V2RelMax=0 replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=12.413000000000466 gauss=26.1.4 DONE
+2026-12-25T01:59:00 CELL-COMPLETE c=107 sec=13.462 rows=2000 mode=study
+2026-12-25T01:59:00 PROJECTION after c=107 elapsed=67.5s projected_total=3269.4s cap=21600s powerR=1000
+HARNESS mode=1 cell=108 rows=2000 gidViolations=0 v1HandRelMax=9.9970328440440514e-16 auxMismatchMax=0 laV1V2RelMax=0 replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=10.928000000000466 gauss=26.1.4 DONE
+2026-12-25T01:59:12 CELL-COMPLETE c=108 sec=11.742 rows=2000 mode=study
+2026-12-25T01:59:12 PROJECTION after c=108 elapsed=79.3s projected_total=3358.3s cap=21600s powerR=1000
+HARNESS mode=1 cell=109 rows=2000 gidViolations=0 v1HandRelMax=8.31434061846066e-16 auxMismatchMax=0 laV1V2RelMax=0 replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=18.585999999999768 gauss=26.1.4 DONE
+2026-12-25T01:59:31 CELL-COMPLETE c=109 sec=19.294 rows=2000 mode=study
+2026-12-25T01:59:31 PROJECTION after c=109 elapsed=98.5s projected_total=3131.9s cap=21600s powerR=1000
+HARNESS mode=1 cell=110 rows=2000 gidViolations=0 v1HandRelMax=1.0010112131314939e-15 auxMismatchMax=0 laV1V2RelMax=0 replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=17.307000000000698 gauss=26.1.4 DONE
+2026-12-25T01:59:50 CELL-COMPLETE c=110 sec=18.228 rows=2000 mode=study
+2026-12-25T01:59:50 PROJECTION after c=110 elapsed=116.8s projected_total=2969.0s cap=21600s powerR=1000
+HARNESS mode=1 cell=111 rows=2000 gidViolations=0 v1HandRelMax=8.9740666447260421e-16 auxMismatchMax=0 laV1V2RelMax=0 replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=24.045999999999768 gauss=26.1.4 DONE
+2026-12-25T02:00:15 CELL-COMPLETE c=111 sec=24.871 rows=2000 mode=study
+2026-12-25T02:00:15 PROJECTION after c=111 elapsed=141.6s projected_total=3001.1s cap=21600s powerR=1000
+HARNESS mode=1 cell=112 rows=2000 gidViolations=0 v1HandRelMax=9.5114670529679815e-16 auxMismatchMax=0 laV1V2RelMax=0 replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=20.610999999999766 gauss=26.1.4 DONE
+2026-12-25T02:00:36 CELL-COMPLETE c=112 sec=21.555 rows=2000 mode=study
+2026-12-25T02:00:36 PROJECTION after c=112 elapsed=163.2s projected_total=2963.8s cap=21600s powerR=1000
+HARNESS mode=1 cell=113 rows=2000 gidViolations=0 v1HandRelMax=8.4578443513059365e-16 auxMismatchMax=0 laV1V2RelMax=NA replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=8.948999999999069 gauss=26.1.4 DONE
+2026-12-25T02:00:47 CELL-COMPLETE c=113 sec=10.095 rows=2000 mode=study
+2026-12-25T02:00:47 PROJECTION after c=113 elapsed=173.3s projected_total=2987.1s cap=21600s powerR=1000
+HARNESS mode=1 cell=114 rows=2000 gidViolations=0 v1HandRelMax=1.2226976163241152e-15 auxMismatchMax=0 laV1V2RelMax=NA replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=10.140000000000001 gauss=26.1.4 DONE
+2026-12-25T02:00:58 CELL-COMPLETE c=114 sec=11.007 rows=2000 mode=study
+2026-12-25T02:00:58 PROJECTION after c=114 elapsed=184.3s projected_total=3023.1s cap=21600s powerR=1000
+HARNESS mode=1 cell=115 rows=2000 gidViolations=0 v1HandRelMax=8.6200971907939541e-16 auxMismatchMax=0 laV1V2RelMax=NA replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=12.134000000000233 gauss=26.1.4 DONE
+2026-12-25T02:01:11 CELL-COMPLETE c=115 sec=13.237 rows=2000 mode=study
+2026-12-25T02:01:11 PROJECTION after c=115 elapsed=197.5s projected_total=3090.7s cap=21600s powerR=1000
+HARNESS mode=1 cell=116 rows=2000 gidViolations=0 v1HandRelMax=9.4046439744992597e-16 auxMismatchMax=0 laV1V2RelMax=NA replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=11.409000000000233 gauss=26.1.4 DONE
+2026-12-25T02:01:24 CELL-COMPLETE c=116 sec=12.185 rows=2000 mode=study
+2026-12-25T02:01:24 PROJECTION after c=116 elapsed=209.7s projected_total=3136.6s cap=21600s powerR=1000
+HARNESS mode=1 cell=117 rows=2000 gidViolations=0 v1HandRelMax=1.0126556219006822e-15 auxMismatchMax=0 laV1V2RelMax=NA replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=20.621000000000933 gauss=26.1.4 DONE
+2026-12-25T02:01:45 CELL-COMPLETE c=117 sec=21.488 rows=2000 mode=study
+2026-12-25T02:01:45 PROJECTION after c=117 elapsed=231.2s projected_total=3206.5s cap=21600s powerR=1000
+HARNESS mode=1 cell=118 rows=2000 gidViolations=0 v1HandRelMax=9.6618912643118319e-16 auxMismatchMax=0 laV1V2RelMax=NA replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=20.552999999999301 gauss=26.1.4 DONE
+2026-12-25T02:02:07 CELL-COMPLETE c=118 sec=21.326 rows=2000 mode=study
+2026-12-25T02:02:07 PROJECTION after c=118 elapsed=252.5s projected_total=3264.8s cap=21600s powerR=1000
+HARNESS mode=1 cell=119 rows=2000 gidViolations=0 v1HandRelMax=8.4813912303621318e-16 auxMismatchMax=0 laV1V2RelMax=NA replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=16.882000000000698 gauss=26.1.4 DONE
+2026-12-25T02:02:24 CELL-COMPLETE c=119 sec=17.722 rows=2000 mode=study
+2026-12-25T02:02:25 PROJECTION after c=119 elapsed=270.3s projected_total=3272.1s cap=21600s powerR=1000
+HARNESS mode=1 cell=120 rows=2000 gidViolations=0 v1HandRelMax=8.3352194570632439e-16 auxMismatchMax=0 laV1V2RelMax=NA replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=15.777999999999302 gauss=26.1.4 DONE
+2026-12-25T02:02:41 CELL-COMPLETE c=120 sec=16.479 rows=2000 mode=study
+2026-12-25T02:02:41 PROJECTION after c=120 elapsed=286.7s projected_total=3264.3s cap=21600s powerR=1000
+HARNESS mode=1 cell=121 rows=2000 gidViolations=0 v1HandRelMax=1.0537070809892825e-15 auxMismatchMax=0 laV1V2RelMax=NA replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=32.955999999999769 gauss=26.1.4 DONE
+2026-12-25T02:03:15 CELL-COMPLETE c=121 sec=33.760 rows=2000 mode=study
+2026-12-25T02:03:15 PROJECTION after c=121 elapsed=320.5s projected_total=3094.4s cap=21600s powerR=1000
+HARNESS mode=1 cell=122 rows=2000 gidViolations=0 v1HandRelMax=8.5285289546359266e-16 auxMismatchMax=0 laV1V2RelMax=NA replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=34.437999999999299 gauss=26.1.4 DONE
+2026-12-25T02:03:50 CELL-COMPLETE c=122 sec=35.289 rows=2000 mode=study
+2026-12-25T02:03:51 PROJECTION after c=122 elapsed=355.8s projected_total=2982.2s cap=21600s powerR=1000
+HARNESS mode=1 cell=123 rows=2000 gidViolations=0 v1HandRelMax=7.2850640411764087e-16 auxMismatchMax=0 laV1V2RelMax=NA replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=34.768000000000463 gauss=26.1.4 DONE
+2026-12-25T02:04:26 CELL-COMPLETE c=123 sec=35.519 rows=2000 mode=study
+2026-12-25T02:04:26 PROJECTION after c=123 elapsed=391.3s projected_total=2897.8s cap=21600s powerR=1000
+HARNESS mode=1 cell=124 rows=2000 gidViolations=0 v1HandRelMax=9.4813889562083202e-16 auxMismatchMax=0 laV1V2RelMax=NA replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=34.323000000000462 gauss=26.1.4 DONE
+2026-12-25T02:05:01 CELL-COMPLETE c=124 sec=35.056 rows=2000 mode=study
+2026-12-25T02:05:01 PROJECTION after c=124 elapsed=426.4s projected_total=2827.9s cap=21600s powerR=1000
+HARNESS mode=1 cell=125 rows=2000 gidViolations=0 v1HandRelMax=8.5914328004214755e-16 auxMismatchMax=0 laV1V2RelMax=NA replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=9.6409999999997673 gauss=26.1.4 DONE
+2026-12-25T02:05:12 CELL-COMPLETE c=125 sec=10.420 rows=2000 mode=study
+2026-12-25T02:05:12 PROJECTION after c=125 elapsed=436.8s projected_total=2841.4s cap=21600s powerR=1000
+HARNESS mode=1 cell=126 rows=2000 gidViolations=0 v1HandRelMax=9.5145650799517698e-16 auxMismatchMax=0 laV1V2RelMax=NA replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=10.35 gauss=26.1.4 DONE
+2026-12-25T02:05:23 CELL-COMPLETE c=126 sec=11.050 rows=2000 mode=study
+2026-12-25T02:05:23 PROJECTION after c=126 elapsed=447.8s projected_total=2858.4s cap=21600s powerR=1000
+HARNESS mode=1 cell=127 rows=2000 gidViolations=0 v1HandRelMax=1.3321907645832224e-15 auxMismatchMax=0 laV1V2RelMax=NA replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=11.375 gauss=26.1.4 DONE
+2026-12-25T02:05:35 CELL-COMPLETE c=127 sec=12.057 rows=2000 mode=study
+2026-12-25T02:05:35 PROJECTION after c=127 elapsed=459.9s projected_total=2881.2s cap=21600s powerR=1000
+HARNESS mode=1 cell=128 rows=2000 gidViolations=0 v1HandRelMax=9.3367265200826588e-16 auxMismatchMax=0 laV1V2RelMax=NA replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=10.931000000000932 gauss=26.1.4 DONE
+2026-12-25T02:05:47 CELL-COMPLETE c=128 sec=11.781 rows=2000 mode=study
+2026-12-25T02:05:47 PROJECTION after c=128 elapsed=471.7s projected_total=2901.3s cap=21600s powerR=1000
+HARNESS mode=1 cell=129 rows=2000 gidViolations=0 v1HandRelMax=7.7314488489176058e-16 auxMismatchMax=0 laV1V2RelMax=NA replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=19.402000000000697 gauss=26.1.4 DONE
+2026-12-25T02:06:07 CELL-COMPLETE c=129 sec=20.155 rows=2000 mode=study
+2026-12-25T02:06:07 PROJECTION after c=129 elapsed=491.8s projected_total=2891.3s cap=21600s powerR=1000
+HARNESS mode=1 cell=130 rows=2000 gidViolations=0 v1HandRelMax=8.9359705920020933e-16 auxMismatchMax=0 laV1V2RelMax=NA replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=22.359999999999999 gauss=26.1.4 DONE
+2026-12-25T02:06:31 CELL-COMPLETE c=130 sec=23.075 rows=2000 mode=study
+2026-12-25T02:06:31 PROJECTION after c=130 elapsed=514.9s projected_total=2898.5s cap=21600s powerR=1000
+HARNESS mode=1 cell=131 rows=2000 gidViolations=0 v1HandRelMax=7.1530184618731669e-16 auxMismatchMax=0 laV1V2RelMax=NA replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=22.621999999999534 gauss=26.1.4 DONE
+2026-12-25T02:06:54 CELL-COMPLETE c=131 sec=23.335 rows=2000 mode=study
+2026-12-25T02:06:54 PROJECTION after c=131 elapsed=538.2s projected_total=2906.5s cap=21600s powerR=1000
+HARNESS mode=1 cell=132 rows=2000 gidViolations=0 v1HandRelMax=9.936155499811888e-16 auxMismatchMax=0 laV1V2RelMax=NA replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=22.609000000000233 gauss=26.1.4 DONE
+2026-12-25T02:07:17 CELL-COMPLETE c=132 sec=23.331 rows=2000 mode=study
+2026-12-25T02:07:18 PROJECTION after c=132 elapsed=561.6s projected_total=2913.8s cap=21600s powerR=1000
+HARNESS mode=1 cell=133 rows=2000 gidViolations=0 v1HandRelMax=9.6939548287220366e-16 auxMismatchMax=0 laV1V2RelMax=NA replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=45.336999999999534 gauss=26.1.4 DONE
+2026-12-25T02:08:04 CELL-COMPLETE c=133 sec=46.197 rows=2000 mode=study
+2026-12-25T02:08:04 PROJECTION after c=133 elapsed=607.8s projected_total=2822.4s cap=21600s powerR=1000
+HARNESS mode=1 cell=134 rows=2000 gidViolations=0 v1HandRelMax=8.0192613969514372e-16 auxMismatchMax=0 laV1V2RelMax=NA replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=49.196999999999534 gauss=26.1.4 DONE
+2026-12-25T02:08:54 CELL-COMPLETE c=134 sec=49.956 rows=2000 mode=study
+2026-12-25T02:08:54 PROJECTION after c=134 elapsed=657.7s projected_total=2764.1s cap=21600s powerR=1000
+HARNESS mode=1 cell=135 rows=2000 gidViolations=0 v1HandRelMax=1.0245986649260241e-15 auxMismatchMax=0 laV1V2RelMax=NA replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=51.950000000000003 gauss=26.1.4 DONE
+2026-12-25T02:09:49 CELL-COMPLETE c=135 sec=55.375 rows=2000 mode=study
+2026-12-25T02:09:49 PROJECTION after c=135 elapsed=713.1s projected_total=2736.7s cap=21600s powerR=1000
+HARNESS mode=1 cell=136 rows=2000 gidViolations=0 v1HandRelMax=9.9793540199497188e-16 auxMismatchMax=0 laV1V2RelMax=NA replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=50.239000000000232 gauss=26.1.4 DONE
+2026-12-25T02:10:40 CELL-COMPLETE c=136 sec=50.938 rows=2000 mode=study
+2026-12-25T02:10:41 PROJECTION after c=136 elapsed=764.0s projected_total=2698.0s cap=21600s powerR=1000
+HARNESS mode=1 cell=141 rows=2000 gidViolations=0 v1HandRelMax=9.8612051170809276e-16 auxMismatchMax=0 laV1V2RelMax=0 replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=4.9460000000009314 gauss=26.1.4 DONE
+2026-12-25T02:10:46 CELL-COMPLETE c=141 sec=5.654 rows=2000 mode=study
+2026-12-25T02:10:46 PROJECTION after c=141 elapsed=769.7s projected_total=2689.9s cap=21600s powerR=1000
+HARNESS mode=1 cell=142 rows=2000 gidViolations=0 v1HandRelMax=9.6071623355885136e-16 auxMismatchMax=0 laV1V2RelMax=NA replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=5.6620000000006989 gauss=26.1.4 DONE
+2026-12-25T02:10:53 CELL-COMPLETE c=142 sec=6.363 rows=2000 mode=study
+2026-12-25T02:10:53 PROJECTION after c=142 elapsed=776.1s projected_total=2684.5s cap=21600s powerR=1000
+HARNESS mode=1 cell=143 rows=2000 gidViolations=0 v1HandRelMax=9.3115043735887917e-16 auxMismatchMax=0 laV1V2RelMax=NA replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=7.4990000000002333 gauss=26.1.4 DONE
+2026-12-25T02:11:01 CELL-COMPLETE c=143 sec=8.262 rows=2000 mode=study
+2026-12-25T02:11:01 PROJECTION after c=143 elapsed=784.3s projected_total=2685.7s cap=21600s powerR=1000
+HARNESS mode=1 cell=201 rows=1000 gidViolations=0 v1HandRelMax=7.7728197689150457e-16 auxMismatchMax=0 laV1V2RelMax=0 replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=2.7920000000006984 gauss=26.1.4 DONE
+2026-12-25T02:11:05 CELL-COMPLETE c=201 sec=3.669 rows=1000 mode=study
+2026-12-25T02:11:05 PROJECTION after c=201 elapsed=788.0s projected_total=2684.7s cap=21600s powerR=1000
+HARNESS mode=1 cell=202 rows=1000 gidViolations=0 v1HandRelMax=8.436969167940926e-16 auxMismatchMax=0 laV1V2RelMax=0 replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=2.9340000000002329 gauss=26.1.4 DONE
+2026-12-25T02:11:09 CELL-COMPLETE c=202 sec=3.722 rows=1000 mode=study
+2026-12-25T02:11:09 PROJECTION after c=202 elapsed=791.7s projected_total=2683.9s cap=21600s powerR=1000
+HARNESS mode=1 cell=203 rows=1000 gidViolations=0 v1HandRelMax=9.4308379741875387e-16 auxMismatchMax=0 laV1V2RelMax=0 replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=2.5699999999999998 gauss=26.1.4 DONE
+2026-12-25T02:11:12 CELL-COMPLETE c=203 sec=3.242 rows=1000 mode=study
+2026-12-25T02:11:12 PROJECTION after c=203 elapsed=794.9s projected_total=2681.5s cap=21600s powerR=1000
+HARNESS mode=1 cell=204 rows=1000 gidViolations=0 v1HandRelMax=8.0949381879496405e-16 auxMismatchMax=0 laV1V2RelMax=0 replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=2.7599999999999998 gauss=26.1.4 DONE
+2026-12-25T02:11:16 CELL-COMPLETE c=204 sec=3.461 rows=1000 mode=study
+2026-12-25T02:11:16 PROJECTION after c=204 elapsed=798.4s projected_total=2679.8s cap=21600s powerR=1000
+HARNESS mode=1 cell=205 rows=1000 gidViolations=0 v1HandRelMax=1.0487928355616768e-15 auxMismatchMax=0 laV1V2RelMax=0 replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=2.989000000000233 gauss=26.1.4 DONE
+2026-12-25T02:11:20 CELL-COMPLETE c=205 sec=3.888 rows=1000 mode=study
+2026-12-25T02:11:20 PROJECTION after c=205 elapsed=802.3s projected_total=2679.6s cap=21600s powerR=1000
+HARNESS mode=1 cell=206 rows=1000 gidViolations=0 v1HandRelMax=9.9635105642880471e-16 auxMismatchMax=0 laV1V2RelMax=0 replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=2.8159999999997671 gauss=26.1.4 DONE
+2026-12-25T02:11:23 CELL-COMPLETE c=206 sec=3.502 rows=1000 mode=study
+2026-12-25T02:11:23 PROJECTION after c=206 elapsed=805.8s projected_total=2678.1s cap=21600s powerR=1000
+HARNESS mode=1 cell=207 rows=1000 gidViolations=0 v1HandRelMax=9.773420796174804e-16 auxMismatchMax=0 laV1V2RelMax=0 replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=2.7330000000004655 gauss=26.1.4 DONE
+2026-12-25T02:11:27 CELL-COMPLETE c=207 sec=3.592 rows=1000 mode=study
+2026-12-25T02:11:27 PROJECTION after c=207 elapsed=809.4s projected_total=2676.9s cap=21600s powerR=1000
+HARNESS mode=1 cell=208 rows=1000 gidViolations=0 v1HandRelMax=7.4281804282355383e-16 auxMismatchMax=0 laV1V2RelMax=0 replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=2.8609999999997671 gauss=26.1.4 DONE
+2026-12-25T02:11:31 CELL-COMPLETE c=208 sec=3.570 rows=1000 mode=study
+2026-12-25T02:11:31 PROJECTION after c=208 elapsed=813.0s projected_total=2675.7s cap=21600s powerR=1000
+HARNESS mode=1 cell=209 rows=1000 gidViolations=0 v1HandRelMax=7.7345769315278671e-16 auxMismatchMax=0 laV1V2RelMax=0 replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=2.865999999999767 gauss=26.1.4 DONE
+2026-12-25T02:11:35 CELL-COMPLETE c=209 sec=3.844 rows=1000 mode=study
+2026-12-25T02:11:35 PROJECTION after c=209 elapsed=816.8s projected_total=2675.3s cap=21600s powerR=1000
+HARNESS mode=1 cell=210 rows=1000 gidViolations=0 v1HandRelMax=2.2085241048989188e-15 auxMismatchMax=0 laV1V2RelMax=0 replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=2.625 gauss=26.1.4 DONE
+2026-12-25T02:11:38 CELL-COMPLETE c=210 sec=3.316 rows=1000 mode=study
+2026-12-25T02:11:38 PROJECTION after c=210 elapsed=820.1s projected_total=2673.3s cap=21600s powerR=1000
+HARNESS mode=1 cell=211 rows=1000 gidViolations=0 v1HandRelMax=9.4781928423352107e-16 auxMismatchMax=0 laV1V2RelMax=0 replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=2.8879999999993013 gauss=26.1.4 DONE
+2026-12-25T02:11:42 CELL-COMPLETE c=211 sec=3.759 rows=1000 mode=study
+2026-12-25T02:11:42 PROJECTION after c=211 elapsed=823.9s projected_total=2672.7s cap=21600s powerR=1000
+HARNESS mode=1 cell=212 rows=1000 gidViolations=0 v1HandRelMax=8.6499960830553666e-16 auxMismatchMax=0 laV1V2RelMax=0 replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=2.7319999999995344 gauss=26.1.4 DONE
+2026-12-25T02:11:46 CELL-COMPLETE c=212 sec=3.480 rows=1000 mode=study
+2026-12-25T02:11:46 PROJECTION after c=212 elapsed=827.4s projected_total=2671.2s cap=21600s powerR=1000
+HARNESS mode=1 cell=213 rows=1000 gidViolations=0 v1HandRelMax=8.0666463301314192e-16 auxMismatchMax=0 laV1V2RelMax=0 replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=2.8769999999995344 gauss=26.1.4 DONE
+2026-12-25T02:11:49 CELL-COMPLETE c=213 sec=3.597 rows=1000 mode=study
+2026-12-25T02:11:49 PROJECTION after c=213 elapsed=831.0s projected_total=2670.1s cap=21600s powerR=1000
+HARNESS mode=1 cell=214 rows=1000 gidViolations=0 v1HandRelMax=6.8471591093249538e-16 auxMismatchMax=0 laV1V2RelMax=0 replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=2.9929999999993013 gauss=26.1.4 DONE
+2026-12-25T02:11:53 CELL-COMPLETE c=214 sec=3.768 rows=1000 mode=study
+2026-12-25T02:11:53 PROJECTION after c=214 elapsed=834.7s projected_total=2669.5s cap=21600s powerR=1000
+HARNESS mode=1 cell=215 rows=1000 gidViolations=0 v1HandRelMax=2.4395850489400411e-15 auxMismatchMax=0 laV1V2RelMax=0 replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=2.9740000000002329 gauss=26.1.4 DONE
+2026-12-25T02:11:57 CELL-COMPLETE c=215 sec=3.826 rows=1000 mode=study
+2026-12-25T02:11:57 PROJECTION after c=215 elapsed=838.5s projected_total=2669.2s cap=21600s powerR=1000
+HARNESS mode=1 cell=216 rows=1000 gidViolations=0 v1HandRelMax=8.6281033214041467e-16 auxMismatchMax=0 laV1V2RelMax=0 replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=2.7470000000006984 gauss=26.1.4 DONE
+2026-12-25T02:12:01 CELL-COMPLETE c=216 sec=3.387 rows=1000 mode=study
+2026-12-25T02:12:01 PROJECTION after c=216 elapsed=841.9s projected_total=2667.4s cap=21600s powerR=1000
+HARNESS mode=1 cell=217 rows=1000 gidViolations=0 v1HandRelMax=7.9032428434331531e-16 auxMismatchMax=0 laV1V2RelMax=0 replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=2.7730000000004655 gauss=26.1.4 DONE
+2026-12-25T02:12:04 CELL-COMPLETE c=217 sec=3.525 rows=1000 mode=study
+2026-12-25T02:12:04 PROJECTION after c=217 elapsed=845.5s projected_total=2666.1s cap=21600s powerR=1000
+HARNESS mode=1 cell=218 rows=1000 gidViolations=0 v1HandRelMax=1.2886539760210418e-15 auxMismatchMax=0 laV1V2RelMax=0 replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=3.1440000000002328 gauss=26.1.4 DONE
+2026-12-25T02:12:08 CELL-COMPLETE c=218 sec=3.805 rows=1000 mode=study
+2026-12-25T02:12:08 PROJECTION after c=218 elapsed=849.3s projected_total=2665.7s cap=21600s powerR=1000
+HARNESS mode=1 cell=219 rows=1000 gidViolations=0 v1HandRelMax=9.6522632824140301e-16 auxMismatchMax=0 laV1V2RelMax=0 replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=2.9489999999990686 gauss=26.1.4 DONE
+2026-12-25T02:12:12 CELL-COMPLETE c=219 sec=3.645 rows=1000 mode=study
+2026-12-25T02:12:12 PROJECTION after c=219 elapsed=852.9s projected_total=2664.9s cap=21600s powerR=1000
+HARNESS mode=1 cell=220 rows=1000 gidViolations=0 v1HandRelMax=3.5170817152629305e-15 auxMismatchMax=0 laV1V2RelMax=0 replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=2.5530000000004658 gauss=26.1.4 DONE
+2026-12-25T02:12:15 CELL-COMPLETE c=220 sec=3.225 rows=1000 mode=study
+2026-12-25T02:12:15 PROJECTION after c=220 elapsed=856.1s projected_total=2662.7s cap=21600s powerR=1000
+HARNESS mode=1 cell=221 rows=1000 gidViolations=0 v1HandRelMax=1.0772351284785153e-15 auxMismatchMax=0 laV1V2RelMax=0 replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=4.5330000000004658 gauss=26.1.4 DONE
+2026-12-25T02:12:21 CELL-COMPLETE c=221 sec=5.174 rows=1000 mode=study
+2026-12-25T02:12:21 PROJECTION after c=221 elapsed=861.3s projected_total=2666.5s cap=21600s powerR=1000
+HARNESS mode=1 cell=222 rows=1000 gidViolations=0 v1HandRelMax=7.9969674736260543e-16 auxMismatchMax=0 laV1V2RelMax=0 replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=4.3499999999999996 gauss=26.1.4 DONE
+2026-12-25T02:12:26 CELL-COMPLETE c=222 sec=5.029 rows=1000 mode=study
+2026-12-25T02:12:26 PROJECTION after c=222 elapsed=866.3s projected_total=2669.9s cap=21600s powerR=1000
+HARNESS mode=1 cell=223 rows=1000 gidViolations=0 v1HandRelMax=6.8353862638563636e-16 auxMismatchMax=0 laV1V2RelMax=0 replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=4.6260000000009311 gauss=26.1.4 DONE
+2026-12-25T02:12:31 CELL-COMPLETE c=223 sec=5.299 rows=1000 mode=study
+2026-12-25T02:12:31 PROJECTION after c=223 elapsed=871.6s projected_total=2674.1s cap=21600s powerR=1000
+HARNESS mode=1 cell=224 rows=1000 gidViolations=0 v1HandRelMax=6.9899399843734505e-16 auxMismatchMax=0 laV1V2RelMax=0 replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=4.5590000000002329 gauss=26.1.4 DONE
+2026-12-25T02:12:36 CELL-COMPLETE c=224 sec=5.226 rows=1000 mode=study
+2026-12-25T02:12:37 PROJECTION after c=224 elapsed=876.9s projected_total=2678.0s cap=21600s powerR=1000
+HARNESS mode=1 cell=225 rows=1000 gidViolations=0 v1HandRelMax=7.7759325285946201e-16 auxMismatchMax=0 laV1V2RelMax=0 replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=4.4920000000006981 gauss=26.1.4 DONE
+2026-12-25T02:12:42 CELL-COMPLETE c=225 sec=5.184 rows=1000 mode=study
+2026-12-25T02:12:42 PROJECTION after c=225 elapsed=882.0s projected_total=2681.7s cap=21600s powerR=1000
+HARNESS mode=1 cell=226 rows=1000 gidViolations=0 v1HandRelMax=1.0779099030228341e-15 auxMismatchMax=0 laV1V2RelMax=0 replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=4.5979999999993018 gauss=26.1.4 DONE
+2026-12-25T02:12:47 CELL-COMPLETE c=226 sec=5.242 rows=1000 mode=study
+2026-12-25T02:12:47 PROJECTION after c=226 elapsed=887.3s projected_total=2685.6s cap=21600s powerR=1000
+HARNESS mode=1 cell=227 rows=1000 gidViolations=0 v1HandRelMax=8.3436044143927084e-16 auxMismatchMax=0 laV1V2RelMax=0 replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=4.7850000000000001 gauss=26.1.4 DONE
+2026-12-25T02:12:53 CELL-COMPLETE c=227 sec=5.573 rows=1000 mode=study
+2026-12-25T02:12:53 PROJECTION after c=227 elapsed=892.9s projected_total=2690.5s cap=21600s powerR=1000
+HARNESS mode=1 cell=228 rows=1000 gidViolations=0 v1HandRelMax=1.0529158504913534e-15 auxMismatchMax=0 laV1V2RelMax=0 replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=4.5460000000009311 gauss=26.1.4 DONE
+2026-12-25T02:12:58 CELL-COMPLETE c=228 sec=5.280 rows=1000 mode=study
+2026-12-25T02:12:58 PROJECTION after c=228 elapsed=898.1s projected_total=2694.4s cap=21600s powerR=1000
+HARNESS mode=1 cell=229 rows=1000 gidViolations=0 v1HandRelMax=9.6105810984804589e-16 auxMismatchMax=0 laV1V2RelMax=0 replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=4.7999999999999998 gauss=26.1.4 DONE
+2026-12-25T02:13:04 CELL-COMPLETE c=229 sec=5.586 rows=1000 mode=study
+2026-12-25T02:13:04 PROJECTION after c=229 elapsed=903.7s projected_total=2699.2s cap=21600s powerR=1000
+HARNESS mode=1 cell=230 rows=1000 gidViolations=0 v1HandRelMax=2.3950948215775182e-15 auxMismatchMax=0 laV1V2RelMax=0 replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=4.5099999999999998 gauss=26.1.4 DONE
+2026-12-25T02:13:10 CELL-COMPLETE c=230 sec=5.589 rows=1000 mode=study
+2026-12-25T02:13:10 PROJECTION after c=230 elapsed=909.3s projected_total=2704.0s cap=21600s powerR=1000
+HARNESS mode=1 cell=231 rows=1000 gidViolations=0 v1HandRelMax=8.0288837335855708e-16 auxMismatchMax=0 laV1V2RelMax=0 replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=4.6059999999997672 gauss=26.1.4 DONE
+2026-12-25T02:13:15 CELL-COMPLETE c=231 sec=5.327 rows=1000 mode=study
+2026-12-25T02:13:15 PROJECTION after c=231 elapsed=914.6s projected_total=2708.0s cap=21600s powerR=1000
+HARNESS mode=1 cell=232 rows=1000 gidViolations=0 v1HandRelMax=7.7845087147687817e-16 auxMismatchMax=0 laV1V2RelMax=0 replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=4.8949999999999996 gauss=26.1.4 DONE
+2026-12-25T02:13:21 CELL-COMPLETE c=232 sec=5.740 rows=1000 mode=study
+2026-12-25T02:13:21 PROJECTION after c=232 elapsed=920.4s projected_total=2713.1s cap=21600s powerR=1000
+HARNESS mode=1 cell=233 rows=1000 gidViolations=0 v1HandRelMax=7.1650419616104207e-16 auxMismatchMax=0 laV1V2RelMax=0 replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=4.6160000000009314 gauss=26.1.4 DONE
+2026-12-25T02:13:26 CELL-COMPLETE c=233 sec=5.273 rows=1000 mode=study
+2026-12-25T02:13:26 PROJECTION after c=233 elapsed=925.7s projected_total=2716.9s cap=21600s powerR=1000
+HARNESS mode=1 cell=234 rows=1000 gidViolations=0 v1HandRelMax=8.1767971475137812e-16 auxMismatchMax=0 laV1V2RelMax=0 replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=4.7510000000009311 gauss=26.1.4 DONE
+2026-12-25T02:13:32 CELL-COMPLETE c=234 sec=5.481 rows=1000 mode=study
+2026-12-25T02:13:32 PROJECTION after c=234 elapsed=931.1s projected_total=2721.2s cap=21600s powerR=1000
+HARNESS mode=1 cell=235 rows=1000 gidViolations=0 v1HandRelMax=2.6074651136911739e-15 auxMismatchMax=0 laV1V2RelMax=0 replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=4.719000000000233 gauss=26.1.4 DONE
+2026-12-25T02:13:38 CELL-COMPLETE c=235 sec=5.491 rows=1000 mode=study
+2026-12-25T02:13:38 PROJECTION after c=235 elapsed=936.6s projected_total=2725.5s cap=21600s powerR=1000
+HARNESS mode=1 cell=236 rows=1000 gidViolations=0 v1HandRelMax=8.2413868827858131e-16 auxMismatchMax=0 laV1V2RelMax=0 replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=4.8469999999995341 gauss=26.1.4 DONE
+2026-12-25T02:13:43 CELL-COMPLETE c=236 sec=5.567 rows=1000 mode=study
+2026-12-25T02:13:43 PROJECTION after c=236 elapsed=942.2s projected_total=2730.0s cap=21600s powerR=1000
+HARNESS mode=1 cell=237 rows=1000 gidViolations=0 v1HandRelMax=7.8817453752549827e-16 auxMismatchMax=0 laV1V2RelMax=0 replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=4.8849999999999998 gauss=26.1.4 DONE
+2026-12-25T02:13:49 CELL-COMPLETE c=237 sec=5.567 rows=1000 mode=study
+2026-12-25T02:13:49 PROJECTION after c=237 elapsed=947.8s projected_total=2734.4s cap=21600s powerR=1000
+HARNESS mode=1 cell=238 rows=1000 gidViolations=0 v1HandRelMax=7.5489951686935569e-16 auxMismatchMax=0 laV1V2RelMax=0 replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=4.6840000000002329 gauss=26.1.4 DONE
+2026-12-25T02:13:54 CELL-COMPLETE c=238 sec=5.375 rows=1000 mode=study
+2026-12-25T02:13:55 PROJECTION after c=238 elapsed=953.1s projected_total=2738.3s cap=21600s powerR=1000
+HARNESS mode=1 cell=239 rows=1000 gidViolations=0 v1HandRelMax=7.677495692782812e-16 auxMismatchMax=0 laV1V2RelMax=0 replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=4.8590000000002327 gauss=26.1.4 DONE
+2026-12-25T02:14:00 CELL-COMPLETE c=239 sec=5.530 rows=1000 mode=study
+2026-12-25T02:14:00 PROJECTION after c=239 elapsed=958.7s projected_total=2742.5s cap=21600s powerR=1000
+HARNESS mode=1 cell=240 rows=1000 gidViolations=0 v1HandRelMax=2.7245636603880694e-15 auxMismatchMax=0 laV1V2RelMax=0 replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=5.0750000000000002 gauss=26.1.4 DONE
+2026-12-25T02:14:06 CELL-COMPLETE c=240 sec=5.770 rows=1000 mode=study
+2026-12-25T02:14:06 PROJECTION after c=240 elapsed=964.4s projected_total=2747.4s cap=21600s powerR=1000
+HARNESS mode=1 cell=241 rows=1000 gidViolations=0 v1HandRelMax=8.5034371060713501e-16 auxMismatchMax=0 laV1V2RelMax=0 replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=8.9250000000000007 gauss=26.1.4 DONE
+2026-12-25T02:14:16 CELL-COMPLETE c=241 sec=9.747 rows=1000 mode=study
+2026-12-25T02:14:16 PROJECTION after c=241 elapsed=974.2s projected_total=2744.4s cap=21600s powerR=1000
+HARNESS mode=1 cell=242 rows=1000 gidViolations=0 v1HandRelMax=8.7874537573176086e-16 auxMismatchMax=0 laV1V2RelMax=0 replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=8.9009999999997671 gauss=26.1.4 DONE
+2026-12-25T02:14:26 CELL-COMPLETE c=242 sec=9.590 rows=1000 mode=study
+2026-12-25T02:14:26 PROJECTION after c=242 elapsed=983.8s projected_total=2741.1s cap=21600s powerR=1000
+HARNESS mode=1 cell=243 rows=1000 gidViolations=0 v1HandRelMax=8.7285396280415612e-16 auxMismatchMax=0 laV1V2RelMax=0 replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=8.6620000000006989 gauss=26.1.4 DONE
+2026-12-25T02:14:35 CELL-COMPLETE c=243 sec=9.359 rows=1000 mode=study
+2026-12-25T02:14:35 PROJECTION after c=243 elapsed=993.1s projected_total=2737.2s cap=21600s powerR=1000
+HARNESS mode=1 cell=244 rows=1000 gidViolations=0 v1HandRelMax=7.4937475520913355e-16 auxMismatchMax=0 laV1V2RelMax=0 replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=8.8229999999993023 gauss=26.1.4 DONE
+2026-12-25T02:14:45 CELL-COMPLETE c=244 sec=9.614 rows=1000 mode=study
+2026-12-25T02:14:45 PROJECTION after c=244 elapsed=1002.7s projected_total=2734.0s cap=21600s powerR=1000
+HARNESS mode=1 cell=245 rows=1000 gidViolations=0 v1HandRelMax=8.4063485841140397e-16 auxMismatchMax=0 laV1V2RelMax=0 replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=8.9550000000000001 gauss=26.1.4 DONE
+2026-12-25T02:14:55 CELL-COMPLETE c=245 sec=9.726 rows=1000 mode=study
+2026-12-25T02:14:55 PROJECTION after c=245 elapsed=1012.5s projected_total=2731.3s cap=21600s powerR=1000
+HARNESS mode=1 cell=246 rows=1000 gidViolations=0 v1HandRelMax=7.6346500603948425e-16 auxMismatchMax=0 laV1V2RelMax=0 replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=8.7550000000000008 gauss=26.1.4 DONE
+2026-12-25T02:15:04 CELL-COMPLETE c=246 sec=9.460 rows=1000 mode=study
+2026-12-25T02:15:04 PROJECTION after c=246 elapsed=1021.9s projected_total=2727.8s cap=21600s powerR=1000
+HARNESS mode=1 cell=247 rows=1000 gidViolations=0 v1HandRelMax=8.1538503530819181e-16 auxMismatchMax=0 laV1V2RelMax=0 replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=8.6969999999995338 gauss=26.1.4 DONE
+2026-12-25T02:15:14 CELL-COMPLETE c=247 sec=9.409 rows=1000 mode=study
+2026-12-25T02:15:14 PROJECTION after c=247 elapsed=1031.3s projected_total=2724.4s cap=21600s powerR=1000
+HARNESS mode=1 cell=248 rows=1000 gidViolations=0 v1HandRelMax=8.8103113640925853e-16 auxMismatchMax=0 laV1V2RelMax=0 replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=8.8230000000004658 gauss=26.1.4 DONE
+2026-12-25T02:15:23 CELL-COMPLETE c=248 sec=9.498 rows=1000 mode=study
+2026-12-25T02:15:23 PROJECTION after c=248 elapsed=1040.8s projected_total=2721.2s cap=21600s powerR=1000
+HARNESS mode=1 cell=249 rows=1000 gidViolations=0 v1HandRelMax=8.8771949742578362e-16 auxMismatchMax=0 laV1V2RelMax=0 replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=8.9580000000004656 gauss=26.1.4 DONE
+2026-12-25T02:15:33 CELL-COMPLETE c=249 sec=9.664 rows=1000 mode=study
+2026-12-25T02:15:33 PROJECTION after c=249 elapsed=1050.5s projected_total=2718.5s cap=21600s powerR=1000
+HARNESS mode=1 cell=250 rows=1000 gidViolations=0 v1HandRelMax=2.2995928965894489e-15 auxMismatchMax=0 laV1V2RelMax=0 replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=8.8550000000000004 gauss=26.1.4 DONE
+2026-12-25T02:15:43 CELL-COMPLETE c=250 sec=9.513 rows=1000 mode=study
+2026-12-25T02:15:43 PROJECTION after c=250 elapsed=1060.0s projected_total=2715.5s cap=21600s powerR=1000
+HARNESS mode=1 cell=251 rows=1000 gidViolations=0 v1HandRelMax=9.7422696151671724e-16 auxMismatchMax=0 laV1V2RelMax=0 replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=9.0360000000009322 gauss=26.1.4 DONE
+2026-12-25T02:15:53 CELL-COMPLETE c=251 sec=9.705 rows=1000 mode=study
+2026-12-25T02:15:53 PROJECTION after c=251 elapsed=1069.7s projected_total=2713.0s cap=21600s powerR=1000
+HARNESS mode=1 cell=252 rows=1000 gidViolations=0 v1HandRelMax=8.7709762549054381e-16 auxMismatchMax=0 laV1V2RelMax=0 replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=9.0290000000002326 gauss=26.1.4 DONE
+2026-12-25T02:16:02 CELL-COMPLETE c=252 sec=9.726 rows=1000 mode=study
+2026-12-25T02:16:02 PROJECTION after c=252 elapsed=1079.4s projected_total=2710.6s cap=21600s powerR=1000
+HARNESS mode=1 cell=253 rows=1000 gidViolations=0 v1HandRelMax=7.7510220134174384e-16 auxMismatchMax=0 laV1V2RelMax=0 replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=9.0179999999993008 gauss=26.1.4 DONE
+2026-12-25T02:16:12 CELL-COMPLETE c=253 sec=9.741 rows=1000 mode=study
+2026-12-25T02:16:12 PROJECTION after c=253 elapsed=1089.2s projected_total=2708.3s cap=21600s powerR=1000
+HARNESS mode=1 cell=254 rows=1000 gidViolations=0 v1HandRelMax=7.8731222251459744e-16 auxMismatchMax=0 laV1V2RelMax=0 replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=8.7069999999995336 gauss=26.1.4 DONE
+2026-12-25T02:16:22 CELL-COMPLETE c=254 sec=9.429 rows=1000 mode=study
+2026-12-25T02:16:22 PROJECTION after c=254 elapsed=1098.6s projected_total=2705.3s cap=21600s powerR=1000
+HARNESS mode=1 cell=255 rows=1000 gidViolations=0 v1HandRelMax=2.1608577294444796e-15 auxMismatchMax=0 laV1V2RelMax=0 replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=8.7069999999995336 gauss=26.1.4 DONE
+2026-12-25T02:16:31 CELL-COMPLETE c=255 sec=9.558 rows=1000 mode=study
+2026-12-25T02:16:32 PROJECTION after c=255 elapsed=1108.2s projected_total=2702.7s cap=21600s powerR=1000
+HARNESS mode=1 cell=256 rows=1000 gidViolations=0 v1HandRelMax=9.5050451064928098e-16 auxMismatchMax=0 laV1V2RelMax=0 replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=8.636999999999535 gauss=26.1.4 DONE
+2026-12-25T02:16:41 CELL-COMPLETE c=256 sec=9.452 rows=1000 mode=study
+2026-12-25T02:16:41 PROJECTION after c=256 elapsed=1117.6s projected_total=2699.8s cap=21600s powerR=1000
+HARNESS mode=1 cell=257 rows=1000 gidViolations=0 v1HandRelMax=7.4816125471032355e-16 auxMismatchMax=0 laV1V2RelMax=0 replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=8.5419999999995344 gauss=26.1.4 DONE
+2026-12-25T02:16:50 CELL-COMPLETE c=257 sec=9.337 rows=1000 mode=study
+2026-12-25T02:16:51 PROJECTION after c=257 elapsed=1127.0s projected_total=2696.8s cap=21600s powerR=1000
+HARNESS mode=1 cell=258 rows=1000 gidViolations=0 v1HandRelMax=8.3613008342829781e-16 auxMismatchMax=0 laV1V2RelMax=0 replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=9.123999999999068 gauss=26.1.4 DONE
+2026-12-25T02:17:00 CELL-COMPLETE c=258 sec=9.855 rows=1000 mode=study
+2026-12-25T02:17:01 PROJECTION after c=258 elapsed=1136.8s projected_total=2695.0s cap=21600s powerR=1000
+HARNESS mode=1 cell=259 rows=1000 gidViolations=0 v1HandRelMax=7.5484938344157426e-16 auxMismatchMax=0 laV1V2RelMax=0 replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=8.9009999999997671 gauss=26.1.4 DONE
+2026-12-25T02:17:10 CELL-COMPLETE c=259 sec=9.876 rows=1000 mode=study
+2026-12-25T02:17:11 PROJECTION after c=259 elapsed=1146.7s projected_total=2693.3s cap=21600s powerR=1000
+HARNESS mode=1 cell=260 rows=1000 gidViolations=0 v1HandRelMax=2.0489915785020122e-15 auxMismatchMax=0 laV1V2RelMax=0 replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=9.0440000000002332 gauss=26.1.4 DONE
+2026-12-25T02:17:20 CELL-COMPLETE c=260 sec=9.802 rows=1000 mode=study
+2026-12-25T02:17:20 PROJECTION after c=260 elapsed=1156.5s projected_total=2691.4s cap=21600s powerR=1000
+HARNESS mode=1 cell=261 rows=1000 gidViolations=0 v1HandRelMax=1.0119940890580095e-15 auxMismatchMax=0 laV1V2RelMax=NA replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=3.7149999999999999 gauss=26.1.4 DONE
+2026-12-25T02:17:25 CELL-COMPLETE c=261 sec=4.476 rows=1000 mode=study
+2026-12-25T02:17:25 PROJECTION after c=261 elapsed=1161.0s projected_total=2692.6s cap=21600s powerR=1000
+HARNESS mode=1 cell=262 rows=1000 gidViolations=0 v1HandRelMax=7.9847440785380849e-16 auxMismatchMax=0 laV1V2RelMax=NA replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=3.9039999999990687 gauss=26.1.4 DONE
+2026-12-25T02:17:30 CELL-COMPLETE c=262 sec=4.661 rows=1000 mode=study
+2026-12-25T02:17:30 PROJECTION after c=262 elapsed=1165.6s projected_total=2694.2s cap=21600s powerR=1000
+HARNESS mode=1 cell=263 rows=1000 gidViolations=0 v1HandRelMax=1.3556053341938368e-15 auxMismatchMax=0 laV1V2RelMax=NA replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=3.7599999999999998 gauss=26.1.4 DONE
+2026-12-25T02:17:34 CELL-COMPLETE c=263 sec=4.512 rows=1000 mode=study
+2026-12-25T02:17:34 PROJECTION after c=263 elapsed=1170.1s projected_total=2695.4s cap=21600s powerR=1000
+HARNESS mode=1 cell=264 rows=1000 gidViolations=0 v1HandRelMax=6.8475245478353685e-16 auxMismatchMax=0 laV1V2RelMax=NA replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=3.9570000000006984 gauss=26.1.4 DONE
+2026-12-25T02:17:39 CELL-COMPLETE c=264 sec=4.849 rows=1000 mode=study
+2026-12-25T02:17:39 PROJECTION after c=264 elapsed=1175.0s projected_total=2697.5s cap=21600s powerR=1000
+HARNESS mode=1 cell=265 rows=1000 gidViolations=0 v1HandRelMax=1.0953318631582743e-15 auxMismatchMax=0 laV1V2RelMax=NA replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=3.8469999999995341 gauss=26.1.4 DONE
+2026-12-25T02:17:44 CELL-COMPLETE c=265 sec=4.964 rows=1000 mode=study
+2026-12-25T02:17:45 PROJECTION after c=265 elapsed=1180.0s projected_total=2699.7s cap=21600s powerR=1000
+HARNESS mode=1 cell=266 rows=1000 gidViolations=0 v1HandRelMax=8.2185131589305e-16 auxMismatchMax=0 laV1V2RelMax=NA replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=4.0139999999990685 gauss=26.1.4 DONE
+2026-12-25T02:17:50 CELL-COMPLETE c=266 sec=4.966 rows=1000 mode=study
+2026-12-25T02:17:50 PROJECTION after c=266 elapsed=1184.9s projected_total=2702.0s cap=21600s powerR=1000
+HARNESS mode=1 cell=267 rows=1000 gidViolations=0 v1HandRelMax=8.260225381924476e-16 auxMismatchMax=0 laV1V2RelMax=NA replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=4.030999999999767 gauss=26.1.4 DONE
+2026-12-25T02:17:54 CELL-COMPLETE c=267 sec=4.839 rows=1000 mode=study
+2026-12-25T02:17:55 PROJECTION after c=267 elapsed=1189.8s projected_total=2703.9s cap=21600s powerR=1000
+HARNESS mode=1 cell=268 rows=1000 gidViolations=0 v1HandRelMax=8.1200806790153504e-16 auxMismatchMax=0 laV1V2RelMax=NA replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=3.884000000000233 gauss=26.1.4 DONE
+2026-12-25T02:17:59 CELL-COMPLETE c=268 sec=4.770 rows=1000 mode=study
+2026-12-25T02:17:59 PROJECTION after c=268 elapsed=1194.5s projected_total=2705.7s cap=21600s powerR=1000
+HARNESS mode=1 cell=269 rows=1000 gidViolations=0 v1HandRelMax=7.8789064913804645e-16 auxMismatchMax=0 laV1V2RelMax=NA replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=4.0290000000002326 gauss=26.1.4 DONE
+2026-12-25T02:18:04 CELL-COMPLETE c=269 sec=4.709 rows=1000 mode=study
+2026-12-25T02:18:04 PROJECTION after c=269 elapsed=1199.2s projected_total=2707.3s cap=21600s powerR=1000
+HARNESS mode=1 cell=270 rows=1000 gidViolations=0 v1HandRelMax=1.8936412017517567e-15 auxMismatchMax=0 laV1V2RelMax=NA replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=4.0569999999995341 gauss=26.1.4 DONE
+2026-12-25T02:18:09 CELL-COMPLETE c=270 sec=4.921 rows=1000 mode=study
+2026-12-25T02:18:09 PROJECTION after c=270 elapsed=1204.2s projected_total=2709.4s cap=21600s powerR=1000
+HARNESS mode=1 cell=271 rows=1000 gidViolations=0 v1HandRelMax=9.0205090295801636e-16 auxMismatchMax=0 laV1V2RelMax=NA replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=4.0979999999993018 gauss=26.1.4 DONE
+2026-12-25T02:18:14 CELL-COMPLETE c=271 sec=4.901 rows=1000 mode=study
+2026-12-25T02:18:14 PROJECTION after c=271 elapsed=1209.1s projected_total=2711.4s cap=21600s powerR=1000
+HARNESS mode=1 cell=272 rows=1000 gidViolations=0 v1HandRelMax=8.1290411177830972e-16 auxMismatchMax=0 laV1V2RelMax=NA replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=4.1170000000006981 gauss=26.1.4 DONE
+2026-12-25T02:18:19 CELL-COMPLETE c=272 sec=4.853 rows=1000 mode=study
+2026-12-25T02:18:19 PROJECTION after c=272 elapsed=1213.9s projected_total=2713.3s cap=21600s powerR=1000
+HARNESS mode=1 cell=273 rows=1000 gidViolations=0 v1HandRelMax=9.5981883551524874e-16 auxMismatchMax=0 laV1V2RelMax=NA replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=4.2880000000004657 gauss=26.1.4 DONE
+2026-12-25T02:18:24 CELL-COMPLETE c=273 sec=4.981 rows=1000 mode=study
+2026-12-25T02:18:24 PROJECTION after c=273 elapsed=1218.9s projected_total=2715.5s cap=21600s powerR=1000
+HARNESS mode=1 cell=274 rows=1000 gidViolations=0 v1HandRelMax=8.1180570099233688e-16 auxMismatchMax=0 laV1V2RelMax=NA replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=3.820999999999767 gauss=26.1.4 DONE
+2026-12-25T02:18:29 CELL-COMPLETE c=274 sec=4.545 rows=1000 mode=study
+2026-12-25T02:18:29 PROJECTION after c=274 elapsed=1223.4s projected_total=2716.7s cap=21600s powerR=1000
+HARNESS mode=1 cell=275 rows=1000 gidViolations=0 v1HandRelMax=1.8310902629902553e-15 auxMismatchMax=0 laV1V2RelMax=NA replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=4.0949999999999998 gauss=26.1.4 DONE
+2026-12-25T02:18:34 CELL-COMPLETE c=275 sec=4.871 rows=1000 mode=study
+2026-12-25T02:18:34 PROJECTION after c=275 elapsed=1228.3s projected_total=2718.6s cap=21600s powerR=1000
+HARNESS mode=1 cell=276 rows=1000 gidViolations=0 v1HandRelMax=8.4545851368879308e-16 auxMismatchMax=0 laV1V2RelMax=NA replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=4.0820000000006988 gauss=26.1.4 DONE
+2026-12-25T02:18:39 CELL-COMPLETE c=276 sec=4.752 rows=1000 mode=study
+2026-12-25T02:18:39 PROJECTION after c=276 elapsed=1233.1s projected_total=2720.2s cap=21600s powerR=1000
+HARNESS mode=1 cell=277 rows=1000 gidViolations=0 v1HandRelMax=7.2562630699599449e-16 auxMismatchMax=0 laV1V2RelMax=NA replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=3.8799999999999999 gauss=26.1.4 DONE
+2026-12-25T02:18:44 CELL-COMPLETE c=277 sec=4.570 rows=1000 mode=study
+2026-12-25T02:18:44 PROJECTION after c=277 elapsed=1237.6s projected_total=2721.5s cap=21600s powerR=1000
+HARNESS mode=1 cell=278 rows=1000 gidViolations=0 v1HandRelMax=7.8080600619896365e-16 auxMismatchMax=0 laV1V2RelMax=NA replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=4.1359999999997674 gauss=26.1.4 DONE
+2026-12-25T02:18:49 CELL-COMPLETE c=278 sec=4.986 rows=1000 mode=study
+2026-12-25T02:18:49 PROJECTION after c=278 elapsed=1242.6s projected_total=2723.6s cap=21600s powerR=1000
+HARNESS mode=1 cell=279 rows=1000 gidViolations=0 v1HandRelMax=7.639339404656325e-16 auxMismatchMax=0 laV1V2RelMax=NA replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=4.085 gauss=26.1.4 DONE
+2026-12-25T02:18:54 CELL-COMPLETE c=279 sec=4.887 rows=1000 mode=study
+2026-12-25T02:18:54 PROJECTION after c=279 elapsed=1247.5s projected_total=2725.5s cap=21600s powerR=1000
+HARNESS mode=1 cell=280 rows=1000 gidViolations=0 v1HandRelMax=2.030125779461552e-15 auxMismatchMax=0 laV1V2RelMax=NA replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=4.1659999999997668 gauss=26.1.4 DONE
+2026-12-25T02:18:59 CELL-COMPLETE c=280 sec=4.969 rows=1000 mode=study
+2026-12-25T02:18:59 PROJECTION after c=280 elapsed=1252.5s projected_total=2727.6s cap=21600s powerR=1000
+HARNESS mode=1 cell=281 rows=1000 gidViolations=0 v1HandRelMax=7.9773153010235161e-16 auxMismatchMax=0 laV1V2RelMax=NA replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=7.7180000000004654 gauss=26.1.4 DONE
+2026-12-25T02:19:07 CELL-COMPLETE c=281 sec=8.348 rows=1000 mode=study
+2026-12-25T02:19:07 PROJECTION after c=281 elapsed=1260.8s projected_total=2730.2s cap=21600s powerR=1000
+HARNESS mode=1 cell=282 rows=1000 gidViolations=0 v1HandRelMax=7.8729983132211493e-16 auxMismatchMax=0 laV1V2RelMax=NA replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=7.8819999999995343 gauss=26.1.4 DONE
+2026-12-25T02:19:16 CELL-COMPLETE c=282 sec=8.748 rows=1000 mode=study
+2026-12-25T02:19:16 PROJECTION after c=282 elapsed=1269.6s projected_total=2733.6s cap=21600s powerR=1000
+HARNESS mode=1 cell=283 rows=1000 gidViolations=0 v1HandRelMax=6.6140374637805084e-16 auxMismatchMax=0 laV1V2RelMax=NA replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=7.6519999999995347 gauss=26.1.4 DONE
+2026-12-25T02:19:25 CELL-COMPLETE c=283 sec=8.362 rows=1000 mode=study
+2026-12-25T02:19:25 PROJECTION after c=283 elapsed=1277.9s projected_total=2736.1s cap=21600s powerR=1000
+HARNESS mode=1 cell=284 rows=1000 gidViolations=0 v1HandRelMax=6.4678162351899671e-16 auxMismatchMax=0 laV1V2RelMax=NA replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=7.6369999999995342 gauss=26.1.4 DONE
+2026-12-25T02:19:33 CELL-COMPLETE c=284 sec=8.316 rows=1000 mode=study
+2026-12-25T02:19:33 PROJECTION after c=284 elapsed=1286.3s projected_total=2738.6s cap=21600s powerR=1000
+HARNESS mode=1 cell=285 rows=1000 gidViolations=0 v1HandRelMax=8.8837407035063263e-16 auxMismatchMax=0 laV1V2RelMax=NA replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=7.9050000000000002 gauss=26.1.4 DONE
+2026-12-25T02:19:42 CELL-COMPLETE c=285 sec=8.686 rows=1000 mode=study
+2026-12-25T02:19:42 PROJECTION after c=285 elapsed=1294.9s projected_total=2741.8s cap=21600s powerR=1000
+HARNESS mode=1 cell=286 rows=1000 gidViolations=0 v1HandRelMax=7.6910011026370071e-16 auxMismatchMax=0 laV1V2RelMax=NA replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=7.8869999999995342 gauss=26.1.4 DONE
+2026-12-25T02:19:51 CELL-COMPLETE c=286 sec=8.588 rows=1000 mode=study
+2026-12-25T02:19:51 PROJECTION after c=286 elapsed=1303.5s projected_total=2744.7s cap=21600s powerR=1000
+HARNESS mode=1 cell=287 rows=1000 gidViolations=0 v1HandRelMax=1.1082399180045681e-15 auxMismatchMax=0 laV1V2RelMax=NA replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=7.8340000000002332 gauss=26.1.4 DONE
+2026-12-25T02:19:59 CELL-COMPLETE c=287 sec=8.512 rows=1000 mode=study
+2026-12-25T02:19:59 PROJECTION after c=287 elapsed=1312.0s projected_total=2747.5s cap=21600s powerR=1000
+HARNESS mode=1 cell=288 rows=1000 gidViolations=0 v1HandRelMax=8.6080392358955495e-16 auxMismatchMax=0 laV1V2RelMax=NA replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=8.126000000000932 gauss=26.1.4 DONE
+2026-12-25T02:20:08 CELL-COMPLETE c=288 sec=8.830 rows=1000 mode=study
+2026-12-25T02:20:08 PROJECTION after c=288 elapsed=1320.9s projected_total=2750.8s cap=21600s powerR=1000
+HARNESS mode=1 cell=289 rows=1000 gidViolations=0 v1HandRelMax=8.0730520742743572e-16 auxMismatchMax=0 laV1V2RelMax=NA replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=7.7480000000004656 gauss=26.1.4 DONE
+2026-12-25T02:20:17 CELL-COMPLETE c=289 sec=8.585 rows=1000 mode=study
+2026-12-25T02:20:17 PROJECTION after c=289 elapsed=1329.5s projected_total=2753.7s cap=21600s powerR=1000
+HARNESS mode=1 cell=290 rows=1000 gidViolations=0 v1HandRelMax=2.2578848469498033e-15 auxMismatchMax=0 laV1V2RelMax=NA replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=8.6259999999997667 gauss=26.1.4 DONE
+2026-12-25T02:20:26 CELL-COMPLETE c=290 sec=9.363 rows=1000 mode=study
+2026-12-25T02:20:26 PROJECTION after c=290 elapsed=1338.8s projected_total=2758.1s cap=21600s powerR=1000
+HARNESS mode=1 cell=291 rows=1000 gidViolations=0 v1HandRelMax=8.6102621998469492e-16 auxMismatchMax=0 laV1V2RelMax=NA replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=8.1360000000009318 gauss=26.1.4 DONE
+2026-12-25T02:20:35 CELL-COMPLETE c=291 sec=8.886 rows=1000 mode=study
+2026-12-25T02:20:35 PROJECTION after c=291 elapsed=1347.7s projected_total=2761.5s cap=21600s powerR=1000
+HARNESS mode=1 cell=292 rows=1000 gidViolations=0 v1HandRelMax=6.7273467959312776e-16 auxMismatchMax=0 laV1V2RelMax=NA replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=7.7719999999995339 gauss=26.1.4 DONE
+2026-12-25T02:20:44 CELL-COMPLETE c=292 sec=8.544 rows=1000 mode=study
+2026-12-25T02:20:44 PROJECTION after c=292 elapsed=1356.2s projected_total=2764.1s cap=21600s powerR=1000
+HARNESS mode=1 cell=293 rows=1000 gidViolations=0 v1HandRelMax=8.0451667966568776e-16 auxMismatchMax=0 laV1V2RelMax=NA replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=8.0749999999999993 gauss=26.1.4 DONE
+2026-12-25T02:20:53 CELL-COMPLETE c=293 sec=8.742 rows=1000 mode=study
+2026-12-25T02:20:53 PROJECTION after c=293 elapsed=1365.0s projected_total=2767.2s cap=21600s powerR=1000
+HARNESS mode=1 cell=294 rows=1000 gidViolations=0 v1HandRelMax=6.4273771632477601e-16 auxMismatchMax=0 laV1V2RelMax=NA replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=7.8690000000002325 gauss=26.1.4 DONE
+2026-12-25T02:21:02 CELL-COMPLETE c=294 sec=8.594 rows=1000 mode=study
+2026-12-25T02:21:02 PROJECTION after c=294 elapsed=1373.6s projected_total=2769.9s cap=21600s powerR=1000
+HARNESS mode=1 cell=295 rows=1000 gidViolations=0 v1HandRelMax=1.8748490656624592e-15 auxMismatchMax=0 laV1V2RelMax=NA replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=8.2720000000006983 gauss=26.1.4 DONE
+2026-12-25T02:21:11 CELL-COMPLETE c=295 sec=9.199 rows=1000 mode=study
+2026-12-25T02:21:11 PROJECTION after c=295 elapsed=1382.8s projected_total=2773.8s cap=21600s powerR=1000
+HARNESS mode=1 cell=296 rows=1000 gidViolations=0 v1HandRelMax=8.2857596506986012e-16 auxMismatchMax=0 laV1V2RelMax=NA replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=7.8309999999997668 gauss=26.1.4 DONE
+2026-12-25T02:21:20 CELL-COMPLETE c=296 sec=8.524 rows=1000 mode=study
+2026-12-25T02:21:20 PROJECTION after c=296 elapsed=1391.3s projected_total=2776.2s cap=21600s powerR=1000
+HARNESS mode=1 cell=297 rows=1000 gidViolations=0 v1HandRelMax=7.7929279072955304e-16 auxMismatchMax=0 laV1V2RelMax=NA replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=8.2859999999997669 gauss=26.1.4 DONE
+2026-12-25T02:21:29 CELL-COMPLETE c=297 sec=9.178 rows=1000 mode=study
+2026-12-25T02:21:29 PROJECTION after c=297 elapsed=1400.5s projected_total=2780.0s cap=21600s powerR=1000
+HARNESS mode=1 cell=298 rows=1000 gidViolations=0 v1HandRelMax=7.8227904429734664e-16 auxMismatchMax=0 laV1V2RelMax=NA replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=8.3930000000004661 gauss=26.1.4 DONE
+2026-12-25T02:21:38 CELL-COMPLETE c=298 sec=9.146 rows=1000 mode=study
+2026-12-25T02:21:38 PROJECTION after c=298 elapsed=1409.6s projected_total=2783.7s cap=21600s powerR=1000
+HARNESS mode=1 cell=299 rows=1000 gidViolations=0 v1HandRelMax=7.0039479105610356e-16 auxMismatchMax=0 laV1V2RelMax=NA replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=8.2599999999999998 gauss=26.1.4 DONE
+2026-12-25T02:21:47 CELL-COMPLETE c=299 sec=8.970 rows=1000 mode=study
+2026-12-25T02:21:47 PROJECTION after c=299 elapsed=1418.6s projected_total=2787.0s cap=21600s powerR=1000
+HARNESS mode=1 cell=300 rows=1000 gidViolations=0 v1HandRelMax=2.5503609759492759e-15 auxMismatchMax=0 laV1V2RelMax=NA replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=8.3699999999999992 gauss=26.1.4 DONE
+2026-12-25T02:21:56 CELL-COMPLETE c=300 sec=9.017 rows=1000 mode=study
+2026-12-25T02:21:56 PROJECTION after c=300 elapsed=1427.6s projected_total=2790.3s cap=21600s powerR=1000
+HARNESS mode=1 cell=301 rows=1000 gidViolations=0 v1HandRelMax=8.1250015297718676e-16 auxMismatchMax=0 laV1V2RelMax=NA replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=17.230999999999767 gauss=26.1.4 DONE
+2026-12-25T02:22:15 CELL-COMPLETE c=301 sec=18.044 rows=1000 mode=study
+2026-12-25T02:22:15 PROJECTION after c=301 elapsed=1445.7s projected_total=2782.8s cap=21600s powerR=1000
+HARNESS mode=1 cell=302 rows=1000 gidViolations=0 v1HandRelMax=8.668986504463438e-16 auxMismatchMax=0 laV1V2RelMax=NA replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=16.638000000000467 gauss=26.1.4 DONE
+2026-12-25T02:22:32 CELL-COMPLETE c=302 sec=17.387 rows=1000 mode=study
+2026-12-25T02:22:32 PROJECTION after c=302 elapsed=1463.1s projected_total=2774.2s cap=21600s powerR=1000
+HARNESS mode=1 cell=303 rows=1000 gidViolations=0 v1HandRelMax=7.0777773280950884e-16 auxMismatchMax=0 laV1V2RelMax=NA replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=17.237999999999303 gauss=26.1.4 DONE
+2026-12-25T02:22:50 CELL-COMPLETE c=303 sec=17.938 rows=1000 mode=study
+2026-12-25T02:22:50 PROJECTION after c=303 elapsed=1481.0s projected_total=2767.0s cap=21600s powerR=1000
+HARNESS mode=1 cell=304 rows=1000 gidViolations=0 v1HandRelMax=8.0594593750491337e-16 auxMismatchMax=0 laV1V2RelMax=NA replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=17.295999999999768 gauss=26.1.4 DONE
+2026-12-25T02:23:08 CELL-COMPLETE c=304 sec=17.995 rows=1000 mode=study
+2026-12-25T02:23:08 PROJECTION after c=304 elapsed=1499.0s projected_total=2760.0s cap=21600s powerR=1000
+HARNESS mode=1 cell=305 rows=1000 gidViolations=0 v1HandRelMax=9.685891470606439e-16 auxMismatchMax=0 laV1V2RelMax=NA replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=16.949999999999999 gauss=26.1.4 DONE
+2026-12-25T02:23:26 CELL-COMPLETE c=305 sec=17.686 rows=1000 mode=study
+2026-12-25T02:23:26 PROJECTION after c=305 elapsed=1516.7s projected_total=2752.7s cap=21600s powerR=1000
+HARNESS mode=1 cell=306 rows=1000 gidViolations=0 v1HandRelMax=8.4106462696511578e-16 auxMismatchMax=0 laV1V2RelMax=NA replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=17.370999999999768 gauss=26.1.4 DONE
+2026-12-25T02:23:44 CELL-COMPLETE c=306 sec=18.117 rows=1000 mode=study
+2026-12-25T02:23:44 PROJECTION after c=306 elapsed=1534.8s projected_total=2746.4s cap=21600s powerR=1000
+HARNESS mode=1 cell=307 rows=1000 gidViolations=0 v1HandRelMax=7.1605082239986803e-16 auxMismatchMax=0 laV1V2RelMax=NA replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=17.634000000000231 gauss=26.1.4 DONE
+2026-12-25T02:24:03 CELL-COMPLETE c=307 sec=18.371 rows=1000 mode=study
+2026-12-25T02:24:03 PROJECTION after c=307 elapsed=1553.2s projected_total=2740.7s cap=21600s powerR=1000
+HARNESS mode=1 cell=308 rows=1000 gidViolations=0 v1HandRelMax=7.3912821011168098e-16 auxMismatchMax=0 laV1V2RelMax=NA replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=17.535 gauss=26.1.4 DONE
+2026-12-25T02:24:21 CELL-COMPLETE c=308 sec=18.295 rows=1000 mode=study
+2026-12-25T02:24:21 PROJECTION after c=308 elapsed=1571.5s projected_total=2735.0s cap=21600s powerR=1000
+HARNESS mode=1 cell=309 rows=1000 gidViolations=0 v1HandRelMax=7.7503600406171316e-16 auxMismatchMax=0 laV1V2RelMax=NA replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=18.265999999999767 gauss=26.1.4 DONE
+2026-12-25T02:24:41 CELL-COMPLETE c=309 sec=19.288 rows=1000 mode=study
+2026-12-25T02:24:41 PROJECTION after c=309 elapsed=1590.7s projected_total=2731.2s cap=21600s powerR=1000
+HARNESS mode=1 cell=310 rows=1000 gidViolations=0 v1HandRelMax=1.8337382953237678e-15 auxMismatchMax=0 laV1V2RelMax=NA replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=18.284000000000233 gauss=26.1.4 DONE
+2026-12-25T02:25:00 CELL-COMPLETE c=310 sec=18.940 rows=1000 mode=study
+2026-12-25T02:25:00 PROJECTION after c=310 elapsed=1609.7s projected_total=2726.9s cap=21600s powerR=1000
+HARNESS mode=1 cell=311 rows=1000 gidViolations=0 v1HandRelMax=7.8960908894858557e-16 auxMismatchMax=0 laV1V2RelMax=NA replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=18.5 gauss=26.1.4 DONE
+2026-12-25T02:25:19 CELL-COMPLETE c=311 sec=19.192 rows=1000 mode=study
+2026-12-25T02:25:19 PROJECTION after c=311 elapsed=1628.9s projected_total=2723.1s cap=21600s powerR=1000
+HARNESS mode=1 cell=312 rows=1000 gidViolations=0 v1HandRelMax=8.5157362738521846e-16 auxMismatchMax=0 laV1V2RelMax=NA replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=17.429000000000233 gauss=26.1.4 DONE
+2026-12-25T02:25:37 CELL-COMPLETE c=312 sec=18.343 rows=1000 mode=study
+2026-12-25T02:25:37 PROJECTION after c=312 elapsed=1647.2s projected_total=2718.0s cap=21600s powerR=1000
+HARNESS mode=1 cell=313 rows=1000 gidViolations=0 v1HandRelMax=7.3172442974787244e-16 auxMismatchMax=0 laV1V2RelMax=NA replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=17.3429999999993 gauss=26.1.4 DONE
+2026-12-25T02:25:56 CELL-COMPLETE c=313 sec=18.023 rows=1000 mode=study
+2026-12-25T02:25:56 PROJECTION after c=313 elapsed=1665.2s projected_total=2712.6s cap=21600s powerR=1000
+HARNESS mode=1 cell=314 rows=1000 gidViolations=0 v1HandRelMax=8.5159270052876341e-16 auxMismatchMax=0 laV1V2RelMax=NA replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=17.000999999999767 gauss=26.1.4 DONE
+2026-12-25T02:26:14 CELL-COMPLETE c=314 sec=18.021 rows=1000 mode=study
+2026-12-25T02:26:14 PROJECTION after c=314 elapsed=1683.3s projected_total=2707.2s cap=21600s powerR=1000
+HARNESS mode=1 cell=315 rows=1000 gidViolations=0 v1HandRelMax=1.9447689733717611e-15 auxMismatchMax=0 laV1V2RelMax=NA replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=18.013000000000467 gauss=26.1.4 DONE
+2026-12-25T02:26:33 CELL-COMPLETE c=315 sec=18.687 rows=1000 mode=study
+2026-12-25T02:26:33 PROJECTION after c=315 elapsed=1701.9s projected_total=2703.1s cap=21600s powerR=1000
+HARNESS mode=1 cell=316 rows=1000 gidViolations=0 v1HandRelMax=9.5412868662430506e-16 auxMismatchMax=0 laV1V2RelMax=NA replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=16.955999999999769 gauss=26.1.4 DONE
+2026-12-25T02:26:50 CELL-COMPLETE c=316 sec=17.720 rows=1000 mode=study
+2026-12-25T02:26:50 PROJECTION after c=316 elapsed=1719.7s projected_total=2697.5s cap=21600s powerR=1000
+HARNESS mode=1 cell=317 rows=1000 gidViolations=0 v1HandRelMax=7.8930195470362631e-16 auxMismatchMax=0 laV1V2RelMax=NA replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=17.215999999999767 gauss=26.1.4 DONE
+2026-12-25T02:27:08 CELL-COMPLETE c=317 sec=17.966 rows=1000 mode=study
+2026-12-25T02:27:09 PROJECTION after c=317 elapsed=1737.6s projected_total=2692.5s cap=21600s powerR=1000
+HARNESS mode=1 cell=318 rows=1000 gidViolations=0 v1HandRelMax=6.9170985640142617e-16 auxMismatchMax=0 laV1V2RelMax=NA replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=17.683000000000465 gauss=26.1.4 DONE
+2026-12-25T02:27:27 CELL-COMPLETE c=318 sec=18.542 rows=1000 mode=study
+2026-12-25T02:27:27 PROJECTION after c=318 elapsed=1756.2s projected_total=2688.5s cap=21600s powerR=1000
+HARNESS mode=1 cell=319 rows=1000 gidViolations=0 v1HandRelMax=7.9210181807309538e-16 auxMismatchMax=0 laV1V2RelMax=NA replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=17.325999999999766 gauss=26.1.4 DONE
+2026-12-25T02:27:45 CELL-COMPLETE c=319 sec=18.004 rows=1000 mode=study
+2026-12-25T02:27:45 PROJECTION after c=319 elapsed=1774.2s projected_total=2683.7s cap=21600s powerR=1000
+HARNESS mode=1 cell=320 rows=1000 gidViolations=0 v1HandRelMax=1.8938471264848523e-15 auxMismatchMax=0 laV1V2RelMax=NA replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=18.234000000000233 gauss=26.1.4 DONE
+2026-12-25T02:28:04 CELL-COMPLETE c=320 sec=18.981 rows=1000 mode=study
+2026-12-25T02:28:04 PROJECTION after c=320 elapsed=1793.2s projected_total=2680.5s cap=21600s powerR=1000
+HARNESS mode=1 cell=321 rows=1000 gidViolations=0 v1HandRelMax=1.1153027775210266e-15 auxMismatchMax=0 laV1V2RelMax=NA replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=4.9950000000000001 gauss=26.1.4 DONE
+2026-12-25T02:28:10 CELL-COMPLETE c=321 sec=5.681 rows=1000 mode=study
+2026-12-25T02:28:10 PROJECTION after c=321 elapsed=1798.8s projected_total=2683.1s cap=21600s powerR=1000
+HARNESS mode=1 cell=322 rows=1000 gidViolations=0 v1HandRelMax=8.3024776666125887e-16 auxMismatchMax=0 laV1V2RelMax=NA replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=4.884000000000233 gauss=26.1.4 DONE
+2026-12-25T02:28:16 CELL-COMPLETE c=322 sec=5.860 rows=1000 mode=study
+2026-12-25T02:28:16 PROJECTION after c=322 elapsed=1804.7s projected_total=2685.9s cap=21600s powerR=1000
+HARNESS mode=1 cell=323 rows=1000 gidViolations=0 v1HandRelMax=8.280178213726013e-16 auxMismatchMax=0 laV1V2RelMax=NA replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=4.938000000000466 gauss=26.1.4 DONE
+2026-12-25T02:28:22 CELL-COMPLETE c=323 sec=5.700 rows=1000 mode=study
+2026-12-25T02:28:22 PROJECTION after c=323 elapsed=1810.4s projected_total=2688.5s cap=21600s powerR=1000
+HARNESS mode=1 cell=324 rows=1000 gidViolations=0 v1HandRelMax=7.4771669430749269e-16 auxMismatchMax=0 laV1V2RelMax=NA replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=4.9940000000002325 gauss=26.1.4 DONE
+2026-12-25T02:28:28 CELL-COMPLETE c=324 sec=5.766 rows=1000 mode=study
+2026-12-25T02:28:28 PROJECTION after c=324 elapsed=1816.2s projected_total=2691.2s cap=21600s powerR=1000
+HARNESS mode=1 cell=325 rows=1000 gidViolations=0 v1HandRelMax=1.0945002451399375e-15 auxMismatchMax=0 laV1V2RelMax=NA replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=5.1709999999997676 gauss=26.1.4 DONE
+2026-12-25T02:28:34 CELL-COMPLETE c=325 sec=5.895 rows=1000 mode=study
+2026-12-25T02:28:34 PROJECTION after c=325 elapsed=1822.1s projected_total=2694.0s cap=21600s powerR=1000
+HARNESS mode=1 cell=326 rows=1000 gidViolations=0 v1HandRelMax=8.8136639228025088e-16 auxMismatchMax=0 laV1V2RelMax=NA replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=5.188000000000466 gauss=26.1.4 DONE
+2026-12-25T02:28:40 CELL-COMPLETE c=326 sec=5.929 rows=1000 mode=study
+2026-12-25T02:28:40 PROJECTION after c=326 elapsed=1828.0s projected_total=2696.9s cap=21600s powerR=1000
+HARNESS mode=1 cell=327 rows=1000 gidViolations=0 v1HandRelMax=8.0362101364624068e-16 auxMismatchMax=0 laV1V2RelMax=NA replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=5.3679999999993013 gauss=26.1.4 DONE
+2026-12-25T02:28:46 CELL-COMPLETE c=327 sec=6.055 rows=1000 mode=study
+2026-12-25T02:28:46 PROJECTION after c=327 elapsed=1834.0s projected_total=2700.0s cap=21600s powerR=1000
+HARNESS mode=1 cell=328 rows=1000 gidViolations=0 v1HandRelMax=8.5700217063571315e-16 auxMismatchMax=0 laV1V2RelMax=NA replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=5.3700000000000001 gauss=26.1.4 DONE
+2026-12-25T02:28:52 CELL-COMPLETE c=328 sec=6.125 rows=1000 mode=study
+2026-12-25T02:28:52 PROJECTION after c=328 elapsed=1840.2s projected_total=2703.1s cap=21600s powerR=1000
+HARNESS mode=1 cell=329 rows=1000 gidViolations=0 v1HandRelMax=7.6770373978519263e-16 auxMismatchMax=0 laV1V2RelMax=NA replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=5.1670000000006988 gauss=26.1.4 DONE
+2026-12-25T02:28:58 CELL-COMPLETE c=329 sec=5.886 rows=1000 mode=study
+2026-12-25T02:28:58 PROJECTION after c=329 elapsed=1846.1s projected_total=2705.9s cap=21600s powerR=1000
+HARNESS mode=1 cell=330 rows=1000 gidViolations=0 v1HandRelMax=2.5696759832513986e-15 auxMismatchMax=0 laV1V2RelMax=NA replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=5.6060000000009316 gauss=26.1.4 DONE
+2026-12-25T02:29:05 CELL-COMPLETE c=330 sec=6.401 rows=1000 mode=study
+2026-12-25T02:29:05 PROJECTION after c=330 elapsed=1852.5s projected_total=2709.4s cap=21600s powerR=1000
+HARNESS mode=1 cell=331 rows=1000 gidViolations=0 v1HandRelMax=9.0531685407460981e-16 auxMismatchMax=0 laV1V2RelMax=NA replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=5.5890000000002331 gauss=26.1.4 DONE
+2026-12-25T02:29:11 CELL-COMPLETE c=331 sec=6.317 rows=1000 mode=study
+2026-12-25T02:29:11 PROJECTION after c=331 elapsed=1858.8s projected_total=2712.8s cap=21600s powerR=1000
+HARNESS mode=1 cell=332 rows=1000 gidViolations=0 v1HandRelMax=8.7605170042361564e-16 auxMismatchMax=0 laV1V2RelMax=NA replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=5.2529999999993011 gauss=26.1.4 DONE
+2026-12-25T02:29:17 CELL-COMPLETE c=332 sec=6.055 rows=1000 mode=study
+2026-12-25T02:29:18 PROJECTION after c=332 elapsed=1864.8s projected_total=2715.8s cap=21600s powerR=1000
+HARNESS mode=1 cell=333 rows=1000 gidViolations=0 v1HandRelMax=8.8405467506924156e-16 auxMismatchMax=0 laV1V2RelMax=NA replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=5.5880000000004655 gauss=26.1.4 DONE
+2026-12-25T02:29:24 CELL-COMPLETE c=333 sec=6.263 rows=1000 mode=study
+2026-12-25T02:29:24 PROJECTION after c=333 elapsed=1871.1s projected_total=2719.1s cap=21600s powerR=1000
+HARNESS mode=1 cell=334 rows=1000 gidViolations=0 v1HandRelMax=7.8839152068435419e-16 auxMismatchMax=0 laV1V2RelMax=NA replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=5.5350000000000001 gauss=26.1.4 DONE
+2026-12-25T02:29:30 CELL-COMPLETE c=334 sec=6.330 rows=1000 mode=study
+2026-12-25T02:29:30 PROJECTION after c=334 elapsed=1877.4s projected_total=2722.4s cap=21600s powerR=1000
+HARNESS mode=1 cell=335 rows=1000 gidViolations=0 v1HandRelMax=2.5958282237469573e-15 auxMismatchMax=0 laV1V2RelMax=NA replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=5.8380000000004655 gauss=26.1.4 DONE
+2026-12-25T02:29:37 CELL-COMPLETE c=335 sec=6.504 rows=1000 mode=study
+2026-12-25T02:29:37 PROJECTION after c=335 elapsed=1883.9s projected_total=2726.0s cap=21600s powerR=1000
+HARNESS mode=1 cell=336 rows=1000 gidViolations=0 v1HandRelMax=8.9357293366558213e-16 auxMismatchMax=0 laV1V2RelMax=NA replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=5.5829999999993012 gauss=26.1.4 DONE
+2026-12-25T02:29:43 CELL-COMPLETE c=336 sec=6.279 rows=1000 mode=study
+2026-12-25T02:29:43 PROJECTION after c=336 elapsed=1890.2s projected_total=2729.3s cap=21600s powerR=1000
+HARNESS mode=1 cell=337 rows=1000 gidViolations=0 v1HandRelMax=8.7971792625627046e-16 auxMismatchMax=0 laV1V2RelMax=NA replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=5.9810000000009316 gauss=26.1.4 DONE
+2026-12-25T02:29:50 CELL-COMPLETE c=337 sec=6.691 rows=1000 mode=study
+2026-12-25T02:29:50 PROJECTION after c=337 elapsed=1896.9s projected_total=2733.1s cap=21600s powerR=1000
+HARNESS mode=1 cell=338 rows=1000 gidViolations=0 v1HandRelMax=8.2751282025624608e-16 auxMismatchMax=0 laV1V2RelMax=NA replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=5.5219999999995339 gauss=26.1.4 DONE
+2026-12-25T02:29:57 CELL-COMPLETE c=338 sec=6.293 rows=1000 mode=study
+2026-12-25T02:29:57 PROJECTION after c=338 elapsed=1903.2s projected_total=2736.4s cap=21600s powerR=1000
+HARNESS mode=1 cell=339 rows=1000 gidViolations=0 v1HandRelMax=1.0534556406570536e-15 auxMismatchMax=0 laV1V2RelMax=NA replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=5.7290000000002328 gauss=26.1.4 DONE
+2026-12-25T02:30:03 CELL-COMPLETE c=339 sec=6.603 rows=1000 mode=study
+2026-12-25T02:30:03 PROJECTION after c=339 elapsed=1909.8s projected_total=2740.1s cap=21600s powerR=1000
+HARNESS mode=1 cell=340 rows=1000 gidViolations=0 v1HandRelMax=3.3110286270993781e-15 auxMismatchMax=0 laV1V2RelMax=NA replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=5.5300000000000002 gauss=26.1.4 DONE
+2026-12-25T02:30:10 CELL-COMPLETE c=340 sec=6.222 rows=1000 mode=study
+2026-12-25T02:30:10 PROJECTION after c=340 elapsed=1916.0s projected_total=2743.2s cap=21600s powerR=1000
+HARNESS mode=1 cell=341 rows=1000 gidViolations=0 v1HandRelMax=9.3445978615980642e-16 auxMismatchMax=0 laV1V2RelMax=NA replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=10.215999999999767 gauss=26.1.4 DONE
+2026-12-25T02:30:21 CELL-COMPLETE c=341 sec=10.880 rows=1000 mode=study
+2026-12-25T02:30:21 PROJECTION after c=341 elapsed=1926.9s projected_total=2744.0s cap=21600s powerR=1000
+HARNESS mode=1 cell=342 rows=1000 gidViolations=0 v1HandRelMax=6.1777065347635535e-16 auxMismatchMax=0 laV1V2RelMax=NA replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=9.688000000000466 gauss=26.1.4 DONE
+2026-12-25T02:30:31 CELL-COMPLETE c=342 sec=10.350 rows=1000 mode=study
+2026-12-25T02:30:31 PROJECTION after c=342 elapsed=1937.2s projected_total=2744.0s cap=21600s powerR=1000
+HARNESS mode=1 cell=343 rows=1000 gidViolations=0 v1HandRelMax=6.3177470155636444e-16 auxMismatchMax=0 laV1V2RelMax=NA replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=9.9600000000000009 gauss=26.1.4 DONE
+2026-12-25T02:30:42 CELL-COMPLETE c=343 sec=10.633 rows=1000 mode=study
+2026-12-25T02:30:42 PROJECTION after c=343 elapsed=1947.9s projected_total=2744.4s cap=21600s powerR=1000
+HARNESS mode=1 cell=344 rows=1000 gidViolations=0 v1HandRelMax=6.9841011004558849e-16 auxMismatchMax=0 laV1V2RelMax=NA replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=9.7319999999995339 gauss=26.1.4 DONE
+2026-12-25T02:30:52 CELL-COMPLETE c=344 sec=10.442 rows=1000 mode=study
+2026-12-25T02:30:53 PROJECTION after c=344 elapsed=1958.3s projected_total=2744.5s cap=21600s powerR=1000
+HARNESS mode=1 cell=345 rows=1000 gidViolations=0 v1HandRelMax=8.9674991937371016e-16 auxMismatchMax=0 laV1V2RelMax=NA replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=10.439000000000233 gauss=26.1.4 DONE
+2026-12-25T02:31:04 CELL-COMPLETE c=345 sec=11.107 rows=1000 mode=study
+2026-12-25T02:31:04 PROJECTION after c=345 elapsed=1969.4s projected_total=2745.6s cap=21600s powerR=1000
+HARNESS mode=1 cell=346 rows=1000 gidViolations=0 v1HandRelMax=9.5065063355706085e-16 auxMismatchMax=0 laV1V2RelMax=NA replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=11.149000000000234 gauss=26.1.4 DONE
+2026-12-25T02:31:16 CELL-COMPLETE c=346 sec=11.871 rows=1000 mode=study
+2026-12-25T02:31:16 PROJECTION after c=346 elapsed=1981.3s projected_total=2747.7s cap=21600s powerR=1000
+HARNESS mode=1 cell=347 rows=1000 gidViolations=0 v1HandRelMax=9.1654358205402798e-16 auxMismatchMax=0 laV1V2RelMax=NA replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=11.433000000000465 gauss=26.1.4 DONE
+2026-12-25T02:31:28 CELL-COMPLETE c=347 sec=12.166 rows=1000 mode=study
+2026-12-25T02:31:28 PROJECTION after c=347 elapsed=1993.5s projected_total=2750.2s cap=21600s powerR=1000
+HARNESS mode=1 cell=348 rows=1000 gidViolations=0 v1HandRelMax=7.7101082625716446e-16 auxMismatchMax=0 laV1V2RelMax=NA replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=10.852000000000698 gauss=26.1.4 DONE
+2026-12-25T02:31:40 CELL-COMPLETE c=348 sec=11.596 rows=1000 mode=study
+2026-12-25T02:31:40 PROJECTION after c=348 elapsed=2005.1s projected_total=2751.9s cap=21600s powerR=1000
+HARNESS mode=1 cell=349 rows=1000 gidViolations=0 v1HandRelMax=8.828134325764294e-16 auxMismatchMax=0 laV1V2RelMax=NA replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=10.84 gauss=26.1.4 DONE
+2026-12-25T02:31:51 CELL-COMPLETE c=349 sec=11.635 rows=1000 mode=study
+2026-12-25T02:31:52 PROJECTION after c=349 elapsed=2016.7s projected_total=2753.6s cap=21600s powerR=1000
+HARNESS mode=1 cell=350 rows=1000 gidViolations=0 v1HandRelMax=2.3527932714512882e-15 auxMismatchMax=0 laV1V2RelMax=NA replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=12.002000000000699 gauss=26.1.4 DONE
+2026-12-25T02:32:04 CELL-COMPLETE c=350 sec=12.708 rows=1000 mode=study
+2026-12-25T02:32:04 PROJECTION after c=350 elapsed=2029.4s projected_total=2756.8s cap=21600s powerR=1000
+HARNESS mode=1 cell=351 rows=1000 gidViolations=0 v1HandRelMax=8.665079316240331e-16 auxMismatchMax=0 laV1V2RelMax=NA replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=11.182999999999302 gauss=26.1.4 DONE
+2026-12-25T02:32:16 CELL-COMPLETE c=351 sec=12.020 rows=1000 mode=study
+2026-12-25T02:32:17 PROJECTION after c=351 elapsed=2041.4s projected_total=2759.0s cap=21600s powerR=1000
+HARNESS mode=1 cell=352 rows=1000 gidViolations=0 v1HandRelMax=7.6079404333882306e-16 auxMismatchMax=0 laV1V2RelMax=NA replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=11.148000000000465 gauss=26.1.4 DONE
+2026-12-25T02:32:28 CELL-COMPLETE c=352 sec=11.924 rows=1000 mode=study
+2026-12-25T02:32:29 PROJECTION after c=352 elapsed=2053.3s projected_total=2761.0s cap=21600s powerR=1000
+HARNESS mode=1 cell=353 rows=1000 gidViolations=0 v1HandRelMax=7.6967938925375605e-16 auxMismatchMax=0 laV1V2RelMax=NA replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=11.859000000000233 gauss=26.1.4 DONE
+2026-12-25T02:32:41 CELL-COMPLETE c=353 sec=12.559 rows=1000 mode=study
+2026-12-25T02:32:41 PROJECTION after c=353 elapsed=2065.9s projected_total=2763.9s cap=21600s powerR=1000
+HARNESS mode=1 cell=354 rows=1000 gidViolations=0 v1HandRelMax=7.6082882647061027e-16 auxMismatchMax=0 laV1V2RelMax=NA replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=11.371999999999534 gauss=26.1.4 DONE
+2026-12-25T02:32:53 CELL-COMPLETE c=354 sec=12.129 rows=1000 mode=study
+2026-12-25T02:32:54 PROJECTION after c=354 elapsed=2078.0s projected_total=2766.2s cap=21600s powerR=1000
+HARNESS mode=1 cell=355 rows=1000 gidViolations=0 v1HandRelMax=2.2851837959064038e-15 auxMismatchMax=0 laV1V2RelMax=NA replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=11.584000000000232 gauss=26.1.4 DONE
+2026-12-25T02:33:06 CELL-COMPLETE c=355 sec=12.507 rows=1000 mode=study
+2026-12-25T02:33:06 PROJECTION after c=355 elapsed=2090.5s projected_total=2768.9s cap=21600s powerR=1000
+HARNESS mode=1 cell=356 rows=1000 gidViolations=0 v1HandRelMax=8.5821336307904824e-16 auxMismatchMax=0 laV1V2RelMax=NA replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=10.869999999999999 gauss=26.1.4 DONE
+2026-12-25T02:33:18 CELL-COMPLETE c=356 sec=11.573 rows=1000 mode=study
+2026-12-25T02:33:18 PROJECTION after c=356 elapsed=2102.1s projected_total=2770.4s cap=21600s powerR=1000
+HARNESS mode=1 cell=357 rows=1000 gidViolations=0 v1HandRelMax=7.3319037004347296e-16 auxMismatchMax=0 laV1V2RelMax=NA replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=11.206999999999534 gauss=26.1.4 DONE
+2026-12-25T02:33:30 CELL-COMPLETE c=357 sec=12.002 rows=1000 mode=study
+2026-12-25T02:33:30 PROJECTION after c=357 elapsed=2114.1s projected_total=2772.5s cap=21600s powerR=1000
+HARNESS mode=1 cell=358 rows=1000 gidViolations=0 v1HandRelMax=6.5237711854041187e-16 auxMismatchMax=0 laV1V2RelMax=NA replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=11.792999999999301 gauss=26.1.4 DONE
+2026-12-25T02:33:42 CELL-COMPLETE c=358 sec=12.456 rows=1000 mode=study
+2026-12-25T02:33:43 PROJECTION after c=358 elapsed=2126.6s projected_total=2775.1s cap=21600s powerR=1000
+HARNESS mode=1 cell=359 rows=1000 gidViolations=0 v1HandRelMax=8.089889877827481e-16 auxMismatchMax=0 laV1V2RelMax=NA replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=11.515000000000001 gauss=26.1.4 DONE
+2026-12-25T02:33:55 CELL-COMPLETE c=359 sec=12.216 rows=1000 mode=study
+2026-12-25T02:33:55 PROJECTION after c=359 elapsed=2138.8s projected_total=2777.4s cap=21600s powerR=1000
+HARNESS mode=1 cell=360 rows=1000 gidViolations=0 v1HandRelMax=2.3228784089443719e-15 auxMismatchMax=0 laV1V2RelMax=NA replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=11.623999999999068 gauss=26.1.4 DONE
+2026-12-25T02:34:07 CELL-COMPLETE c=360 sec=12.454 rows=1000 mode=study
+2026-12-25T02:34:07 PROJECTION after c=360 elapsed=2151.2s projected_total=2779.9s cap=21600s powerR=1000
+HARNESS mode=1 cell=361 rows=1000 gidViolations=0 v1HandRelMax=1.0482064175919214e-15 auxMismatchMax=0 laV1V2RelMax=NA replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=22.437000000000697 gauss=26.1.4 DONE
+2026-12-25T02:34:31 CELL-COMPLETE c=361 sec=23.268 rows=1000 mode=study
+2026-12-25T02:34:31 PROJECTION after c=361 elapsed=2174.5s projected_total=2769.5s cap=21600s powerR=1000
+HARNESS mode=1 cell=362 rows=1000 gidViolations=0 v1HandRelMax=7.0355605600931869e-16 auxMismatchMax=0 laV1V2RelMax=NA replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=22.312999999999303 gauss=26.1.4 DONE
+2026-12-25T02:34:54 CELL-COMPLETE c=362 sec=23.081 rows=1000 mode=study
+2026-12-25T02:34:54 PROJECTION after c=362 elapsed=2197.6s projected_total=2759.2s cap=21600s powerR=1000
+HARNESS mode=1 cell=363 rows=1000 gidViolations=0 v1HandRelMax=7.6424990846871238e-16 auxMismatchMax=0 laV1V2RelMax=NA replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=22.802000000000699 gauss=26.1.4 DONE
+2026-12-25T02:35:18 CELL-COMPLETE c=363 sec=23.496 rows=1000 mode=study
+2026-12-25T02:35:18 PROJECTION after c=363 elapsed=2221.1s projected_total=2749.7s cap=21600s powerR=1000
+HARNESS mode=1 cell=364 rows=1000 gidViolations=0 v1HandRelMax=8.2577721306236976e-16 auxMismatchMax=0 laV1V2RelMax=NA replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=21.867000000000697 gauss=26.1.4 DONE
+2026-12-25T02:35:41 CELL-COMPLETE c=364 sec=22.830 rows=1000 mode=study
+2026-12-25T02:35:41 PROJECTION after c=364 elapsed=2243.9s projected_total=2739.6s cap=21600s powerR=1000
+HARNESS mode=1 cell=365 rows=1000 gidViolations=0 v1HandRelMax=8.1514495464331591e-16 auxMismatchMax=0 laV1V2RelMax=NA replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=23.213000000000466 gauss=26.1.4 DONE
+2026-12-25T02:36:05 CELL-COMPLETE c=365 sec=23.988 rows=1000 mode=study
+2026-12-25T02:36:05 PROJECTION after c=365 elapsed=2267.9s projected_total=2731.2s cap=21600s powerR=1000
+HARNESS mode=1 cell=366 rows=1000 gidViolations=0 v1HandRelMax=1.0081904590020245e-15 auxMismatchMax=0 laV1V2RelMax=NA replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=24.86600000000093 gauss=26.1.4 DONE
+2026-12-25T02:36:30 CELL-COMPLETE c=366 sec=25.612 rows=1000 mode=study
+2026-12-25T02:36:31 PROJECTION after c=366 elapsed=2293.5s projected_total=2724.9s cap=21600s powerR=1000
+HARNESS mode=1 cell=367 rows=1000 gidViolations=0 v1HandRelMax=7.085828866449257e-16 auxMismatchMax=0 laV1V2RelMax=NA replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=25.820999999999767 gauss=26.1.4 DONE
+2026-12-25T02:36:57 CELL-COMPLETE c=367 sec=26.639 rows=1000 mode=study
+2026-12-25T02:36:57 PROJECTION after c=367 elapsed=2320.2s projected_total=2720.0s cap=21600s powerR=1000
+HARNESS mode=1 cell=368 rows=1000 gidViolations=0 v1HandRelMax=7.0005609927293382e-16 auxMismatchMax=0 laV1V2RelMax=NA replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=25.757000000000698 gauss=26.1.4 DONE
+2026-12-25T02:37:24 CELL-COMPLETE c=368 sec=26.461 rows=1000 mode=study
+2026-12-25T02:37:24 PROJECTION after c=368 elapsed=2346.6s projected_total=2715.0s cap=21600s powerR=1000
+HARNESS mode=1 cell=369 rows=1000 gidViolations=0 v1HandRelMax=7.1182789975521435e-16 auxMismatchMax=0 laV1V2RelMax=NA replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=25.414000000000232 gauss=26.1.4 DONE
+2026-12-25T02:37:50 CELL-COMPLETE c=369 sec=26.127 rows=1000 mode=study
+2026-12-25T02:37:50 PROJECTION after c=369 elapsed=2372.7s projected_total=2709.8s cap=21600s powerR=1000
+HARNESS mode=1 cell=370 rows=1000 gidViolations=0 v1HandRelMax=1.6787098155379553e-15 auxMismatchMax=0 laV1V2RelMax=NA replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=26.3079999999993 gauss=26.1.4 DONE
+2026-12-25T02:38:17 CELL-COMPLETE c=370 sec=27.223 rows=1000 mode=study
+2026-12-25T02:38:18 PROJECTION after c=370 elapsed=2400.0s projected_total=2705.9s cap=21600s powerR=1000
+HARNESS mode=1 cell=371 rows=1000 gidViolations=0 v1HandRelMax=7.5809573609535803e-16 auxMismatchMax=0 laV1V2RelMax=NA replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=25.425000000000001 gauss=26.1.4 DONE
+2026-12-25T02:38:44 CELL-COMPLETE c=371 sec=26.204 rows=1000 mode=study
+2026-12-25T02:38:44 PROJECTION after c=371 elapsed=2426.2s projected_total=2701.1s cap=21600s powerR=1000
+HARNESS mode=1 cell=372 rows=1000 gidViolations=0 v1HandRelMax=8.0992561018282456e-16 auxMismatchMax=0 laV1V2RelMax=NA replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=25.257000000000698 gauss=26.1.4 DONE
+2026-12-25T02:39:10 CELL-COMPLETE c=372 sec=25.957 rows=1000 mode=study
+2026-12-25T02:39:10 PROJECTION after c=372 elapsed=2452.1s projected_total=2696.0s cap=21600s powerR=1000
+HARNESS mode=1 cell=373 rows=1000 gidViolations=0 v1HandRelMax=6.5972080550795489e-16 auxMismatchMax=0 laV1V2RelMax=NA replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=25.180999999999766 gauss=26.1.4 DONE
+2026-12-25T02:39:36 CELL-COMPLETE c=373 sec=25.842 rows=1000 mode=study
+2026-12-25T02:39:36 PROJECTION after c=373 elapsed=2478.0s projected_total=2691.0s cap=21600s powerR=1000
+HARNESS mode=1 cell=374 rows=1000 gidViolations=0 v1HandRelMax=7.781490644459681e-16 auxMismatchMax=0 laV1V2RelMax=NA replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=26.31600000000093 gauss=26.1.4 DONE
+2026-12-25T02:40:03 CELL-COMPLETE c=374 sec=27.061 rows=1000 mode=study
+2026-12-25T02:40:03 PROJECTION after c=374 elapsed=2505.0s projected_total=2687.4s cap=21600s powerR=1000
+HARNESS mode=1 cell=375 rows=1000 gidViolations=0 v1HandRelMax=1.6758809345739991e-15 auxMismatchMax=0 laV1V2RelMax=NA replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=26.174000000000234 gauss=26.1.4 DONE
+2026-12-25T02:40:30 CELL-COMPLETE c=375 sec=27.054 rows=1000 mode=study
+2026-12-25T02:40:30 PROJECTION after c=375 elapsed=2532.1s projected_total=2683.8s cap=21600s powerR=1000
+HARNESS mode=1 cell=376 rows=1000 gidViolations=0 v1HandRelMax=8.2626265894967337e-16 auxMismatchMax=0 laV1V2RelMax=NA replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=25.044000000000231 gauss=26.1.4 DONE
+2026-12-25T02:40:56 CELL-COMPLETE c=376 sec=25.729 rows=1000 mode=study
+2026-12-25T02:40:56 PROJECTION after c=376 elapsed=2557.8s projected_total=2679.0s cap=21600s powerR=1000
+HARNESS mode=1 cell=377 rows=1000 gidViolations=0 v1HandRelMax=6.7484847692198464e-16 auxMismatchMax=0 laV1V2RelMax=NA replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=25.685999999999765 gauss=26.1.4 DONE
+2026-12-25T02:41:23 CELL-COMPLETE c=377 sec=26.406 rows=1000 mode=study
+2026-12-25T02:41:23 PROJECTION after c=377 elapsed=2584.2s projected_total=2675.0s cap=21600s powerR=1000
+HARNESS mode=1 cell=378 rows=1000 gidViolations=0 v1HandRelMax=7.2389986296736914e-16 auxMismatchMax=0 laV1V2RelMax=NA replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=26.609999999999999 gauss=26.1.4 DONE
+2026-12-25T02:41:50 CELL-COMPLETE c=378 sec=27.284 rows=1000 mode=study
+2026-12-25T02:41:50 PROJECTION after c=378 elapsed=2611.5s projected_total=2671.9s cap=21600s powerR=1000
+HARNESS mode=1 cell=379 rows=1000 gidViolations=0 v1HandRelMax=7.6406995050028101e-16 auxMismatchMax=0 laV1V2RelMax=NA replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=25.550000000000001 gauss=26.1.4 DONE
+2026-12-25T02:42:16 CELL-COMPLETE c=379 sec=26.266 rows=1000 mode=study
+2026-12-25T02:42:16 PROJECTION after c=379 elapsed=2637.8s projected_total=2667.9s cap=21600s powerR=1000
+HARNESS mode=1 cell=380 rows=1000 gidViolations=0 v1HandRelMax=1.7700126476984783e-15 auxMismatchMax=0 laV1V2RelMax=NA replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=26.864999999999998 gauss=26.1.4 DONE
+2026-12-25T02:42:44 CELL-COMPLETE c=380 sec=27.653 rows=1000 mode=study
+2026-12-25T02:42:44 PROJECTION after c=380 elapsed=2665.4s projected_total=2665.4s cap=21600s powerR=1000
+HARNESS mode=2 cell=101 rows=2 gidViolations=0 v1HandRelMax=1.3415962624331289e-16 auxMismatchMax=0 laV1V2RelMax=0 replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=0.01 gauss=26.1.4 DONE
+2026-12-25T02:42:57 CELL-COMPLETE c=101 sec=0.678 rows=2 mode=det
+HARNESS mode=2 cell=136 rows=2 gidViolations=0 v1HandRelMax=2.8298700815663454e-16 auxMismatchMax=0 laV1V2RelMax=NA replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=0.062999999999301504 gauss=26.1.4 DONE
+2026-12-25T02:42:58 CELL-COMPLETE c=136 sec=0.780 rows=2 mode=det
+HARNESS mode=2 cell=143 rows=2 gidViolations=0 v1HandRelMax=2.1748446450362635e-16 auxMismatchMax=0 laV1V2RelMax=NA replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=0.01 gauss=26.1.4 DONE
+2026-12-25T02:42:58 CELL-COMPLETE c=143 sec=0.716 rows=2 mode=det
+HARNESS mode=2 cell=201 rows=2 gidViolations=0 v1HandRelMax=3.0709969194203908e-16 auxMismatchMax=0 laV1V2RelMax=0 replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=0.01 gauss=26.1.4 DONE
+2026-12-25T02:42:59 CELL-COMPLETE c=201 sec=0.699 rows=2 mode=det
+HARNESS mode=2 cell=380 rows=2 gidViolations=0 v1HandRelMax=4.2392686577221731e-16 auxMismatchMax=0 laV1V2RelMax=NA replayHomogVMaxAbs=0 replayBestVMaxAbs=0 sec=0.058000000000465658 gauss=26.1.4 DONE
+2026-12-25T02:43:00 CELL-COMPLETE c=380 sec=0.803 rows=2 mode=det
+G-DET PASS cells=101,136,143,201,380
+2026-12-25T02:51:41 SOURCE-TESTS PASS run_source_tests.ps1 (no skips) on the run commit 23375c3a4e8af67a36bc97e18217c3c9998dbc6b after the study: run_source_tests.ps1: PASS, 42 test files ALL CHECKS PASSED, 0 failed; output out/prerun_checks/source_tests_run_commit.txt
+2026-12-25T02:52:36 ANALYSIS-DEFECT dc2_analyze.py --mode final stopped (ValueError) on the token '+DEN' in pV3: 1604 rows in 12 power cells (k = 5 rhoMult cells of iterated AIDS/QUAIDS families; statV3 >= 1430 there). GAUSS sprintf('%.17g') prints a positive denormal (0 < p < 2.2251e-308) as '+DEN' (probe out/prerun_checks/denprobe.e: 1e-310 -> +DEN). Cell files are kept as is. Fix: the analysis parses +DEN/-DEN as +-5e-324 (same reject decision at every level for any value in that interval); V3 is reported, not gated; no size cell has the token.
