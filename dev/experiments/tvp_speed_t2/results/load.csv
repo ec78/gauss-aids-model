@@ -1,0 +1,160 @@
+time,event,job_id,attempt,kind,free_gb,cpu_pct,other_gauss,waits,wait_s,condition,ref_s,baseline_s,outlier,note
+2026-12-25T08:42:39,job,N2-n12-t200-s7001-Horacle-q1,1,first,5.251,7.4,False,0,0,,0.075,,,
+2026-12-25T08:42:39,outlier_check,N2-n12-t200-s7001-Horacle-q1,1,first,,,,,,,0.075,0.071000000000931318,False,baseline: calibration
+2026-12-25T08:43:02,job,N2-n12-t200-s7001-Horacle-q10,1,first,5.066,13,False,0,0,,0.077000000001862648,,,
+2026-12-25T08:43:02,outlier_check,N2-n12-t200-s7001-Horacle-q10,1,first,,,,,,,0.077000000001862648,0.071000000000931318,False,baseline: calibration
+2026-12-25T08:43:22,job,N2-n12-t200-s7001-Horacle-q0.1,1,first,4.839,14.8,False,0,0,,0.15699999999720604,,,
+2026-12-25T08:43:22,outlier_check,N2-n12-t200-s7001-Horacle-q0.1,1,first,,,,,,,0.15699999999720604,0.071000000000931318,True,baseline: calibration
+2026-12-25T08:43:42,job,N2-n12-t200-s7001-Horacle-q0.1,2,redo,5.027,15.2,False,0,0,,0.075999999996274714,0.071000000000931318,False,redo; endpoints identical
+2026-12-25T08:44:02,job,N2-n12-t200-s7002-Horacle-q1,1,first,4.912,7.4,False,0,0,,0.075,,,
+2026-12-25T08:44:02,outlier_check,N2-n12-t200-s7002-Horacle-q1,1,first,,,,,,,0.075,0.071000000000931318,False,baseline: calibration
+2026-12-25T13:35:19,job,N2-n12-t200-s7002-Horacle-q10,1,first,3.864,4.6,False,0,0,,0.07,,,
+2026-12-25T13:35:19,outlier_check,N2-n12-t200-s7002-Horacle-q10,1,first,,,,,,,0.07,0.071000000000931318,False,baseline: calibration
+2026-12-25T13:35:37,job,N2-n12-t200-s7002-Horacle-q0.1,1,first,3.876,4.6,False,0,0,,0.072000000001862643,,,
+2026-12-25T13:35:37,outlier_check,N2-n12-t200-s7002-Horacle-q0.1,1,first,,,,,,,0.072000000001862643,0.071000000000931318,False,baseline: calibration
+2026-12-25T13:35:53,job,N2-n12-t200-s7003-Horacle-q1,1,first,3.883,4,False,0,0,,0.07,,,
+2026-12-25T13:35:53,outlier_check,N2-n12-t200-s7003-Horacle-q1,1,first,,,,,,,0.07,0.071000000000931318,False,baseline: calibration
+2026-12-25T13:36:14,job,N2-n12-t200-s7003-Horacle-q10,1,first,3.896,4.8,False,0,0,,0.07099999999627471,,,
+2026-12-25T13:36:14,outlier_check,N2-n12-t200-s7003-Horacle-q10,1,first,,,,,,,0.07099999999627471,0.071000000000931318,False,baseline: calibration
+2026-12-25T13:36:30,job,N2-n12-t200-s7003-Horacle-q0.1,1,first,3.946,5,False,0,0,,0.072000000001862643,,,
+2026-12-25T13:36:30,outlier_check,N2-n12-t200-s7003-Horacle-q0.1,1,first,,,,,,,0.072000000001862643,0.071000000000931318,False,baseline: calibration
+2026-12-25T13:36:47,job,N2-n12-t200-s7004-Horacle-q1,1,first,3.977,6.4,False,0,0,,0.07,,,
+2026-12-25T13:36:47,outlier_check,N2-n12-t200-s7004-Horacle-q1,1,first,,,,,,,0.07,0.071000000000931318,False,baseline: calibration
+2026-12-25T13:37:06,job,N2-n12-t200-s7004-Horacle-q10,1,first,3.948,5.6,False,0,0,,0.07,,,
+2026-12-25T13:37:06,outlier_check,N2-n12-t200-s7004-Horacle-q10,1,first,,,,,,,0.07,0.071000000000931318,False,baseline: calibration
+2026-12-25T13:37:24,job,N2-n12-t200-s7004-Horacle-q0.1,1,first,3.896,3,False,0,0,,0.07,,,
+2026-12-25T13:37:24,outlier_check,N2-n12-t200-s7004-Horacle-q0.1,1,first,,,,,,,0.07,0.071000000000931318,False,baseline: calibration
+2026-12-25T13:40:25,job,N2-n12-t200-s7005-Horacle-q1,1,first,4.103,4,False,0,0,,0.07,,,
+2026-12-25T13:40:25,outlier_check,N2-n12-t200-s7005-Horacle-q1,1,first,,,,,,,0.07,0.071000000000931318,False,baseline: calibration
+2026-12-25T13:43:32,job,N2-n12-t200-s7005-Horacle-q10,1,first,4.101,2.8,False,0,0,,0.07099999999627471,,,
+2026-12-25T13:43:32,outlier_check,N2-n12-t200-s7005-Horacle-q10,1,first,,,,,,,0.07099999999627471,0.071000000000931318,False,baseline: calibration
+2026-12-25T13:46:39,job,N2-n12-t200-s7005-Horacle-q0.1,1,first,3.74,5.2,False,0,0,,0.073999999994412063,,,
+2026-12-25T13:46:39,outlier_check,N2-n12-t200-s7005-Horacle-q0.1,1,first,,,,,,,0.073999999994412063,0.071000000000931318,False,baseline: calibration
+2026-12-25T13:46:56,job,N2-n12-t200-s7006-Horacle-q1,1,first,3.819,3.8,False,0,0,,0.0740000000037253,,,
+2026-12-25T13:46:56,outlier_check,N2-n12-t200-s7006-Horacle-q1,1,first,,,,,,,0.0740000000037253,0.071000000000931318,False,baseline: calibration
+2026-12-25T13:47:15,job,N2-n12-t200-s7006-Horacle-q10,1,first,3.712,3.8,False,0,0,,0.076000000005587931,,,
+2026-12-25T13:47:15,outlier_check,N2-n12-t200-s7006-Horacle-q10,1,first,,,,,,,0.076000000005587931,0.071000000000931318,False,baseline: calibration
+2026-12-25T13:47:36,job,N2-n12-t200-s7006-Horacle-q0.1,1,first,5.675,4,False,0,0,,0.0740000000037253,,,
+2026-12-25T13:47:36,outlier_check,N2-n12-t200-s7006-Horacle-q0.1,1,first,,,,,,,0.0740000000037253,0.071000000000931318,False,baseline: calibration
+2026-12-25T13:47:55,job,N2-n12-t200-s7007-Horacle-q1,1,first,5.523,5,False,0,0,,0.07299999999813736,,,
+2026-12-25T13:47:55,outlier_check,N2-n12-t200-s7007-Horacle-q1,1,first,,,,,,,0.07299999999813736,0.071000000000931318,False,baseline: calibration
+2026-12-25T13:48:17,job,N2-n12-t200-s7007-Horacle-q10,1,first,5.475,5.8,False,0,0,,0.073999999994412063,,,
+2026-12-25T13:48:17,outlier_check,N2-n12-t200-s7007-Horacle-q10,1,first,,,,,,,0.073999999994412063,0.071000000000931318,False,baseline: calibration
+2026-12-25T13:48:33,job,N2-n12-t200-s7007-Horacle-q0.1,1,first,5.544,5.2,False,0,0,,0.07299999999813736,,,
+2026-12-25T13:48:33,outlier_check,N2-n12-t200-s7007-Horacle-q0.1,1,first,,,,,,,0.07299999999813736,0.071000000000931318,False,baseline: calibration
+2026-12-25T13:48:53,job,N2-n12-t200-s7008-Horacle-q1,1,first,5.549,4.2,False,0,0,,0.077000000001862648,,,
+2026-12-25T13:48:53,outlier_check,N2-n12-t200-s7008-Horacle-q1,1,first,,,,,,,0.077000000001862648,0.071000000000931318,False,baseline: calibration
+2026-12-25T13:49:13,job,N2-n12-t200-s7008-Horacle-q10,1,first,5.536,4.6,False,0,0,,0.075,,,
+2026-12-25T13:49:13,outlier_check,N2-n12-t200-s7008-Horacle-q10,1,first,,,,,,,0.075,0.071000000000931318,False,baseline: calibration
+2026-12-25T13:49:30,job,N2-n12-t200-s7008-Horacle-q0.1,1,first,5.496,5.4,False,0,0,,0.077999999998137351,,,
+2026-12-25T13:49:30,outlier_check,N2-n12-t200-s7008-Horacle-q0.1,1,first,,,,,,,0.077999999998137351,0.071000000000931318,False,baseline: calibration
+2026-12-25T13:49:50,job,N2-n12-t200-s7001-Hstatic-q1,1,first,5.485,3.6,False,0,0,,0.07299999999813736,,,
+2026-12-25T13:49:50,outlier_check,N2-n12-t200-s7001-Hstatic-q1,1,first,,,,,,,0.07299999999813736,0.071000000000931318,False,baseline: calibration
+2026-12-25T13:50:10,job,N2-n12-t200-s7001-Hstatic-q10,1,first,5.338,3,False,0,0,,0.07299999999813736,,,
+2026-12-25T13:50:10,outlier_check,N2-n12-t200-s7001-Hstatic-q10,1,first,,,,,,,0.07299999999813736,0.071000000000931318,False,baseline: calibration
+2026-12-25T13:50:30,job,N2-n12-t200-s7001-Hstatic-q0.1,1,first,5.398,5.2,False,0,0,,0.077999999998137351,,,
+2026-12-25T13:50:30,outlier_check,N2-n12-t200-s7001-Hstatic-q0.1,1,first,,,,,,,0.077999999998137351,0.071000000000931318,False,baseline: calibration
+2026-12-25T13:50:47,job,N2-n12-t200-s7002-Hstatic-q1,1,first,4.995,3.2,False,0,0,,0.07299999999813736,,,
+2026-12-25T13:50:47,outlier_check,N2-n12-t200-s7002-Hstatic-q1,1,first,,,,,,,0.07299999999813736,0.071000000000931318,False,baseline: calibration
+2026-12-25T13:51:06,job,N2-n12-t200-s7002-Hstatic-q10,1,first,4.997,4.2,False,0,0,,0.075,,,
+2026-12-25T13:51:06,outlier_check,N2-n12-t200-s7002-Hstatic-q10,1,first,,,,,,,0.075,0.071000000000931318,False,baseline: calibration
+2026-12-25T13:51:22,job,N2-n12-t200-s7002-Hstatic-q0.1,1,first,4.994,2.8,False,0,0,,0.07299999999813736,,,
+2026-12-25T13:51:22,outlier_check,N2-n12-t200-s7002-Hstatic-q0.1,1,first,,,,,,,0.07299999999813736,0.071000000000931318,False,baseline: calibration
+2026-12-25T13:51:40,job,N2-n12-t200-s7003-Hstatic-q1,1,first,5.018,2.6,False,0,0,,0.077000000001862648,,,
+2026-12-25T13:51:40,outlier_check,N2-n12-t200-s7003-Hstatic-q1,1,first,,,,,,,0.077000000001862648,0.071000000000931318,False,baseline: calibration
+2026-12-25T13:52:01,job,N2-n12-t200-s7003-Hstatic-q10,1,first,5.002,4.8,False,0,0,,0.073000000007450577,,,
+2026-12-25T13:52:01,outlier_check,N2-n12-t200-s7003-Hstatic-q10,1,first,,,,,,,0.073000000007450577,0.071000000000931318,False,baseline: calibration
+2026-12-25T13:52:17,job,N2-n12-t200-s7003-Hstatic-q0.1,1,first,4.856,4,False,0,0,,0.077999999998137351,,,
+2026-12-25T13:52:17,outlier_check,N2-n12-t200-s7003-Hstatic-q0.1,1,first,,,,,,,0.077999999998137351,0.071000000000931318,False,baseline: calibration
+2026-12-25T13:52:34,job,N2-n12-t200-s7004-Hstatic-q1,1,first,4.879,2.8,False,0,0,,0.07299999999813736,,,
+2026-12-25T13:52:34,outlier_check,N2-n12-t200-s7004-Hstatic-q1,1,first,,,,,,,0.07299999999813736,0.071000000000931318,False,baseline: calibration
+2026-12-25T13:52:53,job,N2-n12-t200-s7004-Hstatic-q10,1,first,5.131,4.2,False,0,0,,0.075,,,
+2026-12-25T13:52:53,outlier_check,N2-n12-t200-s7004-Hstatic-q10,1,first,,,,,,,0.075,0.071000000000931318,False,baseline: calibration
+2026-12-25T13:53:10,job,N2-n12-t200-s7004-Hstatic-q0.1,1,first,5.121,5.2,False,0,0,,0.075,,,
+2026-12-25T13:53:10,outlier_check,N2-n12-t200-s7004-Hstatic-q0.1,1,first,,,,,,,0.075,0.071000000000931318,False,baseline: calibration
+2026-12-25T13:56:18,job,N2-n12-t200-s7005-Hstatic-q1,1,first,5.098,3.6,False,0,0,,0.075,,,
+2026-12-25T13:56:18,outlier_check,N2-n12-t200-s7005-Hstatic-q1,1,first,,,,,,,0.075,0.071000000000931318,False,baseline: calibration
+2026-12-25T13:59:30,job,N2-n12-t200-s7005-Hstatic-q10,1,first,5.148,5.6,False,0,0,,0.073000000007450577,,,
+2026-12-25T13:59:30,outlier_check,N2-n12-t200-s7005-Hstatic-q10,1,first,,,,,,,0.073000000007450577,0.071000000000931318,False,baseline: calibration
+2026-12-25T14:02:57,job,N2-n12-t200-s7005-Hstatic-q0.1,1,first,4.232,12.4,False,0,0,,0.082000000001862638,,,
+2026-12-25T14:02:57,outlier_check,N2-n12-t200-s7005-Hstatic-q0.1,1,first,,,,,,,0.082000000001862638,0.071000000000931318,False,baseline: calibration
+2026-12-25T14:03:18,job,N2-n12-t200-s7006-Hstatic-q1,1,first,4.328,4.8,False,0,0,,0.076000000005587931,,,
+2026-12-25T14:03:18,outlier_check,N2-n12-t200-s7006-Hstatic-q1,1,first,,,,,,,0.076000000005587931,0.071000000000931318,False,baseline: calibration
+2026-12-25T14:03:38,job,N2-n12-t200-s7006-Hstatic-q10,1,first,4.302,13.4,False,0,0,,0.085,,,
+2026-12-25T14:03:38,outlier_check,N2-n12-t200-s7006-Hstatic-q10,1,first,,,,,,,0.085,0.071000000000931318,False,baseline: calibration
+2026-12-25T14:04:02,job,N2-n12-t200-s7006-Hstatic-q0.1,1,first,4.056,12.6,False,0,0,,0.12,,,
+2026-12-25T14:04:02,outlier_check,N2-n12-t200-s7006-Hstatic-q0.1,1,first,,,,,,,0.12,0.071000000000931318,True,baseline: calibration
+2026-12-25T14:04:23,job,N2-n12-t200-s7006-Hstatic-q0.1,2,redo,4.328,16.8,False,0,0,,0.08,0.071000000000931318,False,redo; endpoints identical
+2026-12-25T14:04:41,job,N2-n12-t200-s7007-Hstatic-q1,1,first,4.285,14.8,False,0,0,,0.082000000001862638,,,
+2026-12-25T14:04:41,outlier_check,N2-n12-t200-s7007-Hstatic-q1,1,first,,,,,,,0.082000000001862638,0.071000000000931318,False,baseline: calibration
+2026-12-25T14:04:59,job,N2-n12-t200-s7007-Hstatic-q10,1,first,4.305,9.4,False,0,0,,0.078999999994412068,,,
+2026-12-25T14:04:59,outlier_check,N2-n12-t200-s7007-Hstatic-q10,1,first,,,,,,,0.078999999994412068,0.071000000000931318,False,baseline: calibration
+2026-12-25T14:05:16,job,N2-n12-t200-s7007-Hstatic-q0.1,1,first,4.278,9.6,False,0,0,,0.077000000001862648,,,
+2026-12-25T14:05:16,outlier_check,N2-n12-t200-s7007-Hstatic-q0.1,1,first,,,,,,,0.077000000001862648,0.071000000000931318,False,baseline: calibration
+2026-12-25T14:05:37,job,N2-n12-t200-s7008-Hstatic-q1,1,first,4.424,4,False,0,0,,0.073999999994412063,,,
+2026-12-25T14:05:37,outlier_check,N2-n12-t200-s7008-Hstatic-q1,1,first,,,,,,,0.073999999994412063,0.071000000000931318,False,baseline: calibration
+2026-12-25T14:05:57,job,N2-n12-t200-s7008-Hstatic-q10,1,first,4.415,5.2,False,0,0,,0.075999999996274714,,,
+2026-12-25T14:05:57,outlier_check,N2-n12-t200-s7008-Hstatic-q10,1,first,,,,,,,0.075999999996274714,0.071000000000931318,False,baseline: calibration
+2026-12-25T14:06:17,job,N2-n12-t200-s7008-Hstatic-q0.1,1,first,4.297,16.6,False,0,0,,0.082999999998137355,,,
+2026-12-25T14:06:18,outlier_check,N2-n12-t200-s7008-Hstatic-q0.1,1,first,,,,,,,0.082999999998137355,0.071000000000931318,False,baseline: calibration
+2026-12-25T14:06:47,job,N2-n12-t500-s7001-Horacle-q1,1,first,4.31,9.4,False,0,0,,0.078999999994412068,,,
+2026-12-25T14:06:47,outlier_check,N2-n12-t500-s7001-Horacle-q1,1,first,,,,,,,0.078999999994412068,0.071000000000931318,False,baseline: calibration
+2026-12-25T14:07:21,job,N2-n12-t500-s7001-Horacle-q10,1,first,4.246,9.8,False,0,0,,0.082999999998137355,,,
+2026-12-25T14:07:21,outlier_check,N2-n12-t500-s7001-Horacle-q10,1,first,,,,,,,0.082999999998137355,0.071000000000931318,False,baseline: calibration
+2026-12-25T18:13:31,job,N2-n12-t500-s7001-Horacle-q0.1,1,first,4.121,3.8,False,0,0,,0.072000000001862643,,,
+2026-12-25T18:13:31,outlier_check,N2-n12-t500-s7001-Horacle-q0.1,1,first,,,,,,,0.072000000001862643,0.071000000000931318,False,baseline: calibration
+2026-12-25T18:13:59,job,N2-n12-t500-s7002-Horacle-q1,1,first,4.203,6.6,False,0,0,,0.07,,,
+2026-12-25T18:13:59,outlier_check,N2-n12-t500-s7002-Horacle-q1,1,first,,,,,,,0.07,0.071000000000931318,False,baseline: calibration
+2026-12-25T18:14:30,job,N2-n12-t500-s7002-Horacle-q10,1,first,4.281,2.2,False,0,0,,0.07099999999627471,,,
+2026-12-25T18:14:30,outlier_check,N2-n12-t500-s7002-Horacle-q10,1,first,,,,,,,0.07099999999627471,0.071000000000931318,False,baseline: calibration
+2026-12-25T18:14:56,job,N2-n12-t500-s7002-Horacle-q0.1,1,first,4.308,6.2,False,0,0,,0.07,,,
+2026-12-25T18:14:56,outlier_check,N2-n12-t500-s7002-Horacle-q0.1,1,first,,,,,,,0.07,0.071000000000931318,False,baseline: calibration
+2026-12-25T18:15:19,job,N2-n12-t500-s7003-Horacle-q1,1,first,4.295,5.8,False,0,0,,0.07099999999627471,,,
+2026-12-25T18:15:19,outlier_check,N2-n12-t500-s7003-Horacle-q1,1,first,,,,,,,0.07099999999627471,0.071000000000931318,False,baseline: calibration
+2026-12-25T18:15:46,job,N2-n12-t500-s7003-Horacle-q10,1,first,4.282,5,False,0,0,,0.07099999999627471,,,
+2026-12-25T18:15:46,outlier_check,N2-n12-t500-s7003-Horacle-q10,1,first,,,,,,,0.07099999999627471,0.071000000000931318,False,baseline: calibration
+2026-12-25T18:16:09,job,N2-n12-t500-s7003-Horacle-q0.1,1,first,4.28,2.8,False,0,0,,0.072000000001862643,,,
+2026-12-25T18:16:09,outlier_check,N2-n12-t500-s7003-Horacle-q0.1,1,first,,,,,,,0.072000000001862643,0.071000000000931318,False,baseline: calibration
+2026-12-25T18:16:40,job,N2-n12-t500-s7004-Horacle-q1,1,first,4.261,3.2,False,0,0,,0.07,,,
+2026-12-25T18:16:40,outlier_check,N2-n12-t500-s7004-Horacle-q1,1,first,,,,,,,0.07,0.071000000000931318,False,baseline: calibration
+2026-12-25T18:17:17,job,N2-n12-t500-s7004-Horacle-q10,1,first,4.25,5.4,False,0,0,,0.07100000000558794,,,
+2026-12-25T18:17:17,outlier_check,N2-n12-t500-s7004-Horacle-q10,1,first,,,,,,,0.07100000000558794,0.071000000000931318,False,baseline: calibration
+2026-12-25T18:17:41,job,N2-n12-t500-s7004-Horacle-q0.1,1,first,4.186,3.4,False,0,0,,0.07100000000558794,,,
+2026-12-25T18:17:41,outlier_check,N2-n12-t500-s7004-Horacle-q0.1,1,first,,,,,,,0.07100000000558794,0.071000000000931318,False,baseline: calibration
+2026-12-25T18:18:07,job,N2-n12-t500-s7005-Horacle-q1,1,first,5.405,6.2,False,0,0,,0.07099999999627471,,,
+2026-12-25T18:18:07,outlier_check,N2-n12-t500-s7005-Horacle-q1,1,first,,,,,,,0.07099999999627471,0.071000000000931318,False,baseline: calibration
+2026-12-25T18:18:36,job,N2-n12-t500-s7005-Horacle-q10,1,first,5.398,3.6,False,0,0,,0.07,,,
+2026-12-25T18:18:36,outlier_check,N2-n12-t500-s7005-Horacle-q10,1,first,,,,,,,0.07,0.071000000000931318,False,baseline: calibration
+2026-12-25T18:19:01,job,N2-n12-t500-s7005-Horacle-q0.1,1,first,5.256,1.4,False,0,0,,0.07099999999627471,,,
+2026-12-25T18:19:01,outlier_check,N2-n12-t500-s7005-Horacle-q0.1,1,first,,,,,,,0.07099999999627471,0.071000000000931318,False,baseline: calibration
+2026-12-25T18:19:28,job,N2-n12-t500-s7006-Horacle-q1,1,first,5.238,3.2,False,0,0,,0.07100000000558794,,,
+2026-12-25T18:19:28,outlier_check,N2-n12-t500-s7006-Horacle-q1,1,first,,,,,,,0.07100000000558794,0.071000000000931318,False,baseline: calibration
+2026-12-25T18:19:58,job,N2-n12-t500-s7006-Horacle-q10,1,first,5.218,2.8,False,0,0,,0.07099999999627471,,,
+2026-12-25T18:19:58,outlier_check,N2-n12-t500-s7006-Horacle-q10,1,first,,,,,,,0.07099999999627471,0.071000000000931318,False,baseline: calibration
+2026-12-25T18:20:24,job,N2-n12-t500-s7006-Horacle-q0.1,1,first,5.203,3,False,0,0,,0.07,,,
+2026-12-25T18:20:24,outlier_check,N2-n12-t500-s7006-Horacle-q0.1,1,first,,,,,,,0.07,0.071000000000931318,False,baseline: calibration
+2026-12-25T18:20:59,job,N2-n12-t500-s7007-Horacle-q1,1,first,5.259,6.4,False,0,0,,0.07100000000558794,,,
+2026-12-25T18:20:59,outlier_check,N2-n12-t500-s7007-Horacle-q1,1,first,,,,,,,0.07100000000558794,0.071000000000931318,False,baseline: calibration
+2026-12-25T18:21:36,job,N2-n12-t500-s7007-Horacle-q10,1,first,5.207,3.4,False,0,0,,0.07099999999627471,,,
+2026-12-25T18:21:36,outlier_check,N2-n12-t500-s7007-Horacle-q10,1,first,,,,,,,0.07099999999627471,0.071000000000931318,False,baseline: calibration
+2026-12-25T18:22:00,job,N2-n12-t500-s7007-Horacle-q0.1,1,first,4.854,9.4,False,0,0,,0.07299999999813736,,,
+2026-12-25T18:22:00,outlier_check,N2-n12-t500-s7007-Horacle-q0.1,1,first,,,,,,,0.07299999999813736,0.071000000000931318,False,baseline: calibration
+2026-12-25T18:22:25,job,N2-n12-t500-s7008-Horacle-q1,1,first,4.421,4.2,False,0,0,,0.073000000007450577,,,
+2026-12-25T18:22:25,outlier_check,N2-n12-t500-s7008-Horacle-q1,1,first,,,,,,,0.073000000007450577,0.071000000000931318,False,baseline: calibration
+2026-12-25T18:22:58,job,N2-n12-t500-s7008-Horacle-q10,1,first,4.466,4,False,0,0,,0.07299999999813736,,,
+2026-12-25T18:22:58,outlier_check,N2-n12-t500-s7008-Horacle-q10,1,first,,,,,,,0.07299999999813736,0.071000000000931318,False,baseline: calibration
+2026-12-25T18:23:21,job,N2-n12-t500-s7008-Horacle-q0.1,1,first,4.489,2,False,0,0,,0.07100000000558794,,,
+2026-12-25T18:23:22,outlier_check,N2-n12-t500-s7008-Horacle-q0.1,1,first,,,,,,,0.07100000000558794,0.071000000000931318,False,baseline: calibration
+2026-12-25T18:24:50,job,N3-n13-t200-s7001-Horacle-q1,1,first,4.601,4.4,False,0,0,,0.07299999999813736,,,
+2026-12-25T18:24:50,outlier_check,N3-n13-t200-s7001-Horacle-q1,1,first,,,,,,,0.07299999999813736,0.071000000000931318,False,baseline: calibration
+2026-12-25T18:25:26,job,N3-n13-t200-s7001-Horacle-q10,1,first,4.643,2.8,False,0,0,,0.07099999999627471,,,
+2026-12-25T18:25:26,outlier_check,N3-n13-t200-s7001-Horacle-q10,1,first,,,,,,,0.07099999999627471,0.071000000000931318,False,baseline: calibration
+2026-12-25T18:26:04,job,N3-n13-t200-s7001-Horacle-q0.1,1,first,4.625,3,False,0,0,,0.075,,,
+2026-12-25T18:26:04,outlier_check,N3-n13-t200-s7001-Horacle-q0.1,1,first,,,,,,,0.075,0.071000000000931318,False,baseline: calibration
+2026-12-25T18:26:40,job,N3-n13-t200-s7002-Horacle-q1,1,first,4.641,3.6,False,0,0,,0.072000000001862643,,,
+2026-12-25T18:26:40,outlier_check,N3-n13-t200-s7002-Horacle-q1,1,first,,,,,,,0.072000000001862643,0.071000000000931318,False,baseline: calibration
+2026-12-25T18:27:19,job,N3-n13-t200-s7002-Horacle-q10,1,first,4.614,5.6,False,0,0,,0.075,,,
+2026-12-25T18:27:19,outlier_check,N3-n13-t200-s7002-Horacle-q10,1,first,,,,,,,0.075,0.071000000000931318,False,baseline: calibration
+2026-12-25T18:27:58,job,N3-n13-t200-s7002-Horacle-q0.1,1,first,4.506,4,False,0,0,,0.075,,,
+2026-12-25T18:27:58,outlier_check,N3-n13-t200-s7002-Horacle-q0.1,1,first,,,,,,,0.075,0.071000000000931318,False,baseline: calibration
+2026-12-25T18:28:37,job,N3-n13-t200-s7003-Horacle-q1,1,first,5.423,4.4,False,0,0,,0.08,,,

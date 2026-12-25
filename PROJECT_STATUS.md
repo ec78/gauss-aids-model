@@ -79,10 +79,16 @@ in PR 35: a started job that does not finish is now an integrity stop
 analysis; `-IntegrityRerun` only on the recorded affected stage), R2
 (`--smoke` cannot bypass the guard on a study state) and three nits, all
 addressed in PR 35.
-Next: the re-check (`reviews/INDEPENDENT_HARNESS_REVIEW_T2.md`
-with its `Approved commit:` line), calibration (7901-7910 only, on a
-quiet machine), then the pre-run manifest and the run. No study seed
-run. No `src/` change.
+Harness approved (`5f5488f`); calibrated and run 2026-12-25 (pre-run
+manifest `09b9d530...c39e87`). **T2 result (published as is,
+`dev/experiments/tvp_speed_t2/RESULTS.md`):** the study halted on an E2
+gate stop in N3 (`N3-n13-t200-s7003-Horacle-q1`, BFGS converged 0.017
+below SHIP, tol 2e-4). `n1 = 3` NOT EQUIVALENT; `n1 = 2` GAIN BELOW
+THRESHOLD (geo-mean r 1.64, but 4 of 72 cells below 1.00); `n1 = 4`
+INCOMPLETE (N4 decision not reached). BFGS does not ship; `src/` is
+unchanged and the no-speed-claim caveat stays. Follow-up:
+`run_t2.ps1` `Get-CalRecordDir` (line 893) case-insensitive
+`$ResultsDir`/`$resultsDir` defect.
 
 **D-C2.3 (exogenous-expenditure mode) implemented, 2026-12-23, PR open on
 branch `ec78/exogenous-expenditure-mode-dc2`, not merged.** It adds

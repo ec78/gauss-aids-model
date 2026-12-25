@@ -1,0 +1,182 @@
+﻿2026-12-25T08:40:49 [N2] P0 preflight start (mode study)
+2026-12-25T08:41:15 [N2] P0 preflight start (mode study)
+2026-12-25T08:41:59 [N2] P0 PASS (HEAD 079f843ce14c5432d4f68a29887420326854212b; freeze manifest; pre-run manifest; clean tree; sslib pin strict; quaidstvpfit_test.e 30/30; quaidstvp_loglik_xcheck_test.e 12/12; t2_equiv exact; HEAD is the run commit)
+2026-12-25T08:42:39 [N2] N2-n12-t200-s7001-Horacle-q1 attempt 1 (first) done: rc SHIP/BFGS 0/0; E2=True E3=True; budget used 1.4 min
+2026-12-25T08:43:02 [N2] N2-n12-t200-s7001-Horacle-q10 attempt 1 (first) done: rc SHIP/BFGS 0/0; E2=True E3=True; budget used 1.8 min
+2026-12-25T08:43:22 [N2] N2-n12-t200-s7001-Horacle-q0.1 attempt 1 (first) done: rc SHIP/BFGS 0/0; E2=True E3=True; budget used 2.1 min
+2026-12-25T08:43:22 [N2] N2-n12-t200-s7001-Horacle-q0.1 load outlier (reference probe 0.15699999999720604 s > 1.5 x baseline 0.071000000000931318 s): redo as a whole new job
+2026-12-25T08:43:42 [N2] N2-n12-t200-s7001-Horacle-q0.1 redo done: endpoints identical; redo outlier=False
+2026-12-25T08:43:42 [N2] gates N2-n12-t200-s7001-Horacle-q0.1: cat SHIP/BFGS=CONV-GLOBAL/CONV-GLOBAL rc=0/0 E1=True E2=True E3=True E4=True
+2026-12-25T08:43:42 [N2] gates N2-n12-t200-s7001-Horacle-q1: cat SHIP/BFGS=CONV-GLOBAL/CONV-GLOBAL rc=0/0 E1=True E2=True E3=True E4=True
+2026-12-25T08:43:42 [N2] gates N2-n12-t200-s7001-Horacle-q10: cat SHIP/BFGS=CONV-GLOBAL/CONV-GLOBAL rc=0/0 E1=True E2=True E3=True E4=True
+2026-12-25T08:44:02 [N2] N2-n12-t200-s7002-Horacle-q1 attempt 1 (first) done: rc SHIP/BFGS 0/0; E2=True E3=True; budget used 2.8 min
+2026-12-25T13:34:11 [N2] P0 preflight start (mode study)
+2026-12-25T13:34:57 [N2] P0 PASS (HEAD 079f843ce14c5432d4f68a29887420326854212b; freeze manifest; pre-run manifest; clean tree; sslib pin strict; quaidstvpfit_test.e 30/30; quaidstvp_loglik_xcheck_test.e 12/12; t2_equiv exact; HEAD is the run commit)
+2026-12-25T13:35:19 [N2] N2-n12-t200-s7002-Horacle-q10 attempt 1 (first) done: rc SHIP/BFGS 0/0; E2=True E3=True; budget used 3.9 min
+2026-12-25T13:35:37 [N2] N2-n12-t200-s7002-Horacle-q0.1 attempt 1 (first) done: rc SHIP/BFGS 0/0; E2=True E3=True; budget used 4.2 min
+2026-12-25T13:35:37 [N2] gates N2-n12-t200-s7002-Horacle-q0.1: cat SHIP/BFGS=CONV-GLOBAL/CONV-GLOBAL rc=0/0 E1=True E2=True E3=True E4=True
+2026-12-25T13:35:37 [N2] gates N2-n12-t200-s7002-Horacle-q1: cat SHIP/BFGS=CONV-GLOBAL/CONV-GLOBAL rc=0/0 E1=True E2=True E3=True E4=True
+2026-12-25T13:35:37 [N2] gates N2-n12-t200-s7002-Horacle-q10: cat SHIP/BFGS=CONV-GLOBAL/CONV-GLOBAL rc=0/0 E1=True E2=True E3=True E4=True
+2026-12-25T13:35:53 [N2] N2-n12-t200-s7003-Horacle-q1 attempt 1 (first) done: rc SHIP/BFGS 0/0; E2=True E3=True; budget used 4.5 min
+2026-12-25T13:36:14 [N2] N2-n12-t200-s7003-Horacle-q10 attempt 1 (first) done: rc SHIP/BFGS 0/0; E2=True E3=True; budget used 4.8 min
+2026-12-25T13:36:30 [N2] N2-n12-t200-s7003-Horacle-q0.1 attempt 1 (first) done: rc SHIP/BFGS 0/0; E2=True E3=True; budget used 5.1 min
+2026-12-25T13:36:30 [N2] gates N2-n12-t200-s7003-Horacle-q0.1: cat SHIP/BFGS=CONV-GLOBAL/CONV-GLOBAL rc=0/0 E1=True E2=True E3=True E4=True
+2026-12-25T13:36:30 [N2] gates N2-n12-t200-s7003-Horacle-q1: cat SHIP/BFGS=CONV-GLOBAL/CONV-GLOBAL rc=0/0 E1=True E2=True E3=True E4=True
+2026-12-25T13:36:30 [N2] gates N2-n12-t200-s7003-Horacle-q10: cat SHIP/BFGS=CONV-GLOBAL/CONV-GLOBAL rc=0/0 E1=True E2=True E3=True E4=True
+2026-12-25T13:36:47 [N2] N2-n12-t200-s7004-Horacle-q1 attempt 1 (first) done: rc SHIP/BFGS 0/0; E2=True E3=True; budget used 5.4 min
+2026-12-25T13:37:06 [N2] N2-n12-t200-s7004-Horacle-q10 attempt 1 (first) done: rc SHIP/BFGS 0/0; E2=True E3=True; budget used 5.7 min
+2026-12-25T13:37:24 [N2] N2-n12-t200-s7004-Horacle-q0.1 attempt 1 (first) done: rc SHIP/BFGS 0/0; E2=True E3=True; budget used 6 min
+2026-12-25T13:37:24 [N2] gates N2-n12-t200-s7004-Horacle-q0.1: cat SHIP/BFGS=CONV-GLOBAL/CONV-GLOBAL rc=0/0 E1=True E2=True E3=True E4=True
+2026-12-25T13:37:24 [N2] gates N2-n12-t200-s7004-Horacle-q1: cat SHIP/BFGS=CONV-GLOBAL/CONV-GLOBAL rc=0/0 E1=True E2=True E3=True E4=True
+2026-12-25T13:37:24 [N2] gates N2-n12-t200-s7004-Horacle-q10: cat SHIP/BFGS=CONV-GLOBAL/CONV-GLOBAL rc=0/0 E1=True E2=True E3=True E4=True
+2026-12-25T13:40:25 [N2] N2-n12-t200-s7005-Horacle-q1 attempt 1 (first) done: rc SHIP/BFGS 2/2; E2=True E3=True; budget used 9 min
+2026-12-25T13:43:32 [N2] N2-n12-t200-s7005-Horacle-q10 attempt 1 (first) done: rc SHIP/BFGS 2/2; E2=True E3=True; budget used 12.1 min
+2026-12-25T13:46:39 [N2] N2-n12-t200-s7005-Horacle-q0.1 attempt 1 (first) done: rc SHIP/BFGS 2/2; E2=True E3=True; budget used 15.3 min
+2026-12-25T13:46:39 [N2] REPORT: N2-n12-t200-s7005-Horacle-q0.1 SHIP category CAPPED (BFGS CAPPED)
+2026-12-25T13:46:39 [N2] gates N2-n12-t200-s7005-Horacle-q0.1: cat SHIP/BFGS=CAPPED/CAPPED rc=2/2 E1=True E2=True E3=True E4=True
+2026-12-25T13:46:39 [N2] REPORT: N2-n12-t200-s7005-Horacle-q1 SHIP category CAPPED (BFGS CAPPED)
+2026-12-25T13:46:39 [N2] gates N2-n12-t200-s7005-Horacle-q1: cat SHIP/BFGS=CAPPED/CAPPED rc=2/2 E1=True E2=True E3=True E4=True
+2026-12-25T13:46:39 [N2] REPORT: N2-n12-t200-s7005-Horacle-q10 SHIP category CAPPED (BFGS CAPPED)
+2026-12-25T13:46:39 [N2] gates N2-n12-t200-s7005-Horacle-q10: cat SHIP/BFGS=CAPPED/CAPPED rc=2/2 E1=True E2=True E3=True E4=True
+2026-12-25T13:46:56 [N2] N2-n12-t200-s7006-Horacle-q1 attempt 1 (first) done: rc SHIP/BFGS 0/0; E2=True E3=True; budget used 15.5 min
+2026-12-25T13:47:15 [N2] N2-n12-t200-s7006-Horacle-q10 attempt 1 (first) done: rc SHIP/BFGS 0/0; E2=True E3=True; budget used 15.9 min
+2026-12-25T13:47:36 [N2] N2-n12-t200-s7006-Horacle-q0.1 attempt 1 (first) done: rc SHIP/BFGS 0/0; E2=True E3=True; budget used 16.2 min
+2026-12-25T13:47:36 [N2] gates N2-n12-t200-s7006-Horacle-q0.1: cat SHIP/BFGS=CONV-GLOBAL/CONV-GLOBAL rc=0/0 E1=True E2=True E3=True E4=True
+2026-12-25T13:47:36 [N2] gates N2-n12-t200-s7006-Horacle-q1: cat SHIP/BFGS=CONV-GLOBAL/CONV-GLOBAL rc=0/0 E1=True E2=True E3=True E4=True
+2026-12-25T13:47:36 [N2] gates N2-n12-t200-s7006-Horacle-q10: cat SHIP/BFGS=CONV-GLOBAL/CONV-GLOBAL rc=0/0 E1=True E2=True E3=True E4=True
+2026-12-25T13:47:55 [N2] N2-n12-t200-s7007-Horacle-q1 attempt 1 (first) done: rc SHIP/BFGS 0/0; E2=True E3=True; budget used 16.5 min
+2026-12-25T13:48:17 [N2] N2-n12-t200-s7007-Horacle-q10 attempt 1 (first) done: rc SHIP/BFGS 0/0; E2=True E3=True; budget used 16.9 min
+2026-12-25T13:48:33 [N2] N2-n12-t200-s7007-Horacle-q0.1 attempt 1 (first) done: rc SHIP/BFGS 0/0; E2=True E3=True; budget used 17.2 min
+2026-12-25T13:48:33 [N2] gates N2-n12-t200-s7007-Horacle-q0.1: cat SHIP/BFGS=CONV-GLOBAL/CONV-GLOBAL rc=0/0 E1=True E2=True E3=True E4=True
+2026-12-25T13:48:33 [N2] gates N2-n12-t200-s7007-Horacle-q1: cat SHIP/BFGS=CONV-GLOBAL/CONV-GLOBAL rc=0/0 E1=True E2=True E3=True E4=True
+2026-12-25T13:48:33 [N2] gates N2-n12-t200-s7007-Horacle-q10: cat SHIP/BFGS=CONV-GLOBAL/CONV-GLOBAL rc=0/0 E1=True E2=True E3=True E4=True
+2026-12-25T13:48:53 [N2] N2-n12-t200-s7008-Horacle-q1 attempt 1 (first) done: rc SHIP/BFGS 0/0; E2=True E3=True; budget used 17.5 min
+2026-12-25T13:49:13 [N2] N2-n12-t200-s7008-Horacle-q10 attempt 1 (first) done: rc SHIP/BFGS 0/0; E2=True E3=True; budget used 17.8 min
+2026-12-25T13:49:30 [N2] N2-n12-t200-s7008-Horacle-q0.1 attempt 1 (first) done: rc SHIP/BFGS 0/0; E2=True E3=True; budget used 18.1 min
+2026-12-25T13:49:30 [N2] gates N2-n12-t200-s7008-Horacle-q0.1: cat SHIP/BFGS=CONV-GLOBAL/CONV-GLOBAL rc=0/0 E1=True E2=True E3=True E4=True
+2026-12-25T13:49:30 [N2] gates N2-n12-t200-s7008-Horacle-q1: cat SHIP/BFGS=CONV-GLOBAL/CONV-GLOBAL rc=0/0 E1=True E2=True E3=True E4=True
+2026-12-25T13:49:30 [N2] gates N2-n12-t200-s7008-Horacle-q10: cat SHIP/BFGS=CONV-GLOBAL/CONV-GLOBAL rc=0/0 E1=True E2=True E3=True E4=True
+2026-12-25T13:49:50 [N2] N2-n12-t200-s7001-Hstatic-q1 attempt 1 (first) done: rc SHIP/BFGS 0/0; E2=True E3=True; budget used 18.4 min
+2026-12-25T13:50:10 [N2] N2-n12-t200-s7001-Hstatic-q10 attempt 1 (first) done: rc SHIP/BFGS 0/0; E2=True E3=True; budget used 18.8 min
+2026-12-25T13:50:30 [N2] N2-n12-t200-s7001-Hstatic-q0.1 attempt 1 (first) done: rc SHIP/BFGS 0/0; E2=True E3=True; budget used 19.1 min
+2026-12-25T13:50:30 [N2] gates N2-n12-t200-s7001-Hstatic-q0.1: cat SHIP/BFGS=CONV-GLOBAL/CONV-GLOBAL rc=0/0 E1=True E2=True E3=True E4=True
+2026-12-25T13:50:30 [N2] gates N2-n12-t200-s7001-Hstatic-q1: cat SHIP/BFGS=CONV-GLOBAL/CONV-GLOBAL rc=0/0 E1=True E2=True E3=True E4=True
+2026-12-25T13:50:30 [N2] gates N2-n12-t200-s7001-Hstatic-q10: cat SHIP/BFGS=CONV-GLOBAL/CONV-GLOBAL rc=0/0 E1=True E2=True E3=True E4=True
+2026-12-25T13:50:47 [N2] N2-n12-t200-s7002-Hstatic-q1 attempt 1 (first) done: rc SHIP/BFGS 0/0; E2=True E3=True; budget used 19.4 min
+2026-12-25T13:51:06 [N2] N2-n12-t200-s7002-Hstatic-q10 attempt 1 (first) done: rc SHIP/BFGS 0/0; E2=True E3=True; budget used 19.7 min
+2026-12-25T13:51:22 [N2] N2-n12-t200-s7002-Hstatic-q0.1 attempt 1 (first) done: rc SHIP/BFGS 0/0; E2=True E3=True; budget used 20 min
+2026-12-25T13:51:22 [N2] gates N2-n12-t200-s7002-Hstatic-q0.1: cat SHIP/BFGS=CONV-GLOBAL/CONV-GLOBAL rc=0/0 E1=True E2=True E3=True E4=True
+2026-12-25T13:51:22 [N2] gates N2-n12-t200-s7002-Hstatic-q1: cat SHIP/BFGS=CONV-GLOBAL/CONV-GLOBAL rc=0/0 E1=True E2=True E3=True E4=True
+2026-12-25T13:51:22 [N2] gates N2-n12-t200-s7002-Hstatic-q10: cat SHIP/BFGS=CONV-GLOBAL/CONV-GLOBAL rc=0/0 E1=True E2=True E3=True E4=True
+2026-12-25T13:51:40 [N2] N2-n12-t200-s7003-Hstatic-q1 attempt 1 (first) done: rc SHIP/BFGS 0/0; E2=True E3=True; budget used 20.3 min
+2026-12-25T13:52:01 [N2] N2-n12-t200-s7003-Hstatic-q10 attempt 1 (first) done: rc SHIP/BFGS 0/0; E2=True E3=True; budget used 20.6 min
+2026-12-25T13:52:17 [N2] N2-n12-t200-s7003-Hstatic-q0.1 attempt 1 (first) done: rc SHIP/BFGS 0/0; E2=True E3=True; budget used 20.9 min
+2026-12-25T13:52:17 [N2] gates N2-n12-t200-s7003-Hstatic-q0.1: cat SHIP/BFGS=CONV-GLOBAL/CONV-GLOBAL rc=0/0 E1=True E2=True E3=True E4=True
+2026-12-25T13:52:17 [N2] gates N2-n12-t200-s7003-Hstatic-q1: cat SHIP/BFGS=CONV-GLOBAL/CONV-GLOBAL rc=0/0 E1=True E2=True E3=True E4=True
+2026-12-25T13:52:17 [N2] gates N2-n12-t200-s7003-Hstatic-q10: cat SHIP/BFGS=CONV-GLOBAL/CONV-GLOBAL rc=0/0 E1=True E2=True E3=True E4=True
+2026-12-25T13:52:34 [N2] N2-n12-t200-s7004-Hstatic-q1 attempt 1 (first) done: rc SHIP/BFGS 0/0; E2=True E3=True; budget used 21.2 min
+2026-12-25T13:52:53 [N2] N2-n12-t200-s7004-Hstatic-q10 attempt 1 (first) done: rc SHIP/BFGS 0/0; E2=True E3=True; budget used 21.5 min
+2026-12-25T13:53:10 [N2] N2-n12-t200-s7004-Hstatic-q0.1 attempt 1 (first) done: rc SHIP/BFGS 0/0; E2=True E3=True; budget used 21.8 min
+2026-12-25T13:53:10 [N2] gates N2-n12-t200-s7004-Hstatic-q0.1: cat SHIP/BFGS=CONV-GLOBAL/CONV-GLOBAL rc=0/0 E1=True E2=True E3=True E4=True
+2026-12-25T13:53:10 [N2] gates N2-n12-t200-s7004-Hstatic-q1: cat SHIP/BFGS=CONV-GLOBAL/CONV-GLOBAL rc=0/0 E1=True E2=True E3=True E4=True
+2026-12-25T13:53:10 [N2] gates N2-n12-t200-s7004-Hstatic-q10: cat SHIP/BFGS=CONV-GLOBAL/CONV-GLOBAL rc=0/0 E1=True E2=True E3=True E4=True
+2026-12-25T13:56:18 [N2] N2-n12-t200-s7005-Hstatic-q1 attempt 1 (first) done: rc SHIP/BFGS 2/2; E2=True E3=True; budget used 24.9 min
+2026-12-25T13:59:30 [N2] N2-n12-t200-s7005-Hstatic-q10 attempt 1 (first) done: rc SHIP/BFGS 2/2; E2=True E3=True; budget used 28.1 min
+2026-12-25T14:02:57 [N2] N2-n12-t200-s7005-Hstatic-q0.1 attempt 1 (first) done: rc SHIP/BFGS 2/2; E2=True E3=True; budget used 31.5 min
+2026-12-25T14:02:57 [N2] REPORT: N2-n12-t200-s7005-Hstatic-q0.1 SHIP category CAPPED (BFGS CAPPED)
+2026-12-25T14:02:57 [N2] gates N2-n12-t200-s7005-Hstatic-q0.1: cat SHIP/BFGS=CAPPED/CAPPED rc=2/2 E1=True E2=True E3=True E4=True
+2026-12-25T14:02:57 [N2] REPORT: N2-n12-t200-s7005-Hstatic-q1 SHIP category CAPPED (BFGS CAPPED)
+2026-12-25T14:02:57 [N2] gates N2-n12-t200-s7005-Hstatic-q1: cat SHIP/BFGS=CAPPED/CAPPED rc=2/2 E1=True E2=True E3=True E4=True
+2026-12-25T14:02:57 [N2] REPORT: N2-n12-t200-s7005-Hstatic-q10 SHIP category CAPPED (BFGS CAPPED)
+2026-12-25T14:02:57 [N2] gates N2-n12-t200-s7005-Hstatic-q10: cat SHIP/BFGS=CAPPED/CAPPED rc=2/2 E1=True E2=True E3=True E4=True
+2026-12-25T14:03:18 [N2] N2-n12-t200-s7006-Hstatic-q1 attempt 1 (first) done: rc SHIP/BFGS 0/0; E2=True E3=True; budget used 31.9 min
+2026-12-25T14:03:38 [N2] N2-n12-t200-s7006-Hstatic-q10 attempt 1 (first) done: rc SHIP/BFGS 0/0; E2=True E3=True; budget used 32.2 min
+2026-12-25T14:04:02 [N2] N2-n12-t200-s7006-Hstatic-q0.1 attempt 1 (first) done: rc SHIP/BFGS 0/0; E2=True E3=True; budget used 32.6 min
+2026-12-25T14:04:02 [N2] N2-n12-t200-s7006-Hstatic-q0.1 load outlier (reference probe 0.12 s > 1.5 x baseline 0.071000000000931318 s): redo as a whole new job
+2026-12-25T14:04:23 [N2] N2-n12-t200-s7006-Hstatic-q0.1 redo done: endpoints identical; redo outlier=False
+2026-12-25T14:04:23 [N2] gates N2-n12-t200-s7006-Hstatic-q0.1: cat SHIP/BFGS=CONV-GLOBAL/CONV-GLOBAL rc=0/0 E1=True E2=True E3=True E4=True
+2026-12-25T14:04:23 [N2] gates N2-n12-t200-s7006-Hstatic-q1: cat SHIP/BFGS=CONV-GLOBAL/CONV-GLOBAL rc=0/0 E1=True E2=True E3=True E4=True
+2026-12-25T14:04:23 [N2] gates N2-n12-t200-s7006-Hstatic-q10: cat SHIP/BFGS=CONV-GLOBAL/CONV-GLOBAL rc=0/0 E1=True E2=True E3=True E4=True
+2026-12-25T14:04:41 [N2] N2-n12-t200-s7007-Hstatic-q1 attempt 1 (first) done: rc SHIP/BFGS 0/0; E2=True E3=True; budget used 33.3 min
+2026-12-25T14:04:59 [N2] N2-n12-t200-s7007-Hstatic-q10 attempt 1 (first) done: rc SHIP/BFGS 0/0; E2=True E3=True; budget used 33.6 min
+2026-12-25T14:05:16 [N2] N2-n12-t200-s7007-Hstatic-q0.1 attempt 1 (first) done: rc SHIP/BFGS 0/0; E2=True E3=True; budget used 33.9 min
+2026-12-25T14:05:16 [N2] gates N2-n12-t200-s7007-Hstatic-q0.1: cat SHIP/BFGS=CONV-GLOBAL/CONV-GLOBAL rc=0/0 E1=True E2=True E3=True E4=True
+2026-12-25T14:05:16 [N2] gates N2-n12-t200-s7007-Hstatic-q1: cat SHIP/BFGS=CONV-GLOBAL/CONV-GLOBAL rc=0/0 E1=True E2=True E3=True E4=True
+2026-12-25T14:05:16 [N2] gates N2-n12-t200-s7007-Hstatic-q10: cat SHIP/BFGS=CONV-GLOBAL/CONV-GLOBAL rc=0/0 E1=True E2=True E3=True E4=True
+2026-12-25T14:05:37 [N2] N2-n12-t200-s7008-Hstatic-q1 attempt 1 (first) done: rc SHIP/BFGS 0/0; E2=True E3=True; budget used 34.2 min
+2026-12-25T14:05:57 [N2] N2-n12-t200-s7008-Hstatic-q10 attempt 1 (first) done: rc SHIP/BFGS 0/0; E2=True E3=True; budget used 34.6 min
+2026-12-25T14:06:17 [N2] N2-n12-t200-s7008-Hstatic-q0.1 attempt 1 (first) done: rc SHIP/BFGS 0/0; E2=True E3=True; budget used 34.9 min
+2026-12-25T14:06:18 [N2] gates N2-n12-t200-s7008-Hstatic-q0.1: cat SHIP/BFGS=CONV-GLOBAL/CONV-GLOBAL rc=0/0 E1=True E2=True E3=True E4=True
+2026-12-25T14:06:18 [N2] gates N2-n12-t200-s7008-Hstatic-q1: cat SHIP/BFGS=CONV-GLOBAL/CONV-GLOBAL rc=0/0 E1=True E2=True E3=True E4=True
+2026-12-25T14:06:18 [N2] gates N2-n12-t200-s7008-Hstatic-q10: cat SHIP/BFGS=CONV-GLOBAL/CONV-GLOBAL rc=0/0 E1=True E2=True E3=True E4=True
+2026-12-25T14:06:47 [N2] N2-n12-t500-s7001-Horacle-q1 attempt 1 (first) done: rc SHIP/BFGS 0/0; E2=True E3=True; budget used 35.4 min
+2026-12-25T14:07:21 [N2] N2-n12-t500-s7001-Horacle-q10 attempt 1 (first) done: rc SHIP/BFGS 0/0; E2=True E3=True; budget used 36 min
+2026-12-25T18:12:26 [N2] P0 preflight start (mode study)
+2026-12-25T18:13:10 [N2] P0 PASS (HEAD 079f843ce14c5432d4f68a29887420326854212b; freeze manifest; pre-run manifest; clean tree; sslib pin strict; quaidstvpfit_test.e 30/30; quaidstvp_loglik_xcheck_test.e 12/12; t2_equiv exact; HEAD is the run commit)
+2026-12-25T18:13:31 [N2] N2-n12-t500-s7001-Horacle-q0.1 attempt 1 (first) done: rc SHIP/BFGS 0/0; E2=True E3=True; budget used 37 min
+2026-12-25T18:13:31 [N2] gates N2-n12-t500-s7001-Horacle-q0.1: cat SHIP/BFGS=CONV-GLOBAL/CONV-GLOBAL rc=0/0 E1=True E2=True E3=True E4=True
+2026-12-25T18:13:31 [N2] gates N2-n12-t500-s7001-Horacle-q1: cat SHIP/BFGS=CONV-GLOBAL/CONV-GLOBAL rc=0/0 E1=True E2=True E3=True E4=True
+2026-12-25T18:13:31 [N2] gates N2-n12-t500-s7001-Horacle-q10: cat SHIP/BFGS=CONV-GLOBAL/CONV-GLOBAL rc=0/0 E1=True E2=True E3=True E4=True
+2026-12-25T18:13:59 [N2] N2-n12-t500-s7002-Horacle-q1 attempt 1 (first) done: rc SHIP/BFGS 0/0; E2=True E3=True; budget used 37.5 min
+2026-12-25T18:14:30 [N2] N2-n12-t500-s7002-Horacle-q10 attempt 1 (first) done: rc SHIP/BFGS 0/0; E2=True E3=True; budget used 38 min
+2026-12-25T18:14:56 [N2] N2-n12-t500-s7002-Horacle-q0.1 attempt 1 (first) done: rc SHIP/BFGS 0/0; E2=True E3=True; budget used 38.5 min
+2026-12-25T18:14:56 [N2] gates N2-n12-t500-s7002-Horacle-q0.1: cat SHIP/BFGS=CONV-GLOBAL/CONV-GLOBAL rc=0/0 E1=True E2=True E3=True E4=True
+2026-12-25T18:14:56 [N2] gates N2-n12-t500-s7002-Horacle-q1: cat SHIP/BFGS=CONV-GLOBAL/CONV-GLOBAL rc=0/0 E1=True E2=True E3=True E4=True
+2026-12-25T18:14:56 [N2] gates N2-n12-t500-s7002-Horacle-q10: cat SHIP/BFGS=CONV-GLOBAL/CONV-GLOBAL rc=0/0 E1=True E2=True E3=True E4=True
+2026-12-25T18:15:19 [N2] N2-n12-t500-s7003-Horacle-q1 attempt 1 (first) done: rc SHIP/BFGS 0/0; E2=True E3=True; budget used 38.8 min
+2026-12-25T18:15:46 [N2] N2-n12-t500-s7003-Horacle-q10 attempt 1 (first) done: rc SHIP/BFGS 0/0; E2=True E3=True; budget used 39.3 min
+2026-12-25T18:16:09 [N2] N2-n12-t500-s7003-Horacle-q0.1 attempt 1 (first) done: rc SHIP/BFGS 0/0; E2=True E3=True; budget used 39.7 min
+2026-12-25T18:16:09 [N2] gates N2-n12-t500-s7003-Horacle-q0.1: cat SHIP/BFGS=CONV-GLOBAL/CONV-GLOBAL rc=0/0 E1=True E2=True E3=True E4=True
+2026-12-25T18:16:09 [N2] gates N2-n12-t500-s7003-Horacle-q1: cat SHIP/BFGS=CONV-GLOBAL/CONV-GLOBAL rc=0/0 E1=True E2=True E3=True E4=True
+2026-12-25T18:16:09 [N2] gates N2-n12-t500-s7003-Horacle-q10: cat SHIP/BFGS=CONV-GLOBAL/CONV-GLOBAL rc=0/0 E1=True E2=True E3=True E4=True
+2026-12-25T18:16:40 [N2] N2-n12-t500-s7004-Horacle-q1 attempt 1 (first) done: rc SHIP/BFGS 0/0; E2=True E3=True; budget used 40.2 min
+2026-12-25T18:17:17 [N2] N2-n12-t500-s7004-Horacle-q10 attempt 1 (first) done: rc SHIP/BFGS 0/0; E2=True E3=True; budget used 40.8 min
+2026-12-25T18:17:41 [N2] N2-n12-t500-s7004-Horacle-q0.1 attempt 1 (first) done: rc SHIP/BFGS 0/0; E2=True E3=True; budget used 41.2 min
+2026-12-25T18:17:41 [N2] gates N2-n12-t500-s7004-Horacle-q0.1: cat SHIP/BFGS=CONV-GLOBAL/CONV-GLOBAL rc=0/0 E1=True E2=True E3=True E4=True
+2026-12-25T18:17:41 [N2] gates N2-n12-t500-s7004-Horacle-q1: cat SHIP/BFGS=CONV-GLOBAL/CONV-GLOBAL rc=0/0 E1=True E2=True E3=True E4=True
+2026-12-25T18:17:41 [N2] gates N2-n12-t500-s7004-Horacle-q10: cat SHIP/BFGS=CONV-GLOBAL/CONV-GLOBAL rc=0/0 E1=True E2=True E3=True E4=True
+2026-12-25T18:18:07 [N2] N2-n12-t500-s7005-Horacle-q1 attempt 1 (first) done: rc SHIP/BFGS 0/0; E2=True E3=True; budget used 41.6 min
+2026-12-25T18:18:36 [N2] N2-n12-t500-s7005-Horacle-q10 attempt 1 (first) done: rc SHIP/BFGS 0/0; E2=True E3=True; budget used 42.1 min
+2026-12-25T18:19:01 [N2] N2-n12-t500-s7005-Horacle-q0.1 attempt 1 (first) done: rc SHIP/BFGS 0/0; E2=True E3=True; budget used 42.5 min
+2026-12-25T18:19:01 [N2] gates N2-n12-t500-s7005-Horacle-q0.1: cat SHIP/BFGS=CONV-GLOBAL/CONV-GLOBAL rc=0/0 E1=True E2=True E3=True E4=True
+2026-12-25T18:19:01 [N2] gates N2-n12-t500-s7005-Horacle-q1: cat SHIP/BFGS=CONV-GLOBAL/CONV-GLOBAL rc=0/0 E1=True E2=True E3=True E4=True
+2026-12-25T18:19:01 [N2] gates N2-n12-t500-s7005-Horacle-q10: cat SHIP/BFGS=CONV-GLOBAL/CONV-GLOBAL rc=0/0 E1=True E2=True E3=True E4=True
+2026-12-25T18:19:28 [N2] N2-n12-t500-s7006-Horacle-q1 attempt 1 (first) done: rc SHIP/BFGS 0/0; E2=True E3=True; budget used 43 min
+2026-12-25T18:19:58 [N2] N2-n12-t500-s7006-Horacle-q10 attempt 1 (first) done: rc SHIP/BFGS 0/0; E2=True E3=True; budget used 43.5 min
+2026-12-25T18:20:24 [N2] N2-n12-t500-s7006-Horacle-q0.1 attempt 1 (first) done: rc SHIP/BFGS 0/0; E2=True E3=True; budget used 43.9 min
+2026-12-25T18:20:24 [N2] gates N2-n12-t500-s7006-Horacle-q0.1: cat SHIP/BFGS=CONV-GLOBAL/CONV-GLOBAL rc=0/0 E1=True E2=True E3=True E4=True
+2026-12-25T18:20:24 [N2] gates N2-n12-t500-s7006-Horacle-q1: cat SHIP/BFGS=CONV-GLOBAL/CONV-GLOBAL rc=0/0 E1=True E2=True E3=True E4=True
+2026-12-25T18:20:24 [N2] gates N2-n12-t500-s7006-Horacle-q10: cat SHIP/BFGS=CONV-GLOBAL/CONV-GLOBAL rc=0/0 E1=True E2=True E3=True E4=True
+2026-12-25T18:20:59 [N2] N2-n12-t500-s7007-Horacle-q1 attempt 1 (first) done: rc SHIP/BFGS 0/0; E2=True E3=True; budget used 44.5 min
+2026-12-25T18:21:36 [N2] N2-n12-t500-s7007-Horacle-q10 attempt 1 (first) done: rc SHIP/BFGS 0/0; E2=True E3=True; budget used 45.1 min
+2026-12-25T18:22:00 [N2] N2-n12-t500-s7007-Horacle-q0.1 attempt 1 (first) done: rc SHIP/BFGS 0/0; E2=True E3=True; budget used 45.5 min
+2026-12-25T18:22:01 [N2] gates N2-n12-t500-s7007-Horacle-q0.1: cat SHIP/BFGS=CONV-GLOBAL/CONV-GLOBAL rc=0/0 E1=True E2=True E3=True E4=True
+2026-12-25T18:22:01 [N2] gates N2-n12-t500-s7007-Horacle-q1: cat SHIP/BFGS=CONV-GLOBAL/CONV-GLOBAL rc=0/0 E1=True E2=True E3=True E4=True
+2026-12-25T18:22:01 [N2] gates N2-n12-t500-s7007-Horacle-q10: cat SHIP/BFGS=CONV-GLOBAL/CONV-GLOBAL rc=0/0 E1=True E2=True E3=True E4=True
+2026-12-25T18:22:25 [N2] N2-n12-t500-s7008-Horacle-q1 attempt 1 (first) done: rc SHIP/BFGS 0/0; E2=True E3=True; budget used 45.9 min
+2026-12-25T18:22:58 [N2] N2-n12-t500-s7008-Horacle-q10 attempt 1 (first) done: rc SHIP/BFGS 0/0; E2=True E3=True; budget used 46.5 min
+2026-12-25T18:23:21 [N2] N2-n12-t500-s7008-Horacle-q0.1 attempt 1 (first) done: rc SHIP/BFGS 0/0; E2=True E3=True; budget used 46.9 min
+2026-12-25T18:23:22 [N2] gates N2-n12-t500-s7008-Horacle-q0.1: cat SHIP/BFGS=CONV-GLOBAL/CONV-GLOBAL rc=0/0 E1=True E2=True E3=True E4=True
+2026-12-25T18:23:22 [N2] gates N2-n12-t500-s7008-Horacle-q1: cat SHIP/BFGS=CONV-GLOBAL/CONV-GLOBAL rc=0/0 E1=True E2=True E3=True E4=True
+2026-12-25T18:23:22 [N2] gates N2-n12-t500-s7008-Horacle-q10: cat SHIP/BFGS=CONV-GLOBAL/CONV-GLOBAL rc=0/0 E1=True E2=True E3=True E4=True
+2026-12-25T18:23:22 [N2] stage complete; budget used 46.9 of 300 min
+2026-12-25T18:23:22 INTERIM LOOK after N2 (integrity, budget and budget projection only; protocol section 7)
+2026-12-25T18:23:22   cells run: 72; gated: 72; all gates passed: True
+2026-12-25T18:23:22   load-outlier redos: 2; env stops so far: 0
+2026-12-25T18:23:22   budget used: 46.9 of 300 min; worst-case projection N3 + ANCHOR3: 184.7 min
+2026-12-25T18:23:22 [N3] P0 preflight start (mode study)
+2026-12-25T18:24:06 [N3] P0 PASS (HEAD 079f843ce14c5432d4f68a29887420326854212b; freeze manifest; pre-run manifest; clean tree; sslib pin strict; quaidstvpfit_test.e 30/30; quaidstvp_loglik_xcheck_test.e 12/12; t2_equiv exact; HEAD is the run commit)
+2026-12-25T18:24:50 [N3] N3-n13-t200-s7001-Horacle-q1 attempt 1 (first) done: rc SHIP/BFGS 0/0; E2=True E3=True; budget used 48.4 min
+2026-12-25T18:25:26 [N3] N3-n13-t200-s7001-Horacle-q10 attempt 1 (first) done: rc SHIP/BFGS 0/0; E2=True E3=True; budget used 49 min
+2026-12-25T18:26:04 [N3] N3-n13-t200-s7001-Horacle-q0.1 attempt 1 (first) done: rc SHIP/BFGS 0/0; E2=True E3=True; budget used 49.6 min
+2026-12-25T18:26:04 [N3] gates N3-n13-t200-s7001-Horacle-q0.1: cat SHIP/BFGS=CONV-GLOBAL/CONV-GLOBAL rc=0/0 E1=True E2=True E3=True E4=True
+2026-12-25T18:26:04 [N3] gates N3-n13-t200-s7001-Horacle-q1: cat SHIP/BFGS=CONV-GLOBAL/CONV-GLOBAL rc=0/0 E1=True E2=True E3=True E4=True
+2026-12-25T18:26:05 [N3] gates N3-n13-t200-s7001-Horacle-q10: cat SHIP/BFGS=CONV-GLOBAL/CONV-GLOBAL rc=0/0 E1=True E2=True E3=True E4=True
+2026-12-25T18:26:40 [N3] N3-n13-t200-s7002-Horacle-q1 attempt 1 (first) done: rc SHIP/BFGS 0/0; E2=True E3=True; budget used 50.2 min
+2026-12-25T18:27:19 [N3] N3-n13-t200-s7002-Horacle-q10 attempt 1 (first) done: rc SHIP/BFGS 0/0; E2=True E3=True; budget used 50.8 min
+2026-12-25T18:27:58 [N3] N3-n13-t200-s7002-Horacle-q0.1 attempt 1 (first) done: rc SHIP/BFGS 0/0; E2=True E3=True; budget used 51.5 min
+2026-12-25T18:27:58 [N3] gates N3-n13-t200-s7002-Horacle-q0.1: cat SHIP/BFGS=CONV-GLOBAL/CONV-GLOBAL rc=0/0 E1=True E2=True E3=True E4=True
+2026-12-25T18:27:58 [N3] gates N3-n13-t200-s7002-Horacle-q1: cat SHIP/BFGS=CONV-GLOBAL/CONV-GLOBAL rc=0/0 E1=True E2=True E3=True E4=True
+2026-12-25T18:27:58 [N3] gates N3-n13-t200-s7002-Horacle-q10: cat SHIP/BFGS=CONV-GLOBAL/CONV-GLOBAL rc=0/0 E1=True E2=True E3=True E4=True
+2026-12-25T18:28:37 [N3] N3-n13-t200-s7003-Horacle-q1 attempt 1 (first) done: rc SHIP/BFGS 0/0; E2=False E3=True; budget used 52.1 min
+2026-12-25T18:28:37 STUDY HALTED (gate): [N3] endpoint gate FAILED in N3-n13-t200-s7003-Horacle-q1: E2

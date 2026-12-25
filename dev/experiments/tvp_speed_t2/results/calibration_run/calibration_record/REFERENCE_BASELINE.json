@@ -1,0 +1,32 @@
+{
+    "median_ref_s":  0.071000000000931318,
+    "n_jobs":  10,
+    "ref_s":  [
+                  0.07,
+                  0.07,
+                  0.07,
+                  0.07,
+                  0.071000000000931318,
+                  0.071000000000931318,
+                  0.071000000000931318,
+                  0.07299999999813736,
+                  0.073000000002793969,
+                  0.073999999999068672
+              ],
+    "seeds":  [
+                  7901,
+                  7902,
+                  7903,
+                  7904,
+                  7905,
+                  7906,
+                  7907,
+                  7908,
+                  7909,
+                  7910
+              ],
+    "n_eval":  50,
+    "harness_head":  "6481fb8d9c5c8f4673a9a03823f15245b69a1c98",
+    "approved_commit":  "5f5488f436c82271b5a30a0980749c9fb3306988",
+    "note":  "protocol section 5 item 3 baseline: median reference-probe time over the calibration jobs (first attempts)"
+}
