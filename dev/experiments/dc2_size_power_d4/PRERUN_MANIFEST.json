@@ -4,7 +4,7 @@
  "freeze_commit": "f0769dff6ba3d0d53314679aaa1dd9ed984125f4",
  "freeze_manifest_digest": "0017b9c0a49a99ab384721500bb626907dd8dbe7bb22b7a81ab71d31a7d89219",
  "hash_rule": "sha256 of file bytes after CRLF -> LF normalization (content = git blob content; not a blob id)",
- "git_head": "16f68a5818d22f8a679eb4b9b1a30f94586be75a",
+ "git_head": "0ad330b92fa686063c13f9dc394e4a2284247a08",
  "versions": {
   "python": "3.12.0",
   "gauss": "GAUSS 26.1.4 (Aug 17 2026, 5565) 64-bit",
