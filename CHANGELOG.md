@@ -163,6 +163,38 @@ documented as public API. The size and power study is D-C2.4.
   catalogue D01 seed 5 (`dev/prototypes/aids_direct_lm/quaidsdirectcov_test.e`,
   6 `directlm_cov_*.e` guards). No coverage claim: that is the A2 study.
 
+### Development (dev-only, D-C2.4 endogeneity-test size and power study)
+
+- Ran the D-C2.4 study under the frozen D-C2.2 protocol v1 (freeze
+  `f0769df`, PR #34, merged with a merge commit as `3f09b88`). Results as
+  run, published as is: `dev/experiments/dc2_size_power_d4/RESULTS.md`
+  (tables in `out/`). The independent section 12 results review found no
+  blocking finding (verdict MERGE, rounds 1 and 2 in
+  `INDEPENDENT_REVIEW.md` there).
+  - LA-AIDS, iterated AIDS and QUAIDS all pass the frozen gates (G-SIZE for
+    V1 and V2, G-ID, G-DET, G-COMPAT; 0 unavailable in 258,000
+    replications).
+  - All 36 gated (cell, variant) pairs pass the section 8.1 overlap rule,
+    but 10 of them are not clean (Clopper-Pearson upper end above 7%:
+    cells 101, 113, 114, 125 and 129, each for V1 and V2). As section 2.2
+    says, the overlap rule does not establish a size within [3%, 7%];
+    these cells are compatible with a size somewhat above 7%.
+  - Not gated: at T = 100 (cells 141-143) V1/V2 over-reject at 8.00-8.95%,
+    outside the section 2.2 envelope. Weak- and very-weak-instrument
+    cells, V3 and power are descriptive only.
+  - Two harness defects were fixed mid-run within the protocol (section 9),
+    each with a test and a new pre-run manifest: the G-COMPAT pathspec
+    (found at study start, before any cell) and GAUSS's `+DEN` text for
+    denormal V3 p-values (found at the final analysis; cell files kept as
+    run). Neither changed a GAUSS file, cell file, seed or protocol
+    constant, and no cell was rerun.
+  - Any claim from this study may only use the protocol's section 2.2
+    template sentence in its exact wording, as quoted in `RESULTS.md` (not
+    "size between 3% and 7%" or "empirical size within [3%, 7%]").
+  - The freeze manifest, the pre-run/final manifest and G-COMPAT verify on
+    the run branch (final head `a343c4d`), not on `master`, where the
+    freeze manifest is the additions-only re-issue. No `src/` change.
+
 ### Development (dev-only, D-C2.3)
 
 - The additions-only edits to frozen files (`src/quaids.sdf`, `quaids.src`,
