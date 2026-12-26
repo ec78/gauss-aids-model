@@ -38,7 +38,9 @@ library quaids;
 
 /* quaidsExampleData() simulates log total expenditure that is genuinely
    endogenous (its first-stage error also enters the share equations), with
-   one strong excluded instrument. */
+   one excluded instrument. That instrument is very strong (partial F in
+   the millions, partial R-squared near 1), so the weak-IV values printed
+   below are not typical of real data. */
 { w, intcpt, prices, totexp, instr } = quaidsExampleData(3000, 204);
 
 aCtl = quaidsControlCreate();
@@ -120,6 +122,12 @@ print "quaidsWorkflowFit, mode " $+ wfOut.expenditureMode $+ ":";
 print "  endogTestStat, endogTestPval, reject at 5%:" wfOut.endogTestStat wfOut.endogTestPval wfOut.endogTestReject05;
 print "  ivPartialF, ivRobustF, ivPartialRsq, weak at 10% size:" wfOut.ivPartialF wfOut.ivRobustF wfOut.ivPartialRsq wfOut.ivWeak10Size;
 print "  robust endogeneity Wald: " $+ wfOut.endogRobustReason;
+
+/* The same call in exogenous mode: one warning for the whole call, and the
+   test comes from the auxiliary IV fit. */
+wfOutEx = quaidsWorkflowFit(w, intcpt, prices, totexp, instr, aCtlEx);
+print "quaidsWorkflowFit, mode " $+ wfOutEx.expenditureMode $+ ":";
+print "  endogTestStat, endogTestPval:" wfOutEx.endogTestStat wfOutEx.endogTestPval;
 
 /* How to read the output:
    - A small p-value rejects exogeneity: keep the default IV estimator.

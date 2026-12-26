@@ -159,7 +159,8 @@ dataset (`tests/quaids_endogeneity_test.e`, `quaids_weakiv_test.e`,
 
 **Size and power (roadmap stage D-C2.4).** A frozen Monte Carlo study
 (protocol `dev/DC2_ENDOGENEITY_SIZE_POWER_PROTOCOL.md`, independently
-reviewed before the run and after it) passed its gates for all three
+reviewed before the run and after it) met the protocol's pass rule (an
+overlap rule, not size control; see the template sentence) for all three
 models. Its claim is limited to the protocol's template sentence, one per
 model, in exactly this wording:
 
@@ -211,10 +212,13 @@ Caveats from the same results file
 overlap rule does not establish a size within [3%, 7%], and 10 of the 36
 gated (cell, variant) pairs have a Clopper-Pearson upper end above 7%, so
 they are compatible with a size somewhat above 7%. At T = 100 (not gated,
-outside the claim envelope) the test over-rejected: 8.90% (LA-AIDS), 8.00%
-(iterated AIDS) and 8.95% (QUAIDS) at the nominal 5% level. Weak and very
-weak instruments, weights, clusters, heteroskedasticity and other DGPs are
-outside the envelope; weak-instrument cells were reported descriptively
+outside the protocol envelope) the test over-rejected: 8.90% (LA-AIDS), 8.00%
+(iterated AIDS) and 8.95% (QUAIDS) at the nominal 5% level. Everything the
+template sentence does not list is outside the protocol envelope,
+including more than one excluded instrument, heteroskedastic errors,
+weights or clusters, N other than 5, homogeneity/symmetry not imposed,
+other `err`/`maxiter` settings, T other than 250, 1000 and 3000, a
+first-stage concentration parameter below 100, and other DGPs; weak-instrument cells were reported descriptively
 and are not a claim of size control.
 
 ## Estimation Algorithm Summary

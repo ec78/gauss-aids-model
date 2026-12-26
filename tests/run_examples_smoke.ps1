@@ -95,8 +95,6 @@ if (-not $SkipTVPKalman) {
     $examples += "14_tvp_aids_estimation.e"
 }
 
-$examples += "15_exogenous_and_endogeneity.e"
-
 if ($ExampleList.Count -gt 0) {
     # `powershell -File` hands a comma list over as ONE string, so split.
     $examples = @($ExampleList | ForEach-Object { $_ -split "," } | Where-Object { $_ })

@@ -58,13 +58,14 @@ workflow helpers report the robust statistics as missing, with the reason.
 `u` coefficients equal an independent R/Python regression with the
 first-stage residual added (to `1e-9`), and the statistic equals an
 independent numpy replica of the generated-regressor-corrected Wald (to
-`1e-7` relative; `tests/quaids_exogenous_published_test.e`). A frozen size and power study (roadmap stage D-C2.4) passed
-for all three models; what may be claimed from it is stated, in its only
-permitted wording, in the
+`1e-7` relative; `tests/quaids_exogenous_published_test.e`). In a frozen size and power study (roadmap stage D-C2.4) the
+test met the protocol's pass rule (an overlap rule, not size control; see
+the template sentence) for all three models; what may be claimed from it
+is stated, in its only permitted wording, in the
 [methodology notes](../METHODOLOGY_NOTES.md#expenditure-endogeneity-test-and-weak-instrument-statistics).
-It does not cover weak instruments, weights, clusters, or samples below
-T = 250; at T = 100 (outside the study's claim envelope) the test
-over-rejected (8.0% to 8.95% at the nominal 5% level). A non-rejection
+Any other setting is outside the protocol envelope (see the methodology
+notes); at T = 100, for example, the test over-rejected (8.0% to 8.95% at
+the nominal 5% level). A non-rejection
 does not establish exogeneity: check the first-stage partial F
 ([quaidsWeakIVFit](quaidsWeakIVFit.md)) as well.
 

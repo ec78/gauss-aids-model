@@ -222,6 +222,9 @@ in `tests/run_examples_smoke.ps1` yet: CI runs that list against the
 installed 0.6.1 package, which has no `quaidsscenario.src`, so adding it
 now would break master CI. Its smoke-list entry lands with the 0.7.0
 release step (after the rebuild and install).
+`examples/15_exogenous_and_endogeneity.e` (D-C2.5, PR #41) is held out of
+the smoke list for the same reason (the installed 0.6.1 lacks
+`quaidsendog.src`); its entry also lands with the 0.7.0 release step.
 
 The 0.5.0-era items below are kept as history; where they conflict with
 the paragraph above or with `dev/ROADMAP.md`, those win.

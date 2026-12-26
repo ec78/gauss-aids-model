@@ -181,9 +181,10 @@ output changes. The version bump to 0.7.0 is a separate release step.
   `docs/FEATURE_SUPPORT_MATRIX.md` (new tier and feature rows);
   `docs/TROUBLESHOOTING_GUIDE.md` gains the warning, unavailable-test,
   withheld-robust-test and `weakIV` rows.
-- New example `examples/15_exogenous_and_endogeneity.e` (in
-  `tests/run_examples_smoke.ps1`; needs the 0.7.0 install, since examples
-  use `library quaids;`). The installed-API gates
+- New example `examples/15_exogenous_and_endogeneity.e`. It needs the
+  0.7.0 install (examples use `library quaids;`), so its
+  `tests/run_examples_smoke.ps1` entry lands with the 0.7.0 release step,
+  not here (CI runs the smoke list against the installed 0.6.1). The installed-API gates
   `tests/package_public_api.e` and `package_public_api_core_only.e`
   exercise the new procedures (checked against the source tree; to be run
   against the installed package at the 0.7.0 release gate).
