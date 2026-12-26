@@ -15,6 +15,7 @@
     "printQuaidsCurvature",
     "printQuaidsCurvatureBootstrap",
     "printQuaidsElas",
+    "printQuaidsEndogeneity",
     "printQuaidsIncidence",
     "printQuaidsPreflight",
     "printQuaidsReplicateWeight",
@@ -24,6 +25,7 @@
     "printQuaidsShares",
     "printQuaidsTrend",
     "printQuaidsTVP",
+    "printQuaidsWeakIV",
     "printQuaidsWelfare",
     "printQuaidsZero",
     "ptFromQuaids",
@@ -40,8 +42,11 @@
     "quaidsCurvatureFit",
     "quaidsElas",
     "quaidsElasFit",
+    "quaidsEndogeneityFit",
+    "quaidsExogeneityTest",
     "quaidsFit",
     "quaidsFull",
+    "quaidsGetExpenditureMode",
     "quaidsGetHomogeneity",
     "quaidsHomogeneityTest",
     "quaidsHouseholdWelfareFit",
@@ -59,6 +64,7 @@
     "quaidsScenarioPrice",
     "quaidsScenarioSpecific",
     "quaidsScenarioWorkflowFit",
+    "quaidsSetExpenditureMode",
     "quaidsSetHomogeneity",
     "quaidsSharesFit",
     "quaidsSlutzky",
@@ -73,6 +79,7 @@
     "quaidsTVPFit",
     "quaidsTVPMultiStartDiagnostics",
     "quaidsTVPStateToFullB",
+    "quaidsWeakIVFit",
     "quaidsWeightedQuantileGroups",
     "quaidsWelfareFit",
     "quaidsWelfareIncidence",
@@ -176,7 +183,9 @@
       "quaidsHHWelfareOut",
       "quaidsSurveyDesign",
       "quaidsIncidenceOut",
-      "quaidsScenarioWorkflowOut"
+      "quaidsScenarioWorkflowOut",
+      "quaidsWeakIVOut",
+      "quaidsEndogOut"
     ],
     "additional_sources": [
       {
@@ -196,6 +205,14 @@
           "quaidsSurveyDesign",
           "quaidsIncidenceOut",
           "quaidsScenarioWorkflowOut"
+        ]
+      },
+      {
+        "source": "src/quaidsendog.src",
+        "reason": "D-C2.3 added fields only to src/quaids.sdf (freeze-manifested); these two structs are defined at the top of quaidsendog.src (in package.json src array)",
+        "names": [
+          "quaidsWeakIVOut",
+          "quaidsEndogOut"
         ]
       }
     ],

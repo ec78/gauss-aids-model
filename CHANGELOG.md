@@ -7,11 +7,11 @@ as internal milestone history and were never public compatibility promises.
 ## Unreleased
 
 Roadmap stage D-C2.3 adds new `src/` code: the exogenous-expenditure mode
-with the endogeneity test and weak-instrument statistics. The version bump
-to 0.7.0, the docs and command-reference pages, `docs/public-api.json`,
-example 15 and `pubtable` support are stage D-C2.5. Until then the new
-procedures are implemented and tested, but not yet inventoried or
-documented as public API. The size and power study is D-C2.4.
+with the endogeneity test and weak-instrument statistics. Stage D-C2.5
+makes it public API (docs, command-reference pages, `docs/public-api.json`,
+example 15; see "Documentation (D-C2.5)" below). The version bump to 0.7.0
+is a separate release step, and `pubtable` support is deferred. The size
+and power study is D-C2.4.
 
 ### Added (D-C2.3, `dev/EXOGENOUS_EXPENDITURE_MODE_DESIGN.md`)
 
@@ -150,6 +150,48 @@ output changes. The version bump to 0.7.0 is a separate release step.
   D-C2.2 freeze manifest stay unchanged. The D-C4.4 validation run is
   deferred to before the 0.7.0 release step (owner decision O10); no
   release is cut until it is done and approved.
+### Documentation (D-C2.5, public integration of the exogenous-expenditure mode)
+
+- The exogenous-expenditure mode, the expenditure-endogeneity test and the
+  weak-instrument statistics are now documented public API, all
+  **Experimental** (owner decision O6: IV stays the default, every
+  exogenous fit prints a warning, the test is reported by default). No
+  `src/` change and no change to any shipped behaviour in this stage.
+- `docs/public-api.json`: 7 procedures (`quaidsSetExpenditureMode`,
+  `quaidsGetExpenditureMode`, `quaidsExogeneityTest`, `quaidsWeakIVFit`,
+  `printQuaidsWeakIV`, `quaidsEndogeneityFit`, `printQuaidsEndogeneity`)
+  and 2 structs (`quaidsWeakIVOut`, `quaidsEndogOut`, defined in
+  `src/quaidsendog.src`).
+- New command-reference pages for the 7 procedures; updated pages for
+  `quaidsFit`, `quaidsControlCreate` (field `exogenous`; `_exogInner`
+  documented as private, never set by hand), `quaidsPreflight` (the
+  `weakIV` change), `printQuaids`, `quaids`, `quaidsFull`, the three
+  workflow helpers (new fields), `quaidsRobustFit`,
+  `quaidsRobustBootstrapFit`, `quaidsReplicateWeightFit`, the six
+  procedures that reject exogenous mode, and the `pubtable` adapter pages
+  (mode not yet shown).
+- `docs/USAGE_GUIDE.md`: "Instrumental Variables Are Always Required"
+  becomes "Instrumental Variables (default) and Exogenous Mode", with when
+  exogenous mode is and is not acceptable. `docs/METHODOLOGY_NOTES.md`:
+  new sections on exogenous estimation, the control-function test and the
+  weak-IV statistics, with the D-C2.4 evidence stated only as the
+  protocol section 2.2 template sentence (one per model) and the T = 100
+  over-rejection caveat. "Mandatory IV" wording becomes "IV by default"
+  in `README.md`, `docs/DATA_PREPARATION_GUIDE.md` and
+  `docs/FEATURE_SUPPORT_MATRIX.md` (new tier and feature rows);
+  `docs/TROUBLESHOOTING_GUIDE.md` gains the warning, unavailable-test,
+  withheld-robust-test and `weakIV` rows.
+- New example `examples/15_exogenous_and_endogeneity.e`. It needs the
+  0.7.0 install (examples use `library quaids;`), so its
+  `tests/run_examples_smoke.ps1` entry lands with the 0.7.0 release step,
+  not here (CI runs the smoke list against the installed 0.6.1). The installed-API gates
+  `tests/package_public_api.e` and `package_public_api_core_only.e`
+  exercise the new procedures (checked against the source tree; to be run
+  against the installed package at the 0.7.0 release gate).
+- Not in this stage: the `pubtable` adapter (design section 8.4) is left
+  for after 0.7.0 (owner decision O11, 2026-12-26); `src/pubtable_quaids.src`
+  and the D-C2.2 freeze manifest stay unchanged.
+  The robust endogeneity Wald stays withheld (pending follow-up).
 
 ### Documentation (design only)
 

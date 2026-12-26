@@ -25,9 +25,10 @@ library quaids;
 ** 1 in every row), an intercept-shifter (intcpt, here a household-size
 ** variable), log prices for each category (prices), log total
 ** expenditure (totexp), and an instrument for total expenditure
-** (instr, a log wage-income variable -- quaidsFit() always treats total
+** (instr, a log wage-income variable -- by default quaidsFit() treats total
 ** expenditure as endogenous and instruments it, so this argument is
-** never optional).
+** required; the opt-in exogenous mode is shown in
+** 15_exogenous_and_endogeneity.e).
 ** --------------------------------------------------------------------- */
 
 { w, intcpt, prices, totexp, instr } = quaidsExampleData(3000, 204);

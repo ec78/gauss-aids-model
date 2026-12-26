@@ -237,8 +237,12 @@ Source and full rationale: the
   10 pass-not-clean pairs (cells 101, 113, 114, 125, 129, each for V1 and
   V2) are compatible with a size somewhat above 7%. T = 100 (ungated, outside
   the claim envelope) over-rejects (8.0-8.95%). Only the protocol section
-  2.2 template sentence may be claimed. Next: **D-C2.5** public
-  integration for 0.7.0.
+  2.2 template sentence may be claimed. **D-C2.5** public integration in
+  review (2026-12-26): docs, `docs/public-api.json`, command-reference
+  pages, example 15 and installed-API gate blocks, all Experimental; no
+  `src/` change, version bump left to the 0.7.0 release step. Deferred:
+  the `pubtable` adapter (left for after 0.7.0, owner decision O11) and the
+  robust endogeneity Wald (pending follow-up).
 - **D-C4.** D-C4.1 design done (PR #20,
   [scenario engine design](SCENARIO_ENGINE_DESIGN.md)). D-C4.3
   implementation merged (PR #24, `src/quaidsscenario.src`, installed by

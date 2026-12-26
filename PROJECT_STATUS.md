@@ -54,8 +54,13 @@ D-C2.4 are dev-only evidence and move no tier.
 - **D-C2:** D-C2.1 (#17), D-C2.2 (#26; re-issue #32, #33), D-C2.3 merged
   (#22, in CHANGELOG Unreleased), **D-C2.4 done, all three models pass**
   (#34, #37, `dev/experiments/dc2_size_power_d4/RESULTS.md`; 10 gated
-  pairs pass but are not clean, and T = 100, ungated, over-rejects). Next:
-  D-C2.5 public integration for 0.7.0.
+  pairs pass but are not clean, and T = 100, ungated, over-rejects).
+  **D-C2.5 public integration in review** (2026-12-26, branch
+  `ec78/exogenous-expenditure-public-integration`; docs, `public-api.json`,
+  7 command-reference pages, example 15, installed-API gate blocks; no
+  `src/` change, no version bump). The `pubtable` adapter is left for
+  after 0.7.0 (owner decision O11); the robust endogeneity Wald
+  stays withheld.
 - **D-C4:** D-C4.1 (#20), D-C4.3 merged (#24). PR #25 (check R1, the
   independent Python reference) was closed unmerged because its files had
   been replayed into #24 and merged with it; R1 is done. **D-C4.5 public
@@ -147,7 +152,7 @@ the merge after fixes. The branch is now rebased onto 0.6.1 (`d9461ee`):
 Record and open items: `dev/experiments/dc2_exogenous/README.md` section 5.
 
 D-C2.4 (size/power study) is done since (PR #34, all three models pass).
-Not done (by design): D-C2.5 docs, `public-api.json`, version 0.7.0.
+D-C2.5 (docs, `public-api.json`) is in review; version 0.7.0 is a separate release step.
 
 **D-C2.2 freeze manifest re-issue (2026-12-24, owner-approved, PR #32):**
 additions only, following the A0 precedent, so PR #24 (scenario engine) can
@@ -216,6 +221,9 @@ in `tests/run_examples_smoke.ps1` yet: CI runs that list against the
 installed 0.6.1 package, which has no `quaidsscenario.src`, so adding it
 now would break master CI. Its smoke-list entry lands with the 0.7.0
 release step (after the rebuild and install).
+`examples/15_exogenous_and_endogeneity.e` (D-C2.5, PR #41) is held out of
+the smoke list for the same reason (the installed 0.6.1 lacks
+`quaidsendog.src`); its entry also lands with the 0.7.0 release step.
 
 The 0.5.0-era items below are kept as history; where they conflict with
 the paragraph above or with `dev/ROADMAP.md`, those win.

@@ -123,6 +123,9 @@ to the existing unweighted formulas exactly when `weight` is uniform.
 `weight` is renormalized internally to sum to `nobs`, the same convention
 [quaidsFit](quaidsFit.md) uses.
 
+**Exogenous mode.** `quaidsRobustFit()` supports exogenous-mode fits
+([quaidsSetExpenditureMode](quaidsSetExpenditureMode.md)): the design has no `u` column when `qOut.nu == 0`. Its covariance is not used for a robust endogeneity test in this release (see [quaidsExogeneityTest](quaidsExogeneityTest.md)).
+
 ## Examples
 
 ```gauss

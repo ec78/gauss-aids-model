@@ -24,6 +24,7 @@ same table in a shorter form next to the quick start.
 | Bootstrap / replicate-weight procedures (`quaidsCurvatureBootstrapFit`, `quaidsRobustBootstrapFit`, `quaidsReplicateWeightFit`) | Inherits the base model's tier | Each resample or caller-supplied replicate is an independent refit of the base model above -- a replicate that itself fails to converge (or falls below a minimum effective sample size) is dropped, not retried. Check the returned struct's `nCompleted`/`nFailed` (or `nRequested`/`nAttempts`) before trusting the reported SE. |
 | Distributional scenario engine (`quaidsHouseholdWelfareFit`, `quaidsWelfareIncidence`, `quaidsWelfareIncidenceFit`, `quaidsScenarioWorkflowFit`; 0.7.0) | Inherits the base model's tier (point values only) | Exact household-level CV/EV, first- and second-order approximations, revenue and excess burden, and survey-weighted incidence tables, from any fitted coefficient matrix. The numbers are only as reliable as the fit: Stable for LA-AIDS (evaluate at `aCtl.alpha0 = 0`), Experimental for iterated AIDS and QUAIDS. Checked against an independent Python reference (R1: household values, groups, group statistics to `1e-8`, `seDesign` to `1e-6`) and, for `seDesign` with strata/PSU/FPC and both singleton-PSU options, against R `survey` (R2). `seParam` (delta method) and `seDesign` (linearization) are reported separately and never added. No coverage claim for any interval: the inherited tier applies to the point values, and the SE components carry no tier (the `tier` printed by `printQuaidsIncidence` above the SE columns refers to the point values). Strata/FPC enter the aggregation stage only, not the parameter covariance. Not in 0.7.0: refit-and-reaggregate replication, multi-scenario comparison, a `pubtable` adapter. See [methodology](METHODOLOGY_NOTES.md#distributional-welfare-and-incidence). |
 | Time-varying-parameter estimation (`quaidsTVPFit`, requires `sslib`) | **Supported (scoped)** | Release-gated (TVP promotion P8, 2026-10-17; pinned `sslib` v2.1.2, whose library source is identical to v2.1.1; adoption re-gate passed 2026-10-19) only for a fixed, **diagonal** `H`, finite `tvpCtl.maxIters`/`tvpCtl.maxTime`, and a **mandatory** `tvOut.mleRetcode == 0` check on every fit. No convergence guarantee: on example 14's data, `n1=3` was measured not to converge within its caps. No standard-error claim and no IV/endogeneity treatment of total expenditure. A non-diagonal `H` is validated for the fixed-`Q` log-likelihood only (against statsmodels) and is outside the supported estimation scope. Full scope and measurements: [quaidsTVPFit](command-reference/quaidsTVPFit.md). |
+| Exogenous-expenditure mode, endogeneity test and weak-IV statistics (`quaidsSetExpenditureMode`, `quaidsExogeneityTest`, `quaidsEndogeneityFit`, `quaidsWeakIVFit`) | Experimental | Opt-in alternative to the IV default; every exogenous fit prints a warning that cannot be switched off. The mode does not change any model's tier (it removes the control function, not the iteration). Exogenous LA-AIDS matches R `systemfit`/`micEconAids` on Blanciforti86 to `1e-9`; weak-IV statistics match R and `statsmodels` to `1e-8`. For all three models the endogeneity test met the frozen D-C2.2 protocol's pass rule (an overlap rule, not size control); the only permitted claim is the protocol's template sentence in the [methodology notes](METHODOLOGY_NOTES.md#expenditure-endogeneity-test-and-weak-instrument-statistics), and at T = 100 (outside the protocol envelope) it over-rejected (8.0% to 8.95% at 5%). The robust (HC1/CR1) endogeneity Wald is not reported in this release. Stock-Yogo values are guidance only. Not supported in exogenous mode: zero-share correction, trend screening, stability diagnostics, curvature. |
 | Solution-stability diagnostic (`quaidsStabilityDiagnostics`, `quaidsStabilityMultiStart`; 0.6.0) | Experimental (held-out validation failed G2 for QUAIDS; no production claim) | Checks whether an iterated AIDS/QUAIDS fit should be trusted; it does not change the fit and never returns another estimate. The cheap tier is struct-only and never establishes stability. The opt-in multi-start tier runs 8 fixed restarts plus a direct-LM criterion probe. Calibrated on development seeds 1-30 only (one synthetic DGP, N = 5, T = 3000). There it flagged all 6 structurally wrong converged fits, 1 of 3 fits wrong only in the `u` row, and 0 of 19 clean correct fits; these are development results, not detection rates. The held-out evaluation (PR-202 stage D5, seeds 31-200 and 6001-6200, independently reviewed) **failed the binding false-alarm gate G2 for QUAIDS**: 13/95 = 13.7% (CP95 7.5-22.3%) of correctly converged QUAIDS fits were flagged, above the 10% ceiling. AIDS passed G2 at 2/159 = 1.3% (CP95 0.2-4.5%). Every known-wrong structural case was detected (AIDS 27/27, QUAIDS 51/51). Known limitation: fits wrong only in the `u` row were never flagged (0/57). The cheap tier alone does not detect wrong fits. Under the frozen protocol's fail rule the result is published as is, iterated AIDS and QUAIDS stay Experimental, and there is no production claim; PR-202 is closed as is, with no protocol revision planned ([D5 results](https://github.com/ec78/gauss-aids-model/blob/master/dev/experiments/pr202_stability_d5/RESULTS.md)). See [what each flag proves](#what-each-stability-flag-proves) below. |
 | TVP post-fit and multi-start diagnostics (`quaidsTVPDiagnostics`, `quaidsTVPMultiStartDiagnostics`; requires `sslib`) | **Supported (scoped)** | The post-fit tier is a cheap summary of convergence, `Q` validity, and start-relative scale. The opt-in tier runs the fixed `0.1x`/`1x`/`10x` start grid and compares observed filter likelihoods at `1e-6*nobs`. Neither is a global-optimum, identification, statistical-boundary, standard-error, or confidence-interval claim. `SCALE-CAUTION` can coexist with likelihood agreement. See [quaidsTVPDiagnostics](command-reference/quaidsTVPDiagnostics.md) and [quaidsTVPMultiStartDiagnostics](command-reference/quaidsTVPMultiStartDiagnostics.md). |
 
@@ -79,7 +80,10 @@ every AIDS structurally wrong fit, 27/27).
 | Estimator | `quaidsFit`/`quaids`/`quaidsFull` | `quaidsFit`/`quaids`/`quaidsFull` | `quaidsFit`/`quaids`/`quaidsFull` |
 | Price index | Stone (one-step) | Nonlinear translog, iterated | Nonlinear translog, iterated |
 | Quadratic log-expenditure term | No | No | Yes |
-| IV treatment of total expenditure | Always (control-function) | Always (control-function) | Always (control-function) |
+| IV treatment of total expenditure | IV by default (control-function) | IV by default (control-function) | IV by default (control-function) |
+| Exogenous-expenditure mode (Experimental, warning on every fit) | Yes (`quaidsSetExpenditureMode`; matches R `systemfit` SUR on Blanciforti86) | Yes (matches `micEconAids` `IL` on Blanciforti86, no restrictions) | Yes (synthetic recovery and internal consistency only) |
+| Expenditure-endogeneity test (Experimental) | Yes (`quaidsExogeneityTest`, `quaidsEndogeneityFit`; classical only, robust version not reported) | Yes (same) | Yes (same) |
+| First-stage weak-instrument statistics (Experimental) | Yes (`quaidsWeakIVFit`: partial F, HC1/CR1 F, partial R-squared, Stock-Yogo guidance) | Yes (same) | Yes (same) |
 | Overidentification test | Yes, if `ninst > nu` | Yes, if `ninst > nu` | Yes, if `ninst > nu` |
 | Homogeneity imposition | Yes (`aCtl.homogenous=1`) | Yes (`aCtl.homogenous=1`) | Yes (`aCtl.homogenous=1`) |
 | Symmetry imposition (given homogeneity) | Yes | Yes | Yes |
@@ -130,9 +134,13 @@ every AIDS structurally wrong fit, 27/27).
   further and often makes things worse. This is a modest, evidence-backed
   mitigation, not a solved problem -- see
   [Usage guide](USAGE_GUIDE.md#choosing-a-model-la-aids-vs-iterated-aids-vs-quaids).
-- "Always (control-function)" means `instr` is a required argument to
-  every estimator entry point -- there is no exogenous-total-expenditure
-  estimation mode in this library.
+- "IV by default (control-function)" means `instr` is required in the
+  default IV mode. The opt-in exogenous mode
+  (`quaidsSetExpenditureMode(aCtl, "exogenous")`, Experimental) drops the
+  control function, always prints a warning, and reports the endogeneity
+  test when instruments are given; it is not supported by `quaidsZeroFit`,
+  `quaidsTrendFit`, the stability diagnostics or curvature imposition. See
+  the [usage guide](USAGE_GUIDE.md#instrumental-variables-default-and-exogenous-mode).
 - Sampling-weighted estimation (`quaidsFit`'s optional `weight` argument)
   is a genuine weighted point estimate: every cross-product in the
   starting value, iteration loop, Jacobian-corrected variance, and
@@ -186,9 +194,12 @@ every AIDS structurally wrong fit, 27/27).
   approximation slop: `micEconAids`'s `method="IL"` does not support
   instrumental variables (combining it with `instNames` segfaults R's
   `aidsEst` rather than erroring cleanly), so that reference is
-  SUR-estimated, while GAUSS's iterated fit always instruments log total
+  SUR-estimated, while GAUSS's default iterated fit instruments log total
   expenditure. The comparison therefore spans both a different estimation
-  algorithm *and* an IV-vs-no-IV difference. **QUAIDS has no independent
+  algorithm *and* an IV-vs-no-IV difference. In exogenous mode the
+  comparison is like-for-like: unrestricted exogenous iterated AIDS equals
+  `aidsEst(method="IL")` to `1e-8` on the same data
+  (`tests/quaids_exogenous_published_test.e`). **QUAIDS has no independent
   reference implementation available**: `micEconAids` does not implement a
   quadratic log-expenditure term at all, and no other comparably-established
   QUAIDS implementation was found. A from-scratch Python replica

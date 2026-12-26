@@ -129,6 +129,9 @@ directly, mirroring
 can reuse the same `quantile()`-based approach directly against
 `rOut.bReplicate` if wanted.
 
+**Exogenous mode.** `quaidsReplicateWeightFit()` supports exogenous-mode fits
+([quaidsSetExpenditureMode](quaidsSetExpenditureMode.md)): the mode is read from `aCtl`, every replicate refits in that mode without running the auxiliary endogeneity test, and the exogenous-mode warning is printed once per call. In IV mode, its `bestV` can be passed to [quaidsExogeneityTest](quaidsExogeneityTest.md) as `v`.
+
 ## Examples
 
 ```gauss

@@ -180,6 +180,10 @@ report it.
 **Uses GAUSS's built-in `glm()`** (`c:\gauss26\src\glm.src`, base GAUSS
 runtime) for the first-stage probits -- no new package dependency.
 
+**Exogenous mode is not supported.** `quaidsZeroFit()` (which has its own copy of the iteration) stops with a clear error
+(`errorlog` + `end`) when `aCtl` requests exogenous mode. See
+[quaidsSetExpenditureMode](quaidsSetExpenditureMode.md).
+
 ## Examples
 
 ```gauss

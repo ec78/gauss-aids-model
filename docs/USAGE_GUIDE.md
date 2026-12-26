@@ -309,15 +309,88 @@ claim. PR-202 is closed as is; no protocol revision is planned. All real
 data
 are outside the evidence envelope.
 
-## Instrumental Variables Are Always Required
+## Instrumental Variables (default) and Exogenous Mode
 
-`quaidsFit()`, `quaids()`, and `quaidsFull()` always treat log total
+By default `quaidsFit()`, `quaids()`, and `quaidsFull()` treat log total
 expenditure as endogenous and instrument it via a control-function
-approach -- `instr` is a required argument, not optional, and there is no
-"no IV" estimation mode. Provide at least one instrument column; provide
-more than one (`ninst > nu`, where `nu` is the number of endogenous
-total-expenditure regressors) to activate the overidentification test
+approach: the first-stage residual `u` enters every share equation.
+Provide at least one instrument column; provide more than one
+(`ninst > nu`, where `nu` is the number of endogenous total-expenditure
+regressors) to activate the overidentification test
 (`qOut.overidValid`/`qOut.overidGamma`/`qOut.overidFstat`/`qOut.overidPvf`).
+In the default IV mode `instr = 0` is an error.
+
+**Check the instruments and the test.** Two reports go with the IV fit
+(all **Experimental**):
+
+- [quaidsWeakIVFit](command-reference/quaidsWeakIVFit.md): the classical
+  and robust (HC1/CR1) excluded-instrument partial F of the first stage,
+  the partial R-squared, and Stock-Yogo critical values as guidance only
+  (they are derived for linear 2SLS with homoskedastic errors, not for this
+  control-function system). `quaidsPreflight()`'s `weakIV` flag uses the
+  same partial F.
+- [quaidsExogeneityTest](command-reference/quaidsExogeneityTest.md): the
+  expenditure-endogeneity test, a Wald test that the `u` coefficients of
+  equations `1..n-1` are zero. A small p-value rejects exogeneity: keep the
+  IV estimator. A large p-value does not prove exogeneity, especially with
+  weak instruments.
+
+[quaidsEndogeneityFit](command-reference/quaidsEndogeneityFit.md) returns
+both in one call, and `quaidsWorkflowFit()`, `quaidsWorkflowScenarioFit()`
+and `quaidsSurveyWorkflowFit()` report them by default (`endogTest*`,
+`ivPartialF`, `ivRobustF`, `ivPartialRsq`, `ivWeak10Size`). The robust
+(HC1/CR1) version of the endogeneity test is not reported in this release
+(the fields are missing and a reason field says why).
+
+```gauss
+aCtl = quaidsControlCreate();
+qOut = quaidsFit(w, intcpt, prices, totexp, instr, aCtl);
+{ stat, pval, df } = quaidsExogeneityTest(qOut);
+
+ivOut = quaidsWeakIVFit(intcpt, prices, totexp, instr);
+call printQuaidsWeakIV(ivOut);
+```
+
+**Exogenous mode (opt-in, Experimental).**
+`aCtl = quaidsSetExpenditureMode(aCtl, "exogenous");` fits the share
+system without the control function (`qOut.nu = 0`, no `u` row in
+`bestB`). Every such fit prints a warning, which cannot be switched off.
+With instruments, the warning reports the endogeneity test from an
+auxiliary IV fit (also stored in `qOut.endogTest*`); with `instr = 0`
+(allowed only in this mode) it says exogeneity is untested.
+
+```gauss
+aCtlEx = quaidsSetExpenditureMode(aCtl, "exogenous");
+qEx = quaidsFit(w, intcpt, prices, totexp, instr, aCtlEx);   // prints the warning and the test
+qEx0 = quaidsFit(w, intcpt, prices, totexp, 0, aCtlEx);      // prints the "UNTESTED" warning
+```
+
+When exogenous mode is acceptable:
+
+- like-for-like comparisons with software or published results that do
+  not instrument expenditure (for example R `micEconAids` without
+  `instNames`);
+- the endogeneity test does not reject **and** the instruments are not
+  weak (check the partial F), and you accept that a non-rejection is not
+  proof.
+
+When it is not: when the test rejects; when there are no credible
+instruments and the question depends on income effects; or to make an
+iterated fit converge or to get different numbers. Exogenous mode removes
+the control function, not the fixed-point iteration, so iterated AIDS and
+QUAIDS stay Experimental with the same convergence caveats.
+
+Supported in exogenous mode: LA-AIDS, iterated AIDS, QUAIDS, the Wald
+tests, elasticities, shares, Slutzky, welfare, robust/cluster SE, the
+robust bootstrap, replicate weights, sampling weights, the workflow
+helpers and `quaidsFull()` (`instrVars = 0` means no instruments). Not
+supported (stop with a clear error): `quaidsZeroFit`, `quaidsTrendFit`,
+`quaidsStabilityDiagnostics`/`quaidsStabilityMultiStart` and
+`quaidsCurvatureFit`/`quaidsCurvatureBootstrapFit`. `quaidsTVPFit()`
+remains exogenous by construction, with no warning (see its page). The
+`pubtable` adapter does not yet print the expenditure mode or the test.
+Full example: `examples/15_exogenous_and_endogeneity.e`; method:
+[methodology notes](METHODOLOGY_NOTES.md#expenditure-endogeneity-test-and-weak-instrument-statistics).
 
 ## Homogeneity, Symmetry, and Overidentification
 
@@ -789,7 +862,11 @@ a symptom-to-action table covering errors this section doesn't.
   constrained outer iteration built on top of it) -- see "Choosing A
   Model" above. `aCtl.relax` is an evidence-backed, opt-in
   mitigation, not a fix.
-- IV is mandatory; there is no exogenous-total-expenditure estimation mode.
+- IV is the default. The opt-in exogenous-expenditure mode is
+  Experimental, always prints a warning, and is not supported by
+  `quaidsZeroFit`, `quaidsTrendFit`, the stability diagnostics or curvature
+  imposition (see
+  [Instrumental Variables (default) and Exogenous Mode](#instrumental-variables-default-and-exogenous-mode)).
 - [quaidsFit](command-reference/quaidsFit.md) accepts an
   optional sampling-weight argument -- a genuine weighted point estimate,
   with a matching weighted/clustered sandwich SE via
