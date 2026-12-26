@@ -443,6 +443,58 @@ negative when it improves welfare, and exactly zero when
 [Methodology Notes](METHODOLOGY_NOTES.md#welfare-measures) for the exact
 formula and how it was verified.
 
+## Distributional Welfare and Incidence (Household CV/EV)
+
+The distributional scenario engine evaluates exact CV/EV for **every
+household** of a survey sample, at its own demographics, prices and total
+expenditure, and aggregates the results into a survey-weighted incidence
+table: who loses how much, by expenditure decile or by region, as money
+and as a share of expenditure. A VAT-on-food walkthrough with LA-AIDS:
+
+```gauss
+aCtl = quaidsControlCreate();
+aCtl.maxiter = 1;                       // LA-AIDS; keep aCtl.alpha0 = 0
+qOut = quaidsFit(w, intcpt, prices, totexp, instr, aCtl, weight);
+
+// 1. The scenario: VAT on good 1 from 0% to 20%, full pass-through
+sc = quaidsScenarioAdValorem("VAT 20% on food", zeros(1, 4), 0.2~0~0~0);
+
+// 2. Households: exact CV/EV, first- and second-order approximations,
+//    revenue and excess burden, validity flags (prints nothing)
+hw = quaidsHouseholdWelfareFit(qOut.bestB, intcpt, prices, sc, totexp, aCtl);
+
+// 3. Groups and survey design
+grp = quaidsWeightedQuantileGroups(totexp, weight, 10);     // deciles
+des = quaidsSurveyDesignCreate(weight);
+des.strata = stratum;
+des.psu = psu;
+
+// 4. Incidence with seParam (delta method, bestV) and seDesign
+inc = quaidsWelfareIncidenceFit(qOut.bestB, qOut.bestV, intcpt, prices, sc, totexp, aCtl, des, grp);
+call printQuaidsIncidence(inc);
+```
+
+`inc.cv[g, 3]` is the headline number: decile `g`'s total CV as a share of
+its total expenditure. `inc.cv1`/`inc.cv2` hold the same statistics for
+the first-order (Laspeyres) and second-order (Banks-Blundell-Lewbel)
+approximations, so the approximation error can be read across the
+distribution. [quaidsScenarioWorkflowFit](command-reference/quaidsScenarioWorkflowFit.md)
+does the fit, the convergence check and steps 2-4 in one call, and
+[quaidsWelfareIncidence](command-reference/quaidsWelfareIncidence.md)
+aggregates an existing `hw` with `seDesign` only.
+
+Read the two standard errors as what they are. `seParam` is the
+uncertainty from the estimated coefficients with the households held
+fixed; `seDesign` is the sampling uncertainty of the weighted aggregation
+with the coefficients held fixed. They are not added (their covariance is
+not zero), and neither is a total SE. No coverage claim is made for
+intervals built from either. Iterated AIDS and QUAIDS fits stay
+Experimental: check `qOut.converged` and the stability diagnostics before
+using their welfare numbers. Households flagged invalid
+(`hw.invalidReason`) are excluded, and their weight share is reported per
+group. See the [methodology notes](METHODOLOGY_NOTES.md#distributional-welfare-and-incidence)
+and [example 16](../examples/16_distributional_scenarios.e).
+
 ## Imposing Curvature (Diewert-Wales)
 
 `quaidsSlutzky()` always diagnoses curvature (Slutzky negative

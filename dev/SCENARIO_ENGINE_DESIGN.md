@@ -654,8 +654,8 @@ One script per guard, each asserting the specific message:
 | --- | --- | --- |
 | D-C4.2 | Not needed for the first slice (no claim). A coverage protocol comes later (Q8, decided), after D-C1 and for LA-AIDS first. | — |
 | D-C4.3 | Implementation in `src/quaidsscenario.src` with tests and guards; the independent Python reference (R1) written by a separate agent in parallel; install R `survey` from CRAN (Q7, decided; reference generation only) and generate the R2 numbers. | Independent review; owner approval. |
-| D-C4.4 | Validation run: full suite, references, recovery (K5), timing on `H = 10,000`. Results committed. | Independent review; owner approval. |
-| D-C4.5 | Public integration: docs, `public-api.json`, command-reference pages, example 16, `pubtable` adapter, `package.json` 0.7.0, release gate. | Owner approval; release per F6. |
+| D-C4.4 | Validation run: full suite, references, recovery (K5), timing on `H = 10,000`. Results committed. **2026-12-26 (owner decision O10, `dev/ROADMAP.md` 4.1):** deferred to before the 0.7.0 release step; not a prerequisite for merging D-C4.5; no release until D-C4.4 is done and approved. | Independent review; owner approval. |
+| D-C4.5 | Public integration: docs, `public-api.json`, command-reference pages, example 16, `pubtable` adapter, `package.json` 0.7.0, release gate. **2026-12-26:** the `pubtable` adapter is left for after 0.7.0 (owner decision O11); the version bump and release gate are the separate 0.7.0 release step. | Owner approval; release per F6. |
 
 ## 12. Owner questions (decided 2026-12-23)
 

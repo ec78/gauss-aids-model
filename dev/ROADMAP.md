@@ -246,9 +246,15 @@ Source and full rationale: the
   reference) was opened as PR #25 and closed unmerged as superseded: its
   files were replayed into PR #24 and merged there
   (`tests/fixtures/scenario/scenario_reference.py` and outputs), so R1 is
-  done and does not block the next stage. Next: the D-C4 public slice
-  (D-C4.5) for 0.7.0; no release is cut from `master` until it lands
-  (`PROJECT_STATUS.md`).
+  done and does not block the next stage. D-C4.5 (public slice for 0.7.0:
+  household CV/EV, scenarios, incidence with `seParam`/`seDesign` including
+  strata/FPC, workflow entry point) is in review; no release is cut from
+  `master` until it lands (`PROJECT_STATUS.md`). Compare, replication and
+  the `pubtable` adapter stay out of 0.7.0 (Q1 option (a) for compare and
+  replication; the adapter is left for after 0.7.0, owner decision O11).
+  D-C4.4 (validation run) is deferred to before the 0.7.0 release step and
+  is not a prerequisite for merging D-C4.5 (O10); no release is cut until
+  D-C4.4 is done and approved.
 
 Effort per item is in the ranking table; each item's stages and gates
 follow the template below.
@@ -455,6 +461,8 @@ D-C1; any TVP upstream speed change concurrently with another sslib repin.
 | O5 | **Stata access:** no licence. Reference numbers come from published tables, R `micEconAids`, or other open software. | "Validation without Stata" in workstream D and stage E3. QUAIDS (C1) and demographic-scaling (C3) validation is weaker; claims are worded accordingly. |
 | O6 | **Exogenous-expenditure mode:** yes, offered alongside the mandatory-IV default, with a printed warning and the endogeneity test reported by default. | D-C2 in 0.7.0. |
 | O9 | **TVP speed-up parked** (2026-12-25). T2 (PR #35, `dev/experiments/tvp_speed_t2/RESULTS.md`) found BFGS does not ship: `n1 = 2` gain below threshold (geometric mean 1.6434, 4 cells below 1.00), `n1 = 3` not equivalent (E2 gate stop), `n1 = 4` incomplete. | No TVP speed claim; library unchanged. Removed from the 0.8.0 sequence. Any retry would be a new design and a new protocol with fresh seeds; none is planned. |
+| O10 | **D-C4.4 deferred** (2026-12-26, PR #40 review finding B1). The D-C4.4 validation run (full suite, references, recovery K5, timing on `H = 10,000`, with its own independent review and owner approval) moves to before the 0.7.0 release step. | Not a prerequisite for merging D-C4.5. No release may be cut until D-C4.4 is done and approved. |
+| O11 | **`pubtable` adapter for the 0.7.0 features left for later** (2026-12-26): scenario engine and exogenous mode. | After 0.7.0. `src/pubtable_quaids.src` and the D-C2.2 freeze manifest stay unchanged. |
 
 ### 4.2 Still open
 

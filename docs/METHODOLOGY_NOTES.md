@@ -179,6 +179,109 @@ rather than tolerance-based approximation: `CV`/`EV` are exactly zero at
 change converge to the standard Marshallian first-order (share-weighted)
 approximation as the change shrinks toward zero.
 
+## Distributional Welfare and Incidence
+
+The distributional scenario engine (`src/quaidsscenario.src`; design
+`dev/SCENARIO_ENGINE_DESIGN.md`) evaluates the closed form above for every
+household of a sample and aggregates the results with survey weights.
+Entry points: [quaidsHouseholdWelfareFit](command-reference/quaidsHouseholdWelfareFit.md),
+[quaidsWelfareIncidence](command-reference/quaidsWelfareIncidence.md),
+[quaidsWelfareIncidenceFit](command-reference/quaidsWelfareIncidenceFit.md),
+[quaidsScenarioWorkflowFit](command-reference/quaidsScenarioWorkflowFit.md).
+
+**Households.** Household `h` has shifters `z_h` (with the constant), base
+and new absolute log prices `p0_h`, `p1_h` and log expenditure `ln x_h`;
+`a(p)` includes the demographic translation exactly as in
+`quaidsWelfareFit()`:
+
+```
+u0_h = ln V(x_h, p0_h),   CV_h = e(p1_h, u0_h) - x_h
+u1_h = ln V(x_h, p1_h),   EV_h = x_h - e(p0_h, u1_h)
+```
+
+Positive values are losses; nominal expenditure is fixed. A household is
+flagged invalid, given missing values and excluded from aggregates (with
+its weight share reported) when `ln x - a(p0)` or the QUAIDS denominator
+`1/u - lambda(p)` is within `1e-10` of zero, a result is not finite, a
+fitted base share lies outside `[0, 1]`, or (optionally) the Slutsky matrix
+at the household is not negative semi-definite.
+
+**Scenarios.** Price: `p1 = p0 + d`. Ad valorem tax with pass-through
+`rho`: `p1 = p0 + rho (ln(1+t1) - ln(1+t0))`, base prices tax-inclusive at
+`t0`. Specific tax: `p1 = ln(exp(p0) + rho (tau1 - tau0))`, which needs
+price levels in the tax's units. Pass-through is the caller's assumption:
+there are no general-equilibrium, behavioural-incidence or producer-side
+effects. For tax scenarios the change in tax paid at the fitted Marshallian
+demands, `R_h`, and the excess burden `CV_h - R_h` (Deaton-Muellbauer
+convention) are an accounting identity at fixed nominal expenditure.
+
+**Approximations.** With `r_h = exp(p1_h - p0_h) - 1` and base shares
+`w0_h`, the first-order (Laspeyres) loss is `CV1_h = x_h w0_h' r_h` and the
+second-order (Banks, Blundell & Lewbel 1996) loss is
+`CV2_h = x_h (w0_h' r_h + 0.5 sum_ij w0_hi Ec_hij r_hi r_hj)`, with `Ec_h`
+the compensated price-elasticity matrix at the household's base point.
+The tables report both next to the exact value, since how far the cheap
+approximations are from the exact loss, and whether the gap differs across
+the distribution, is the question BBL (1996) asked.
+
+**Aggregation.** With survey weight `s_h`, group indicator `d_h` and
+`N_g = sum s_h d_h`: total `T_g = sum s_h d_h y_h`, mean `T_g/N_g`, loss as
+a share of expenditure (ratio of totals) `T_g / sum s_h d_h x_h` (the
+headline incidence measure), mean of household ratios
+`sum s_h d_h (y_h/x_h) / N_g`, and loss share `T_g / T_All`. Weighted
+quantile groups use the weighted empirical CDF, with ties at a cut point
+kept in the lower group.
+
+**Uncertainty: two components, reported separately.**
+- `seParam`: delta method with the numerical Jacobian of each statistic
+  with respect to `vec(b)` (the `quaidsWelfareFit()` step rule) under a
+  supplied covariance (`bestV`, robust, bootstrap or replicate-weight).
+  Households and weights are held fixed.
+- `seDesign`: Taylor linearization given `b`. Each statistic
+  `theta = Y/X` is linearized as `z_h = s_h (y*_h - theta x*_h)/X` (totals:
+  `z_h = s_h d_h y_h`), summed to PSU totals `z_sc`, and
+
+  ```
+  V = sum_s (1 - f_s) * n_s/(n_s - 1) * sum_c (z_sc - zbar_s)^2
+  ```
+
+  with `n_s` sampled PSUs in stratum `s` and first-stage sampling fraction
+  `f_s` (`0` without FPC): the standard stratified multi-stage estimator,
+  with replacement at the first stage, plus FPC (Wolter 2007; Lohr 2022).
+  Domains are handled by zeroing, not subsetting. A stratum with a single
+  PSU is an error by default, or contributes `0` (`"certainty"`), or is
+  centred on the grand mean of PSU totals (`"centered"`, R `survey`'s
+  `lonely.psu = "adjust"`).
+
+The two components are estimated from the same sample, so their
+covariance is not zero in general; no combined
+`sqrt(seParam^2 + seDesign^2)` is reported. Strata and FPC enter only the
+aggregation stage, not the parameter covariance.
+
+**What has been checked, and what has not.** Household CV/EV agree with an
+independent path-integral computation (Shephard's lemma, 40-node
+Gauss-Legendre, `1e-8` relative) and a root-finding EV, and, together with
+CV1, CV2, revenue, decile groups, all group statistics and all `seDesign`
+values, with an independently written Python reference (check R1,
+`tests/fixtures/scenario/scenario_reference.py`; `1e-8` relative on point
+values, `1e-6` on SEs) on a 2,000-household, four-stratum, 50-PSU fixture
+with FPC. Design-based SEs agree with R `survey` (check R2, R 4.5.0 and
+`survey` 4.5 from CRAN, reference generation only:
+`tests/fixtures/scenario/generate_r_survey_reference.R`) for the
+strata/PSU/FPC design, the same design without FPC, and a singleton-PSU
+stratum under both options. `seParam` for a one-household group equals
+`quaidsWelfareFit()`'s delta-method SE. Not checked or claimed: coverage of
+any interval built from these SEs, reliability of iterated AIDS/QUAIDS
+fits (Experimental), agreement with Stata, or agreement with a published
+incidence table (none with open microdata was found).
+
+**LA-AIDS and TVP.** Stone-index estimates have no deflator constant, so
+they should be evaluated at `aCtl.alpha0 = 0` (the default); another value
+changes the results materially without any error, and the outputs carry a
+`stoneAlpha0` flag and a printed note. The exact AIDS expenditure function
+with a translog `a(p)` is applied to Stone-index estimates, as in
+`quaidsWelfareFit()`.
+
 ## Slutzky Negativity
 
 Demand theory implies the Slutzky (compensated price-response) matrix
@@ -681,3 +784,14 @@ which gives non-vacuous, nonzero `se`).
   Censored System of Equations." *American Journal of Agricultural
   Economics*, 81(4), 972-982. The two-step zero-budget-share correction
   used by `quaidsZeroFit()`.
+- Banks, J., Blundell, R., Lewbel, A. (1996). "Tax Reform and Welfare
+  Measurement: Do We Need Demand System Estimation?" *Economic Journal*,
+  106(438), 1227-1241. The second-order welfare approximation of the
+  scenario engine.
+- Wolter, K. M. (2007). *Introduction to Variance Estimation*, 2nd ed.
+  Springer. Lohr, S. L. (2022). *Sampling: Design and Analysis*, 3rd ed.
+  CRC. Stratified cluster linearization variance with FPC and domain
+  estimation, used by the scenario engine's `seDesign`.
+- Lumley, T. (2004). "Analysis of Complex Survey Samples." *Journal of
+  Statistical Software*, 9(8). The R `survey` package, used only to
+  generate the scenario engine's reference numbers (check R2).

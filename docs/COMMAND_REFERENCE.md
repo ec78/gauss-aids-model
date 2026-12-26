@@ -96,6 +96,30 @@ example.
 - [quaidsWelfareFit](command-reference/quaidsWelfareFit.md)
 - [printQuaidsWelfare](command-reference/printQuaidsWelfare.md)
 
+## Distributional Welfare and Incidence
+
+Household-level exact CV/EV under price and tax scenarios, with first- and
+second-order approximations, survey-weighted incidence tables by group,
+and two uncertainty components reported separately and never added:
+`seParam` (delta method) and `seDesign` (strata, PSU and FPC
+linearization). Not established: coverage of any interval, or reliability
+beyond the underlying fit's tier. See the
+[methodology notes](METHODOLOGY_NOTES.md#distributional-welfare-and-incidence).
+
+- [quaidsScenarioPrice](command-reference/quaidsScenarioPrice.md)
+- [quaidsScenarioAdValorem](command-reference/quaidsScenarioAdValorem.md)
+- [quaidsScenarioSpecific](command-reference/quaidsScenarioSpecific.md)
+- [quaidsScenarioNewPrices](command-reference/quaidsScenarioNewPrices.md)
+- [quaidsScenarioApply](command-reference/quaidsScenarioApply.md)
+- [quaidsHouseholdWelfareFit](command-reference/quaidsHouseholdWelfareFit.md)
+- [quaidsWeightedQuantileGroups](command-reference/quaidsWeightedQuantileGroups.md)
+- [quaidsSurveyDesignCreate](command-reference/quaidsSurveyDesignCreate.md)
+- [quaidsWelfareIncidence](command-reference/quaidsWelfareIncidence.md)
+- [quaidsWelfareIncidenceFit](command-reference/quaidsWelfareIncidenceFit.md)
+- [printQuaidsIncidence](command-reference/printQuaidsIncidence.md)
+- [quaidsScenarioWorkflowFit](command-reference/quaidsScenarioWorkflowFit.md)
+- [printQuaidsScenarioWorkflow](command-reference/printQuaidsScenarioWorkflow.md)
+
 ## Zero Budget Share Correction
 
 - [quaidsZeroFit](command-reference/quaidsZeroFit.md)

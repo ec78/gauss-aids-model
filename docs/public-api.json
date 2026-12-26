@@ -15,10 +15,12 @@
     "printQuaidsCurvature",
     "printQuaidsCurvatureBootstrap",
     "printQuaidsElas",
+    "printQuaidsIncidence",
     "printQuaidsPreflight",
     "printQuaidsReplicateWeight",
     "printQuaidsRobust",
     "printQuaidsRobustBootstrap",
+    "printQuaidsScenarioWorkflow",
     "printQuaidsShares",
     "printQuaidsTrend",
     "printQuaidsTVP",
@@ -42,6 +44,7 @@
     "quaidsFull",
     "quaidsGetHomogeneity",
     "quaidsHomogeneityTest",
+    "quaidsHouseholdWelfareFit",
     "quaidsJointTest",
     "quaidsPreflight",
     "quaidsQuadraticTest",
@@ -50,11 +53,18 @@
     "quaidsRobustBootstrapFit",
     "quaidsRobustCovariance",
     "quaidsRobustFit",
+    "quaidsScenarioAdValorem",
+    "quaidsScenarioApply",
+    "quaidsScenarioNewPrices",
+    "quaidsScenarioPrice",
+    "quaidsScenarioSpecific",
+    "quaidsScenarioWorkflowFit",
     "quaidsSetHomogeneity",
     "quaidsSharesFit",
     "quaidsSlutzky",
     "quaidsStabilityDiagnostics",
     "quaidsStabilityMultiStart",
+    "quaidsSurveyDesignCreate",
     "quaidsSurveyWorkflowFit",
     "quaidsTrendFit",
     "quaidsTVPControlCreate",
@@ -63,7 +73,10 @@
     "quaidsTVPFit",
     "quaidsTVPMultiStartDiagnostics",
     "quaidsTVPStateToFullB",
+    "quaidsWeightedQuantileGroups",
     "quaidsWelfareFit",
+    "quaidsWelfareIncidence",
+    "quaidsWelfareIncidenceFit",
     "quaidsWorkflowFit",
     "quaidsWorkflowScenarioFit",
     "quaidsZeroFit"
@@ -129,7 +142,11 @@
     }
   ],
   "internal_procedures": [
-    "quantile"
+    "quantile",
+    "printQuaidsScenarioCompare",
+    "quaidsScenarioBootstrapFit",
+    "quaidsScenarioCompare",
+    "quaidsScenarioReplicateFit"
   ],
   "public_structs": {
     "source": "src/quaids.sdf",
@@ -154,7 +171,12 @@
       "quaidsTVPDiagOut",
       "quaidsTVPMultiStartOut",
       "quaidsStabilityDiagOut",
-      "quaidsStabilityMultiStartOut"
+      "quaidsStabilityMultiStartOut",
+      "quaidsScenario",
+      "quaidsHHWelfareOut",
+      "quaidsSurveyDesign",
+      "quaidsIncidenceOut",
+      "quaidsScenarioWorkflowOut"
     ],
     "additional_sources": [
       {
@@ -163,6 +185,37 @@
         "names": [
           "quaidsStabilityDiagOut",
           "quaidsStabilityMultiStartOut"
+        ]
+      },
+      {
+        "source": "src/quaidsscenario.src",
+        "reason": "src/quaids.sdf is under freeze manifests; the distributional scenario engine structs (D-C4.3/D-C4.5) are defined at the top of quaidsscenario.src (in package.json src array), the quaidsstability.src precedent",
+        "names": [
+          "quaidsScenario",
+          "quaidsHHWelfareOut",
+          "quaidsSurveyDesign",
+          "quaidsIncidenceOut",
+          "quaidsScenarioWorkflowOut"
+        ]
+      }
+    ],
+    "excluded_fields": [
+      {
+        "struct": "quaidsIncidenceOut",
+        "reason": "replication output of the non-public quaidsScenarioReplicateFit/quaidsScenarioBootstrapFit (internal_procedures); the public procedures leave these fields missing, empty or 0; not part of the 0.7.0 struct contract and may change",
+        "names": [
+          "cvSeRep",
+          "evSeRep",
+          "cvCiLow",
+          "cvCiHigh",
+          "evCiLow",
+          "evCiHigh",
+          "repMethod",
+          "nRequested",
+          "nCompleted",
+          "nFailed",
+          "repUsed",
+          "repWarning"
         ]
       }
     ]
