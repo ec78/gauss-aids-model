@@ -188,9 +188,9 @@ output changes. The version bump to 0.7.0 is a separate release step.
   `tests/package_public_api.e` and `package_public_api_core_only.e`
   exercise the new procedures (checked against the source tree; to be run
   against the installed package at the 0.7.0 release gate).
-- Not in this stage: the `pubtable` adapter (design section 8.4) needs an
-  additions-only edit to `src/pubtable_quaids.src`, which the D-C2.2
-  freeze manifest hashes, so it waits for an owner re-issue decision.
+- Not in this stage: the `pubtable` adapter (design section 8.4) is left
+  for after 0.7.0 (owner decision O11, 2026-12-26); `src/pubtable_quaids.src`
+  and the D-C2.2 freeze manifest stay unchanged.
   The robust endogeneity Wald stays withheld (pending follow-up).
 
 ### Documentation (design only)

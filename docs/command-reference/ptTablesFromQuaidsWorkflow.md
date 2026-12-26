@@ -38,8 +38,7 @@ the expenditure mode, the expenditure-endogeneity test or the first-stage
 partial F, and its tests do not cover exogenous-mode fits
 ([quaidsSetExpenditureMode](quaidsSetExpenditureMode.md)). For those, add
 the numbers by hand from `qOut.endogTest*`/`ivPartialF` (or the workflow
-fields). Planned as a follow-up (it needs an additions-only change to a
-freeze-manifested file).
+fields). Adapter support is left for after 0.7.0.
 
 ## Examples
 

@@ -58,9 +58,8 @@ D-C2.4 are dev-only evidence and move no tier.
   **D-C2.5 public integration in review** (2026-12-26, branch
   `ec78/exogenous-expenditure-public-integration`; docs, `public-api.json`,
   7 command-reference pages, example 15, installed-API gate blocks; no
-  `src/` change, no version bump). The `pubtable` adapter is deferred
-  (`src/pubtable_quaids.src` is hashed by the D-C2.2 freeze manifest; needs
-  an owner additions-only re-issue decision); the robust endogeneity Wald
+  `src/` change, no version bump). The `pubtable` adapter is left for
+  after 0.7.0 (owner decision O11); the robust endogeneity Wald
   stays withheld.
 - **D-C4:** D-C4.1 (#20), D-C4.3 merged (#24). PR #25 (check R1, the
   independent Python reference) was closed unmerged because its files had

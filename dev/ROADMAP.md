@@ -241,8 +241,7 @@ Source and full rationale: the
   review (2026-12-26): docs, `docs/public-api.json`, command-reference
   pages, example 15 and installed-API gate blocks, all Experimental; no
   `src/` change, version bump left to the 0.7.0 release step. Deferred:
-  the `pubtable` adapter (its source is hashed by the D-C2.2 freeze
-  manifest, so it needs an owner additions-only re-issue decision) and the
+  the `pubtable` adapter (left for after 0.7.0, owner decision O11) and the
   robust endogeneity Wald (pending follow-up).
 - **D-C4.** D-C4.1 design done (PR #20,
   [scenario engine design](SCENARIO_ENGINE_DESIGN.md)). D-C4.3

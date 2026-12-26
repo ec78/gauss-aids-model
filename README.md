@@ -441,7 +441,7 @@ exact scope.
 
 ## Examples
 
-The `examples/` directory contains a numbered, read-in-order suite of 15
+The `examples/` directory contains a numbered, read-in-order suite of 17
 runnable GAUSS programs -- one per major feature area, from basic
 estimation through curvature imposition, survey weighting,
 publication-quality reporting, and time-varying-parameter estimation --
