@@ -244,5 +244,62 @@ stLA = quaidsStabilityMultiStart(w, intcpt, prices, totexp, instr, aCtlLA);
 call assert_true(stLA.status == 7 and stLA.statusLabel $== "NOT-ITERATED" and stLA.startStable == 0,
     "quaidsStabilityMultiStart LA-AIDS is not NOT-ITERATED");
 
+/* --- 0.7.0 (roadmap D-C4.5): distributional scenario engine
+   (src/quaidsscenario.src) through the installed package. Its five
+   structs are defined in quaidsscenario.src, not quaids.sdf (design risk
+   R6: struct availability under library lazy loading). A contract check
+   only: the numbers are validated by tests/quaids_scenario*_test.e and
+   tests/quaids_incidence_test.e. The 5-good DGP above has shares outside
+   [0, 1], which would flag every household, so this block uses its own
+   small LA-AIDS sample (4 goods, one shifter, valid shares). */
+struct quaidsControl aCtlSc;
+aCtlSc = quaidsControlCreate();
+aCtlSc.linear = 1;
+aCtlSc.maxiter = 1;                   // LA-AIDS, alpha0 = 0
+rndseed 4501;
+tS = 600;
+zS = rndn(tS, 1);
+pS = .05*rndn(tS, 4);
+xS = 7 + .5*rndn(tS, 1);
+ivS = xS + .2*rndn(tS, 1);
+gS = { .08 -.03 -.03 -.02, -.03 .06 -.01 -.02, -.03 -.01 .07 -.03, -.02 -.02 -.03 .07 };
+bS = -.06~.015~.025~.02;
+eS = .02*rndn(tS, 3);
+eS = eS~(-sumr(eS));
+wS = (.65~.175~.125~.05) + zS*(.02~(-.01)~(-.005)~(-.005)) + pS*gS + xS.*bS + eS;
+wS = wS + (xS - pS*meanc(wS) - xS).*bS;       // one-pass Stone-index deflator
+wtS = .5 + rndu(tS, 1);
+qLA = quaidsFit(wS, zS, pS, xS, ivS, aCtlSc);
+scP = quaidsScenarioPrice("Good 1 +5%", ln(1.05)~zeros(1, 3));
+scA = quaidsScenarioAdValorem("VAT 10% on good 1", zeros(1, 4), 0.1~zeros(1, 3), rho=1);
+scS = quaidsScenarioSpecific("Unit tax on good 2", zeros(1, 4), 0~0.01~0~0);
+scN = quaidsScenarioNewPrices("New prices", pS + 0.01);
+call assert_true(maxc(maxc(abs(quaidsScenarioApply(scA, pS) - quaidsScenarioApply(quaidsScenarioPrice("p", ln(1.1)~zeros(1, 3)), pS)))) < 1e-14,
+    "quaidsScenarioAdValorem with rho = 1 differs from the price scenario");
+call assert_true(rows(quaidsScenarioApply(scS, pS)) == tS and rows(quaidsScenarioApply(scN, pS)) == tS,
+    "quaidsScenarioApply shape invalid");
+hw = quaidsHouseholdWelfareFit(qLA.bestB, zS, pS, scA, xS, aCtlSc);
+call assert_true(hw.nobs == tS and hw.nInvalid == 0 and sumc(hw.valid) == tS and hw.model $== "LA-AIDS" and hw.stoneAlpha0 == 0
+    and minc(hw.cv) > 0 and minc(hw.revenue) > 0 and rows(hw.P1) == tS,
+    "quaidsHouseholdWelfareFit result contract invalid");
+grp = quaidsWeightedQuantileGroups(xS, wtS, 5);
+des = quaidsSurveyDesignCreate(wtS);
+des.strata = 1 + (seqa(1, 1, tS) .> tS/2);
+des.psu = ceil(seqa(1, 1, tS)/20);
+des.fpc = .1 + 0*wtS;
+inc = quaidsWelfareIncidence(hw, des, grp);
+incF = quaidsWelfareIncidenceFit(qLA.bestB, qLA.bestV, zS, pS, scA, xS, aCtlSc, des, grp);
+call assert_true(rows(inc.cv) == 6 and cols(inc.cv) == 5 and inc.nGroups == 5 and inc.seParamSource $== "none"
+    and incF.seParamSource $== "bestV" and inc.designStrata == 1 and inc.designPSU == 1 and inc.designFPC == 1
+    and inc.nPSU == tS/20 and incF.cv == inc.cv and incF.cvSeDesign == inc.cvSeDesign and abs(inc.cv[6, 5] - 1) < 1e-12
+    and minc(minc(incF.cvSeParam[., 1:4])) > 0 and minc(minc(inc.cvSeDesign[., 1:4])) > 0,
+    "quaidsWelfareIncidence/quaidsWelfareIncidenceFit result contract invalid");
+call printQuaidsIncidence(incF);
+scOut = quaidsScenarioWorkflowFit(wS, zS, pS, xS, ivS, aCtlSc, scP, des, grp);
+call assert_true(scOut.postValid == 1 and scOut.tier $== "Stable" and scOut.hw.nobs == tS and scOut.hw.nInvalid == 0
+    and scOut.inc.seParamSource $== "bestV" and scOut.robustValid == 1 and scOut.incRobust.seParamSource $== "robust",
+    "quaidsScenarioWorkflowFit result contract invalid");
+call printQuaidsScenarioWorkflow(scOut);
+
 print "";
 print "package_public_api_core_only.e: ALL CHECKS PASSED (optmt never loaded)";

@@ -58,8 +58,14 @@ D-C2.4 are dev-only evidence and move no tier.
   D-C2.5 public integration for 0.7.0.
 - **D-C4:** D-C4.1 (#20), D-C4.3 merged (#24). PR #25 (check R1, the
   independent Python reference) was closed unmerged because its files had
-  been replayed into #24 and merged with it; R1 is done. Next: the D-C4
-  public slice for 0.7.0.
+  been replayed into #24 and merged with it; R1 is done. **D-C4.5 public
+  slice in review** (branch `ec78/distributional-scenario-engine-slice`):
+  docs, `public-api.json`, 13 command-reference pages, example 16, for
+  household CV/EV, scenarios, incidence with `seParam`/`seDesign`
+  (strata/PSU/FPC) and the workflow entry point. Not public in 0.7.0:
+  compare, replication/bootstrap, and the `pubtable` adapter (needs an
+  owner decision on an additions-only re-issue of the D-C2.2 manifest,
+  which hashes `src/pubtable_quaids.src`). No version bump (release step).
 - **E:** E1 merged (#21). E2, E3, E4 not started; E2 (Poi 2012 data) is
   on the critical path for any external QUAIDS reference.
 - **F:** open T2 follow-ups (roadmap F7): `run_t2.ps1` line 893
@@ -196,7 +202,10 @@ quaidsFit()'s unweighted Stone index; also affects the shipped
 `quaidsReplicateWeightFit`; fixing it needs the frozen `quaids.src`).
 `package.json` now installs `quaidsscenario.src` while docs,
 `public-api.json` and the version wait for D-C4.5: **cut no release from
-master until D-C4.5 lands.**
+master until D-C4.5 lands** (the D-C4.5 PR from branch
+`ec78/distributional-scenario-engine-slice` is what this waits on; the
+0.7.0 version bump is a separate release step after D-C2.5 and D-C4.5
+merge).
 
 The 0.5.0-era items below are kept as history; where they conflict with
 the paragraph above or with `dev/ROADMAP.md`, those win.

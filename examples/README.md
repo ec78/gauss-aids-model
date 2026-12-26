@@ -69,6 +69,7 @@ note and in its own header comment -- the same requirement
 | 12 | [`12_applied_workflow.e`](12_applied_workflow.e) | `quaidsWorkflowFit`/`quaidsWorkflowScenarioFit` -- preflight, fit, shares/elasticities, robust SE, and a CV/EV scenario in one call | -- |
 | 13 | [`13_pubtable_reporting.e`](13_pubtable_reporting.e) | `ptFromQuaids`, `ptTablesFromQuaidsElas`, `ptTablesFromQuaidsWorkflow` -- LaTeX/Markdown/CSV export | `pubtable` |
 | 14 | [`14_tvp_aids_estimation.e`](14_tvp_aids_estimation.e) | `quaidsTVPFit`/`printQuaidsTVP`, `quaidsTVPControlCreate`, `quaidsTVPElasFit`, `quaidsTVPDiagnostics` -- genuine time-varying-parameter AIDS estimation, filtered vs. smoothed paths, and the cheap post-fit diagnostic (the expensive multi-start diagnostic is documented but not run) | `sslib` |
+| 16 | [`16_distributional_scenarios.e`](16_distributional_scenarios.e) | `quaidsScenarioPrice`/`quaidsScenarioAdValorem`, `quaidsHouseholdWelfareFit`, `quaidsWeightedQuantileGroups`, `quaidsSurveyDesignCreate`, `quaidsWelfareIncidence`/`quaidsWelfareIncidenceFit`/`printQuaidsIncidence`, `quaidsScenarioWorkflowFit` -- household CV/EV and survey-weighted incidence by expenditure quintile, with `seParam` and `seDesign` (strata, PSU, FPC) side by side, on its own simulated two-stage survey | -- |
 
 See [docs/USAGE_GUIDE.md](../docs/USAGE_GUIDE.md) for the prose reference
 each example pairs with, and

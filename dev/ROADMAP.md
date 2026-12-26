@@ -246,9 +246,12 @@ Source and full rationale: the
   reference) was opened as PR #25 and closed unmerged as superseded: its
   files were replayed into PR #24 and merged there
   (`tests/fixtures/scenario/scenario_reference.py` and outputs), so R1 is
-  done and does not block the next stage. Next: the D-C4 public slice
-  (D-C4.5) for 0.7.0; no release is cut from `master` until it lands
-  (`PROJECT_STATUS.md`).
+  done and does not block the next stage. D-C4.5 (public slice for 0.7.0:
+  household CV/EV, scenarios, incidence with `seParam`/`seDesign` including
+  strata/FPC, workflow entry point) is in review; no release is cut from
+  `master` until it lands (`PROJECT_STATUS.md`). Compare, replication and
+  the `pubtable` adapter stay non-public (Q1 option (a) for those parts;
+  the adapter waits on a D-C2.2 manifest re-issue decision).
 
 Effort per item is in the ranking table; each item's stages and gates
 follow the template below.

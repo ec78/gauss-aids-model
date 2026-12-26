@@ -75,6 +75,68 @@ documented as public API. The size and power study is D-C2.4.
   exogenous mode). Any other value selects columns as before, including a
   numeric column index.
 
+### Added (D-C4.3 implementation, D-C4.5 public slice, `dev/SCENARIO_ENGINE_DESIGN.md`)
+
+Distributional scenario engine, `src/quaidsscenario.src` (in
+`package.json`'s `src` array since D-C4.3, PR #24; public API from
+D-C4.5). New public procedures and structs; no existing signature or
+output changes. The version bump to 0.7.0 is a separate release step.
+
+- Scenario builders `quaidsScenarioPrice()`, `quaidsScenarioAdValorem()`
+  (pass-through `rho`), `quaidsScenarioSpecific()` (per-unit, price
+  levels), `quaidsScenarioNewPrices()`, and `quaidsScenarioApply()`.
+- `quaidsHouseholdWelfareFit()`: exact CV/EV for every household at its
+  own shifters, prices and expenditure (LA-AIDS, iterated AIDS, QUAIDS;
+  IV or exogenous-mode `bestB`), the first-order (Laspeyres) and
+  second-order (Banks-Blundell-Lewbel 1996) approximations, revenue and
+  excess burden for tax scenarios, and per-household validity flags
+  (invalid households are excluded with their weight share reported,
+  never dropped silently).
+- `quaidsWeightedQuantileGroups()`, `quaidsSurveyDesignCreate()` (weight,
+  strata, PSU, FPC, singleton-PSU rule), `quaidsWelfareIncidence()`
+  (`seDesign`: Taylor linearization with strata, PSU and FPC),
+  `quaidsWelfareIncidenceFit()` (adds `seParam`, delta method under a
+  supplied covariance, `vSource` declared by the caller),
+  `printQuaidsIncidence()`.
+- `quaidsScenarioWorkflowFit()` / `printQuaidsScenarioWorkflow()`: weighted
+  fit, refusal on a non-converged fit, household welfare and incidence with
+  `seParam` from `bestV` and from the robust covariance.
+- Structs `quaidsScenario`, `quaidsHHWelfareOut`, `quaidsSurveyDesign`,
+  `quaidsIncidenceOut`, `quaidsScenarioWorkflowOut`, defined in
+  `quaidsscenario.src` (`quaids.sdf` is freeze-locked), inventoried in
+  `docs/public-api.json` via `public_structs.additional_sources`.
+- `seParam` and `seDesign` are reported side by side and never added (owner
+  decision Q3); no coverage claim is made. Stone-index (LA-AIDS, TVP)
+  coefficients should be evaluated at `aCtl.alpha0 = 0`; a different value
+  is flagged (`stoneAlpha0`) and noted in the printout.
+- Checks: household values, decile groups, all group statistics and
+  `seDesign` agree with the independent Python reference R1
+  (`tests/fixtures/scenario/scenario_reference.py`; `1e-8` relative on
+  points, `1e-6` on SEs); `seDesign` agrees with R `survey` (R2,
+  `tests/fixtures/scenario/generate_r_survey_reference.R`) for the
+  strata/PSU/FPC design, without FPC, and for a singleton-PSU stratum under
+  both options; closed-form CV against a Shephard path integral and EV by
+  root finding; `seParam` against `quaidsWelfareFit()`. Tests
+  `tests/quaids_scenario_test.e`, `quaids_incidence_test.e`,
+  `quaids_scenario_approx_test.e`, `quaids_scenario_workflow_test.e`,
+  `quaids_scenario_recovery_test.e`, 10 guard scripts
+  (`tests/guard_error_cases/scenario_*.e`), and a contract block in
+  `tests/package_public_api_core_only.e`.
+- Docs: 13 command-reference pages, "Distributional Welfare and
+  Incidence" sections in the methodology notes and usage guide, data
+  preparation section 9, troubleshooting rows, feature support matrix and
+  README rows, and `examples/16_distributional_scenarios.e` (added to
+  `tests/run_examples_smoke.ps1`).
+- **Not public in 0.7.0** (installed with the file, undocumented, may
+  change): `quaidsScenarioCompare()` / `printQuaidsScenarioCompare()`,
+  `quaidsScenarioReplicateFit()` and `quaidsScenarioBootstrapFit()` (and
+  the `seRep`/`ci*`/replication fields of `quaidsIncidenceOut`, which the
+  public procedures leave missing or zero). Known limitation recorded at
+  D-C4.3: replicate-weight LA-AIDS refits are not true delete-PSU refits.
+  The `pubtable` adapter (design section 8.4) is deferred:
+  `src/pubtable_quaids.src` is hashed by the D-C2.2 freeze manifest and
+  needs an owner additions-only re-issue decision first.
+
 ### Documentation (design only)
 
 - Refreshed `dev/ROADMAP.md` (adopted as the working plan; baseline 0.6.1; TVP speed-up parked as owner decision O9 after T2) and `PROJECT_STATUS.md` (status as of 2026-12-25).

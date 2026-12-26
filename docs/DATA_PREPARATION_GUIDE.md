@@ -189,6 +189,12 @@ is not a complete design-based survey estimator -- see the [Feature
 Support Matrix](FEATURE_SUPPORT_MATRIX.md#support-tier-summary) for the
 current, honest scope.
 
+The one exception is the aggregation stage of the distributional
+scenario engine: [quaidsSurveyDesignCreate](command-reference/quaidsSurveyDesignCreate.md)
+takes strata, PSUs and an FPC for the design-based SE (`seDesign`) of
+incidence tables, never for the parameter estimates or their covariance
+(see section 9).
+
 ## 8. Minimum Sample/Design Size and Recommended Preflight Checks
 
 There is no single hardcoded minimum sample size -- the right check is
@@ -221,6 +227,41 @@ Always run `quaidsPreflight()` and resolve every reported error (not just
 warnings) before fitting -- it is silent, estimator-free, and cheap to
 run, and every issue above is far easier to diagnose from its structured
 output than from a confusing downstream numerical failure.
+
+## 9. Scenario and Incidence Inputs
+
+Inputs of [quaidsHouseholdWelfareFit](command-reference/quaidsHouseholdWelfareFit.md),
+[quaidsWelfareIncidence](command-reference/quaidsWelfareIncidence.md) and
+[quaidsWelfareIncidenceFit](command-reference/quaidsWelfareIncidenceFit.md),
+one row per household, all in the same row order:
+
+- **Shifters** `intcpt`: `H x nint` **without** the constant (the
+  `quaidsFit()` estimation-sample convention), and the same columns the
+  coefficients were estimated with. A `b` with two or more rows more than
+  `intcpt` implies is rejected.
+- **Base prices** `P0`: absolute log prices, `H x n` (or `1 x n` for a
+  common price vector), in the same good order as the shares.
+- **Log total expenditure** `totexp`: `H x 1`, finite.
+- **Specific taxes** need price **levels**: `exp(P0)` must be in the units
+  the per-unit tax is levied in (currency per litre, per kg). Prices
+  normalised to `1` in a base year are not in those units; convert, or use
+  an ad valorem scenario.
+- **Ad valorem taxes**: base prices are taken as tax-inclusive at the old
+  rates `t0`. Rates are fractions (`0.2`), greater than `-1`.
+- **Survey design** ([quaidsSurveyDesignCreate](command-reference/quaidsSurveyDesignCreate.md)):
+  `weight` is the population expansion weight (positive, finite).
+  `strata` and `psu` are integer-like codes; PSU codes may repeat across
+  strata (PSUs are nested in strata). `fpc` is constant within a stratum,
+  either the first-stage sampling fraction (all values `<= 1`) or the
+  stratum's PSU population count. A stratum with one sampled PSU stops
+  the call unless `singletonPSU` is `"certainty"` or `"centered"`.
+- **Groups**: any finite `H x 1` codes (region, household type), or
+  weighted quantile groups from
+  [quaidsWeightedQuantileGroups](command-reference/quaidsWeightedQuantileGroups.md).
+  The ranking variable (total, per-capita or equivalized expenditure) is
+  the caller's choice.
+- **LA-AIDS coefficients**: keep `aCtl.alpha0 = 0` (the Stone index has
+  no deflator constant).
 
 ## Final Input-Contract Checklist
 
