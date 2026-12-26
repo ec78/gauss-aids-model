@@ -205,7 +205,11 @@ quaidsFit()'s unweighted Stone index; also affects the shipped
 master until D-C4.5 lands** (the D-C4.5 PR from branch
 `ec78/distributional-scenario-engine-slice` is what this waits on; the
 0.7.0 version bump is a separate release step after D-C2.5 and D-C4.5
-merge).
+merge). `examples/16_distributional_scenarios.e` is deliberately **not**
+in `tests/run_examples_smoke.ps1` yet: CI runs that list against the
+installed 0.6.1 package, which has no `quaidsscenario.src`, so adding it
+now would break master CI. Its smoke-list entry lands with the 0.7.0
+release step (after the rebuild and install).
 
 The 0.5.0-era items below are kept as history; where they conflict with
 the paragraph above or with `dev/ROADMAP.md`, those win.

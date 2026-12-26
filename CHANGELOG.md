@@ -129,8 +129,9 @@ output changes. The version bump to 0.7.0 is a separate release step.
 - Docs: 13 command-reference pages, "Distributional Welfare and
   Incidence" sections in the methodology notes and usage guide, data
   preparation section 9, troubleshooting rows, feature support matrix and
-  README rows, and `examples/16_distributional_scenarios.e` (added to
-  `tests/run_examples_smoke.ps1`).
+  README rows, and `examples/16_distributional_scenarios.e` (not yet in
+  `tests/run_examples_smoke.ps1`: that list runs against the installed
+  package, so the entry lands with the 0.7.0 release step).
 - **Not public in 0.7.0** (installed with the file, undocumented, may
   change): `quaidsScenarioCompare()` / `printQuaidsScenarioCompare()`,
   `quaidsScenarioReplicateFit()` and `quaidsScenarioBootstrapFit()`, listed

@@ -95,10 +95,6 @@ if (-not $SkipTVPKalman) {
     $examples += "14_tvp_aids_estimation.e"
 }
 
-# Roadmap D-C4.5: distributional scenario engine (core package, no
-# optional dependency).
-$examples += "16_distributional_scenarios.e"
-
 if ($ExampleList.Count -gt 0) {
     # `powershell -File` hands a comma list over as ONE string, so split.
     $examples = @($ExampleList | ForEach-Object { $_ -split "," } | Where-Object { $_ })
