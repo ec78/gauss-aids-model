@@ -105,6 +105,10 @@ standard errors for near-zero Cholesky-factor entries with caution. See
 bootstrap alternative that does not share this boundary-inference
 weakness.
 
+**Exogenous mode is not supported.** `quaidsCurvatureFit()` (which profiles the `u` coefficient) stops with a clear error
+(`errorlog` + `end`) when given an exogenous-mode fit (`qOut.nu == 0`) or when `aCtl` requests exogenous mode. See
+[quaidsSetExpenditureMode](quaidsSetExpenditureMode.md).
+
 ## Examples
 
 ```gauss

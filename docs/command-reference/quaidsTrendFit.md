@@ -115,6 +115,10 @@ decimals in its original 1986 source) gives only *approximate* (~1e-3)
 adding-up -- traced directly to the real data's own rounding, not a bug
 in this proc's math.
 
+**Exogenous mode is not supported.** `quaidsTrendFit()` (which runs its own first stage) stops with a clear error
+(`errorlog` + `end`) when `aCtl` requests exogenous mode. See
+[quaidsSetExpenditureMode](quaidsSetExpenditureMode.md).
+
 ## Examples
 
 ```gauss

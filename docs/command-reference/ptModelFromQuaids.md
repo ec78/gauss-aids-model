@@ -25,9 +25,10 @@ mdl = ptModelFromQuaids(name, qOut, eqIdx);
 and term names. Row order: intercept block (`qOut.xnam`) | price/gamma
 block (`GAMMA_` + good name, one row per good) | `BETA_LX` |
 `LAMBDA_LX2` (QUAIDS only) | one row per IV control-function residual term
-(`qOut.unam`, `qOut.nu` rows -- always present, since
-[quaidsFit](quaidsFit.md) always treats log total expenditure as
-endogenous).
+(`qOut.unam`, `qOut.nu` rows -- present for every default IV-mode fit;
+an exogenous-mode fit, see
+[quaidsSetExpenditureMode](quaidsSetExpenditureMode.md), has `nu = 0` and
+is not yet covered by this adapter's tests).
 
 ## Remarks
 

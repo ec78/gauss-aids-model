@@ -28,6 +28,7 @@ None.
 | `othnam` | `""` | Optional alternate variable names for printed output |
 | `b0` | `0` | Optional user-supplied starting values; `0` = use built-in starting values. For `quaidsFit()`, a supplied matrix must match the reduced raw coefficient matrix shape used by the homogeneity stage (`qOut.homogB`). For `quaidsZeroFit()`, it must match the raw, pre-recovery coefficient shape (`zOut.bRaw`) -- **not** `zOut.b`, which is in recovered, absolute-price form and can differ in both shape and basis |
 | `relax` | `1` | Under-relaxation factor for the iterated (`aCtl.maxiter>1`) fixed-point update, `(0,1]`; `1` = no damping. See Remarks |
+| `exogenous` | `0` | Expenditure mode: `0` = IV control function (the default); `1` = exogenous (Experimental, prints a warning on every fit). Set it with [quaidsSetExpenditureMode](quaidsSetExpenditureMode.md) |
 
 Structure-inference return typing means callers do not need to pre-declare
 `struct quaidsControl aCtl;` before assignment.
@@ -69,6 +70,12 @@ the estimator's convergence-failure rate versus the default `relax=1`;
 more aggressive damping (`.5`, `.3`) did not help further and often made
 things worse. Not a convergence guarantee -- see
 [Feature Support Matrix](../FEATURE_SUPPORT_MATRIX.md#notes).
+
+`quaidsControl` also has a private field `_exogInner`, set only by the
+package's own refitting helpers on their inner exogenous-mode fits. It is
+not an option: never set it by hand (a fit with it set skips the
+exogenous-mode warning and the endogeneity test, and reports
+`qOut.endogTestReason = "not computed for an internal refit"`).
 
 ## Examples
 

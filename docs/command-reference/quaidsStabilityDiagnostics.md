@@ -98,6 +98,10 @@ above the 10% ceiling), so iterated AIDS and QUAIDS stay Experimental and
 neither tier carries a production claim. The evidence envelope is one synthetic DGP family (N = 5 goods, T = 3000).
 Every other dataset, including all real data, is outside it.
 
+**Exogenous mode is not supported.** The diagnostic and its frozen evidence are defined for the IV fit (including `u`-row checks), so `quaidsStabilityDiagnostics()` stops with a clear error
+(`errorlog` + `end`) when given an exogenous-mode fit (`qOut.nu == 0`). See
+[quaidsSetExpenditureMode](quaidsSetExpenditureMode.md).
+
 ## Examples
 
 ```gauss

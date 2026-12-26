@@ -3,8 +3,9 @@
 ## Purpose
 
 Estimates a linearized AIDS, iterated AIDS, or QUAIDS demand system with
-instrumental-variables treatment of log total expenditure, silently (no
-console output), returning a `quaidsOut` structure.
+instrumental-variables treatment of log total expenditure (the default) or,
+opt-in, with log total expenditure treated as exogenous, returning a
+`quaidsOut` structure. Silent (no console output) in the default IV mode.
 
 ## Format
 
@@ -20,8 +21,12 @@ qOut = quaidsFit(w, intcpt, prices, totexp, instr, aCtl, weight=myWeight);
   variables (demographics etc.); `0` for none.
 - `prices` (*TxN matrix*) - **absolute** log prices (not relative -- the
   proc converts internally).
-- `totexp` (*Tx1 vector*) - log total expenditure, treated as endogenous.
-- `instr` (*TxH matrix*) - instruments for log total expenditure.
+- `totexp` (*Tx1 vector*) - log total expenditure, treated as endogenous
+  in the default IV mode.
+- `instr` (*TxH matrix*) - instruments for log total expenditure. Scalar
+  `0` (no instruments) is allowed only in exogenous mode
+  ([quaidsSetExpenditureMode](quaidsSetExpenditureMode.md)); in IV mode it
+  is an error.
 - `aCtl` (*`quaidsControl` structure*) - see
   [quaidsControlCreate](quaidsControlCreate.md) for fields and defaults.
 - `weight` (*Tx1 vector, OPTIONAL, keyword argument, default `0`*) - a
@@ -71,16 +76,38 @@ grouped by phase:
   standard survey diagnostic for how much unequal weighting has degraded
   precision; also equals `nobs` when unweighted. Informational only, not
   used to override degrees of freedom anywhere in this proc.
+- Expenditure mode (additions; IV-mode values of every other field are
+  unchanged): `exogenous` (`0` IV, `1` exogenous). For exogenous fits:
+  `nu = 0` and no `u` row in `homogB`/`b`/`bS`/`bestB` or their
+  covariances; `overidValid = 0`; `u` and the `iv*` first-stage fields are
+  filled when instruments were given (not used in estimation);
+  `endogTestValid`, `endogTestStat`, `endogTestPval`, `endogTestDf`,
+  `endogTestReason` (the endogeneity test from the auxiliary IV fit, or
+  `"no instruments"`, `"auxiliary IV fit did not converge"`,
+  `"u-block covariance not positive definite"`,
+  `"not computed for an internal refit"`); `ivPartialF`,
+  `ivPartialFPval`, `ivPartialRsq`. In IV mode these new fields are left
+  missing (`endogTestValid = 0`, `endogTestReason = ""`): the IV path of
+  `quaidsFit()` is unchanged; use
+  [quaidsExogeneityTest](quaidsExogeneityTest.md) and
+  [quaidsWeakIVFit](quaidsWeakIVFit.md) for an IV fit.
 
 ## Remarks
 
-`quaidsFit()` prints nothing. Use [printQuaids](printQuaids.md) to
+In the default IV mode `quaidsFit()` prints nothing. Use [printQuaids](printQuaids.md) to
 reproduce the estimation-stage console report from the returned struct, or
 use the backward-compatible [quaids](quaids.md) wrapper to fit, print, and
 reproduce the full legacy report in one call.
 
-Log total expenditure is **always** treated as endogenous -- `instr` is a
-required argument, not optional. There is no "no IV" estimation mode.
+Log total expenditure is treated as endogenous **by default**: the
+first-stage residual `u` enters every share equation (control function).
+`aCtl = quaidsSetExpenditureMode(aCtl, "exogenous")` selects the opt-in,
+**Experimental** exogenous mode, which drops `u` and **always prints a
+warning** (it cannot be switched off): with instruments, the warning
+reports the expenditure-endogeneity test from an auxiliary IV fit; with
+`instr = 0`, it says exogeneity is untested. Iterated AIDS and QUAIDS keep
+their Experimental tier and convergence caveats in this mode. See
+[Instrumental Variables (default) and Exogenous Mode](../USAGE_GUIDE.md#instrumental-variables-default-and-exogenous-mode).
 
 Set `aCtl.homogenous = 0` before calling
 [quaidsHomogeneityTest](quaidsHomogeneityTest.md) or

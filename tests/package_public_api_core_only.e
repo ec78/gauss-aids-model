@@ -300,6 +300,40 @@ call assert_true(scOut.postValid == 1 and scOut.tier $== "Stable" and scOut.hw.n
     and scOut.inc.seParamSource $== "bestV" and scOut.robustValid == 1 and scOut.incRobust.seParamSource $== "robust",
     "quaidsScenarioWorkflowFit result contract invalid");
 call printQuaidsScenarioWorkflow(scOut);
+/* 0.7.0 (D-C2.5): exogenous-expenditure mode, the expenditure-endogeneity
+   test and weak-IV reporting through the installed package. LA-AIDS
+   (aCtlLA.maxiter = 1) keeps it fast and free of convergence questions. */
+struct quaidsControl aCtlEx;
+call assert_true(quaidsGetExpenditureMode(aCtlLA) $== "iv", "quaidsGetExpenditureMode default is not iv");
+aCtlEx = quaidsSetExpenditureMode(aCtlLA, "exogenous");
+call assert_true(aCtlEx.exogenous == 1 and quaidsGetExpenditureMode(aCtlEx) $== "exogenous",
+    "quaidsSetExpenditureMode(exogenous) did not take effect");
+qIVd = quaidsFit(w, intcpt, prices, totexp, instr, aCtlLA);
+{ exStat, exPval, exDf } = quaidsExogeneityTest(qIVd);
+call assert_true(qIVd.nu == 1 and qIVd.exogenous == 0 and exDf == qIVd.n-1 and exStat >= 0 and exPval >= 0 and exPval <= 1,
+    "quaidsExogeneityTest on an IV fit invalid");
+qExd = quaidsFit(w, intcpt, prices, totexp, instr, aCtlEx);
+call assert_true(qExd.nu == 0 and qExd.exogenous == 1 and rows(qExd.bestB) == rows(qIVd.bestB)-1,
+    "exogenous-mode quaidsFit shape invalid");
+call assert_true(qExd.endogTestValid == 1 and qExd.endogTestStat == exStat and qExd.endogTestPval == exPval,
+    "exogenous-mode endogTestStat does not equal the IV fit's quaidsExogeneityTest (LA-AIDS)");
+qExd0 = quaidsFit(w, intcpt, prices, totexp, 0, aCtlEx);
+call assert_true(qExd0.ninst == 0 and qExd0.endogTestValid == 0 and qExd0.endogTestReason $== "no instruments",
+    "exogenous-mode quaidsFit with instr = 0 invalid");
+ivOutd = quaidsWeakIVFit(intcpt, prices, totexp, instr);
+call assert_true(ivOutd.ninst == cols(instr) and ivOutd.partialF > 0 and ivOutd.robustType $== "HC1"
+    and abs(ivOutd.partialF - qExd.ivPartialF) < 1e-8*abs(ivOutd.partialF),
+    "quaidsWeakIVFit invalid or inconsistent with qOut.ivPartialF");
+call printQuaidsWeakIV(ivOutd);
+eOutd = quaidsEndogeneityFit(w, intcpt, prices, totexp, instr, aCtlLA);
+call assert_true(eOutd.mode $== "iv" and eOutd.testValid == 1 and eOutd.stat == exStat and eOutd.robustValid == 0
+    and eOutd.weakPartialF == ivOutd.partialF,
+    "quaidsEndogeneityFit invalid or inconsistent");
+call printQuaidsEndogeneity(eOutd);
+wfOutd = quaidsWorkflowFit(w, intcpt, prices, totexp, instr, aCtlLA);
+call assert_true(wfOutd.expenditureMode $== "iv" and wfOutd.endogTestValid == 1 and wfOutd.endogTestStat == exStat
+    and wfOutd.ivPartialF == ivOutd.partialF and scalmiss(wfOutd.endogRobustStat),
+    "quaidsWorkflowFit endogeneity/weak-IV fields invalid");
 
 print "";
 print "package_public_api_core_only.e: ALL CHECKS PASSED (optmt never loaded)";

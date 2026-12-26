@@ -143,6 +143,7 @@ below.
 | Zero-share correction (`quaidsZeroFit`) | Experimental | Inherits the base model's convergence risk above, plus a simplified (non-sandwich) SE formula, approximate adding-up in corrected coefficients, and a known non-trappable `glm()` crash mode on some inputs. |
 | Curvature imposition (`quaidsCurvatureFit`, requires `optmt`) | Experimental | Delta-method SE are known-unreliable whenever the estimated Cholesky factor sits at the boundary of the constraint (a common outcome in testing) -- prefer `quaidsCurvatureBootstrapFit`/`quaidsCurvatureBootstrapCI`. QUAIDS curvature additionally needs damping (`aCtl.relax=.25`-ish) to converge at all. |
 | Bootstrap / replicate-weight procedures | Inherits base model's tier | A resampled or replicate refit that itself fails to converge is dropped, not retried -- check the returned struct's `nCompleted`/`nFailed`. |
+| Exogenous-expenditure mode, endogeneity test, weak-IV statistics (`quaidsSetExpenditureMode`, `quaidsExogeneityTest`, `quaidsEndogeneityFit`, `quaidsWeakIVFit`) | Experimental | IV stays the default. Every exogenous fit prints a warning that cannot be switched off; the mode does not change any model's tier. For all three models the endogeneity test met the frozen D-C2.2 protocol's pass rule (an overlap rule, not size control; the only permitted claim is the protocol's template sentence, see [Methodology notes](docs/METHODOLOGY_NOTES.md#expenditure-endogeneity-test-and-weak-instrument-statistics)); it over-rejected at T = 100, outside the protocol envelope. The robust endogeneity Wald is not reported; Stock-Yogo values are guidance only. |
 | Solution-stability diagnostic (`quaidsStabilityDiagnostics`, `quaidsStabilityMultiStart`; 0.6.0) | Experimental (held-out validation failed G2 for QUAIDS; no production claim) | Flags iterated fits that should not be trusted, without changing them. The held-out evaluation (PR-202 stage D5, [results](https://github.com/ec78/gauss-aids-model/blob/master/dev/experiments/pr202_stability_d5/RESULTS.md)) failed the binding false-alarm gate for QUAIDS: 13/95 = 13.7% (CP95 7.5-22.3%) of correct fits flagged, above the 10% ceiling; AIDS passed at 2/159 = 1.3%. Every known-wrong structural case was detected (AIDS 27/27, QUAIDS 51/51). The cheap tier alone does not detect wrong fits. `startStable = 1` means no instability observed on a fixed grid, not proof of correctness. Fits wrong only in the nuisance `u` row were never flagged (0/57). |
 | Distributional scenario engine (`quaidsHouseholdWelfareFit`, `quaidsWelfareIncidence`, `quaidsWelfareIncidenceFit`, `quaidsScenarioWorkflowFit`) | Inherits the base model's tier (point values only) | Exact household CV/EV and weighted incidence from the fitted coefficients; as reliable as the fit (Stable for LA-AIDS, Experimental for iterated AIDS/QUAIDS). The inherited tier applies to the point values; the SE components (`seParam`, `seDesign`) carry no tier. Checked against an independent Python reference and, for the design-based SE with strata/PSU/FPC, against R `survey`. No coverage claim for any interval; `seParam` and `seDesign` are separate components and no combined SE is reported. |
 | Time-varying-parameter estimation (`quaidsTVPFit`, requires `sslib`) | **Supported (scoped)** | Release-gated (TVP promotion P8, 2026-10-17; SSLib 2.1.2 adoption re-gate passed 2026-10-19) only within this scope: a fixed, **diagonal** `H`; finite `tvpCtl.maxIters`/`tvpCtl.maxTime` (the defaults are CMLMT's own and effectively unbounded); and a **mandatory** `tvOut.mleRetcode == 0` check on every fit. There is no convergence guarantee, no standard-error claim (point elasticities/coefficients only) and no IV/endogeneity treatment of total expenditure. `H` must be supplied fixed rather than estimated. A non-diagonal `H` is validated for the fixed-`Q` log-likelihood only and is outside the supported estimation scope. `Q`'s individual per-state-element diagonal entries are only loosely identified even at moderate sample sizes (the aggregate mean is much better identified). With the pinned `sslib` v2.1.2 the MLE is one CMLMT pass, so the caps bound the whole MLE. SSLib 2.1.2 has library source identical to 2.1.1; this repository pins 2.1.2 in `sslib.pin.json` and retains the full-sample fixed-`Q` log-likelihood cross-check against statsmodels with diagonal and non-diagonal `H`. Scale (measured on one dataset, example 14's data and setup, with caps `maxIters = 500`/`maxTime = 5`): `n1=2` converges in 23 iterations; `n1=4` (`k_states=18`) converges (`mleRetcode = 0`) deterministically in 93 iterations, about 3.5-3.9 min; `n1=3` (`k_states=12`) does not converge and stops at the time cap (`mleRetcode = 11`, timing-dependent endpoint), or at an iteration cap (`mleRetcode = 2`, deterministic). No convergence guarantee at any `n1` -- see [quaidsTVPFit](docs/command-reference/quaidsTVPFit.md)'s own Remarks. |
@@ -176,8 +177,12 @@ proves](docs/FEATURE_SUPPORT_MATRIX.md#what-each-stability-flag-proves).
   (`aCtl.linear = 1`, `aCtl.maxiter > 1`, nonlinear translog price index),
   and QUAIDS (`aCtl.linear = 0`) from a single estimator, `quaidsFit`.
 - Instrumental-variables (control-function) treatment of log total
-  expenditure is always applied -- `quaidsFit` always requires an `instr`
-  argument.
+  expenditure by default -- `quaidsFit` requires an `instr` argument in the
+  default IV mode. An opt-in, Experimental exogenous-expenditure mode
+  (`quaidsSetExpenditureMode`) always prints a warning; the
+  expenditure-endogeneity test (`quaidsExogeneityTest`,
+  `quaidsEndogeneityFit`) and first-stage weak-instrument statistics
+  (`quaidsWeakIVFit`) are reported by the workflow helpers by default.
 - Homogeneity and Slutzky symmetry imposed via iterated FGLS with
   cross-equation restrictions (minimum-distance reparametrization), or left
   unconstrained (`aCtl = quaidsSetHomogeneity(aCtl, 0)`) for hypothesis testing.
@@ -224,7 +229,7 @@ proves](docs/FEATURE_SUPPORT_MATRIX.md#what-each-stability-flag-proves).
   package (`src/pubtable_quaids.src`).
 - Cross-implementation validated against an independent R (`micEconAids`)
   reference on published data, and against known-true synthetic DGPs across
-  LA-AIDS, iterated AIDS, and QUAIDS under this library's mandatory-IV
+  LA-AIDS, iterated AIDS, and QUAIDS under this library's IV-by-default
   design.
 
 ## Documentation
@@ -436,7 +441,7 @@ exact scope.
 
 ## Examples
 
-The `examples/` directory contains a numbered, read-in-order suite of 14
+The `examples/` directory contains a numbered, read-in-order suite of 17
 runnable GAUSS programs -- one per major feature area, from basic
 estimation through curvature imposition, survey weighting,
 publication-quality reporting, and time-varying-parameter estimation --

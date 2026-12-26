@@ -39,6 +39,12 @@ identical, but this looks like it could be an original-authoring
 inconsistency. Carried over unchanged from the pre-refactor code rather
 than silently corrected.
 
+For an exogenous-mode fit ([quaidsSetExpenditureMode](quaidsSetExpenditureMode.md)), the report starts with a warning
+banner: that log total expenditure was treated as exogenous, then the
+endogeneity test from the auxiliary IV fit (or that it is unavailable, with
+the reason, or that exogeneity is untested when no instruments were given)
+and the first-stage partial F. The output for IV-mode fits is unchanged.
+
 ## Examples
 
 ```gauss

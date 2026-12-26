@@ -81,6 +81,23 @@ wOutR = quaidsWelfareFit(wfOut.robustBestB, wfOut.robustBestV,
     intcptPt, pricesPt0, pricesPt1, totexpPt0, aCtl);
 ```
 
+**Expenditure-endogeneity test and weak-IV summary (reported by
+default, Experimental).** In both expenditure modes the returned
+`quaidsWorkflowOut` also carries `expenditureMode` (`"iv"` or
+`"exogenous"`), `endogTestValid`, `endogTestStat`, `endogTestPval`,
+`endogTestDf`, `endogTestReject05` (`endogTestPval < 0.05`, missing if not
+valid), and the first-stage `ivPartialF`, `ivRobustF` (HC1, or CR1 with
+`clusterId`), `ivPartialRsq` and `ivWeak10Size` (classical partial F below
+the Stock-Yogo 10% maximal-size value; guidance only). In IV mode the test
+uses the workflow's own IV fit; in exogenous mode
+([quaidsSetExpenditureMode](quaidsSetExpenditureMode.md)) it uses an auxiliary IV fit, and the exogenous-mode warning is
+printed once per call. Without instruments (`instr = 0`, exogenous mode
+only) these fields are missing. `endogRobustStat`/`endogRobustPval` are
+always missing in this release and `endogRobustReason` says why (the
+robust endogeneity Wald is not reported). See
+[quaidsEndogeneityFit](quaidsEndogeneityFit.md) for the same numbers in
+one call.
+
 ## Examples
 
 ```gauss

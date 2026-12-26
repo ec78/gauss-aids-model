@@ -39,6 +39,10 @@ For a silent call that returns a struct without printing, use
 wrapper that fits, prints the full console report, and returns the same
 four legacy matrices this proc has always returned.
 
+In exogenous mode ([quaidsSetExpenditureMode](quaidsSetExpenditureMode.md)) the legacy wrapper prints the exogenous-mode
+warning and the [printQuaids](printQuaids.md) banner; its IV-mode output is
+unchanged.
+
 ## Examples
 
 ```gauss

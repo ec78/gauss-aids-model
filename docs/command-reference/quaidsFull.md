@@ -47,6 +47,11 @@ Verified numerically identical to the equivalent `quaidsFit(matrices...)`
 call, including the `extraVars == 0` path, by
 `tests/quaids_formula_parity_test.e` (17 checks).
 
+In exogenous mode ([quaidsSetExpenditureMode](quaidsSetExpenditureMode.md)), scalar `instrVars = 0` means "no
+instruments" (the fit then warns that exogeneity is untested). Any other
+value, including a numeric column index, selects columns as before. In IV
+mode instruments are required.
+
 ## Examples
 
 ```gauss

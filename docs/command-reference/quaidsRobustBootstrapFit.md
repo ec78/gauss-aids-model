@@ -98,6 +98,9 @@ vs.-column-major-`vec()` mismatch (a real, easily-introduced class of bug
 elsewhere in this library's reshape-based SE display code), with a
 dedicated regression test in `tests/quaids_robust_bootstrap_test.e`.
 
+**Exogenous mode.** `quaidsRobustBootstrapFit()` supports exogenous-mode fits
+([quaidsSetExpenditureMode](quaidsSetExpenditureMode.md)): the mode is read from `aCtl`, every resample refits in that mode without running the auxiliary endogeneity test, and the exogenous-mode warning is printed once per call.
+
 ## Examples
 
 ```gauss

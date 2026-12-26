@@ -140,6 +140,10 @@ sequentially. On the development seeds one call took about 2 s for a
 converged AIDS fit and 3-8 s for a converged QUAIDS fit (descriptive, one
 machine, not a speed claim); a non-converged arm 1 returns almost at once.
 
+**Exogenous mode is not supported.** The diagnostic and its frozen evidence are defined for the IV fit (including `u`-row checks), so `quaidsStabilityMultiStart()` stops with a clear error
+(`errorlog` + `end`) when `aCtl` requests exogenous mode. See
+[quaidsSetExpenditureMode](quaidsSetExpenditureMode.md).
+
 ## Examples
 
 ```gauss
