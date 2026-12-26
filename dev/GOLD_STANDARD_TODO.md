@@ -499,6 +499,11 @@ workflows and methodology extensions in this order:
    documented no-IV/exogenous-expenditure mode for comparability, and larger
    model-family extensions such as EASI only after the applied workflow layer
    is stable.
+   *Status (2026-12-26):* the weak-IV diagnostics and the documented
+   exogenous-expenditure mode, with the expenditure-endogeneity test, are
+   done as roadmap item D-C2 (`dev/EXOGENOUS_EXPENDITURE_MODE_DESIGN.md`;
+   public integration D-C2.5, Experimental). Alternative IV/GMM estimators
+   and demographic scaling remain open (`dev/ROADMAP.md` workstream D).
 
 Each milestone should exit with source tests, examples, and docs updated
 together — no milestone is "done" with code alone. (Milestones 21-26

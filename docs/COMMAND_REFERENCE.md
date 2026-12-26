@@ -19,6 +19,8 @@ sections.
 - [getDefaultQuaidsControl](command-reference/getDefaultQuaidsControl.md)
 - [quaidsSetHomogeneity](command-reference/quaidsSetHomogeneity.md)
 - [quaidsGetHomogeneity](command-reference/quaidsGetHomogeneity.md)
+- [quaidsSetExpenditureMode](command-reference/quaidsSetExpenditureMode.md)
+- [quaidsGetExpenditureMode](command-reference/quaidsGetExpenditureMode.md)
 
 ## Estimation
 
@@ -42,6 +44,23 @@ with no production claim. Neither tier proves correctness, uniqueness or global 
 
 - [quaidsStabilityDiagnostics](command-reference/quaidsStabilityDiagnostics.md)
 - [quaidsStabilityMultiStart](command-reference/quaidsStabilityMultiStart.md)
+
+## Expenditure Endogeneity and Weak Instruments (Experimental)
+
+Log total expenditure is instrumented by default. These procedures report
+the expenditure-endogeneity test (a system control-function
+Durbin-Wu-Hausman Wald test on the `u` coefficients) and first-stage
+weak-instrument statistics; the opt-in exogenous-expenditure mode is set
+with [quaidsSetExpenditureMode](command-reference/quaidsSetExpenditureMode.md)
+and always prints a warning. See
+[Instrumental Variables (default) and Exogenous Mode](USAGE_GUIDE.md#instrumental-variables-default-and-exogenous-mode)
+and `examples/15_exogenous_and_endogeneity.e`.
+
+- [quaidsExogeneityTest](command-reference/quaidsExogeneityTest.md)
+- [quaidsEndogeneityFit](command-reference/quaidsEndogeneityFit.md)
+- [printQuaidsEndogeneity](command-reference/printQuaidsEndogeneity.md)
+- [quaidsWeakIVFit](command-reference/quaidsWeakIVFit.md)
+- [printQuaidsWeakIV](command-reference/printQuaidsWeakIV.md)
 
 ## Hypothesis Tests
 

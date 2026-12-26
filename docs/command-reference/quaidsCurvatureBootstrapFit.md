@@ -94,6 +94,10 @@ QUAIDS bootstrap -- matches this codebase's own silent-Fit-proc convention.
 [quaidsCurvatureBootstrapCI](quaidsCurvatureBootstrapCI.md) directly from
 `bBoot`'s raw draws -- no new resampling needed.
 
+**Exogenous mode is not supported.** `quaidsCurvatureBootstrapFit()` stops with a clear error
+(`errorlog` + `end`) when `aCtl` requests exogenous mode. See
+[quaidsSetExpenditureMode](quaidsSetExpenditureMode.md).
+
 ## Examples
 
 ```gauss

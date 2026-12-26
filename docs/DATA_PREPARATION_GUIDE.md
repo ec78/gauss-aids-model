@@ -114,8 +114,12 @@ estimators; use judgment based on how common they are.
 
 ## 5. Instrument Selection and Weak-Instrument Diagnostics
 
-Log total expenditure is **always** treated as endogenous -- `instr` is a
-required argument with no "exogenous" mode. You need at least one
+Log total expenditure is treated as endogenous **by default** -- in the
+default IV mode `instr` is a required argument. (An opt-in, Experimental
+exogenous mode exists for like-for-like comparisons; it always prints a
+warning -- see the
+[usage guide](USAGE_GUIDE.md#instrumental-variables-default-and-exogenous-mode).)
+You need at least one
 instrument column genuinely correlated with total expenditure but
 plausibly uncorrelated with the demand-equation errors; classic choices
 in the applied-demand literature are household income, total expenditure
@@ -130,13 +134,18 @@ Supplying more instrument columns than endogenous regressors
 free diagnostic if you have more than one candidate instrument.
 
 **Always check instrument strength before trusting a fit.**
-[quaidsPreflight](command-reference/quaidsPreflight.md)'s `ivFstat`/
-`weakIV` fields report the first-stage F statistic (the same one
-`quaidsFit()`'s own first-stage regression produces) and flag `weakIV`
-using the conventional `F < 10` screening rule. This is a screening
-diagnostic, not a substitute for a full weak-IV analysis, but a low
-first-stage F is a real warning sign that your instrument may not be
-informative enough for reliable IV estimates.
+[quaidsPreflight](command-reference/quaidsPreflight.md)'s `weakIV` flag
+compares the classical excluded-instrument (partial) F (`ivPartialF`) with
+the Stock-Yogo 2SLS 10% maximal-size value for the number of instruments
+(`ivWeakThreshold`; 10 beyond the published table). `ivFstat` is still the
+overall first-stage F, which strong price effects can make large even when
+the instruments are irrelevant -- do not judge instrument strength by it.
+[quaidsWeakIVFit](command-reference/quaidsWeakIVFit.md) adds the robust
+(HC1/CR1) partial F and the partial R-squared. These are screening
+diagnostics (the Stock-Yogo values are guidance only for this
+control-function system), not a full weak-IV analysis, but a low partial F
+is a real warning sign that your instrument may not be informative enough
+for reliable IV estimates.
 
 ## 6. Demographic Intercept Shifters
 

@@ -38,6 +38,14 @@ to compile. A caller `#include`s it directly, after `quaids.sdf`,
 `quaids.src` and `pubtable.sdf`/`pubtable.src` (or `library quaids,
 pubtable;`).
 
+**Expenditure mode not yet shown.** The adapter does not yet report
+the expenditure mode, the expenditure-endogeneity test or the first-stage
+partial F, and its tests do not cover exogenous-mode fits
+([quaidsSetExpenditureMode](quaidsSetExpenditureMode.md)). For those, add
+the numbers by hand from `qOut.endogTest*`/`ivPartialF` (or the workflow
+fields). Planned as a follow-up (it needs an additions-only change to a
+freeze-manifested file).
+
 ## Examples
 
 ```gauss

@@ -43,7 +43,8 @@ pOut = quaidsPreflight(w, intcpt, prices, totexp, instr, aCtl, clusterId=househo
 - Variation diagnostics: `priceStd`, `minPriceStd`, `totexpStd`,
   `instrStd`, `minInstrStd`, and low-variation flags.
 - Design/IV diagnostics: `designCols`, `designDf`, `designInvOk`,
-  `ivDiagnosticsValid`, `ivFstat`, `ivPvf`, `weakIV`.
+  `ivDiagnosticsValid`, `ivFstat`, `ivPvf`, `ivPartialF`,
+  `ivWeakThreshold`, `weakIV`.
 - Cluster diagnostics: `clusterValid`, `nClusters`, `minClusterSize`,
   `singletonClusters`, `clusterWarning`.
 - Weight diagnostics: `weightValid`, `weightSum` (sum of
@@ -65,10 +66,20 @@ design, or invalid cluster labels. Warnings include zero shares, low
 variation, weak first-stage IV diagnostics, few/singleton clusters, and
 elevated convergence risk.
 
-The first-stage F statistic comes from the same internal first-stage helper
-used by `quaidsFit()`. `weakIV` uses the conventional simple rule
-`min(ivFstat) < 10`; it is a screening diagnostic, not a substitute for a
-full weak-IV analysis.
+`ivFstat` is the overall first-stage F from the same internal first-stage
+helper used by `quaidsFit()`. Since 0.7.0 `weakIV` is `ivPartialF <
+ivWeakThreshold`: the classical excluded-instrument (partial) F (the one
+[quaidsWeakIVFit](quaidsWeakIVFit.md) reports) against the Stock-Yogo 2SLS
+10% maximal-size value for the number of instruments, or 10 beyond the
+published table (`L > 30`). Before, it compared the overall F with 10,
+which strong price effects can make large even when the instruments are
+irrelevant. It is a screening diagnostic (the Stock-Yogo value is guidance
+only for this control-function system), not a substitute for a full
+weak-IV analysis.
+
+In exogenous mode ([quaidsSetExpenditureMode](quaidsSetExpenditureMode.md))
+with `instr = 0`, the IV checks are skipped and a warning is added
+(exogeneity untested).
 
 ## Examples
 

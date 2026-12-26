@@ -67,8 +67,8 @@ AIDS instead.
 
 ## Instrumental Variables: Control-Function Approach
 
-Log total expenditure is treated as endogenous throughout (never
-optional). The first stage (`_quaidsIVFirstStage()`, `src/quaidsiv.src`)
+By default, log total expenditure is treated as endogenous (the
+opt-in exogenous mode is described in the next section). The first stage (`_quaidsIVFirstStage()`, `src/quaidsiv.src`)
 regresses log total expenditure on the supplied instruments; the
 first-stage residual `u` is then included as an additional regressor in
 every share equation (the control-function/residual-inclusion approach to
@@ -83,6 +83,139 @@ than a discrepancy in either implementation.
 `ninst > nu` (more instruments than endogenous regressors) activates an
 overidentification test comparing the instrumented and non-instrumented
 coefficient estimates.
+
+## Exogenous Expenditure Mode
+
+`quaidsSetExpenditureMode(aCtl, "exogenous")` (Experimental) fits the same
+share system without the control function: the `u` regressor is dropped
+(`qOut.nu = 0`), so `bestB` has no `u` row, and the estimator is the
+restricted SUR/FGLS (LA-AIDS) or the same fixed-point iteration (iterated
+AIDS, QUAIDS) with `ln x` treated as exogenous. With instruments, the first
+stage is still run, but only to report the endogeneity test and the weak-IV
+statistics below; it does not enter estimation. Every exogenous fit prints
+a warning that cannot be switched off. Estimates are inconsistent if
+expenditure is endogenous.
+
+Checks: synthetic recovery on noiseless exogenous DGPs for all three
+models; exogenous LA-AIDS with homogeneity and symmetry equals R
+`systemfit` restricted SUR (no degrees-of-freedom correction) to `1e-9` in
+coefficients and standard errors, and without restrictions equals R
+`micEconAids` `aidsEst(method = "LA")` to `1e-9`, on Blanciforti86;
+exogenous iterated AIDS without restrictions equals `micEconAids`
+`aidsEst(method = "IL")` to `1e-8` there
+(`tests/quaids_exogenous_published_test.e`). QUAIDS has synthetic
+recovery and internal consistency only (no external reference). None of
+this changes the tier of iterated AIDS or QUAIDS.
+
+## Expenditure-Endogeneity Test and Weak-Instrument Statistics
+
+**Test.** A system control-function Durbin-Wu-Hausman test (Wooldridge
+2010, section 6.2). In the IV fit, the coefficients on the first-stage
+residual `u` in equations `1..n-1` are `r = L'vec(bestB)`; the statistic is
+`W = r' inv(L'VL) r`, asymptotically `chi2(n-1)` under H0 "log total
+expenditure is exogenous" (the `n`-th equation is dropped by adding-up).
+`V` is the fit's `bestV`, which contains the generated-regressor
+correction for `u`; that term is zero at the null, so the null
+distribution does not depend on it, though it can cost power under the
+alternative. For an exogenous-mode fit with instruments the same
+statistic is computed on an auxiliary IV fit with the same data and
+settings, started at the H0 point (the exogenous estimate with a zero `u`
+row) for the iterated models; if that fit does not converge the test is
+reported as unavailable with the reason, never replaced by another model.
+For QUAIDS the single control function for `ln x` also covers the
+quadratic term (the Banks-Blundell-Lewbel 1997 assumption
+`E[e | z, v] = rho v`). The robust (HC1/CR1) Wald version is not reported
+in this release: the robust covariance it needs was mis-scaled before
+0.6.1, and re-enabling it on the fixed covariance with its own external
+check is pending.
+
+**Weak instruments.** For the first stage `ln x = Z1 pi1 + Z2 pi2 + v`
+(`Z1`: constant, intercept shifters, the `n-1` relative log prices and the
+absolute reference price; `Z2`: the `L` excluded instruments), the
+classical partial F is `pi2' inv(V22) pi2 / L` with the homoskedastic
+covariance, and the robust F is the same Wald with an HC1 (or CR1, with
+clusters) covariance; with weights the regression is weighted and the
+robust F is primary. With one endogenous regressor the classical partial F
+equals the Cragg-Donald F and the robust F the Kleibergen-Paap rk Wald F,
+up to degrees-of-freedom conventions. Stock and Yogo (2005) critical values
+(2SLS maximal size for `L = 1..30`, relative bias for `L = 3..30`) are
+printed as guidance only: they assume linear 2SLS with homoskedastic
+errors, not a control function in a nonlinear share system, and none
+exist for the robust F. `quaidsPreflight()`'s `weakIV` flag compares the
+classical partial F with the 10% maximal-size value (10 beyond the
+table); it used to compare the overall first-stage F, which strong price
+effects can make large even with irrelevant instruments. Not provided:
+the Montiel Olea-Pflueger effective F and weak-IV-robust inference
+(Anderson-Rubin, conditional LR).
+
+**Checks.** On Blanciforti86 (LA-AIDS, no restrictions) the `u`
+coefficients equal an R/Python regression with the residual added, and the
+statistic equals an independent numpy replica of the
+generated-regressor-corrected Wald. The classical, HC1 and CR1 partial F
+and the partial R-squared equal R (`car`, `sandwich`) and Python
+`statsmodels` to `1e-8` relative on Blanciforti86 and a synthetic `L = 3`
+dataset (`tests/quaids_endogeneity_test.e`, `quaids_weakiv_test.e`,
+`quaids_exogenous_published_test.e`).
+
+**Size and power (roadmap stage D-C2.4).** A frozen Monte Carlo study
+(protocol `dev/DC2_ENDOGENEITY_SIZE_POWER_PROTOCOL.md`, independently
+reviewed before the run and after it) passed its gates for all three
+models. Its claim is limited to the protocol's template sentence, one per
+model, in exactly this wording:
+
+> Under the D-C2.2 protocol (catalogue DGP with N = 5 goods, one excluded
+> instrument, homoskedastic i.i.d. errors, no weights or clusters,
+> homogeneity and symmetry imposed, default `err`, `maxiter = 100` for the
+> iterated models, T = 250, 1000 and 3000, first-stage concentration
+> parameter at least 100; for LA-AIDS: LA-AIDS fitted to AIDS-generated
+> data), the classical expenditure-endogeneity test for LA-AIDS, both as
+> `quaidsExogeneityTest()` on an IV fit (the same number
+> `quaidsWorkflowFit()` reports in IV mode) and as the exogenous-mode
+> `endogTestStat`, had an empirical rejection rate at the nominal 5% level
+> whose 95% Clopper-Pearson interval overlaps [3%, 7%] in every cell,
+> conditional on the test being available; the test was unavailable in at
+> most 0% of replications per cell. Power under the stated
+> alternatives is reported in `dev/experiments/dc2_size_power_d4/RESULTS.md` and is descriptive.
+
+> Under the D-C2.2 protocol (catalogue DGP with N = 5 goods, one excluded
+> instrument, homoskedastic i.i.d. errors, no weights or clusters,
+> homogeneity and symmetry imposed, default `err`, `maxiter = 100` for the
+> iterated models, T = 250, 1000 and 3000, first-stage concentration
+> parameter at least 100; for LA-AIDS: LA-AIDS fitted to AIDS-generated
+> data), the classical expenditure-endogeneity test for iterated AIDS, both as
+> `quaidsExogeneityTest()` on an IV fit (the same number
+> `quaidsWorkflowFit()` reports in IV mode) and as the exogenous-mode
+> `endogTestStat`, had an empirical rejection rate at the nominal 5% level
+> whose 95% Clopper-Pearson interval overlaps [3%, 7%] in every cell,
+> conditional on the test being available; the test was unavailable in at
+> most 0% of replications per cell. Power under the stated
+> alternatives is reported in `dev/experiments/dc2_size_power_d4/RESULTS.md` and is descriptive.
+
+> Under the D-C2.2 protocol (catalogue DGP with N = 5 goods, one excluded
+> instrument, homoskedastic i.i.d. errors, no weights or clusters,
+> homogeneity and symmetry imposed, default `err`, `maxiter = 100` for the
+> iterated models, T = 250, 1000 and 3000, first-stage concentration
+> parameter at least 100; for LA-AIDS: LA-AIDS fitted to AIDS-generated
+> data), the classical expenditure-endogeneity test for QUAIDS, both as
+> `quaidsExogeneityTest()` on an IV fit (the same number
+> `quaidsWorkflowFit()` reports in IV mode) and as the exogenous-mode
+> `endogTestStat`, had an empirical rejection rate at the nominal 5% level
+> whose 95% Clopper-Pearson interval overlaps [3%, 7%] in every cell,
+> conditional on the test being available; the test was unavailable in at
+> most 0% of replications per cell. Power under the stated
+> alternatives is reported in `dev/experiments/dc2_size_power_d4/RESULTS.md` and is descriptive.
+
+
+Caveats from the same results file
+([RESULTS.md](../dev/experiments/dc2_size_power_d4/RESULTS.md)): the
+overlap rule does not establish a size within [3%, 7%], and 10 of the 36
+gated (cell, variant) pairs have a Clopper-Pearson upper end above 7%, so
+they are compatible with a size somewhat above 7%. At T = 100 (not gated,
+outside the claim envelope) the test over-rejected: 8.90% (LA-AIDS), 8.00%
+(iterated AIDS) and 8.95% (QUAIDS) at the nominal 5% level. Weak and very
+weak instruments, weights, clusters, heteroskedasticity and other DGPs are
+outside the envelope; weak-instrument cells were reported descriptively
+and are not a claim of size control.
 
 ## Estimation Algorithm Summary
 
@@ -771,6 +904,10 @@ which gives non-vacuous, nonzero `se`).
 
 - Deaton, A., Muellbauer, J. (1980). "An Almost Ideal Demand System."
   *American Economic Review*, 70(3), 312-326.
+- Banks, J., Blundell, R., Lewbel, A. (1996). "Tax Reform and Welfare
+  Measurement: Do We Need Demand System Estimation?" *Economic Journal*,
+  106(438), 1227-1241. The second-order welfare approximation of the
+  scenario engine.
 - Banks, J., Blundell, R., Lewbel, A. (1997). "Quadratic Engel Curves and
   Consumer Demand." *Review of Economics and Statistics*, 79(4), 527-539.
 - Blanciforti, L., Green, R., King, G. (1986). *U.S. Consumer Behavior Over
@@ -780,18 +917,21 @@ which gives non-vacuous, nonzero `se`).
 - Diewert, W. E., Wales, T. J. (1987). "Flexible Functional Forms and
   Global Curvature Conditions." *Econometrica*, 55(1), 43-68. The
   Cholesky reparametrization used by `quaidsCurvatureFit()`.
+- Lumley, T. (2004). "Analysis of Complex Survey Samples." *Journal of
+  Statistical Software*, 9(8). The R `survey` package, used only to
+  generate the scenario engine's reference numbers (check R2).
 - Shonkwiler, J. S., Yen, S. T. (1999). "Two-Step Estimation of a
   Censored System of Equations." *American Journal of Agricultural
   Economics*, 81(4), 972-982. The two-step zero-budget-share correction
   used by `quaidsZeroFit()`.
-- Banks, J., Blundell, R., Lewbel, A. (1996). "Tax Reform and Welfare
-  Measurement: Do We Need Demand System Estimation?" *Economic Journal*,
-  106(438), 1227-1241. The second-order welfare approximation of the
-  scenario engine.
+- Stock, J. H., Yogo, M. (2005). "Testing for Weak Instruments in Linear
+  IV Regression." In *Identification and Inference for Econometric
+  Models*, Cambridge University Press. Critical values used as guidance by
+  `quaidsWeakIVFit()` and `quaidsPreflight()`.
 - Wolter, K. M. (2007). *Introduction to Variance Estimation*, 2nd ed.
   Springer. Lohr, S. L. (2022). *Sampling: Design and Analysis*, 3rd ed.
   CRC. Stratified cluster linearization variance with FPC and domain
   estimation, used by the scenario engine's `seDesign`.
-- Lumley, T. (2004). "Analysis of Complex Survey Samples." *Journal of
-  Statistical Software*, 9(8). The R `survey` package, used only to
-  generate the scenario engine's reference numbers (check R2).
+- Wooldridge, J. M. (2010). *Econometric Analysis of Cross Section and
+  Panel Data*, 2nd ed., MIT Press, section 6.2. The control-function
+  endogeneity test behind `quaidsExogeneityTest()`.
