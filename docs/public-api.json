@@ -142,7 +142,11 @@
     }
   ],
   "internal_procedures": [
-    "quantile"
+    "quantile",
+    "printQuaidsScenarioCompare",
+    "quaidsScenarioBootstrapFit",
+    "quaidsScenarioCompare",
+    "quaidsScenarioReplicateFit"
   ],
   "public_structs": {
     "source": "src/quaids.sdf",
@@ -192,6 +196,26 @@
           "quaidsSurveyDesign",
           "quaidsIncidenceOut",
           "quaidsScenarioWorkflowOut"
+        ]
+      }
+    ],
+    "excluded_fields": [
+      {
+        "struct": "quaidsIncidenceOut",
+        "reason": "replication output of the non-public quaidsScenarioReplicateFit/quaidsScenarioBootstrapFit (internal_procedures); the public procedures leave these fields missing, empty or 0; not part of the 0.7.0 struct contract and may change",
+        "names": [
+          "cvSeRep",
+          "evSeRep",
+          "cvCiLow",
+          "cvCiHigh",
+          "evCiLow",
+          "evCiHigh",
+          "repMethod",
+          "nRequested",
+          "nCompleted",
+          "nFailed",
+          "repUsed",
+          "repWarning"
         ]
       }
     ]

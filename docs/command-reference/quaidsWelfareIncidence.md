@@ -33,7 +33,8 @@ inc = quaidsWelfareIncidence(hw, des, grp);
 `inc` is a `quaidsIncidenceOut` structure with `G + 1` rows (the `G`
 distinct group codes in ascending order, then "All"):
 
-- `model`, `tier` (`"Stable"` for LA-AIDS, `"Experimental"` otherwise),
+- `model`, `tier` (`"Stable"` for LA-AIDS, `"Experimental"` otherwise;
+  the tier applies to the point values, the SE components carry no tier),
   `alpha0`, `stoneAlpha0`, `scenarioName`, `scenarioKind`, `nGroups` (`G`).
 - `groupCode` (missing on the "All" row), `groupLabel` (legacy character
   matrix: `G<code>`, `All`), `statNames` (`Total`, `Mean`, `Ratio`,
@@ -62,7 +63,10 @@ distinct group codes in ascending order, then "All"):
 - Replication fields (`cvSeRep`, `evSeRep`, `cvCiLow`, `cvCiHigh`,
   `evCiLow`, `evCiHigh`, `repMethod`, `nRequested`, `nCompleted`,
   `nFailed`, `repUsed`, `repWarning`) are missing, empty or `0`:
-  replication is not part of the 0.7.0 public slice.
+  replication is not part of the 0.7.0 public slice. These fields are
+  **not** part of the struct's public contract (listed under
+  `public_structs.excluded_fields` in `docs/public-api.json`) and may
+  change; do not rely on them.
 
 ## Remarks
 

@@ -24,7 +24,8 @@ Nothing. Output only.
 
 The printout has, in order:
 
-1. a header with the scenario name and kind, the model, its tier, and
+1. a header with the scenario name and kind, the model, its tier (which
+   applies to the point values; the SE columns below carry no tier), and
    `alpha0`, plus a note when a Stone-index (LA-AIDS) evaluation uses
    `alpha0 /= 0`;
 2. the `seParam` source and the design flags (strata, PSU, FPC,

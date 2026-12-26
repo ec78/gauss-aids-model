@@ -106,7 +106,9 @@ output changes. The version bump to 0.7.0 is a separate release step.
   `quaidsscenario.src` (`quaids.sdf` is freeze-locked), inventoried in
   `docs/public-api.json` via `public_structs.additional_sources`.
 - `seParam` and `seDesign` are reported side by side and never added (owner
-  decision Q3); no coverage claim is made. Stone-index (LA-AIDS, TVP)
+  decision Q3); no coverage claim is made. The model tier the results
+  inherit (and that `printQuaidsIncidence()` prints) applies to the point
+  values; the SE components carry no tier. Stone-index (LA-AIDS, TVP)
   coefficients should be evaluated at `aCtl.alpha0 = 0`; a different value
   is flagged (`stoneAlpha0`) and noted in the printout.
 - Checks: household values, decile groups, all group statistics and
@@ -119,8 +121,10 @@ output changes. The version bump to 0.7.0 is a separate release step.
   root finding; `seParam` against `quaidsWelfareFit()`. Tests
   `tests/quaids_scenario_test.e`, `quaids_incidence_test.e`,
   `quaids_scenario_approx_test.e`, `quaids_scenario_workflow_test.e`,
-  `quaids_scenario_recovery_test.e`, 10 guard scripts
-  (`tests/guard_error_cases/scenario_*.e`), and a contract block in
+  `quaids_scenario_recovery_test.e`, 15 guard scripts
+  (`tests/guard_error_cases/scenario_*.e`, `incidence_*.e`,
+  `quantile_bad_k.e`; two of them, `scenario_replicate_rows.e` and
+  `scenario_replicate_scale.e`, guard non-public procedures), and a contract block in
   `tests/package_public_api_core_only.e`.
 - Docs: 13 command-reference pages, "Distributional Welfare and
   Incidence" sections in the methodology notes and usage guide, data
@@ -129,9 +133,16 @@ output changes. The version bump to 0.7.0 is a separate release step.
   `tests/run_examples_smoke.ps1`).
 - **Not public in 0.7.0** (installed with the file, undocumented, may
   change): `quaidsScenarioCompare()` / `printQuaidsScenarioCompare()`,
-  `quaidsScenarioReplicateFit()` and `quaidsScenarioBootstrapFit()` (and
-  the `seRep`/`ci*`/replication fields of `quaidsIncidenceOut`, which the
-  public procedures leave missing or zero). Known limitation recorded at
+  `quaidsScenarioReplicateFit()` and `quaidsScenarioBootstrapFit()`, listed
+  under `internal_procedures` in `docs/public-api.json`; and the 12
+  replication fields of `quaidsIncidenceOut` (`cvSeRep`, `evSeRep`,
+  `cvCiLow`, `cvCiHigh`, `evCiLow`, `evCiHigh`, `repMethod`, `nRequested`,
+  `nCompleted`, `nFailed`, `repUsed`, `repWarning`), which the public
+  procedures leave missing, empty or zero. Those fields are carved out of
+  the all-declared-fields struct contract by a new
+  `public_structs.excluded_fields` entry, checked by
+  `scripts/verify_public_api.ps1` (each listed field must be declared in
+  its struct, and no procedure may be both public and internal). Known limitation recorded at
   D-C4.3: replicate-weight LA-AIDS refits are not true delete-PSU refits.
   The `pubtable` adapter (design section 8.4) is deferred:
   `src/pubtable_quaids.src` is hashed by the D-C2.2 freeze manifest and

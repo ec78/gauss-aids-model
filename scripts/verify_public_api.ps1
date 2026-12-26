@@ -210,6 +210,46 @@ if ($missingStructs.Count -gt 0) {
     throw "docs/public-api.json lists structs not found in their source file: $($missingStructs -join ', ')"
 }
 
+# --- 3b. Fields carved out of the struct contract (0.7.0, D-C4.5) ---
+#
+# public_structs.field_scope is "all-declared-fields"; public_structs.
+# excluded_fields ({struct, names, reason}) lists declared fields that are
+# NOT part of that contract (e.g. quaidsIncidenceOut's replication fields,
+# filled only by non-public procedures). Each entry's struct must be an
+# inventoried public struct, and each name must actually be declared in
+# that struct's body, so a stale carve-out fails here.
+$excludedCount = 0
+foreach ($ex in @($publicApi.public_structs.excluded_fields)) {
+    if ($null -eq $ex) { continue }
+    $exStruct = [string]$ex.struct
+    if ($structNames -notcontains $exStruct) {
+        throw "docs/public-api.json public_structs.excluded_fields names struct '$exStruct', which is not in public_structs.names"
+    }
+    if ([string]::IsNullOrWhiteSpace([string]$ex.reason)) {
+        throw "docs/public-api.json public_structs.excluded_fields entry for '$exStruct' has no reason"
+    }
+    $exText = $sourceTextCache[$structSource[$exStruct]]
+    $bodyMatch = [regex]::Match($exText, "(?ms)^\s*struct\s+$([regex]::Escape($exStruct))\s*\{(.*?)\};")
+    if (-not $bodyMatch.Success) {
+        throw "could not locate the body of struct '$exStruct' in $($structSource[$exStruct])"
+    }
+    $declared = @([regex]::Matches($bodyMatch.Groups[1].Value, '(?m)^\s*(?:matrix|string|array|struct\s+[A-Za-z_][A-Za-z0-9_]*)\s+([A-Za-z_][A-Za-z0-9_]*)\s*;') | ForEach-Object { $_.Groups[1].Value })
+    $notDeclared = @($ex.names) | Where-Object { $declared -notcontains $_ }
+    if ($notDeclared.Count -gt 0) {
+        throw "docs/public-api.json public_structs.excluded_fields lists fields not declared in struct '$exStruct': $($notDeclared -join ', ')"
+    }
+    $excludedCount += @($ex.names).Count
+}
+Write-Host "verify_public_api.ps1: $excludedCount struct field(s) carved out of the field contract, all declared in their struct"
+
+# Installed-but-not-public procedures (internal_procedures) must not also
+# be inventoried as supported/compatibility API.
+$internalProcs = @($publicApi.internal_procedures)
+$bothPublicAndInternal = $internalProcs | Where-Object { $allInventoryProcs -contains $_ }
+if ($bothPublicAndInternal.Count -gt 0) {
+    throw "docs/public-api.json lists procedures as both public and internal: $($bothPublicAndInternal -join ', ')"
+}
+
 $bySource = $structSource.GetEnumerator() | Group-Object -Property Value | Sort-Object Name | ForEach-Object { "$($_.Count) in $($_.Name)" }
 Write-Host "verify_public_api.ps1: $($structNames.Count) inventoried structs all exist in their source file ($($bySource -join ', '))"
 Write-Host "verify_public_api.ps1: PASS"
