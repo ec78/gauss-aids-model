@@ -5,7 +5,7 @@ status`) at the start of a new session instead of relying on prior chat
 history. See `CLAUDE.md` for durable project knowledge and
 `dev/GOLD_STANDARD_TODO.md` for the full historical decision log.
 
-_Last updated: 2026-12-23 (0.6.1 released: robust-SE fix; D-C2.3 PR #22 rebased onto 0.6.1, not merged; roadmap `dev/ROADMAP.md` merged; stage T0, PR #19: TVP boundary-inference branch merged as dev-only evidence)_
+_Last updated: 2026-12-25 (roadmap `dev/ROADMAP.md` adopted as the working plan; TVP speed-up parked after T2, owner decision O9; A2 covariance PASS, PR #36; D-C2.4 size/power pass for all three models, PR #34; D-C2.3 and D-C4.3 merged; next for 0.7.0: D-C2.5 and the D-C4 public slice)_
 
 ## Current Objective
 
@@ -29,24 +29,49 @@ held-out failure stated: QUAIDS G2 failed, so iterated AIDS/QUAIDS stay
 Experimental. Release URL:
 https://github.com/ec78/gauss-aids-model/releases/tag/v0.6.0.
 
-**Next: the strategic roadmap, [`dev/ROADMAP.md`](dev/ROADMAP.md)** (draft
-for owner review). It defines tiers and "production-ready" per model, six
-workstreams (A convergence correctness, B diagnostics after PR-202, C
-TVP-AIDS, D modelling expansions, E production evidence, F release and
-maintenance) with staged gates, a sequence for 0.7.0-0.9.0, and owner
-decisions. Its input research report is
+**Working plan: the strategic roadmap, [`dev/ROADMAP.md`](dev/ROADMAP.md)**
+(adopted by the owner on 2026-12-25). It defines tiers and
+"production-ready" per model, six workstreams (A convergence correctness,
+B diagnostics after PR-202, C TVP-AIDS, D modelling expansions, E
+production evidence, F release and maintenance) with staged gates, a
+sequence for 0.7.0-0.9.0, and owner decisions O1-O9 (section 4). Its input
+research report is
 [`dev/research/MODELLING_EXPANSIONS_RESEARCH.md`](dev/research/MODELLING_EXPANSIONS_RESEARCH.md).
-Owner decisions of 2026-12-23 recorded there: re-issue the direct-LM
-symmetry freeze manifest (additions-only drift) as stage A0; merge
-`ec78/tvp-boundary-inference-b0` as dev-only evidence (stage T0); pursue a
-TVP speed-up (T1-T2); no Stata licence (open-source/published references
-only; QUAIDS validation weaker); offer an exogenous-expenditure mode
-alongside the mandatory-IV default (D-C2). Still open: the diagnostics
-excluded from 0.5.0 (deferred until after the new estimator), whether a new
-estimator becomes the default, GAUSS 27 pre-release information.
+Still open: the diagnostics excluded from 0.5.0 (O4), whether a new
+estimator becomes the default (O7), GAUSS 27 pre-release information (O8).
+
+**Roadmap status (2026-12-25).** Tiers are unchanged from 0.6.1; A2 and
+D-C2.4 are dev-only evidence and move no tier.
+- **A (direct LM):** A0 done (#18); A1 frozen (#31); P2 (#30) and P3
+  (#29) done; **A2 done, verdict PASS** (#36,
+  `dev/experiments/a2_covariance/RESULTS.md`; claim limited to the
+  private `_quaidsSymMvpFit`). Next: A3 and A4 (D5 orders A4 last), then
+  A5.
+- **C (TVP):** T0 done (#19); T1 done (#28); T2 done (#35, #38), BFGS does
+  not ship; **speed-up parked** (owner decision O9, 2026-12-25; no speed
+  claim, library unchanged, any retry is a new design and protocol with
+  fresh seeds and is not planned). T3, T4 not started.
+- **D-C2:** D-C2.1 (#17), D-C2.2 (#26; re-issue #32, #33), D-C2.3 merged
+  (#22, in CHANGELOG Unreleased), **D-C2.4 done, all three models pass**
+  (#34, #37, `dev/experiments/dc2_size_power_d4/RESULTS.md`; 10 gated
+  pairs pass but are not clean, and T = 100, ungated, over-rejects). Next:
+  D-C2.5 public integration for 0.7.0.
+- **D-C4:** D-C4.1 (#20), D-C4.3 merged (#24). PR #25 (check R1, the
+  independent Python reference) was closed unmerged because its files had
+  been replayed into #24 and merged with it; R1 is done. Next: the D-C4
+  public slice for 0.7.0.
+- **E:** E1 merged (#21). E2, E3, E4 not started; E2 (Poi 2012 data) is
+  on the critical path for any external QUAIDS reference.
+- **F:** open T2 follow-ups (roadmap F7): `run_t2.ps1` line 893
+  `Get-CalRecordDir` (`$ResultsDir`/`$resultsDir`) and results-review
+  nits N2, N5, N7. Branch `ec78/tvp-boundary-inference-b0` still exists
+  after its merge; keep it.
+- **Next (recommended):** 0.7.0 = D-C2.5 + D-C4 public slice; in
+  parallel A3 and E2.
 
 **TVP speed stages T1 (design, PR 28) and T2 (study, PR 35), 2026-12-23
-to 2026-12-25, both merged; T2 result: BFGS does not ship.**
+to 2026-12-25, both merged; T2 result: BFGS does not ship; speed-up parked
+(owner decision O9, 2026-12-25).**
 `dev/TVP_SPEED_DESIGN.md` profiles `quaidsTVPFit()`: over 99% of its time
 is CMLMT objective evaluations, because CMLMT's default Newton start costs
 about `k^2` filter passes per iteration. Probes ran in a gitignored scratch
@@ -93,8 +118,8 @@ unchanged and the no-speed-claim caveat stays. Follow-up:
 `dev/experiments/tvp_speed_t2/reviews/INDEPENDENT_RESULTS_REVIEW_T2.md`;
 its nits N2, N5 and N7 are open follow-ups.
 
-**D-C2.3 (exogenous-expenditure mode) implemented, 2026-12-23, PR open on
-branch `ec78/exogenous-expenditure-mode-dc2`, not merged.** It adds
+**D-C2.3 (exogenous-expenditure mode) implemented, 2026-12-23, merged
+(PR #22).** History of the pre-merge state follows. It adds
 `quaidsControl.exogenous` and `quaidsSetExpenditureMode()`, the
 `quaidsFit()` exogenous branch (additions only; the IV path is bit-identical
 on 28 G0 golden fits), and `src/quaidsendog.src` (weak-IV statistics and
@@ -114,8 +139,8 @@ the merge after fixes. The branch is now rebased onto 0.6.1 (`d9461ee`):
 
 Record and open items: `dev/experiments/dc2_exogenous/README.md` section 5.
 
-Not done (by design): D-C2.4 size/power study; D-C2.5 docs,
-`public-api.json`, version 0.7.0.
+D-C2.4 (size/power study) is done since (PR #34, all three models pass).
+Not done (by design): D-C2.5 docs, `public-api.json`, version 0.7.0.
 
 **D-C2.2 freeze manifest re-issue (2026-12-24, owner-approved, PR #32):**
 additions only, following the A0 precedent, so PR #24 (scenario engine) can
@@ -146,7 +171,8 @@ CV/EV and CV1/CV2, price/ad valorem/specific scenarios, weighted quantile
 groups, incidence with seParam (delta method) and seDesign (strata, PSU,
 FPC linearization), multi-scenario compare, replicate/bootstrap
 replication, workflow entry point). Checked against the independent
-Python reference R1 (PR #25, merged into the branch) and R `survey` (R2,
+Python reference R1 (PR #25's files, replayed into PR #24; PR #25 itself
+closed unmerged as superseded) and R `survey` (R2,
 `tests/fixtures/scenario/generate_r_survey_reference.R`). Fixture
 generator `tests/quaidsscenariofixtures.src` (frozen `quaidsfixtures.src`
 untouched). Finding: Stone-index fits (LA-AIDS, TVP) have no deflator
