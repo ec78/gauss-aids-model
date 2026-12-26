@@ -1,8 +1,9 @@
 # Strategic Roadmap: GAUSS QUAIDS Library
 
-Status: **draft for owner review** (2026-12-23); owner decisions of
-2026-12-23 recorded in section 4.1. Baseline: QUAIDS 0.6.0,
-tag `v0.6.0` (`270b3d6`, on commit `1e4cd2f`). This document plans work; it
+Status: **adopted as the working plan** (owner, 2026-12-25); owner
+decisions of 2026-12-23 and 2026-12-25 recorded in section 4.1; status
+refreshed 2026-12-25. Baseline: QUAIDS 0.6.1, tag `v0.6.1` (on commit
+`d9461ee`). This document plans work; it
 makes no claim about shipped behaviour. Shipped behaviour is in `README.md`
 and `docs/FEATURE_SUPPORT_MATRIX.md`; current work state is in
 `PROJECT_STATUS.md`; the engineering history is in
@@ -59,12 +60,16 @@ default configuration:
 5. **Release hygiene.** Covered by the release gate, the installed-API
    test, command-reference pages and an example.
 
-### 1.2 Current tier per model (0.6.0)
+### 1.2 Current tier per model (0.6.1)
+
+Unchanged from 0.6.0: 0.6.1 changed no tier, and nothing has been released since. The A2
+covariance PASS (workstream A) and the D-C2.4 size/power pass (workstream
+D) are dev-only evidence for unshipped code and move no tier.
 
 | Model | Current tier | Main gap to production-ready |
 | --- | --- | --- |
 | LA-AIDS (Stone index, `aCtl.maxiter = 1`) | **Stable** | Linear-approximation bias is inherent and documented; no convergence failure mode. Only gap: evidence on more than one real dataset (E). |
-| Iterated AIDS (translog index) | **Experimental** | 58% combined failure in the 200-seed sweep (criterion 1); no covariance for a better estimator yet (2); PR-202 diagnostic passed G2 for AIDS but does not detect `u`-row-only wrong fits (4). Cross-implementation exists (R `micEconAids`, Blanciforti86). |
+| Iterated AIDS (translog index) | **Experimental** | 58% combined failure in the 200-seed sweep (criterion 1); no shipped covariance for a better estimator yet (2; A2 is dev-only evidence for the private direct-LM MVP); PR-202 diagnostic passed G2 for AIDS but does not detect `u`-row-only wrong fits (4). Cross-implementation exists (R `micEconAids`, Blanciforti86). |
 | QUAIDS (shipped default) | **Experimental** (highest risk) | 76% combined failure (1); 10 no-result seeds under direct LM (1); no coverage evidence (2); no cross-implementation reference at all (3); PR-202 failed G2 for QUAIDS (4). |
 | TVP-AIDS (`quaidsTVPFit`, `sslib`) | **Supported (scoped)** | Scoped to diagonal fixed `H`, finite caps, `mleRetcode == 0`. No standard errors, no IV treatment of expenditure, no speed claim, boundary/flat-ridge geometry in `Q`. |
 
@@ -109,18 +114,23 @@ QUAIDS no-result seeds.
 #8). E2 confirmation passed (AIDS L16 170/170; QUAIDS L16+C16 160/170 with
 10 no-result seeds: 43, 112, 125, 134, 151, 160, 167, 182, 187, 190).
 Symmetry study verdict PROCEED. Private symmetric point-estimate MVP
-`_quaidsSymMvpFit()` approved and built 2026-12-18. No covariance. Owner
+`_quaidsSymMvpFit()` approved and built 2026-12-18; its covariance is the
+A2 subject below (dev-only). Owner
 decisions D1-D6 in `AIDS_DIRECT_LM_DESIGN.md` section 12 fix the order:
 covariance (D4), then comparison (D6), then QUAIDS no-result seeds (D5).
-A0 done (PR #18). A1 **frozen** (2026-12-23, owner approval):
+A0 done (PR #18). A1 **frozen** (2026-12-23, owner approval, PR #31):
 [covariance protocol](AIDS_DIRECT_LM_COVARIANCE_PROTOCOL.md) v2.3; freeze
 manifest `experiments/a1_covariance/FREEZE_MANIFEST.json` (24 files, digest
 `095789d5853d68c2f64b87a74c46317102dbbe0cf2ae0a79b3918c201c30b61b`). Owner
 accepted Q1-Q10 on 2026-12-23 (including the 72 h run cap). P1 done (#21,
-`55dd33e`); the P3 freeze-time items are in the freeze. P2 done (sandwich
-code, PR #30, `a0a2797`). Before the A2 run: the rest of P3 (harness and
-analysis with P2 swapped in, PR #29), then A2-dev and the pre-run manifest
-(protocol section 10.1).
+`55dd33e`); P2 done (two-step sandwich code, PR #30); P3 done (harness and
+analysis, PR #29). **A2 done, verdict PASS** (PR #36,
+[`experiments/a2_covariance/RESULTS.md`](experiments/a2_covariance/RESULTS.md)):
+all eight binding designs pass C1-C3 in both target families, and the
+independent review found no blocking finding. The claim is only the
+protocol section 2.1 wording for the private `_quaidsSymMvpFit`
+(iterated AIDS, symmetric, unweighted); it is dev-only and changes no
+shipped behaviour or tier. Next: A3 and A4 (D5 orders A4 last), then A5.
 
 | Stage | Content | Gate to next |
 | --- | --- | --- |
@@ -173,39 +183,37 @@ uncertainty.
 
 **Status.** Supported (scoped) since 0.4.0; diagnostics since 0.5.0.
 Phase C convergence correctness: 120/120 CONV-GLOBAL. Phase S0 speed:
-analytic gradient correct but not faster (no speed claim). Boundary-aware
-`Q` inference: B0-B3 run on branch `ec78/tvp-boundary-inference-b0` (tip
-`62a24e7`, pushed, not merged, no PR); B2 failed calibration (REDESIGN);
-B3 v3.1 final verdict `NOMINAL` on its frozen designs only. Owner
-decision O2 (2026-12-23): merge it as dev-only evidence with no public
-claim. Owner decision O3 (2026-12-23): pursue a material speed-up.
-T1 (2026-12-23): profile, probes and choice in
-[TVP speed design](TVP_SPEED_DESIGN.md) (candidate: CMLMT BFGS,
-quaids-only, no repin). Draft protocol
-[TVP_SPEED_PROTOCOL.md](TVP_SPEED_PROTOCOL.md) was owner-approved 2026-12-23
-(Q1-Q6, P1-P6 as recommended). Pre-freeze review findings F1-F15
-applied (protocol v0.1); re-check findings R1-R5, the two-manifest split
-and second re-check items S1-S5 applied. **Frozen** v0.2 (2026-12-24,
-owner approval); freeze manifest
-`experiments/tvp_speed_t2/FREEZE_MANIFEST.json` (35 repository files plus
-5 binding and 8 informational installed files, digest
-`066fabf5d4b92d579e48bca1e9860ef5108fe297a3b5b25a00b9b4c62b479aeb`). Before the T2 run: harness,
-independent harness review, calibration (7901-7910), then the pre-run
-manifest.
+analytic gradient correct but not faster (no speed claim). **T0 done**
+(PR #19): the boundary-aware `Q` inference branch
+`ec78/tvp-boundary-inference-b0` (B0-B3; B2 failed calibration, B3 v3.1
+`NOMINAL` on its frozen designs only) is merged as dev-only evidence with
+no public claim (O2). **T1 done** (PR #28):
+[TVP speed design](TVP_SPEED_DESIGN.md) chose CMLMT BFGS (quaids-only, no
+repin); [protocol](TVP_SPEED_PROTOCOL.md) frozen v0.2 on 2026-12-24.
+**T2 done** (PR #35, follow-up #38), published as is
+([`experiments/tvp_speed_t2/RESULTS.md`](experiments/tvp_speed_t2/RESULTS.md)):
+**BFGS does not ship.** `n1 = 2` GAIN BELOW THRESHOLD (geometric mean of
+`r` 1.6434, but 4 cells below 1.00); `n1 = 3` NOT EQUIVALENT (E2 gate
+stop); `n1 = 4` INCOMPLETE. The library is unchanged and there is no TVP
+speed claim. **Speed-up parked** (owner decision O9, 2026-12-25): any
+retry would be a new design and a new protocol with fresh seeds, and none
+is planned. T3 and T4 not started.
 
 | Stage | Content | Gate |
 | --- | --- | --- |
 | T0 | Merge `ec78/tvp-boundary-inference-b0` into `master` as dev-only evidence (O2): rebase or merge onto current `master`, confirm no `src/`, public API or docs claim changes, state "dev-only, no public inference claim" in its README and `PROJECT_STATUS.md`. Not part of the roadmap PR. | Independent review of the merge diff; owner approval. |
 | T1 | Speed design (O3): choose one candidate (`ind`-aware sslib objective upstream, smoother-based `Q` score, or a CMLMT algorithm change) with a short feasibility probe; then a frozen speed protocol with a prespecified material-gain threshold and the Phase C endpoint-equivalence gates. | Frozen protocol, independent review, owner approval. |
-| T2 | Run the speed study; ship only with the prespecified gain and unchanged endpoints. An upstream sslib change goes through a deliberate repin (F2) and the TVP gate. | Review; owner approval. |
+| T2 | Run the speed study; ship only with the prespecified gain and unchanged endpoints. An upstream sslib change goes through a deliberate repin (F2) and the TVP gate. **Done: BFGS does not ship; parked (O9).** | Review; owner approval. |
 | T3 | Control-function IV in the measurement equation (research C5 part 1). | Protocol, review, owner approval. |
 | T4 | Uncertainty: smoothed-state variances for time-varying elasticities. `Q` standard errors stay out of scope: the T0 evidence is dev-only and supports no public claim; any public `Q` inference needs its own new design and protocol. | Protocol, review, owner approval; public API bump. |
 
-**Dependencies.** An upstream T1 variant needs coordination with the
-`gauss-state-space` session and a new sslib pin (F). T3 reuses
-`quaidsiv.src` and benefits from D-C2's exogenous/IV tests.
-**Effort.** T0 S; speed M (may still find no material gain, which is
-published as is); T3-T4 M.
+**Dependencies.** T3 reuses `quaidsiv.src` and benefits from D-C2's
+exogenous/IV tests. A future speed design, if the owner ever reopens O9,
+would need its own protocol and fresh seeds, and an upstream variant
+would need coordination with the `gauss-state-space` session and a new
+sslib pin (F).
+**Effort.** T0-T2 spent (T0 S, speed M, no material gain); speed zero
+while parked; T3-T4 M.
 
 ### D. Modelling expansions
 
@@ -214,26 +222,36 @@ published as is); T3-T4 M.
 Source and full rationale: the
 [research report](research/MODELLING_EXPANSIONS_RESEARCH.md).
 
-**Status.** Research report complete (2026-12-23); owner
-decisions O5 (no Stata) and O6 (exogenous mode) taken. D-C2.1 design
-drafted:
-[exogenous-expenditure mode design](EXOGENOUS_EXPENDITURE_MODE_DESIGN.md)
-(2026-12-23); its owner questions Q1-Q8 were decided as recommended on
-2026-12-23 (core edits land before the A1 freeze). D-C2.3 (implementation) done on branch
-`ec78/exogenous-expenditure-mode-dc2`, PR open, not merged. Record:
-`dev/experiments/dc2_exogenous/README.md`. D-C2.2 protocol drafted:
-[endogeneity-test size/power protocol](DC2_ENDOGENEITY_SIZE_POWER_PROTOCOL.md)
-(2026-12-23; v1 frozen with manifest
-`dev/experiments/dc2_size_power_d2/FREEZE_MANIFEST.json`, binding from the
-merge of PR #26 after owner approval; owner decisions Q1-Q10 taken as
-recommended; independent pre-freeze review: "freeze"). Next: D-C2.4 (size/power run), then
-D-C2.5 (public integration, 0.7.0). D-C4.1 design:
-[distributional scenario engine design](SCENARIO_ENGINE_DESIGN.md)
-(2026-12-23); its owner questions Q1-Q9 were decided as recommended on
-2026-12-23 (including Q7: R `survey` installed for reference generation
-only, during D-C4.3). Next: D-C4.3 (implementation). Effort per item is
-in the ranking table; each item's stages and gates follow the template
-below.
+**Status.** Research report complete (2026-12-23); owner decisions O5
+(no Stata) and O6 (exogenous mode) taken.
+- **D-C2.** D-C2.1 design done (PR #17,
+  [exogenous-expenditure mode design](EXOGENOUS_EXPENDITURE_MODE_DESIGN.md)).
+  D-C2.2 protocol frozen
+  ([size/power protocol](DC2_ENDOGENEITY_SIZE_POWER_PROTOCOL.md), PR #26;
+  additions-only freeze-manifest re-issue PR #32, blob-pin fix PR #33).
+  D-C2.3 implementation merged (PR #22; in `CHANGELOG.md` Unreleased, not
+  yet public API). **D-C2.4 done, all three models pass** (PR #34,
+  follow-up #37,
+  [`experiments/dc2_size_power_d4/RESULTS.md`](experiments/dc2_size_power_d4/RESULTS.md)):
+  all 36 gated (cell, variant) pairs pass the overlap rule, 26 clean; the
+  10 pass-not-clean pairs (cells 101, 113, 114, 125, 129, each for V1 and
+  V2) are compatible with a size somewhat above 7%. T = 100 (ungated, outside
+  the claim envelope) over-rejects (8.0-8.95%). Only the protocol section
+  2.2 template sentence may be claimed. Next: **D-C2.5** public
+  integration for 0.7.0.
+- **D-C4.** D-C4.1 design done (PR #20,
+  [scenario engine design](SCENARIO_ENGINE_DESIGN.md)). D-C4.3
+  implementation merged (PR #24, `src/quaidsscenario.src`, installed by
+  `package.json` but not yet public API). Check R1 (independent Python
+  reference) was opened as PR #25 and closed unmerged as superseded: its
+  files were replayed into PR #24 and merged there
+  (`tests/fixtures/scenario/scenario_reference.py` and outputs), so R1 is
+  done and does not block the next stage. Next: the D-C4 public slice
+  (D-C4.5) for 0.7.0; no release is cut from `master` until it lands
+  (`PROJECT_STATUS.md`).
+
+Effort per item is in the ranking table; each item's stages and gates
+follow the template below.
 
 **Ranking.** `Cn` are the research report's candidate numbers; outside this section they are written `D-Cn` so they do not clash with the TVP stages `T0-T4`. The order follows the report's section 6 except that C4 (scenario engine) is listed above C3, because it has no dependency on C1 and can ship in 0.7.0.
 
@@ -305,8 +323,10 @@ unit values (specialized, high risk).
 small samples, real data, and cross-implementation references.
 
 **Status.** Nearly all estimator evidence uses one synthetic DGP (N = 5,
-T = 3000); the E1 catalogue (`dev/DGP_CATALOGUE.md`, 24 designs) is
-drafted for review. Real data: Blanciforti86 (R and Python references, LA-AIDS and
+T = 3000); the E1 catalogue (`dev/DGP_CATALOGUE.md`, 24 designs,
+generators in `tests/quaidsdgp.src`) is merged (PR #21) and used by A1-A2
+and D-C2.4. E2, E3 and E4 not started. E2 (Poi 2012 data) is on the
+critical path for any external QUAIDS reference. Real data: Blanciforti86 (R and Python references, LA-AIDS and
 iterated AIDS only). The small-sample panel (U7) and real-data holdout (U8)
 of the symmetry protocol were not run. No QUAIDS reference.
 
@@ -331,7 +351,9 @@ push to `master` only (runs `run_source_tests.ps1 -SkipBootstrap
 -SkipTVPKalman` and examples smoke `-SkipCurvature`); sslib pinned to
 v2.1.2 (`sslib.pin.json`), enforced with `-Strict` before TVP tests (#3);
 docs checks `verify_docs_consistency.ps1`, `verify_docs_quality.ps1`,
-`verify_public_api.ps1`, `verify_package_manifest.ps1`.
+`verify_public_api.ps1`, `verify_package_manifest.ps1`. The branch
+`ec78/tvp-boundary-inference-b0` still exists on the remote after its T0
+merge (PR #19); it is kept, not deleted.
 
 Ongoing items (each an S stage when taken up):
 - **F1 CI coverage.** Re-evaluate `-SkipTVPKalman` in CI now that the pin
@@ -354,6 +376,20 @@ Ongoing items (each an S stage when taken up):
   only; docs/tooling changes ride the next release with a CHANGELOG entry.
   Each release: gate record under `release_records/`, tag, GitHub release
   with asset checksum, CITATION date.
+- **F7 T2 follow-ups** (open, from PR #38; dev harness only, no library
+  effect):
+  - `dev/experiments/tvp_speed_t2/run_t2.ps1` line 893,
+    `Get-CalRecordDir`: it tests the internal `$resultsDir` instead of
+    the `-ResultsDir` parameter (PowerShell names are case-insensitive),
+    so calibration without `-ResultsDir` writes the record to the wrong
+    directory. Fix with a selftest; needs its own review.
+  - Review nits from
+    `dev/experiments/tvp_speed_t2/reviews/INDEPENDENT_RESULTS_REVIEW_T2.md`:
+    N2 (a future protocol should list "a gate stop in an earlier `n1`
+    left this `n1` unrun" as an INCOMPLETE trigger), N5
+    (`make_final_manifest.py --verify` should check the recorded freeze
+    and pre-run digests, and `--write`/`--verify` should hash the same
+    way), N7 (per-start P0 log names so resumes do not overwrite logs).
 
 ## 3. Cross-workstream dependencies and sequence
 
@@ -365,7 +401,9 @@ E1 ─> (A1, E4)                            │      ├─> B2, B3 (deferred, O
 E2 ─> E3 (open-source refs) ─────────────>┤      └─> O7 default decision
 D-C2 (exogenous mode) ───────────────────>┘
 D-C4, D-C8, F*                              (independent)
-TVP: T0 (merge dev evidence) ; T1 ─> T2 (speed) ; T3 ─> T4 (IV, uncertainty)
+TVP: T0 ─> T1 ─> T2 (done; speed parked, O9) ; T3 ─> T4 (IV, uncertainty)
+
+Done: A0, A1, A2 (PASS), E1, T0, T1, T2, D-C2.1-D-C2.4, D-C4.1, D-C4.3.
 ```
 
 **Critical path:** A (covariance and go/no-go) plus D-C2 plus E3 feed
@@ -374,15 +412,14 @@ D-C1; D-C3 and most later items wait for D-C1.
 ### Recommended sequence
 
 **0.7.0 (next): exogenous mode and applied welfare.**
-- D-C2 exogenous mode (alongside the mandatory-IV default, with a printed
-  warning), endogeneity test reported by default, weak-IV reporting
-  (public API, version bump).
+- D-C2.5: public integration of the exogenous mode (alongside the
+  mandatory-IV default, with a printed warning), the endogeneity test
+  reported by default and weak-IV reporting (public API, version bump),
+  with the D-C2.4 claim in its template wording only.
 - D-C4 scenario engine, first public slice (household CV/EV and
-  weighted aggregation), with strata/FPC if small.
-- In parallel, dev-only (no release content beyond records): A0 manifest
-  re-issue, then A1-A2 covariance study; A3 comparison; T0 boundary
-  branch merge; TVP T1 speed design; E1 DGP catalogue; E2 data sourcing;
-  F1 CI review.
+  weighted aggregation, with strata/FPC as implemented in D-C4.3).
+- In parallel, dev-only (no release content beyond records): A3
+  comparison and E2 data sourcing; F1 CI review and the F7 follow-ups.
 
 **0.8.0: opt-in full-information estimator.**
 - D-C1 for AIDS (and QUAIDS if A4 allows) as an opt-in sibling estimator,
@@ -390,7 +427,6 @@ D-C1; D-C3 and most later items wait for D-C1.
   `micEconAids`, published-table and independent-replica references from
   E3 (no Stata; QUAIDS claim worded accordingly).
 - D-C6-A Shonkwiler-Yen inference fix.
-- TVP speed-up (T2) if its frozen study shows the prespecified gain.
 - In parallel: A4 if not done, D-C8 differential family as a
   self-contained stage.
 
@@ -409,15 +445,16 @@ D-C1; any TVP upstream speed change concurrently with another sslib repin.
 
 ## 4. Owner decisions
 
-### 4.1 Decided (owner, 2026-12-23)
+### 4.1 Decided (owner, 2026-12-23 unless dated otherwise)
 
 | ID | Decision | Roadmap consequence |
 | --- | --- | --- |
 | O1 | **Symmetry freeze-manifest drift:** re-issue the direct-LM symmetry freeze manifest, accepting the additions-only changes to `src/quaids.sdf` and `tests/quaidsfixtures.src`. | Stage A0, before the covariance study A1. Separate PR, not this one. |
 | O2 | **Boundary-aware TVP inference branch** (`ec78/tvp-boundary-inference-b0`): merge as dev-only evidence, no public claim. | Stage T0. Separate PR, not this one. Public `Q` inference stays out of scope (T4). |
-| O3 | **TVP-AIDS material speed-up:** yes. | Stages T1-T2 with a frozen speed protocol. |
+| O3 | **TVP-AIDS material speed-up:** yes. | Stages T1-T2 with a frozen speed protocol. Done; superseded by O9. |
 | O5 | **Stata access:** no licence. Reference numbers come from published tables, R `micEconAids`, or other open software. | "Validation without Stata" in workstream D and stage E3. QUAIDS (C1) and demographic-scaling (C3) validation is weaker; claims are worded accordingly. |
 | O6 | **Exogenous-expenditure mode:** yes, offered alongside the mandatory-IV default, with a printed warning and the endogeneity test reported by default. | D-C2 in 0.7.0. |
+| O9 | **TVP speed-up parked** (2026-12-25). T2 (PR #35, `dev/experiments/tvp_speed_t2/RESULTS.md`) found BFGS does not ship: `n1 = 2` gain below threshold (geometric mean 1.6434, 4 cells below 1.00), `n1 = 3` not equivalent (E2 gate stop), `n1 = 4` incomplete. | No TVP speed claim; library unchanged. Removed from the 0.8.0 sequence. Any retry would be a new design and a new protocol with fresh seeds; none is planned. |
 
 ### 4.2 Still open
 

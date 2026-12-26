@@ -77,6 +77,7 @@ documented as public API. The size and power study is D-C2.4.
 
 ### Documentation (design only)
 
+- Refreshed `dev/ROADMAP.md` (adopted as the working plan; baseline 0.6.1; TVP speed-up parked as owner decision O9 after T2) and `PROJECT_STATUS.md` (status as of 2026-12-25).
 - Added the roadmap stage D-C2.2 frozen protocol
   `dev/DC2_ENDOGENEITY_SIZE_POWER_PROTOCOL.md` (v1, frozen 2026-12-23 with
   freeze manifest `dev/experiments/dc2_size_power_d2/FREEZE_MANIFEST.json`
