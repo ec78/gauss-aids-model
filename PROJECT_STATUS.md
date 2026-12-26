@@ -63,9 +63,10 @@ D-C2.4 are dev-only evidence and move no tier.
   docs, `public-api.json`, 13 command-reference pages, example 16, for
   household CV/EV, scenarios, incidence with `seParam`/`seDesign`
   (strata/PSU/FPC) and the workflow entry point. Not public in 0.7.0:
-  compare, replication/bootstrap, and the `pubtable` adapter (needs an
-  owner decision on an additions-only re-issue of the D-C2.2 manifest,
-  which hashes `src/pubtable_quaids.src`). No version bump (release step).
+  compare, replication/bootstrap, and the `pubtable` adapter (left for
+  after 0.7.0, owner decision O11, 2026-12-26; `src/pubtable_quaids.src`
+  and the D-C2.2 manifest stay unchanged). D-C4.4 deferred to before the
+  0.7.0 release step (O10). No version bump (release step).
 - **E:** E1 merged (#21). E2, E3, E4 not started; E2 (Poi 2012 data) is
   on the critical path for any external QUAIDS reference.
 - **F:** open T2 follow-ups (roadmap F7): `run_t2.ps1` line 893
@@ -205,7 +206,12 @@ quaidsFit()'s unweighted Stone index; also affects the shipped
 master until D-C4.5 lands** (the D-C4.5 PR from branch
 `ec78/distributional-scenario-engine-slice` is what this waits on; the
 0.7.0 version bump is a separate release step after D-C2.5 and D-C4.5
-merge). `examples/16_distributional_scenarios.e` is deliberately **not**
+merge). **Open pre-release item: D-C4.4** (validation run: full suite,
+references, recovery K5, timing on `H = 10,000`, with its own independent
+review and owner approval) is deferred to before the 0.7.0 release step
+(owner decision O10, 2026-12-26); it does not block merging D-C4.5, but
+no release may be cut until it is done and approved.
+`examples/16_distributional_scenarios.e` is deliberately **not**
 in `tests/run_examples_smoke.ps1` yet: CI runs that list against the
 installed 0.6.1 package, which has no `quaidsscenario.src`, so adding it
 now would break master CI. Its smoke-list entry lands with the 0.7.0

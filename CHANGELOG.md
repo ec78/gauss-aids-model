@@ -145,9 +145,11 @@ output changes. The version bump to 0.7.0 is a separate release step.
   `scripts/verify_public_api.ps1` (each listed field must be declared in
   its struct, and no procedure may be both public and internal). Known limitation recorded at
   D-C4.3: replicate-weight LA-AIDS refits are not true delete-PSU refits.
-  The `pubtable` adapter (design section 8.4) is deferred:
-  `src/pubtable_quaids.src` is hashed by the D-C2.2 freeze manifest and
-  needs an owner additions-only re-issue decision first.
+  The `pubtable` adapter (design section 8.4) is left for after 0.7.0
+  (owner decision O11, 2026-12-26); `src/pubtable_quaids.src` and the
+  D-C2.2 freeze manifest stay unchanged. The D-C4.4 validation run is
+  deferred to before the 0.7.0 release step (owner decision O10); no
+  release is cut until it is done and approved.
 
 ### Documentation (design only)
 
