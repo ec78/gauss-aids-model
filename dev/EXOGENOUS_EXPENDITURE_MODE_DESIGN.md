@@ -600,6 +600,15 @@ Per the roadmap template, each with the 2.0 gates:
 4. **D-C2.5** public integration: docs, `docs/public-api.json`,
    command-reference pages, example 15, `pubtable`, CHANGELOG, version
    0.7.0, release scripts.
+   *Note (2026-12-26, owner decisions, `dev/ROADMAP.md` section 4.1):*
+   D-C2.5 ships the docs, `docs/public-api.json`, command-reference pages,
+   example 15 and the installed-API gate blocks only. The `pubtable`
+   adapter is left for after 0.7.0 (O11). The 0.7.0 version bump and
+   release-script update are one separate release step after D-C4.5 and
+   D-C2.5 merge (O12). The per-feature test extensions (workflow, survey,
+   robust, replicate, schema, print format;
+   `dev/experiments/dc2_exogenous/README.md` section 5 item 6) land in a
+   follow-up stage before the 0.7.0 release (O13).
 
 ## 12. Owner questions (decided 2026-12-23)
 

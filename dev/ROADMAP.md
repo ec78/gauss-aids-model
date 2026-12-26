@@ -240,9 +240,11 @@ Source and full rationale: the
   2.2 template sentence may be claimed. **D-C2.5** public integration in
   review (2026-12-26): docs, `docs/public-api.json`, command-reference
   pages, example 15 and installed-API gate blocks, all Experimental; no
-  `src/` change, version bump left to the 0.7.0 release step. Deferred:
-  the `pubtable` adapter (left for after 0.7.0, owner decision O11) and the
-  robust endogeneity Wald (pending follow-up).
+  `src/` change; the 0.7.0 version bump and release scripts are one
+  separate release step after D-C4.5 and D-C2.5 merge (owner decision
+  O12). Deferred: the `pubtable` adapter (left for after 0.7.0, O11), the
+  per-feature test extensions (a follow-up stage before the 0.7.0 release,
+  O13) and the robust endogeneity Wald (pending follow-up).
 - **D-C4.** D-C4.1 design done (PR #20,
   [scenario engine design](SCENARIO_ENGINE_DESIGN.md)). D-C4.3
   implementation merged (PR #24, `src/quaidsscenario.src`, installed by
@@ -467,6 +469,8 @@ D-C1; any TVP upstream speed change concurrently with another sslib repin.
 | O9 | **TVP speed-up parked** (2026-12-25). T2 (PR #35, `dev/experiments/tvp_speed_t2/RESULTS.md`) found BFGS does not ship: `n1 = 2` gain below threshold (geometric mean 1.6434, 4 cells below 1.00), `n1 = 3` not equivalent (E2 gate stop), `n1 = 4` incomplete. | No TVP speed claim; library unchanged. Removed from the 0.8.0 sequence. Any retry would be a new design and a new protocol with fresh seeds; none is planned. |
 | O10 | **D-C4.4 deferred** (2026-12-26, PR #40 review finding B1). The D-C4.4 validation run (full suite, references, recovery K5, timing on `H = 10,000`, with its own independent review and owner approval) moves to before the 0.7.0 release step. | Not a prerequisite for merging D-C4.5. No release may be cut until D-C4.4 is done and approved. |
 | O11 | **`pubtable` adapter for the 0.7.0 features left for later** (2026-12-26): scenario engine and exogenous mode. | After 0.7.0. `src/pubtable_quaids.src` and the D-C2.2 freeze manifest stay unchanged. |
+| O12 | **One 0.7.0 version bump and release-script update** (2026-12-26, PR #41 review finding B2), done as a separate release step after both 0.7.0 public PRs (D-C4.5, merged as #40, and D-C2.5) merge. | Neither public PR bumps the version. Until the release step, `docs/public-api.json` keeps `"version": "0.6.1"` while listing the new API. |
+| O13 | **D-C2.5 per-feature test extensions in a follow-up stage** (2026-12-26, PR #41 review finding B2): workflow, survey, robust, replicate, schema and print-format tests for exogenous mode (`dev/experiments/dc2_exogenous/README.md` section 5 item 6). | Not a prerequisite for merging D-C2.5. They land before the 0.7.0 release; no release is cut until they are merged. |
 
 ### 4.2 Still open
 

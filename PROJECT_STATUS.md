@@ -215,7 +215,14 @@ merge). **Open pre-release item: D-C4.4** (validation run: full suite,
 references, recovery K5, timing on `H = 10,000`, with its own independent
 review and owner approval) is deferred to before the 0.7.0 release step
 (owner decision O10, 2026-12-26); it does not block merging D-C4.5, but
-no release may be cut until it is done and approved.
+no release may be cut until it is done and approved. **Open pre-release
+item: the D-C2.5 per-feature test extensions** (workflow, survey, robust,
+replicate, schema, print format; owner decision O13, 2026-12-26) land in a
+follow-up stage; no release is cut until they are merged. **Open
+pre-release item: the 0.7.0 version bump and release-script update**, one
+separate release step after D-C4.5 and D-C2.5 merge (owner decision O12,
+2026-12-26). Until then `docs/public-api.json` keeps `"version": "0.6.1"`
+while already listing the new 0.7.0 API.
 `examples/16_distributional_scenarios.e` is deliberately **not**
 in `tests/run_examples_smoke.ps1` yet: CI runs that list against the
 installed 0.6.1 package, which has no `quaidsscenario.src`, so adding it
