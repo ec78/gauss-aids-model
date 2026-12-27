@@ -245,6 +245,12 @@ Source and full rationale: the
   O12). Deferred: the `pubtable` adapter (left for after 0.7.0, O11), the
   per-feature test extensions (a follow-up stage before the 0.7.0 release,
   O13) and the robust endogeneity Wald (pending follow-up).
+  **Stage O13** (per-feature test extensions) in review (2026-12-27): seven
+  new `tests/quaids_exog_*_test.e` files for workflow, survey, robust,
+  bootstrap, replicate, schema and print format, wired into
+  `tests/run_source_tests.ps1`. No `src/` or docs change, and no test
+  contradicted the public docs. Once merged, it clears the O13
+  pre-release item.
 - **D-C4.** D-C4.1 design done (PR #20,
   [scenario engine design](SCENARIO_ENGINE_DESIGN.md)). D-C4.3
   implementation merged (PR #24, `src/quaidsscenario.src`, installed by

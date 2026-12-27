@@ -193,6 +193,49 @@ output changes. The version bump to 0.7.0 is a separate release step.
   and the D-C2.2 freeze manifest stay unchanged.
   The robust endogeneity Wald stays withheld (pending follow-up).
 
+### Tests (Stage O13, D-C2.5 per-feature test extensions, owner decision O13)
+
+- Seven new test files check what the public docs state for exogenous
+  mode, per feature. They are new sibling files: the existing exogenous
+  test files are hashed by freeze manifests. No `src/` or docs change.
+  No test contradicted the public docs.
+  - `quaids_exog_workflow_test.e` covers `quaidsWorkflowFit` and
+    `quaidsWorkflowScenarioFit`. Their outputs equal the manual
+    composition and `quaidsEndogeneityFit` exactly, plain, clustered and
+    weighted. Through the workflow, Blanciforti86 reproduces the
+    committed micEconAids A3 and B1 references, the numpy endogeneity
+    Wald 24.9032733587 and the R/statsmodels D1 weak-IV F values, at
+    their committed tolerances. It also covers `instr = 0`, preflight,
+    the QUAIDS quadratic summary, welfare, and one warning per call.
+  - `quaids_exog_survey_test.e` covers `quaidsSurveyWorkflowFit` and
+    weighted exogenous fits. It checks a hand WLS per equation, the
+    weighted weak-IV statistics (HC1 and CR1, equal to `quaidsWeakIVFit`)
+    and the weighted endogeneity test. Rescaling the weights changes
+    nothing, and uniform weights give the unweighted fit.
+  - `quaids_exog_robust_test.e` covers `quaidsRobustFit` and
+    `quaidsRobustCovariance`. The HC1 and CR1 SEs, weighted and
+    unweighted, equal a per-equation sandwich computed by hand (LA-AIDS,
+    and QUAIDS with `maxiter = 1`). The basis has no u column, and the
+    functions print nothing.
+  - `quaids_exog_robust_bootstrap_test.e` (in the `-SkipBootstrap`
+    group) reproduces every i.i.d., cluster and weighted bootstrap
+    replicate by hand.
+  - `quaids_exog_replicate_test.e` rebuilds the JK1 replicate covariance
+    by hand from direct exogenous refits, for LA-AIDS and iterated AIDS,
+    with and without a base weight.
+  - `quaids_exog_schema_test.e` covers the control defaults. IV fits are
+    silent and their new fields default as documented. Exogenous shapes
+    are checked for every model and both `homogenous` settings, along
+    with each documented `endogTestReason` value, the private
+    `_exogInner`, the legacy `quaids()` wrapper, and the
+    `quaidsEndogOut` and `quaidsWeakIVOut` fields.
+  - `quaids_exog_print_format_test.e` covers the `quaidsFit` warning
+    lines, the `printQuaids` banner (test, untested, unavailable), and
+    the `printQuaidsEndogeneity` and `printQuaidsWeakIV` output. Printed
+    numbers are parsed back and compared with the stored values. The
+    printers leave the print format unchanged.
+- `tests/run_source_tests.ps1` runs all seven.
+
 ### Documentation (design only)
 
 - Refreshed `dev/ROADMAP.md` (adopted as the working plan; baseline 0.6.1; TVP speed-up parked as owner decision O9 after T2) and `PROJECT_STATUS.md` (status as of 2026-12-25).

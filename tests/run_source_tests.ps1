@@ -187,6 +187,13 @@ $gaussTests = @(
     "quaids_exogenous_published_test.e",
     "quaids_weakiv_test.e",
     "quaids_endogeneity_test.e",
+    # Stage O13 (owner decision O13): per-feature exogenous-mode tests
+    "quaids_exog_workflow_test.e",
+    "quaids_exog_survey_test.e",
+    "quaids_exog_robust_test.e",
+    "quaids_exog_replicate_test.e",
+    "quaids_exog_schema_test.e",
+    "quaids_exog_print_format_test.e",
     "quaids_scenario_test.e",
     "quaids_incidence_test.e",
     "quaids_scenario_approx_test.e",
@@ -227,6 +234,8 @@ if (-not $SkipCurvature) {
 if (-not $SkipBootstrap) {
     $gaussTests += "quaids_curvature_bootstrap_test.e"
     $gaussTests += "quaids_robust_bootstrap_test.e"
+    # Stage O13: exogenous-mode bootstrap (small B, hand-reproduced replicates)
+    $gaussTests += "quaids_exog_robust_bootstrap_test.e"
     # D-C4.3: refit-and-reaggregate replication of the scenario engine
     # (one quaidsFit() per replicate or bootstrap draw).
     $gaussTests += "quaids_scenario_replicate_test.e"

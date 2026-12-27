@@ -218,7 +218,11 @@ review and owner approval) is deferred to before the 0.7.0 release step
 no release may be cut until it is done and approved. **Open pre-release
 item: the D-C2.5 per-feature test extensions** (workflow, survey, robust,
 replicate, schema, print format; owner decision O13, 2026-12-26) land in a
-follow-up stage; no release is cut until they are merged. **Open
+follow-up stage; no release is cut until they are merged. That stage
+(Stage O13, branch `ec78/dc2-exog-feature-tests`, 2026-12-27) is in review:
+seven new `tests/quaids_exog_*_test.e` files, wired into
+`run_source_tests.ps1`, with no `src/` or docs change. No test
+contradicted the public docs. The item is cleared when that PR merges. **Open
 pre-release item: the 0.7.0 version bump and release-script update**, one
 separate release step after D-C4.5 and D-C2.5 merge (owner decision O12,
 2026-12-26). Until then `docs/public-api.json` keeps `"version": "0.6.1"`
