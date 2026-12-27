@@ -1,4 +1,4 @@
-﻿GAUSS: 
+﻿GAUSS: GAUSS 26.1.4 (Aug 17 2026, 5565) 64-bit [filled in after the run from the job banner in timing_raw.stderr.log; the wrapper captured a blank line]
 CPU: AMD Ryzen 5 5625U with Radeon Graphics, 6 cores, 12 logical
 == before 2026-12-27 14:23:38 ==
 CPU load % (5 x 1 s): 6, 11, 1, 12, 1

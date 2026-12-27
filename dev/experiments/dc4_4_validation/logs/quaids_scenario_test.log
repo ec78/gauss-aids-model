@@ -1,0 +1,104 @@
+--- scenario builders and quaidsScenarioApply ---
+PASS  price scenario: P1 = P0 + d (common change)
+PASS  price scenario: household-specific H x n change
+PASS  I8: ad valorem rho = 1 equals price scenario ln(1+t1) - ln(1+t0)
+PASS  ad valorem pass-through rho = .8 scales the log change
+PASS  specific tax: P1 = ln(exp(P0) + tau1 - tau0)
+PASS  newprices scenario returns the given P1
+PASS  scenario kinds recorded
+--- R1: household values against the independent Python reference ---
+PASS  reference rows aligned (model 1, S1)
+PASS  reference rows aligned (model 1, S2)
+PASS  reference rows aligned (model 1, S3)
+PASS  reference rows aligned (model 1, S4)
+PASS  reference rows aligned (model 1, S5)
+PASS  reference rows aligned (model 2, S1)
+PASS  reference rows aligned (model 2, S2)
+PASS  reference rows aligned (model 2, S3)
+PASS  reference rows aligned (model 2, S4)
+PASS  reference rows aligned (model 2, S5)
+   max relative difference cv/ev/cv1/cv2: 9.322e-11
+   max relative difference revenue/excess burden: 1.749e-12
+PASS  R1: CV, EV, CV1, CV2 agree with the Python reference (1e-8 rel), aids and quaids, S1-S5
+PASS  R1: revenue and excess burden agree with the Python reference (1e-8 rel)
+PASS  R1: weighted decile groups identical to the Python reference
+--- K1: Cobb-Douglas closed form ---
+PASS  K1: QUAIDS formula, CV = x(exp(alpha_h'd) - 1)
+PASS  K1: QUAIDS formula, EV = x(1 - exp(-alpha_h'd))
+PASS  K1: AIDS formula, household-specific changes
+--- K2/K3: path integral and root-finding (40 households) ---
+PASS  Gauss-Legendre 40-node rule integrates t^3 on [0,1] exactly
+PASS  K2 AIDS: closed-form CV equals the Shephard path integral (1e-8 rel)
+PASS  K3 AIDS: closed-form EV equals the root-finding EV (1e-10 rel)
+PASS  K2 QUAIDS: closed-form CV equals the Shephard path integral (1e-8 rel)
+PASS  K3 QUAIDS: closed-form EV equals the root-finding EV (1e-10 rel)
+--- I1: row h equals quaidsWelfareFit() ---
+PASS  I1 LA-AIDS: model label from aCtl
+PASS  I1 LA-AIDS: household rows equal quaidsWelfareFit() CV/EV/u0/u1 (1e-12 rel)
+PASS  I1 AIDS: model label from aCtl
+PASS  I1 AIDS: household rows equal quaidsWelfareFit() CV/EV/u0/u1 (1e-12 rel)
+PASS  I1 QUAIDS: model label from aCtl
+PASS  I1 QUAIDS: household rows equal quaidsWelfareFit() CV/EV/u0/u1 (1e-12 rel)
+--- I5: zero scenario ---
+PASS  I5: CV1 and CV2 exactly zero at p1 = p0
+PASS  I5: CV and EV zero at p1 = p0 (to rounding, |CV|/x < 1e-13)
+   largest |CV|/x at p1 = p0: 1.790e-15
+PASS  I5/I8: revenue exactly zero at t0 = t1
+PASS  I5: specific-tax revenue zero at tau0 = tau1 (to rounding: ln(exp(p0)) /= p0 in floating point)
+--- outputs, flags and invalid households ---
+PASS  fixture households all valid (QUAIDS)
+PASS  cvShare and evShare are CV/x and EV/x
+PASS  price scenario: revenue and excess burden missing
+PASS  base shares w0 are H x n and add up
+PASS  a 1 x n P0 is broadcast to every household
+PASS  a trailing u row in b is ignored (bestB layout)
+PASS  checkCurvature flags the 2 AIDS households whose Slutsky matrix is not NSD (as the Python reference finds)
+PASS  checkCurvature: no QUAIDS household flagged (as the Python reference finds)
+PASS  invalid households: reasons 1 (domain), 2 (non-finite), 3 (shares outside [0,1])
+PASS  invalid households: counts by reason, valid rows untouched
+PASS  invalid households carry missing values
+--- T5: LA-AIDS alpha0 sensitivity (reported) ---
+   alpha0, mean CV, invalid households:
+
+       3.0000000        39.298151        12.000000 
+       5.0000000        65.556534        0.0000000 
+       7.0000000        91.894155        0.0000000 
+PASS  T5: alpha0 sensitivity of LA-AIDS CV is finite (reported, not asserted)
+--- T9: exogenous-mode fit (no u row) ---
+WARNING: log total expenditure treated as EXOGENOUS and exogeneity is UNTESTED (no instruments supplied). Estimates are inconsistent if expenditure is endogenous.
+PASS  exogenous LA-AIDS fit converges and bestB has no u row
+PASS  exogenous mode: household welfare evaluates unchanged
+PASS  IV-mode fit (u row) gives household CV close to the exogenous fit on exogenous data
+--- TVP alpha0 convention ---
+PASS  TVP: quaidsTVPStateToFullB() gives the (n+2) x n layout intercept | gamma | beta (no shifters)
+PASS  TVP: Stone-scale b from the state, intcpt = 0, aCtl.linear = 1, aCtl.alpha0 = 0 (the quaidsTVPElasFit() convention): every household valid
+PASS  TVP: second-order CV uses the compensated elasticities of quaidsTVPElasFit() under the same aCtl (one alpha0)
+   TVP-style b, mean CV with alpha0 = 0: 44.1315; with alpha0 = 5.0: 55.9951 (invalid households 0 and 0)
+PASS  TVP: alpha0 mismatch is silent (all households valid) but material (mean CV moves > 10%): alpha0 must match the estimation deflator
+PASS  F2: alpha0 echoed in quaidsHHWelfareOut; stoneAlpha0 = 1 only for a Stone-index (maxiter = 1) evaluation at alpha0 /= 0
+PASS  F2: alpha0 and the flag carried into quaidsIncidenceOut (printQuaidsIncidence prints a note)
+
+DISTRIBUTIONAL WELFARE INCIDENCE -- scenario: S2 (price)
+Model: LA-AIDS   tier: Stable   alpha0: 5.0000   (positive = loss; nominal expenditure fixed)
+NOTE: Stone-index estimates carry no alpha0; evaluated at alpha0 = 5.0000 (alpha0 = 0 matches the Stone index quaidsFit() estimates with).
+seParam source: none   design: strata 0, PSU 0, fpc 0, singleton PSU error
+seParam and seDesign are separate components and are not added.
+
+Group           n     Population      Share   Excluded
+All          2000      257844.57     1.0000     0.0000
+
+Compensating variation (CV): mean per household, loss as % of expenditure (ratio of totals)
+Group             Mean   se(param)  se(design)    Ratio %  se(param) se(design)   LossShr
+All            58.8755           .      0.9479     3.5330          .     0.0035    1.0000
+
+Equivalent variation (EV)
+Group             Mean   se(param)  se(design)    Ratio %  se(param) se(design)   LossShr
+All            56.9460           .      0.9183     3.4172          .     0.0033    1.0000
+
+Approximations, loss as % of expenditure (ratio of totals)
+Group      exact CV  first order  second ord.     gap 1st     gap 2nd
+All          3.5330       3.5784       3.5322      0.0453     -0.0009
+
+PASS  F2: no flag for an iterated (QUAIDS) evaluation at alpha0 /= 0
+
+ALL 60 CHECKS PASSED

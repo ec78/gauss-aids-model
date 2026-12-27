@@ -11,6 +11,12 @@ at `b303a05`. It ran against the source tree only: every test
 `#include`s `../src/*.src`. Nothing was installed and no shared package
 was touched. No file under `src/` or `tests/` was changed.
 
+Here, "full suite" (design section 11) means the scenario test files of
+design 8.1 and the guard scripts of 8.2. Two things are left to
+`scripts/run_release_gate.ps1` at the 0.7.0 release step:
+`tests/package_public_api.e`, an installed-package gate, and the full
+`tests/run_source_tests.ps1`.
+
 ## Thresholds: what the design fixes and what it does not
 
 - **Suite, R1, R2 and the guards.** These checks have fixed tolerances in
@@ -72,7 +78,7 @@ weighted deciles and the All row. Seeds are 501 (LA-AIDS) and 502
 - Rerunning the reference on the fixture (`logs/r1_reference.log`, about
   6 s) gives three output files whose git blob ids match the committed
   `tests/fixtures/scenario/scenario_reference_*` files exactly
-  (`reference_rerun_hashes.csv`). The rerun outputs were then deleted and
+  (`reference_rerun_hashes.txt`). The rerun outputs were then deleted and
   not committed.
 - The GAUSS-side comparison passes on all of these:
   - household CV, EV, CV1 and CV2 for AIDS and QUAIDS, scenarios S1-S5,
@@ -86,7 +92,7 @@ weighted deciles and the All row. Seeds are 501 (LA-AIDS) and 502
   fixture directory, so the committed file was never overwritten
   (`logs/r2_survey.log`, 5500 rows, about 28 s). Its output equals the
   committed `r_survey_reference.csv` blob after CRLF-to-LF normalisation;
-  R writes CRLF on Windows (`reference_rerun_hashes.csv`).
+  R writes CRLF on Windows (`reference_rerun_hashes.txt`).
 - The GAUSS-side comparison passes on all of these:
   - the main design (strata, PSU, FPC counts) at `1e-8` on points and
     `1e-6` on SEs;
@@ -103,10 +109,11 @@ weighted deciles and the All row. Seeds are 501 (LA-AIDS) and 502
 - PSU codes are offset per copy, giving 250 PSUs in 4 strata;
 - FPC counts are multiplied by 5 and weights divided by 5;
 - log expenditure of copies 2-5 gets a jitter of 0.01·N(0,1), so all
-  10,000 `lnx` values are distinct.
+  10,000 `lnx` values are distinct (seed 4401).
 
 For T3-T6, shares are generated from the true parameters with the rule
-of `quaidsScenarioFixture()`. Both fits converged with no invalid
+of `quaidsScenarioFixture()`. The seeds are 4402 for LA-AIDS and 4403
+for QUAIDS. Both fits converged with no invalid
 households. Script: `timing_h10000.e`.
 
 **Method.**
@@ -154,6 +161,8 @@ limitation described above.
   first line of `tgauss -v` is empty; fixed in `run_timing.ps1` after the
   run). The version is in the job banner in
   `logs/timing_raw.stderr.log`: GAUSS 26.1.4 (Aug 17 2026, 5565) 64-bit.
+  After the review, that banner text was written into the `GAUSS:` line
+  of `logs/timing_load.txt`, marked as filled in afterwards.
 
 ## Environment
 
@@ -189,8 +198,22 @@ powershell -ExecutionPolicy Bypass -File dev\experiments\dc4_4_validation\run_ti
   - `suite_summary.csv` and `suite_console.txt`.
   - `r1_selftest.log`, `r1_reference.log`, `r2_survey.log`.
   - `timing_raw.log`, `timing_raw.stderr.log`, `timing_load.txt`.
-- `reference_rerun_hashes.csv`: the R1/R2 rerun comparison.
+- `reference_rerun_hashes.txt`: the R1/R2 rerun comparison. Its columns
+  are git blob ids: the rerun files are hashed with
+  `git hash-object --no-filters`, and the R2 rerun is hashed both raw and
+  after CRLF-to-LF.
 - `timing_summary.csv`: the timing summary.
 
-The independent review's findings, and the responses to them, will be
-committed next to these results (`dev/ROADMAP.md` 2.0).
+## Independent review
+
+The independent review is in `REVIEW_PR43.md` (verdict MERGE AFTER
+FIXES).
+
+| Finding | Response |
+| --- | --- |
+| B1 | Fixed: every `logs/*.log` is committed (force-added past `.gitignore`'s `*.log`, as `pr202_stability_d5` did). The blank `GAUSS:` line in `logs/timing_load.txt` is filled from the job banner. |
+| N1 | Fixed: the suite scope is stated above. |
+| N2 | Fixed (docs only, no `src/` change): a caveat in `docs/command-reference/quaidsReplicateWeightFit.md` and in the replicate-weight section of `docs/METHODOLOGY_NOTES.md`, worded as in `PROJECT_STATUS.md`. No size figure is quoted, because the 4.4e-5 in the I7 log measures weighted vs duplicated rows, not a delete-PSU replicate. |
+| N3 | Fixed: timing seeds added. |
+| N4 | Fixed: renamed to `reference_rerun_hashes.txt`; its comment line is explained above. |
+| N5 | Fixed: blank line before the CHANGELOG heading. |

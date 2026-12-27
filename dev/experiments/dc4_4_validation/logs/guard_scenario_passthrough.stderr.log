@@ -1,0 +1,17 @@
+
+GAUSS 26.1.4 (Aug 17 2026, 5565) 64-bit
+(C)Copyright 1984-2026 Aptech Systems, Inc.
+All Rights Reserved Worldwide.
+
+
+Job: scenario_passthrough.e ( guard_error_cases )
+Sun Dec 27 13:25:10 2026
+
+
+error : quaidsScenarioAdValorem: pass-through rho must be a scalar (or 1 x n) in [0, 1].
+
+Currently active call:
+	C:\Users\Owner\orca\workspaces\gauss-aids-model\brill\src\quaidsscenario.src, Line 229 in _qsCheckRho
+Traceback:
+	C:\Users\Owner\orca\workspaces\gauss-aids-model\brill\src\quaidsscenario.src, Line 296 in quaidsScenarioAdValorem
+	C:\Users\Owner\orca\workspaces\gauss-aids-model\brill\tests\guard_error_cases\scenario_passthrough.e, Line 33 in  <main>

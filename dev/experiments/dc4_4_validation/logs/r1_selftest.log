@@ -1,0 +1,39 @@
+PASS S1 Cobb-Douglas CV closed form 1.30e-14
+PASS S1 Cobb-Douglas EV closed form 1.51e-14
+PASS S2 zero scenario 5.22e-16
+PASS S3 V(e(u,p),p)=u 3.13e-16
+PASS S4 CV path integral (QUAIDS) 2.18e-14
+PASS S5 EV root finding 1.16e-13
+PASS S6 Hicksian elasticities vs FD Hessian of ln e 2.52e-08
+PASS S6 Shephard gradient = shares 1.48e-12
+PASS S6 sum_j Ec_ij = 0 2.22e-16
+PASS S7 |CV1-CV| slope ~ 2 2.001
+PASS S7 |CV2-CV| slope ~ 3 3.005
+PASS S7 CV <= CV1 (Laspeyres bound) 
+PASS S8 hand CV (n=2, beta=0) 1.27e-15
+PASS S8 hand CV1 
+PASS S8 hand CV2 0.00e+00
+PASS S9 equal weights 10 obs k=5 [1, 1, 2, 2, 3, 3, 4, 4, 5, 5]
+PASS S9 ties at cut stay in lower group [2, 1, 1, 1, 2, 1]
+PASS S9 weighted cut [1, 1, 2, 2]
+PASS S9 heavy top weight [1, 1, 1, 1]
+PASS S10 stratified cluster V = 14 14
+PASS S10 fpc as population count 8
+PASS S10 census FPC=1 gives 0 
+PASS S10 singleton error default 
+PASS S10 singleton certainty 
+PASS S10 singleton centered 
+PASS S11 group totals sum to overall 
+PASS S11 shares sum to 1 
+PASS S11 overall ratio = T/X 
+PASS S11 overall total SE (with-replacement formula) 
+PASS S11 weight scaling 
+PASS S11 domain ratio SE 
+PASS S11 excluded weight share 
+PASS S11 excluded total 
+PASS S12 mean = ratio with x = 1 (value and SE) 
+ALL 34 CHECKS PASSED
+
+real	0m7.642s
+user	0m0.015s
+sys	0m0.031s

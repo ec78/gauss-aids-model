@@ -1,0 +1,127 @@
+--- I7: frequency weights vs duplicated rows ---
+   LA-AIDS: max |bestB(weighted) - bestB(duplicated)| = 4.410e-05
+PASS  I7 LA-AIDS (TRIPWIRE on a quaidsFit() quirk): weighted fit is NOT the duplicated-row fit (Stone index uses unweighted mean shares); if quaidsFit() ever weights the Stone index this check fails and the duplicated-row refit can be revisited
+   AIDS: max |bestB(weighted) - bestB(duplicated)| = 1.262e-13
+PASS  I7 AIDS: weighted fit equals the duplicated-row fit (1e-8)
+   QUAIDS: max |bestB(weighted) - bestB(duplicated)| = 1.206e-13
+PASS  I7 QUAIDS: weighted fit equals the duplicated-row fit (1e-8)
+--- I6: replicate columns equal to the base weight give seRep = 0 ---
+PASS  I6: refit on, base weight in every column: seRep = 0 exactly
+PASS  replication output also carries seParam (bestV) and seDesign
+--- failure bookkeeping ---
+PASS  an effN-deficient replicate column is dropped and counted
+PASS  repUsed lists the replicates used; > 10% failures set repWarning
+PASS  seRep finite and positive with a failed replicate dropped
+--- JKn refit and reaggregate ---
+PASS  JKn: all 50 delete-one-PSU refits complete
+PASS  JKn: seRep finite and positive
+   All row, CV mean: estimate, seParam, seDesign, seRep (not combined):
+       68.316598       0.16993071        1.7213605        1.7421580 
+
+DISTRIBUTIONAL WELFARE INCIDENCE -- scenario: S3 (advalorem)
+Model: LA-AIDS   tier: Stable   alpha0: 0.0000   (positive = loss; nominal expenditure fixed)
+seParam source: bestV   design: strata 1, PSU 1, fpc 0, singleton PSU error
+seParam and seDesign are separate components and are not added.
+
+Group           n     Population      Share   Excluded
+G1            238       25925.01     0.1005     0.0000
+G2            212       25676.08     0.0996     0.0000
+G3            217       25801.54     0.1001     0.0000
+G4            193       25828.44     0.1002     0.0000
+G5            200       25743.12     0.0998     0.0000
+G6            192       25817.28     0.1001     0.0000
+G7            207       25792.61     0.1000     0.0000
+G8            186       25758.31     0.0999     0.0000
+G9            177       25764.80     0.0999     0.0000
+G10           178       25737.38     0.0998     0.0000
+All          2000      257844.57     1.0000     0.0000
+
+Compensating variation (CV): mean per household, loss as % of expenditure (ratio of totals)
+Group             Mean   se(param)  se(design)    Ratio %  se(param) se(design)   LossShr
+G1             28.8389      0.0960      0.3924     5.1030     0.0170     0.0295    0.0424
+G2             38.6525      0.1068      0.2353     4.7860     0.0132     0.0246    0.0563
+G3             46.2773      0.1141      0.4121     4.6672     0.0115     0.0296    0.0678
+G4             51.5073      0.1215      0.3748     4.5008     0.0106     0.0264    0.0755
+G5             58.9949      0.1335      0.2981     4.3989     0.0100     0.0198    0.0862
+G6             65.8780      0.1532      0.4218     4.2873     0.0100     0.0245    0.0966
+G7             73.3021      0.1812      0.4717     4.1560     0.0103     0.0262    0.1073
+G8             85.3287      0.2227      0.6784     4.0612     0.0106     0.0285    0.1248
+G9             99.9794      0.3087      0.7099     3.8892     0.0120     0.0295    0.1462
+G10           134.6899      0.6181      2.6711     3.4976     0.0160     0.0418    0.1968
+All            68.3166      0.1699      1.7214     4.0996     0.0102     0.0310    1.0000
+
+Equivalent variation (EV)
+Group             Mean   se(param)  se(design)    Ratio %  se(param) se(design)   LossShr
+G1             27.6411      0.0902      0.3765     4.8911     0.0160     0.0269    0.0421
+G2             37.1600      0.1011      0.2209     4.6012     0.0125     0.0226    0.0560
+G3             44.5390      0.1078      0.3865     4.4919     0.0109     0.0272    0.0674
+G4             49.6538      0.1144      0.3516     4.3388     0.0100     0.0244    0.0753
+G5             56.9271      0.1247      0.2801     4.2447     0.0093     0.0183    0.0860
+G6             63.6378      0.1418      0.3947     4.1415     0.0092     0.0227    0.0964
+G7             70.8973      0.1664      0.4422     4.0197     0.0094     0.0244    0.1073
+G8             82.6032      0.2027      0.6370     3.9315     0.0096     0.0265    0.1249
+G9             96.9499      0.2807      0.6730     3.7713     0.0109     0.0276    0.1466
+G10           131.0874      0.5677      2.6041     3.4041     0.0147     0.0395    0.1980
+All            66.0820      0.1555      1.6808     3.9655     0.0093     0.0289    1.0000
+
+Approximations, loss as % of expenditure (ratio of totals)
+Group      exact CV  first order  second ord.     gap 1st     gap 2nd
+G1           5.1030       5.1929       5.0971      0.0899     -0.0059
+G2           4.7860       4.8647       4.7814      0.0787     -0.0046
+G3           4.6672       4.7407       4.6632      0.0735     -0.0040
+G4           4.5008       4.5681       4.4975      0.0673     -0.0033
+G5           4.3989       4.4617       4.3961      0.0628     -0.0028
+G6           4.2873       4.3454       4.2850      0.0581     -0.0023
+G7           4.1560       4.2086       4.1544      0.0526     -0.0016
+G8           4.0612       4.1088       4.0601      0.0476     -0.0011
+G9           3.8892       3.9292       3.8889      0.0400     -0.0002
+G10          3.4976       3.5185       3.4997      0.0209      0.0020
+All          4.0996       4.1484       4.0984      0.0488     -0.0012
+
+Tax revenue change and excess burden (CV - revenue), means per household
+Group              CV      revenue  excess burden
+G1            28.8389      31.3517        -2.5128
+G2            38.6525      41.9734        -3.3209
+G3            46.2773      50.2185        -3.9413
+G4            51.5073      55.8529        -4.3455
+G5            58.9949      63.9290        -4.9342
+G6            65.8780      71.3377        -5.4597
+G7            73.3021      79.3108        -6.0087
+G8            85.3287      92.2311        -6.9025
+G9            99.9794     107.9250        -7.9456
+G10          134.6899     144.7851       -10.0952
+All           68.3166      73.8612        -5.5446
+
+Replication (JKn): requested 50, completed 50, failed 0
+Group          CV mean       seRep    Ratio %      seRep
+G1             28.8389      0.4097     5.1030     0.0428
+G2             38.6525      0.2407     4.7860     0.0269
+G3             46.2773      0.4842     4.6672     0.0351
+G4             51.5073      0.3462     4.5008     0.0267
+G5             58.9949      0.3431     4.3989     0.0249
+G6             65.8780      0.4909     4.2873     0.0292
+G7             73.3021      0.5230     4.1560     0.0297
+G8             85.3287      0.6508     4.0612     0.0268
+G9             99.9794      0.7272     3.8892     0.0322
+G10           134.6899      2.5489     3.4976     0.0487
+All            68.3166      1.7422     4.0996     0.0349
+
+--- bootstrap ---
+PASS  bootstrap: all draws complete
+PASS  bootstrap: fixed seed is reproducible
+PASS  bootstrap: percentile intervals ordered
+PASS  Rao-Wu weights: s*(1 - lambda + lambda n/(n-1) m), lambda = sqrt(1 - f), recomputed from the fixture design
+PASS  Rao-Wu weights are positive under the FPC (every household keeps s(1 - lambda))
+PASS  bootstrap draws n_s - 1 PSUs within each stratum; whole PSUs share one multiplicity
+PASS  bootstrap seRep (CV mean) equals an independent reconstruction: same draws, Rao-Wu weights, duplicated-row refits, sum (theta_r - theta)^2/(B-1)
+   seRep^2/seDesign^2, CV total, groups 1-10 and All (2000 draws, fpc 1):
+       1.0546473       0.94862641       0.95342735       0.92306619       0.99684792        1.0061634       0.97377124       0.97058656       0.99976948        1.0034809        1.0084614 
+PASS  Rao-Wu E[seRep^2] = seDesign^2 for the CV total (b fixed; every cell within 15%, mean within 5%), fpc 1
+   seRep^2/seDesign^2, CV total, groups 1-10 and All (2000 draws, fpc 0):
+      0.97177778       0.98959070        1.0258158       0.96708008       0.92676903       0.97606760        1.0275236        1.0023409       0.94633029        1.0711897        1.0576118 
+PASS  Rao-Wu E[seRep^2] = seDesign^2 for the CV total (b fixed; every cell within 15%, mean within 5%), fpc 0
+--- T9: exogenous mode ---
+WARNING: log total expenditure treated as EXOGENOUS (no control function). Endogeneity test: chi2(3) = 0.534, p = 0.9113.
+PASS  T9: exogenous-mode replication completes (inner refits silent)
+
+ALL 20 CHECKS PASSED

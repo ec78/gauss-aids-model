@@ -1,0 +1,7 @@
+Warning message:
+package 'survey' was built under R version 4.5.3 
+wrote 5500 rows; R R version 4.5.0 (2025-04-11 ucrt) ; survey 4.5 
+
+real	0m28.012s
+user	0m0.015s
+sys	0m0.000s

@@ -1,0 +1,16 @@
+
+GAUSS 26.1.4 (Aug 17 2026, 5565) 64-bit
+(C)Copyright 1984-2026 Aptech Systems, Inc.
+All Rights Reserved Worldwide.
+
+
+Job: quantile_bad_k.e ( guard_error_cases )
+Sun Dec 27 13:25:16 2026
+
+
+error : quaidsWeightedQuantileGroups: k must be an integer between 1 and the number of distinct values of y.
+
+Currently active call:
+	C:\Users\Owner\orca\workspaces\gauss-aids-model\brill\src\quaidsscenario.src, Line 717 in quaidsWeightedQuantileGroups
+Traceback:
+	C:\Users\Owner\orca\workspaces\gauss-aids-model\brill\tests\guard_error_cases\quantile_bad_k.e, Line 33 in  <main>
