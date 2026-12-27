@@ -1,0 +1,44 @@
+﻿RUN   quaids_scenario_test.e
+PASS  quaids_scenario_test.e  pass=60 fail=0 4.2s
+RUN   quaids_incidence_test.e
+PASS  quaids_incidence_test.e  pass=44 fail=0 1.9s
+RUN   quaids_scenario_approx_test.e
+PASS  quaids_scenario_approx_test.e  pass=24 fail=0 1.5s
+RUN   quaids_scenario_workflow_test.e
+PASS  quaids_scenario_workflow_test.e  pass=17 fail=0 1.3s
+RUN   quaids_scenario_recovery_test.e
+PASS  quaids_scenario_recovery_test.e  pass=6 fail=0 1.4s
+RUN   quaids_scenario_replicate_test.e
+PASS  quaids_scenario_replicate_test.e  pass=20 fail=0 6.4s
+RUN   guard_error_cases\scenario_p0_columns.e
+PASS  guard_error_cases\scenario_p0_columns.e  0.9s
+RUN   guard_error_cases\scenario_row_mismatch.e
+PASS  guard_error_cases\scenario_row_mismatch.e  0.9s
+RUN   guard_error_cases\scenario_advalorem_rate.e
+PASS  guard_error_cases\scenario_advalorem_rate.e  1s
+RUN   guard_error_cases\scenario_passthrough.e
+PASS  guard_error_cases\scenario_passthrough.e  0.9s
+RUN   guard_error_cases\scenario_specific_nonpositive.e
+PASS  guard_error_cases\scenario_specific_nonpositive.e  0.8s
+RUN   guard_error_cases\incidence_bad_weight.e
+PASS  guard_error_cases\incidence_bad_weight.e  0.9s
+RUN   guard_error_cases\incidence_singleton_psu.e
+PASS  guard_error_cases\incidence_singleton_psu.e  0.9s
+RUN   guard_error_cases\incidence_bad_fpc.e
+PASS  guard_error_cases\incidence_bad_fpc.e  0.8s
+RUN   guard_error_cases\incidence_bad_groups.e
+PASS  guard_error_cases\incidence_bad_groups.e  1.1s
+RUN   guard_error_cases\quantile_bad_k.e
+PASS  guard_error_cases\quantile_bad_k.e  0.7s
+RUN   guard_error_cases\scenario_replicate_rows.e
+PASS  guard_error_cases\scenario_replicate_rows.e  0.7s
+RUN   guard_error_cases\scenario_replicate_scale.e
+PASS  guard_error_cases\scenario_replicate_scale.e  0.8s
+RUN   guard_error_cases\scenario_workflow_nonconverged.e
+PASS  guard_error_cases\scenario_workflow_nonconverged.e  0.7s
+RUN   guard_error_cases\scenario_oninvalid_error.e
+PASS  guard_error_cases\scenario_oninvalid_error.e  0.7s
+RUN   guard_error_cases\scenario_b_extra_rows.e
+PASS  guard_error_cases\scenario_b_extra_rows.e  0.8s
+
+21 of 21 jobs passed

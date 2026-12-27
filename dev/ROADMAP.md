@@ -260,7 +260,13 @@ Source and full rationale: the
   replication; the adapter is left for after 0.7.0, owner decision O11).
   D-C4.4 (validation run) is deferred to before the 0.7.0 release step and
   is not a prerequisite for merging D-C4.5 (O10); no release is cut until
-  D-C4.4 is done and approved.
+  D-C4.4 is done and approved. **2026-12-27:** the D-C4.4 run is done and in
+  review: the suite passed 21 of 21 (6 test files, 15 guards); K5 passed
+  (threshold 4 seParam); R1 and R2 reran identical to the committed
+  references; timing on `H = 10,000` is descriptive only, with no threshold
+  and no claim
+  ([`experiments/dc4_4_validation/README.md`](experiments/dc4_4_validation/README.md)).
+  It still needs independent review and owner approval.
 
 Effort per item is in the ranking table; each item's stages and gates
 follow the template below.

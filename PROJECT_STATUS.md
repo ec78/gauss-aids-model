@@ -215,7 +215,14 @@ merge). **Open pre-release item: D-C4.4** (validation run: full suite,
 references, recovery K5, timing on `H = 10,000`, with its own independent
 review and owner approval) is deferred to before the 0.7.0 release step
 (owner decision O10, 2026-12-26); it does not block merging D-C4.5, but
-no release may be cut until it is done and approved. **Open pre-release
+no release may be cut until it is done and approved. The run itself was
+done on 2026-12-27 (`dev/experiments/dc4_4_validation/README.md`):
+- the suite passed 21 of 21;
+- K5 passed;
+- R1 and R2 reran identical to the committed references;
+- the timing is descriptive only.
+
+It is waiting for independent review and owner approval. **Open pre-release
 item: the D-C2.5 per-feature test extensions** (workflow, survey, robust,
 replicate, schema, print format; owner decision O13, 2026-12-26) land in a
 follow-up stage; no release is cut until they are merged. **Open

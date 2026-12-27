@@ -1,0 +1,29 @@
+﻿GAUSS: 
+CPU: AMD Ryzen 5 5625U with Radeon Graphics, 6 cores, 12 logical
+== before 2026-12-27 14:23:38 ==
+CPU load % (5 x 1 s): 6, 11, 1, 12, 1
+Free memory MB: 3720 of 15720
+process: python.exe pid 7556: "C:\Users\eclow\Documents\GitHub\sample-reservoir-simulator\.venv\Scripts\python.exe"  "C:\Users\eclow\Documents\GitHub\sample-reservoir-simulator\.venv\Scripts\rsim.exe" serve
+process: python.exe pid 22416: "C:\Users\Owner\AppData\Local\Programs\Python\Python312\python.exe" "C:\Users\eclow\Documents\GitHub\sample-reservoir-simulator\.venv\Scripts\rsim.exe" serve
+top cumulative CPU: Code pid 9872 cpu_s 8405.3
+top cumulative CPU: Orca pid 13368 cpu_s 7452.3
+top cumulative CPU: Orca pid 26460 cpu_s 6817.2
+top cumulative CPU: Code pid 16560 cpu_s 4862.2
+top cumulative CPU: Orca pid 24748 cpu_s 4511.5
+top cumulative CPU: Code pid 11776 cpu_s 4313.7
+top cumulative CPU: chrome pid 28324 cpu_s 1968.6
+top cumulative CPU: SnagitEditor pid 23256 cpu_s 1856.4
+Total wall time of the timing job: 63.0 s
+== after 2026-12-27 14:24:52 ==
+CPU load % (5 x 1 s): 6, 6, 4, 5, 8
+Free memory MB: 3845 of 15720
+process: python.exe pid 7556: "C:\Users\eclow\Documents\GitHub\sample-reservoir-simulator\.venv\Scripts\python.exe"  "C:\Users\eclow\Documents\GitHub\sample-reservoir-simulator\.venv\Scripts\rsim.exe" serve
+process: python.exe pid 22416: "C:\Users\Owner\AppData\Local\Programs\Python\Python312\python.exe" "C:\Users\eclow\Documents\GitHub\sample-reservoir-simulator\.venv\Scripts\rsim.exe" serve
+top cumulative CPU: Code pid 9872 cpu_s 8405.3
+top cumulative CPU: Orca pid 13368 cpu_s 7453.6
+top cumulative CPU: Orca pid 26460 cpu_s 6817.7
+top cumulative CPU: Code pid 16560 cpu_s 4864.6
+top cumulative CPU: Orca pid 24748 cpu_s 4513.8
+top cumulative CPU: Code pid 11776 cpu_s 4313.7
+top cumulative CPU: chrome pid 28324 cpu_s 1968.7
+top cumulative CPU: SnagitEditor pid 23256 cpu_s 1856.5
