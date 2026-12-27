@@ -1,0 +1,204 @@
+--- weighted quantile groups ---
+PASS  deciles: realised weight shares within one household's weight of 1/10
+PASS  deciles: groups 1..10 all present
+PASS  deciles are ordered in y
+PASS  tie rule: ties at a cut point stay in the lower group (y = 1,2,2,2,3,4; k = 2)
+PASS  weighted cut point: one heavy household (weight 10 of 15) fills the lower group
+PASS  weighted cut point at the heaviest value: it stays in the lower group, the upper group is empty
+PASS  k = 1: a single group
+PASS  k = 4 on y = 1,2,2,2,3,4: the tied value spans a cut point, so group 2 is empty (documented rule)
+--- R1: group statistics and se_design against the Python reference ---
+   2970 point values, max rel diff 9.544e-14; 1100 se_design values, max rel diff 3.725e-13
+PASS  R1: all 2970 group statistics agree with the Python reference (1e-8 rel)
+PASS  R1: all 1100 se_design values agree with the Python reference (1e-6 rel)
+--- R2: design SEs against R survey ---
+PASS  I6 hook: JKn loop with b fixed completes all 50 replicates
+   R survey comparison, per design: rows, point mismatches, se mismatches, max se rel diff
+
+       1100.0000        0.0000000        0.0000000    1.3402008e-13 
+       1100.0000        0.0000000        0.0000000    1.2059390e-13 
+       1100.0000        0.0000000        0.0000000    1.5675886e-13 
+       1100.0000        0.0000000        0.0000000    1.4301789e-13 
+       1100.0000        0.0000000        0.0000000    5.2928463e-13 
+PASS  R2 main design (strata, PSU, fpc counts): points 1e-8 and SEs 1e-6 agree with R survey
+PASS  R2 design without fpc agrees with R survey
+PASS  R2 singleton-PSU stratum, singletonPSU = certainty, agrees with R lonely.psu = certainty
+PASS  R2 singleton-PSU stratum, singletonPSU = centered, agrees with R lonely.psu = adjust
+PASS  R2/I6 JKn replicate variance with b fixed agrees with R svrepdesign (mse = TRUE)
+--- I3: aggregation identities ---
+PASS  I3: group totals sum to the overall total (CV, revenue)
+PASS  I3: weight shares and loss shares sum to 1
+PASS  I3: ratio of totals = T/X and mean = T/N
+PASS  I3: excess burden total = CV total - revenue total
+PASS  I3: scaling weights by c scales totals and their seDesign by c
+PASS  I3: means, ratios and loss shares (and their seDesign) are scale-invariant
+PASS  grp = 0: only the All row, identical to the All row with groups
+PASS  arbitrary group coding: same table, codes echoed, All row code missing
+--- invalid households are excluded and reported ---
+PASS  invalid household excluded from its group with the excluded weight share reported
+PASS  aggregates stay finite with an invalid household excluded
+--- K4: census (fpc = 1) ---
+PASS  K4: fpc = 1 (census, fraction form) gives seDesign = 0 exactly
+PASS  K4: PSU population count = sampled PSUs (census, count form) gives seDesign = 0 exactly
+PASS  K4: group totals equal the hand-computed population sums
+--- design flags and defaults ---
+PASS  default design: one stratum, each household its own PSU, no fpc
+PASS  fixture design flags: 4 strata, 50 PSUs, fpc
+PASS  fpc as a sampling fraction equals fpc as a PSU population count
+--- I2: seParam against quaidsWelfareFit / quaidsWorkflowScenarioFit ---
+PASS  LA-AIDS workflow scenario fit valid (bestV and robust)
+PASS  I2: one-household total equals the point CV/EV
+PASS  I2: seParam (bestV) equals quaidsWelfareFit seCV/seEV (1e-8 rel)
+PASS  I2: one-household mean has the same seParam; seDesign 0 (certainty singleton)
+PASS  I2: seParam (robust covariance, 0.6.1) equals seCVRobust/seEVRobust (1e-8 rel)
+   seCV 0.224615 vs 0.224615; robust 0.251430 vs 0.251430
+PASS  I2 QUAIDS: seParam equals seCV/seEV and seCVRobust (1e-8 rel)
+--- seParam on the full sample ---
+PASS  full-sample seParam finite and positive (totals, means, ratios)
+PASS  seParam of the All loss share (identically 1) is zero
+PASS  v = 0 (e.g. TVP coefficients): seParam missing, source none, seDesign unchanged
+--- T9: exogenous mode ---
+WARNING: log total expenditure treated as EXOGENOUS (no control function). Endogeneity test: chi2(3) = 2.199, p = 0.5321.
+PASS  T9: exogenous fit (no u row, with instruments) gives finite incidence and seParam
+WARNING: log total expenditure treated as EXOGENOUS and exogeneity is UNTESTED (no instruments supplied). Estimates are inconsistent if expenditure is endogenous.
+PASS  T9: exogenous fit without instruments: same point estimates
+--- printing ---
+
+DISTRIBUTIONAL WELFARE INCIDENCE -- scenario: d (price)
+Model: LA-AIDS   tier: Stable   alpha0: 0.0000   (positive = loss; nominal expenditure fixed)
+seParam source: bestV   design: strata 1, PSU 1, fpc 1, singleton PSU error
+seParam and seDesign are separate components and are not added.
+
+Group           n     Population      Share   Excluded
+G1            238       25925.01     0.1005     0.0000
+G2            212       25676.08     0.0996     0.0000
+G3            217       25801.54     0.1001     0.0000
+G4            193       25828.44     0.1002     0.0000
+G5            200       25743.12     0.0998     0.0000
+G6            192       25817.28     0.1001     0.0000
+G7            207       25792.61     0.1000     0.0000
+G8            186       25758.31     0.0999     0.0000
+G9            177       25764.80     0.0999     0.0000
+G10           178       25737.38     0.0998     0.0000
+All          2000      257844.57     1.0000     0.0000
+
+Compensating variation (CV): mean per household, loss as % of expenditure (ratio of totals)
+Group             Mean   se(param)  se(design)    Ratio %  se(param) se(design)   LossShr
+G1              9.7525      0.0600      0.1430     1.7257     0.0106     0.0240    0.0692
+G2             11.7519      0.0645      0.1351     1.4551     0.0080     0.0172    0.0826
+G3             13.2971      0.0660      0.2194     1.3411     0.0067     0.0203    0.0939
+G4             13.7809      0.0695      0.2378     1.2042     0.0061     0.0204    0.0975
+G5             14.8655      0.0744      0.1990     1.1084     0.0055     0.0156    0.1048
+G6             15.5295      0.0828      0.3359     1.0107     0.0054     0.0217    0.1098
+G7             16.0157      0.1059      0.3724     0.9080     0.0060     0.0214    0.1131
+G8             16.8182      0.1373      0.5029     0.8005     0.0065     0.0236    0.1186
+G9             17.1621      0.2041      0.5775     0.6676     0.0079     0.0244    0.1211
+G10            12.6977      0.4252      1.1600     0.3297     0.0110     0.0343    0.0895
+All            14.1655      0.1027      0.1987     0.8500     0.0062     0.0267    1.0000
+
+Equivalent variation (EV)
+Group             Mean   se(param)  se(design)    Ratio %  se(param) se(design)   LossShr
+G1              9.6483      0.0591      0.1404     1.7073     0.0105     0.0233    0.0688
+G2             11.6581      0.0639      0.1322     1.4435     0.0079     0.0168    0.0823
+G3             13.2036      0.0654      0.2156     1.3316     0.0066     0.0199    0.0937
+G4             13.7025      0.0688      0.2342     1.1974     0.0060     0.0201    0.0973
+G5             14.7948      0.0734      0.1962     1.1032     0.0055     0.0154    0.1047
+G6             15.4696      0.0815      0.3324     1.0068     0.0053     0.0214    0.1098
+G7             15.9682      0.1043      0.3688     0.9054     0.0059     0.0212    0.1132
+G8             16.7830      0.1352      0.4991     0.7988     0.0064     0.0234    0.1189
+G9             17.1487      0.2017      0.5738     0.6671     0.0078     0.0243    0.1215
+G10            12.7051      0.4247      1.1665     0.3299     0.0110     0.0345    0.0899
+All            14.1065      0.1013      0.1992     0.8465     0.0061     0.0266    1.0000
+
+Approximations, loss as % of expenditure (ratio of totals)
+Group      exact CV  first order  second ord.     gap 1st     gap 2nd
+G1           1.7257       1.8039       1.7240      0.0782     -0.0017
+G2           1.4551       1.5259       1.4540      0.0708     -0.0011
+G3           1.3411       1.4086       1.3402      0.0675     -0.0008
+G4           1.2042       1.2674       1.2037      0.0632     -0.0005
+G5           1.1084       1.1687       1.1081      0.0603     -0.0003
+G6           1.0107       1.0677       1.0106      0.0570     -0.0000
+G7           0.9080       0.9611       0.9083      0.0531      0.0002
+G8           0.8005       0.8505       0.8010      0.0501      0.0005
+G9           0.6676       0.7122       0.6685      0.0446      0.0009
+G10          0.3297       0.3610       0.3316      0.0313      0.0019
+All          0.8500       0.9006       0.8505      0.0506      0.0004
+
+
+DISTRIBUTIONAL WELFARE INCIDENCE -- scenario: S3 (advalorem)
+Model: QUAIDS   tier: Experimental   alpha0: 5.0000   (positive = loss; nominal expenditure fixed)
+seParam source: none   design: strata 1, PSU 1, fpc 1, singleton PSU error
+seParam and seDesign are separate components and are not added.
+
+Group           n     Population      Share   Excluded
+G1            238       25925.01     0.1005     0.0000
+G2            212       25676.08     0.0996     0.0000
+G3            217       25801.54     0.1001     0.0000
+G4            193       25828.44     0.1002     0.0000
+G5            200       25743.12     0.0998     0.0000
+G6            192       25817.28     0.1001     0.0000
+G7            207       25792.61     0.1000     0.0000
+G8            186       25758.31     0.0999     0.0000
+G9            177       25764.80     0.0999     0.0000
+G10           178       25737.38     0.0998     0.0000
+All          2000      257844.57     1.0000     0.0000
+
+Compensating variation (CV): mean per household, loss as % of expenditure (ratio of totals)
+Group             Mean   se(param)  se(design)    Ratio %  se(param) se(design)   LossShr
+G1             30.1840           .      0.3822     5.3410          .     0.0246    0.0362
+G2             41.6947           .      0.2328     5.1627          .     0.0209    0.0495
+G3             50.9957           .      0.4147     5.1431          .     0.0263    0.0609
+G4             57.8485           .      0.3609     5.0549          .     0.0231    0.0691
+G5             67.6792           .      0.2931     5.0464          .     0.0171    0.0806
+G6             77.1345           .      0.4013     5.0199          .     0.0216    0.0921
+G7             87.9013           .      0.4551     4.9838          .     0.0232    0.1049
+G8            105.2414           .      0.6769     5.0090          .     0.0258    0.1254
+G9            128.3711           .      0.8236     4.9936          .     0.0245    0.1530
+G10           191.9538           .      4.6591     4.9846          .     0.0308    0.2285
+All            83.8588           .      2.4602     5.0322          .     0.0093    1.0000
+
+Equivalent variation (EV)
+Group             Mean   se(param)  se(design)    Ratio %  se(param) se(design)   LossShr
+G1             28.7702           .      0.3632     5.0908          .     0.0223    0.0362
+G2             39.7728           .      0.2171     4.9247          .     0.0190    0.0496
+G3             48.6262           .      0.3851     4.9041          .     0.0239    0.0609
+G4             55.1879           .      0.3350     4.8224          .     0.0210    0.0692
+G5             64.5443           .      0.2723     4.8127          .     0.0156    0.0806
+G6             73.5532           .      0.3697     4.7868          .     0.0196    0.0922
+G7             83.8150           .      0.4199     4.7521          .     0.0211    0.1049
+G8            100.2803           .      0.6234     4.7728          .     0.0235    0.1254
+G9            122.2735           .      0.7725     4.7564          .     0.0223    0.1529
+G10           182.6351           .      4.3938     4.7427          .     0.0278    0.2281
+All            79.9063           .      2.3370     4.7950          .     0.0085    1.0000
+
+Approximations, loss as % of expenditure (ratio of totals)
+Group      exact CV  first order  second ord.     gap 1st     gap 2nd
+G1           5.3410       5.4628       5.3317      0.1218     -0.0093
+G2           5.1627       5.2787       5.1540      0.1160     -0.0087
+G3           5.1431       5.2578       5.1345      0.1147     -0.0086
+G4           5.0549       5.1669       5.0466      0.1120     -0.0083
+G5           5.0464       5.1576       5.0382      0.1112     -0.0082
+G6           5.0199       5.1299       5.0117      0.1101     -0.0081
+G7           4.9838       5.0925       4.9758      0.1087     -0.0080
+G8           5.0090       5.1175       5.0010      0.1086     -0.0080
+G9           4.9936       5.1014       4.9857      0.1078     -0.0079
+G10          4.9846       5.0906       4.9769      0.1060     -0.0077
+All          5.0322       5.1419       5.0241      0.1096     -0.0081
+
+Tax revenue change and excess burden (CV - revenue), means per household
+Group              CV      revenue  excess burden
+G1            30.1840      32.8570        -2.6731
+G2            41.6947      45.3603        -3.6656
+G3            50.9957      55.4615        -4.4658
+G4            57.8485      62.8974        -5.0489
+G5            67.6792      73.5697        -5.8904
+G6            77.1345      83.8311        -6.6966
+G7            87.9013      95.5148        -7.6135
+G8           105.2414     114.3228        -9.0814
+G9           128.3711     139.4252       -11.0541
+G10          191.9538     208.3593       -16.4054
+All           83.8588      91.1148        -7.2560
+
+PASS  printQuaidsIncidence runs (price and tax scenarios)
+
+ALL 44 CHECKS PASSED

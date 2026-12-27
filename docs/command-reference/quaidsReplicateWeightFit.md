@@ -79,6 +79,12 @@ rOut = quaidsReplicateWeightFit(w, intcpt, prices, totexp, instr, aCtl, replicat
 
 ## Remarks
 
+**Known limitation (LA-AIDS):** a zero-weight row is not removed from
+an LA-AIDS fit. Such rows still enter `quaidsFit()`'s Stone price index,
+which uses unweighted mean shares. As a result, delete-PSU (jackknife)
+replicates are not exact refits for LA-AIDS: the deleted PSU's rows still
+enter the index. Fixing this would require a change to the estimation core.
+
 **This is a genuinely simpler case than the bootstrap procs it otherwise
 resembles.** Replicate weights are FIXED, caller-supplied columns, not
 random draws -- there is no resampling loop, no `seed`, and no

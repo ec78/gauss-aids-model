@@ -1,0 +1,12 @@
+PASS  K5 LA-AIDS: fit on the noisy fixture converged
+   LA-AIDS S2: max |est - true|/seParam over deciles and All -- mean CV 2.31, loss ratio 2.31; All-row mean CV est/true 45.868/45.851
+PASS  K5 LA-AIDS S2: decile and overall mean CV and loss ratio within 4 seParam of the true-parameter values
+   LA-AIDS S3: max |est - true|/seParam over deciles and All -- mean CV 2.32, loss ratio 2.32; All-row mean CV est/true 67.906/68.014
+PASS  K5 LA-AIDS S3: decile and overall mean CV and loss ratio within 4 seParam of the true-parameter values
+PASS  K5 QUAIDS: fit on the noisy fixture converged
+   QUAIDS S2: max |est - true|/seParam over deciles and All -- mean CV 1.58, loss ratio 1.58; All-row mean CV est/true 50.711/50.656
+PASS  K5 QUAIDS S2: decile and overall mean CV and loss ratio within 4 seParam of the true-parameter values
+   QUAIDS S3: max |est - true|/seParam over deciles and All -- mean CV 1.03, loss ratio 1.03; All-row mean CV est/true 83.792/83.859
+PASS  K5 QUAIDS S3: decile and overall mean CV and loss ratio within 4 seParam of the true-parameter values
+
+ALL 6 CHECKS PASSED

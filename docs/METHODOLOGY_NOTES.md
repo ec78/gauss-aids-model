@@ -860,6 +860,12 @@ and `scaleFactor` are always required, caller-supplied inputs, matching
 the "never silently guess an inference-affecting parameter" discipline
 already established by `quaidsCurvatureBootstrapFit()`'s own `B`.
 
+**Known limitation (LA-AIDS):** a zero-weight row is not removed from
+an LA-AIDS fit. Such rows still enter `quaidsFit()`'s Stone price index,
+which uses unweighted mean shares. As a result, delete-PSU (jackknife)
+replicates are not exact refits for LA-AIDS: the deleted PSU's rows still
+enter the index. Fixing this would require a change to the estimation core.
+
 **Two genuine simplifications relative to the bootstrap procs this
 otherwise resembles**, both real (not assumed) properties of the
 replicate-weight design:

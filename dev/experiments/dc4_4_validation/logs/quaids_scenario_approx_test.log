@@ -1,0 +1,44 @@
+   AIDS scenario 1: first-order slope range 1.886 to 2.493, second-order 2.129 to 4.367
+   aggregate slopes: first order 2.0212, second order 3.0349; households within 0.2: 1997 and 1970 of 2000
+PASS  I4 AIDS d1: sum |CV1 - CV| = O(d^2) (slope within 0.2 of 2)
+PASS  I4 AIDS d1: sum |CV2 - CV| = O(d^3) (slope within 0.2 of 3)
+PASS  I4 AIDS d1: second order closer to exact than first order on average
+   curvature-flagged households 2; CV > CV1 among all households 2, among curvature-clear households 0
+PASS  I4 AIDS d1: CV <= CV1 at every household with the curvature flag clear
+   AIDS scenario 2: first-order slope range 2.008 to 2.009, second-order 3.022 to 3.024
+   aggregate slopes: first order 2.0083, second order 3.0228; households within 0.2: 2000 and 2000 of 2000
+PASS  I4 AIDS d2: sum |CV1 - CV| = O(d^2) (slope within 0.2 of 2)
+PASS  I4 AIDS d2: sum |CV2 - CV| = O(d^3) (slope within 0.2 of 3)
+PASS  I4 AIDS d2: second order closer to exact than first order on average
+   curvature-flagged households 2; CV > CV1 among all households 0, among curvature-clear households 0
+PASS  I4 AIDS d2: CV <= CV1 at every household with the curvature flag clear
+   AIDS scenario 3: first-order slope range 1.992 to 1.996, second-order 1.292 to 5.764
+   aggregate slopes: first order 1.9959, second order 2.9790; households within 0.2: 2000 and 1527 of 2000
+PASS  I4 AIDS d3: sum |CV1 - CV| = O(d^2) (slope within 0.2 of 2)
+PASS  I4 AIDS d3: sum |CV2 - CV| = O(d^3) (slope within 0.2 of 3)
+PASS  I4 AIDS d3: second order closer to exact than first order on average
+   curvature-flagged households 2; CV > CV1 among all households 0, among curvature-clear households 0
+PASS  I4 AIDS d3: CV <= CV1 at every household with the curvature flag clear
+   QUAIDS scenario 1: first-order slope range 2.016 to 2.023, second-order 3.029 to 3.045
+   aggregate slopes: first order 2.0176, second order 3.0306; households within 0.2: 2000 and 2000 of 2000
+PASS  I4 QUAIDS d1: sum |CV1 - CV| = O(d^2) (slope within 0.2 of 2)
+PASS  I4 QUAIDS d1: sum |CV2 - CV| = O(d^3) (slope within 0.2 of 3)
+PASS  I4 QUAIDS d1: second order closer to exact than first order on average
+   curvature-flagged households 0; CV > CV1 among all households 0, among curvature-clear households 0
+PASS  I4 QUAIDS d1: CV <= CV1 at every household with the curvature flag clear
+   QUAIDS scenario 2: first-order slope range 2.008 to 2.009, second-order 3.023 to 3.024
+   aggregate slopes: first order 2.0082, second order 3.0230; households within 0.2: 2000 and 2000 of 2000
+PASS  I4 QUAIDS d2: sum |CV1 - CV| = O(d^2) (slope within 0.2 of 2)
+PASS  I4 QUAIDS d2: sum |CV2 - CV| = O(d^3) (slope within 0.2 of 3)
+PASS  I4 QUAIDS d2: second order closer to exact than first order on average
+   curvature-flagged households 0; CV > CV1 among all households 0, among curvature-clear households 0
+PASS  I4 QUAIDS d2: CV <= CV1 at every household with the curvature flag clear
+   QUAIDS scenario 3: first-order slope range 1.996 to 1.997, second-order 1.969 to 3.144
+   aggregate slopes: first order 1.9963, second order 2.9453; households within 0.2: 2000 and 1990 of 2000
+PASS  I4 QUAIDS d3: sum |CV1 - CV| = O(d^2) (slope within 0.2 of 2)
+PASS  I4 QUAIDS d3: sum |CV2 - CV| = O(d^3) (slope within 0.2 of 3)
+PASS  I4 QUAIDS d3: second order closer to exact than first order on average
+   curvature-flagged households 0; CV > CV1 among all households 0, among curvature-clear households 0
+PASS  I4 QUAIDS d3: CV <= CV1 at every household with the curvature flag clear
+
+ALL 24 CHECKS PASSED

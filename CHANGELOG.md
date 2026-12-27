@@ -150,6 +150,23 @@ output changes. The version bump to 0.7.0 is a separate release step.
   D-C2.2 freeze manifest stay unchanged. The D-C4.4 validation run is
   deferred to before the 0.7.0 release step (owner decision O10); no
   release is cut until it is done and approved.
+
+### Development (dev-only, D-C4.4 scenario engine validation run)
+
+- `dev/experiments/dc4_4_validation/`: the D-C4.4 run of
+  `dev/SCENARIO_ENGINE_DESIGN.md`, deferred to before 0.7.0 by owner
+  decision O10. It runs against the source tree; no `src/` or test change.
+  - The six scenario test files and the 15 guard scripts: 21 of 21 pass.
+  - K5 recovery: passes the 4 seParam threshold fixed in D-C4.3; the
+    largest deviation is 2.32.
+  - The R1 Python reference: self-test and rerun are identical to the
+    committed outputs.
+  - The R2 R `survey` rerun: identical after line-ending normalisation.
+  - Timing on `H = 10,000` (the fixture stacked five times): descriptive
+    only, with no threshold and no performance claim.
+  - Drivers, raw logs and a README are included. The run still needs
+    independent review and owner approval.
+
 ### Documentation (D-C2.5, public integration of the exogenous-expenditure mode)
 
 - The exogenous-expenditure mode, the expenditure-endogeneity test and the
