@@ -171,7 +171,7 @@ aCtlA.linear = 1; aCtlA.maxiter = 200; aCtlA.homogenous = 1; aCtlA.err = 1e-6;
 wfA = quaidsSurveyWorkflowFit(w, intcpt, prices, totexp, instr, aCtlA, wt);
 qA = quaidsFit(w, intcpt, prices, totexp, instr, aCtlA, wt);
 call check(wfA.model $== "AIDS" and maxAbs(wfA.bestB, qA.bestB) == 0 and wfA.converged == qA.converged
-    and ((wfA.endogTestValid == 1 and wfA.endogTestStat == qA.endogTestStat) or (wfA.endogTestValid == qA.endogTestValid)),
+    and wfA.endogTestValid == qA.endogTestValid and (wfA.endogTestValid == 0 or wfA.endogTestStat == qA.endogTestStat),
     "weighted exogenous iterated AIDS survey workflow: same fit and endogeneity test as weighted quaidsFit");
 
 /* one warning per call */

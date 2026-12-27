@@ -74,8 +74,9 @@ things worse. Not a convergence guarantee -- see
 `quaidsControl` also has a private field `_exogInner`, set only by the
 package's own refitting helpers on their inner exogenous-mode fits. It is
 not an option: never set it by hand (a fit with it set skips the
-exogenous-mode warning and the endogeneity test, and reports
-`qOut.endogTestReason = "not computed for an internal refit"`).
+exogenous-mode warning and the endogeneity test; with instruments it
+reports `qOut.endogTestReason = "not computed for an internal refit"`,
+and with `instr = 0` the reason stays `"no instruments"`).
 
 ## Examples
 

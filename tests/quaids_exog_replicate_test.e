@@ -146,14 +146,19 @@ rpP = quaidsReplicateWeightFit(w, intcpt, prices, totexp, instr, aCtl, repW, sca
 output off;
 output file = exog_rep_probe2.txt reset;
 rpP = quaidsReplicateWeightFit(w, intcpt, prices, totexp, 0, aCtl, repW, scale, weight=wt);
+/* format set explicitly (the printers end with format /rd 16,8), marker
+   compared before and after, independent of GAUSS's start-up default */
+format /rd 16,8;
+print "MARKA:" 3.14159265;
 call printQuaidsReplicateWeight(rpP);
-print "MARKER:" 3.14159265;
+print "MARKB:" 3.14159265;
 output off;
 c1 = countInFile("exog_rep_probe1.txt", "WARNING: log total expenditure treated as EXOGENOUS");
 c1t = countInFile("exog_rep_probe1.txt", "Endogeneity test: chi2(");
 c2 = countInFile("exog_rep_probe2.txt", "WARNING: log total expenditure treated as EXOGENOUS");
 c2u = countInFile("exog_rep_probe2.txt", "exogeneity is UNTESTED");
-c2m = countInFile("exog_rep_probe2.txt", "14159265");
+s2 = getf("exog_rep_probe2.txt", 0);
+c2m = strindx(s2, "MARKB:", 1) > 0 and strsect(s2, strindx(s2, "MARKA:", 1) + 6, 18) $== strsect(s2, strindx(s2, "MARKB:", 1) + 6, 18);
 call deleteFile("exog_rep_probe1.txt"); call deleteFile("exog_rep_probe2.txt");
 print "warnings: replicate with instruments " c1 " (R = " nG ") replicate weighted instr=0 " c2;
 call check(c1 == 1 and c1t == 1, "exogenous replicate fit with instruments: exactly one warning per call (with the test), none per replicate");

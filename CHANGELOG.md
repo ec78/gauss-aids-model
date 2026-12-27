@@ -197,8 +197,13 @@ output changes. The version bump to 0.7.0 is a separate release step.
 
 - Seven new test files check what the public docs state for exogenous
   mode, per feature. They are new sibling files: the existing exogenous
-  test files are hashed by freeze manifests. No `src/` or docs change.
-  No test contradicted the public docs.
+  test files are hashed by freeze manifests. No `src/` change. No test
+  contradicted the public docs. One docs wording fix from the review
+  (N4): `quaidsControlCreate.md` and `quaidsSetExpenditureMode.md` now say
+  that with the private `_exogInner = 1` the reason is
+  `"not computed for an internal refit"` only when instruments are given.
+  With `instr = 0` it stays `"no instruments"`, as the code does and as
+  the schema test now checks.
   - `quaids_exog_workflow_test.e` covers `quaidsWorkflowFit` and
     `quaidsWorkflowScenarioFit`. Their outputs equal the manual
     composition and `quaidsEndogeneityFit` exactly, plain, clustered and

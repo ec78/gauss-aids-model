@@ -54,9 +54,8 @@ endp;
 
 /* the number printed right after the first occurrence of tag: the longest
    run of characters from "0123456789.-" there, without a trailing "."
-   (a sentence end); missing if tag is absent. stopChar is unused (kept for
-   readability of the calls: it names the character that follows). */
-proc (1) = numAfter(s, tag, stopChar);
+   (a sentence end); missing if tag is absent. */
+proc (1) = numAfter(s, tag);
     local k, t, i, c, num;
     k = strindx(s, tag, 1);
     if k == 0;
@@ -125,8 +124,8 @@ output off;
 s = getf(f1, 0);
 call check(strindx(s, warnTest, 1) == 1 and has(s, warnTest $+ ftos(n-1, "%*.*lf) = ", 1, 0)),
     "quaidsFit warning with instruments: exact lead text, chi2(n-1)");
-st = numAfter(s, ") = ", ",");
-pv = numAfter(s, ", p = ", " ");
+st = numAfter(s, ") = ");
+pv = numAfter(s, ", p = ");
 call check(abs(st - qE.endogTestStat) <= 5e-4 and abs(pv - qE.endogTestPval) <= 5e-5,
     "quaidsFit warning prints the endogeneity statistic (3 decimals) and p-value (4 decimals) of qOut");
 
@@ -156,12 +155,12 @@ s = getf(f1, 0);
 call check(strindx(s, "MARKA:", 1) == 1 and strindx(s, banner, 1) > 0 and strindx(s, banner, 1) < strindx(s, "LINEARIZED", 1) and strindx(s, banner, 1) < 40,
     "printQuaids (exogenous): the report starts with the warning banner");
 call check(has(s, "Endogeneity test (auxiliary IV fit, Wald on u): chi2(" $+ ftos(n-1, "%*.*lf", 1, 0) $+ ") = ")
-    and abs(numAfter(s, ", p = ", "
-") - qE.endogTestPval) <= 5e-5,
+    and abs(numAfter(s, "Wald on u): chi2(" $+ ftos(n-1, "%*.*lf", 1, 0) $+ ") = ") - qE.endogTestStat) <= 5e-4
+    and abs(numAfter(s, ", p = ") - qE.endogTestPval) <= 5e-5,
     "printQuaids (exogenous): banner reports the endogeneity test chi2(n-1), statistic and p-value as stored");
 call check(has(s, "First-stage partial F (excluded instruments): ")
-    and abs(numAfter(s, "First-stage partial F (excluded instruments): ", ",") - qE.ivPartialF) <= 5e-4
-    and abs(numAfter(s, "partial R-squared ", "\r") - qE.ivPartialRsq) <= 5e-5,
+    and abs(numAfter(s, "First-stage partial F (excluded instruments): ") - qE.ivPartialF) <= 5e-4
+    and abs(numAfter(s, "partial R-squared ") - qE.ivPartialRsq) <= 5e-5,
     "printQuaids (exogenous): banner reports the first-stage partial F (3 dec.) and partial R-squared (4 dec.)");
 call check(not has(s, "INSTRUMENTAL REGRESSION"),
     "printQuaids (exogenous): no first-stage (instrumental regression) block");
@@ -222,14 +221,14 @@ s = getf(f1, 0);
 call check(has(s, "EXPENDITURE-ENDOGENEITY TEST") and has(s, "Mode of the fit: exogenous   model: LA-AIDS")
     and has(s, "H0: log total expenditure is exogenous"),
     "printQuaidsEndogeneity (exogenous): header, mode and model, H0");
-call check(abs(numAfter(s, "Wald (classical):  chi2(" $+ ftos(n-1, "%*.*lf", 1, 0) $+ ") = ", ",") - eE.stat) <= 5e-4
-    and abs(numAfter(s, ",  p = ", "\r") - eE.pval) <= 5e-5,
+call check(abs(numAfter(s, "Wald (classical):  chi2(" $+ ftos(n-1, "%*.*lf", 1, 0) $+ ") = ") - eE.stat) <= 5e-4
+    and abs(numAfter(s, ",  p = ") - eE.pval) <= 5e-5,
     "printQuaidsEndogeneity: classical Wald chi2(n-1) and p-value as stored");
 call check(has(s, "Wald (robust):     " $+ eE.robustReason), "printQuaidsEndogeneity: robust line prints the reason it is not reported");
 call check(has(s, "equation " $+ ftos(n-1, "%*.*lf", 1, 0) $+ ": ") and not has(s, "equation " $+ ftos(n, "%*.*lf", 1, 0) $+ ": ")
-    and abs(numAfter(s, "equation 1: ", " ") - eE.uCoef[1]) <= 5e-7,
+    and abs(numAfter(s, "equation 1: ") - eE.uCoef[1]) <= 5e-7,
     "printQuaidsEndogeneity: one u coefficient line per equation 1..n-1, values as stored (6 decimals)");
-call check(abs(numAfter(s, "Weak-IV: partial F (classical) ", ",") - eE.weakPartialF) <= 5e-4
+call check(abs(numAfter(s, "Weak-IV: partial F (classical) ") - eE.weakPartialF) <= 5e-4
     and has(s, "Stock-Yogo 10% maximal size value (guidance only): 16.38"),
     "printQuaidsEndogeneity: weak-IV summary line and the Stock-Yogo 10% value (L = 1: 16.38)");
 call check(sameMarker(s), "printQuaidsEndogeneity does not change the print format of a later print");
@@ -252,7 +251,7 @@ print "MARKB:" 3.14159265;
 output off;
 s = getf(f1, 0);
 call check(has(s, "WEAK-INSTRUMENT DIAGNOSTICS (first stage of log total expenditure)")
-    and abs(numAfter(s, "Partial F (classical):          ", " ") - wk.partialF) <= 5e-4
+    and abs(numAfter(s, "Partial F (classical):          ") - wk.partialF) <= 5e-4
     and has(s, "F(1, " $+ ftos(wk.partialFDf2, "%*.*lf", 1, 0) $+ ")")
     and has(s, "Partial F (robust, HC1):"),
     "printQuaidsWeakIV: header, classical partial F with F(L, T-k), robust (HC1) line");

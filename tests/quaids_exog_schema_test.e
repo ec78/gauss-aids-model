@@ -129,10 +129,18 @@ do while model <= 3;
         call check(qE.overidValid == 0 and qE.ninst == 1 and rows(qE.u) == tobs and cols(qE.u) == 1
             and rows(qE.ivB) == qE.nz and qE.endogTestDf == n - 1,
             "exogenous " $+ lbl $+ ": overidValid = 0; u (T x 1) and first stage filled; endogTestDf = n - 1");
-        call check((qE.endogTestValid == 1 and qE.endogTestReason $== "" and qE.endogTestPval >= 0 and qE.endogTestPval <= 1)
-            or (qE.endogTestValid == 0 and scalmiss(qE.endogTestStat) and (qE.endogTestReason $== "auxiliary IV fit did not converge"
-                or qE.endogTestReason $== "u-block covariance not positive definite")),
-            "exogenous " $+ lbl $+ ": endogTestValid = 1 with reason \"\", or 0 with a documented reason and missing statistic");
+        /* LA-AIDS has no iteration, so its auxiliary IV fit always
+           "converges": the test must be available. The iterated models are
+           Experimental: valid, or unavailable with a documented reason. */
+        okValid = qE.endogTestValid == 1 and qE.endogTestReason $== "" and qE.endogTestPval >= 0 and qE.endogTestPval <= 1;
+        if model == 1;
+            call check(okValid, "exogenous " $+ lbl $+ ": endogeneity test computed (endogTestValid = 1, reason \"\")");
+        else;
+            call check(okValid
+                or (qE.endogTestValid == 0 and scalmiss(qE.endogTestStat) and (qE.endogTestReason $== "auxiliary IV fit did not converge"
+                    or qE.endogTestReason $== "u-block covariance not positive definite")),
+                "exogenous " $+ lbl $+ ": endogTestValid = 1 with reason \"\", or 0 with a documented reason and missing statistic");
+        endif;
         call check(qE.ivPartialF > 0 and qE.ivPartialFPval >= 0 and qE.ivPartialFPval <= 1 and qE.ivPartialRsq > 0 and qE.ivPartialRsq < 1,
             "exogenous " $+ lbl $+ ": ivPartialF, ivPartialFPval, ivPartialRsq filled");
         hom = hom + 1;
@@ -176,6 +184,17 @@ call deleteFile("exog_schema_probe3.txt");
 call check(nwH == 0 and qH.endogTestValid == 0 and scalmiss(qH.endogTestStat)
     and qH.endogTestReason $== "not computed for an internal refit" and maxAbs(qH.bestB, qE.bestB) == 0,
     "_exogInner = 1 (private): no warning, no test, endogTestReason \"not computed for an internal refit\", same estimates");
+
+/* _exogInner = 1 with instr = 0: "no instruments" takes precedence (the
+   internal-refit reason applies only when instruments are given) */
+output file = exog_schema_probe5.txt reset;
+qH0 = quaidsFit(w, intcpt, prices, totexp, 0, hand);
+output off;
+nwH0 = countInFile("exog_schema_probe5.txt", "WARNING");
+call deleteFile("exog_schema_probe5.txt");
+call check(nwH0 == 0 and qH0.endogTestValid == 0 and qH0.endogTestReason $== "no instruments" and scalmiss(qH0.ivPartialF)
+    and maxAbs(qH0.bestB, qE.bestB) == 0,
+    "_exogInner = 1 with instr = 0: no warning, endogTestReason \"no instruments\", same estimates");
 
 /* auxiliary IV fit not converged (iterated AIDS stopped at maxiter = 2) */
 aCtlE2 = quaidsControlCreate();

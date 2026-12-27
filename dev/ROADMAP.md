@@ -248,8 +248,9 @@ Source and full rationale: the
   **Stage O13** (per-feature test extensions) in review (2026-12-27): seven
   new `tests/quaids_exog_*_test.e` files for workflow, survey, robust,
   bootstrap, replicate, schema and print format, wired into
-  `tests/run_source_tests.ps1`. No `src/` or docs change, and no test
-  contradicted the public docs. Once merged, it clears the O13
+  `tests/run_source_tests.ps1`. No `src/` change and no test
+  contradicted the public docs. The only docs change is a wording fix on
+  `_exogInner` with `instr = 0` (review N4). Once merged, it clears the O13
   pre-release item.
 - **D-C4.** D-C4.1 design done (PR #20,
   [scenario engine design](SCENARIO_ENGINE_DESIGN.md)). D-C4.3
@@ -408,6 +409,11 @@ Ongoing items (each an S stage when taken up):
     (`make_final_manifest.py --verify` should check the recorded freeze
     and pre-run digests, and `--write`/`--verify` should hash the same
     way), N7 (per-start P0 log names so resumes do not overwrite logs).
+- **F8 Exogenous-mode guard gap** (open, from the PR #42 review, N5;
+  predates PR #41): `quaidsCurvatureBootstrapFit` and
+  `quaidsStabilityMultiStart` reject exogenous mode in code, as the docs
+  state, but have no `tests/guard_error_cases/` script. Add two guard
+  scripts.
 
 ## 3. Cross-workstream dependencies and sequence
 

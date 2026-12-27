@@ -99,6 +99,38 @@ proc (2) = handSandwich(X, y, wt, cl);
     retp(b, se);
 endp;
 
+/* HC1/CR1 sandwich by hand for given residuals E (T x m) on regressors X:
+   used for homogenous = 1, where the point estimate is restricted FGLS (not
+   per-equation OLS) and the sandwich is conditional on it */
+proc (1) = handSandwichE(X, E, cl);
+    local T, k, m, Ai, se, i, s, G, un, D, sg, c;
+    T = rows(X);
+    k = cols(X);
+    m = cols(E);
+    Ai = invpd(X'X);
+    se = zeros(k, m);
+    if rows(cl) == 1;
+        G = T;
+    else;
+        un = unique(cl, 1);
+        G = rows(un);
+        D = cl .== un';
+    endif;
+    c = (G/(G-1))*((T-1)/(T-k));
+    i = 1;
+    do while i <= m;
+        s = X.*E[., i];
+        if rows(cl) == 1;
+            sg = s;
+        else;
+            sg = D's;
+        endif;
+        se[., i] = sqrt(diag(Ai*(c*(sg'sg))*Ai));
+        i = i + 1;
+    endo;
+    retp(se);
+endp;
+
 proc (1) = readWholeFile(fname);
     retp(getf(fname, 0));
 endp;
@@ -185,6 +217,16 @@ call check(rows(rH.b) == 1 + qH.nint + (n-1) + 1 and cols(rH.b) == n-1 and rows(
     "exogenous hom=1: robust basis is 1 + nint + (n-1) relative prices + lx (no u), n-1 equations");
 call check(maxAbs(bHF, qH.bestB) == 0 and rows(vHF) == rows(qH.bestV) and maxAbs(vHF, vHF') < 1e-14 and minc(diag(vHF)) >= 0,
     "exogenous hom=1: quaidsRobustCovariance returns bestB and a symmetric covariance in bestB's basis");
+/* value check: residuals from bestB (absolute-price basis, which under
+   homogeneity gives the same fitted shares as the relative-price basis),
+   sandwich on the reduced design [1, intcpt, p_j - p_n (j < n), lx] */
+lxH = totexp - prices*meanc(w);
+fitH = (ones(tobs, 1)~intcpt~prices~lxH)*qH.bestB;
+EH = w[., 1:n-1] - fitH[., 1:n-1];
+XH = ones(tobs, 1)~intcpt~(prices[., 1:n-1] - prices[., n])~lxH;
+seHH = handSandwichE(XH, EH, cl);
+call check(relErr(rH.se, seHH) < 1e-9,
+    "exogenous hom=1, 50 clusters: CR1 se equal a hand sandwich on the reduced design with residuals from bestB");
 
 /* silent, and printQuaidsRobust does not leak its format */
 output file = exog_robust_probe.txt reset;
@@ -192,8 +234,13 @@ print "BEGIN-SILENT";
 rP = quaidsRobustFit(qH, w, prices, totexp, aCtl, cl);
 { bP, vP } = quaidsRobustCovariance(qH, rP, aCtl);
 print "END-SILENT";
+/* the package printers end with format /rd 16,8 (tests/quaids_print_format_test.e);
+   set that format explicitly so the check does not depend on GAUSS's
+   start-up default, and compare a marker printed before and after */
+format /rd 16,8;
+print "MARKA:" 3.14159265;
 call printQuaidsRobust(rP);
-print "MARKER:" 3.14159265;
+print "MARKB:" 3.14159265;
 output off;
 s = readWholeFile("exog_robust_probe.txt");
 call deleteFile("exog_robust_probe.txt");
@@ -201,7 +248,8 @@ k1 = strindx(s, "BEGIN-SILENT", 1);
 k2 = strindx(s, "END-SILENT", 1);
 call check(k1 > 0 and k2 > k1 and k2 - k1 < 20 and strindx(s, "WARNING", 1) == 0,
     "quaidsRobustFit/quaidsRobustCovariance on an exogenous fit print nothing (no warning)");
-call check(strindx(s, "14159265", 1) > 0, "printQuaidsRobust on an exogenous fit does not leak its format to a later print");
+call check(strsect(s, strindx(s, "MARKA:", 1) + 6, 18) $== strsect(s, strindx(s, "MARKB:", 1) + 6, 18) and strindx(s, "MARKB:", 1) > 0,
+    "printQuaidsRobust on an exogenous fit leaves the print format as it found it (marker before = after)");
 
 print;
 print "-----------------------------------------------------------";
