@@ -64,8 +64,9 @@ A `quaidsControl` built by hand that never sets `exogenous` reads as the
 IV default. `quaidsControl` also has a private field `_exogInner`, which
 the package's own refitting helpers set on their inner fits; it is not a
 user option and must never be set by hand (a fit with it set skips the
-warning and the endogeneity test, and reports
-`endogTestReason = "not computed for an internal refit"`).
+warning and the endogeneity test; with instruments it reports
+`endogTestReason = "not computed for an internal refit"`, and with
+`instr = 0` the reason stays `"no instruments"`).
 
 ## Examples
 
