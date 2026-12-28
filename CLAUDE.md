@@ -416,7 +416,9 @@ A single test file directly: `tgauss -b -x <file>.e` from `tests/` (or
 
 ## Project-wide constraints
 
-- **Never commit or push without being explicitly asked.**
+- **Never commit or push without being explicitly asked.** Exception: the
+  GRRL bot and its workers may commit on their own non-master branches.
+  Pushing still needs the owner's approval.
 - Don't mutate the shared, installed GAUSS package directory
   (`C:\gauss26\pkgs\quaids`) casually — only via the release scripts,
   and only when a rebuild is actually needed for what you're testing.
