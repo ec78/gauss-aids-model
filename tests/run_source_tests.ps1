@@ -538,6 +538,14 @@ $guardTests = @(
         Expected = 'quaidsCurvatureFit: exogenous-expenditure mode is not supported by this procedure'
     },
     [pscustomobject]@{
+        Script = "guard_error_cases\curvature_bootstrap_exogenous_unsupported.e"
+        Expected = 'quaidsCurvatureBootstrapFit: exogenous-expenditure mode is not supported by this procedure'
+    },
+    [pscustomobject]@{
+        Script = "guard_error_cases\stability_multistart_exogenous_unsupported.e"
+        Expected = 'quaidsStabilityMultiStart: exogenous-expenditure mode is not supported by this procedure'
+    },
+    [pscustomobject]@{
         Script = "guard_error_cases\scenario_p0_columns.e"
         Expected = 'quaidsHouseholdWelfareFit: P0 must have one column per good (cols(b)).'
     },
