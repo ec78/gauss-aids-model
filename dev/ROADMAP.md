@@ -2,8 +2,9 @@
 
 Status: **adopted as the working plan** (owner, 2026-12-25); owner
 decisions of 2026-12-23 and 2026-12-25 recorded in section 4.1; status
-refreshed 2026-12-25. Baseline: QUAIDS 0.6.1, tag `v0.6.1` (on commit
-`d9461ee`). This document plans work; it
+refreshed 2026-12-28. Baseline: QUAIDS 0.6.1, tag `v0.6.1` (on commit
+`d9461ee`); 0.7.0 release step done on branch `ec78/release-0.7.0`, not
+yet published. This document plans work; it
 makes no claim about shipped behaviour. Shipped behaviour is in `README.md`
 and `docs/FEATURE_SUPPORT_MATRIX.md`; current work state is in
 `PROJECT_STATUS.md`; the engineering history is in
@@ -60,11 +61,14 @@ default configuration:
 5. **Release hygiene.** Covered by the release gate, the installed-API
    test, command-reference pages and an example.
 
-### 1.2 Current tier per model (0.6.1)
+### 1.2 Current tier per model (0.7.0)
 
-Unchanged from 0.6.0: 0.6.1 changed no tier, and nothing has been released since. The A2
-covariance PASS (workstream A) and the D-C2.4 size/power pass (workstream
-D) are dev-only evidence for unshipped code and move no tier.
+Unchanged from 0.6.0: neither 0.6.1 nor 0.7.0 changed a model tier. 0.7.0
+(release candidate 2026-12-28, not yet published) adds the
+exogenous-expenditure mode as Experimental and the scenario engine, whose
+results inherit the fitted model's tier. The A2 covariance PASS
+(workstream A) and the D-C2.4 size/power pass (workstream D) are dev-only
+evidence and move no tier.
 
 | Model | Current tier | Main gap to production-ready |
 | --- | --- | --- |
@@ -229,29 +233,29 @@ Source and full rationale: the
   D-C2.2 protocol frozen
   ([size/power protocol](DC2_ENDOGENEITY_SIZE_POWER_PROTOCOL.md), PR #26;
   additions-only freeze-manifest re-issue PR #32, blob-pin fix PR #33).
-  D-C2.3 implementation merged (PR #22; in `CHANGELOG.md` Unreleased, not
-  yet public API). **D-C2.4 done, all three models pass** (PR #34,
+  D-C2.3 implementation merged (PR #22; public API in 0.7.0). **D-C2.4 done, all three models pass** (PR #34,
   follow-up #37,
   [`experiments/dc2_size_power_d4/RESULTS.md`](experiments/dc2_size_power_d4/RESULTS.md)):
   all 36 gated (cell, variant) pairs pass the overlap rule, 26 clean; the
   10 pass-not-clean pairs (cells 101, 113, 114, 125, 129, each for V1 and
   V2) are compatible with a size somewhat above 7%. T = 100 (ungated, outside
   the claim envelope) over-rejects (8.0-8.95%). Only the protocol section
-  2.2 template sentence may be claimed. **D-C2.5** public integration in
-  review (2026-12-26): docs, `docs/public-api.json`, command-reference
+  2.2 template sentence may be claimed. **D-C2.5** public integration
+  merged (PR #41, 2026-12-26): docs, `docs/public-api.json`, command-reference
   pages, example 15 and installed-API gate blocks, all Experimental; no
   `src/` change; the 0.7.0 version bump and release scripts are one
   separate release step after D-C4.5 and D-C2.5 merge (owner decision
   O12). Deferred: the `pubtable` adapter (left for after 0.7.0, O11), the
   per-feature test extensions (a follow-up stage before the 0.7.0 release,
   O13) and the robust endogeneity Wald (pending follow-up).
-  **Stage O13** (per-feature test extensions) in review (2026-12-27): seven
+  **Stage O13** (per-feature test extensions) merged (PR #42): seven
   new `tests/quaids_exog_*_test.e` files for workflow, survey, robust,
   bootstrap, replicate, schema and print format, wired into
   `tests/run_source_tests.ps1`. No `src/` change and no test
   contradicted the public docs. The only docs change is a wording fix on
-  `_exogInner` with `instr = 0` (review N4). Once merged, it clears the O13
-  pre-release item.
+  `_exogInner` with `instr = 0` (review N4). The O13 pre-release item is
+  cleared. **Release step O12 done (2026-12-28):** version 0.7.0 on the
+  local branch `ec78/release-0.7.0`; publishing awaits owner approval.
 - **D-C4.** D-C4.1 design done (PR #20,
   [scenario engine design](SCENARIO_ENGINE_DESIGN.md)). D-C4.3
   implementation merged (PR #24, `src/quaidsscenario.src`, installed by
@@ -261,8 +265,7 @@ Source and full rationale: the
   (`tests/fixtures/scenario/scenario_reference.py` and outputs), so R1 is
   done and does not block the next stage. D-C4.5 (public slice for 0.7.0:
   household CV/EV, scenarios, incidence with `seParam`/`seDesign` including
-  strata/FPC, workflow entry point) is in review; no release is cut from
-  `master` until it lands (`PROJECT_STATUS.md`). Compare, replication and
+  strata/FPC, workflow entry point) merged as PR #40. Compare, replication and
   the `pubtable` adapter stay out of 0.7.0 (Q1 option (a) for compare and
   replication; the adapter is left for after 0.7.0, owner decision O11).
   D-C4.4 (validation run) is deferred to before the 0.7.0 release step and
@@ -273,7 +276,8 @@ Source and full rationale: the
   references; timing on `H = 10,000` is descriptive only, with no threshold
   and no claim
   ([`experiments/dc4_4_validation/README.md`](experiments/dc4_4_validation/README.md)).
-  It still needs independent review and owner approval.
+  Independently reviewed (`REVIEW_PR43.md`) and merged as PR #43; the O10
+  pre-release item is cleared.
 
 Effort per item is in the ranking table; each item's stages and gates
 follow the template below.
@@ -451,7 +455,7 @@ D-C2 (exogenous mode) ───────────────────>
 D-C4, D-C8, F*                              (independent)
 TVP: T0 ─> T1 ─> T2 (done; speed parked, O9) ; T3 ─> T4 (IV, uncertainty)
 
-Done: A0, A1, A2 (PASS), E1, T0, T1, T2, D-C2.1-D-C2.4, D-C4.1, D-C4.3.
+Done: A0, A1, A2 (PASS), E1, T0, T1, T2, D-C2.1-D-C2.5, D-C4.1, D-C4.3-D-C4.5, F8.
 ```
 
 **Critical path:** A (covariance and go/no-go) plus D-C2 plus E3 feed
@@ -459,7 +463,9 @@ D-C1; D-C3 and most later items wait for D-C1.
 
 ### Recommended sequence
 
-**0.7.0 (next): exogenous mode and applied welfare.**
+**0.7.0: exogenous mode and applied welfare.** All items below merged;
+release step O12 done on branch `ec78/release-0.7.0` (2026-12-28);
+push, tag and GitHub release await owner approval.
 - D-C2.5: public integration of the exogenous mode (alongside the
   mandatory-IV default, with a printed warning), the endogeneity test
   reported by default and weak-IV reporting (public API, version bump),
@@ -504,10 +510,10 @@ D-C1; any TVP upstream speed change concurrently with another sslib repin.
 | O5 | **Stata access:** no licence. Reference numbers come from published tables, R `micEconAids`, or other open software. | "Validation without Stata" in workstream D and stage E3. QUAIDS (C1) and demographic-scaling (C3) validation is weaker; claims are worded accordingly. |
 | O6 | **Exogenous-expenditure mode:** yes, offered alongside the mandatory-IV default, with a printed warning and the endogeneity test reported by default. | D-C2 in 0.7.0. |
 | O9 | **TVP speed-up parked** (2026-12-25). T2 (PR #35, `dev/experiments/tvp_speed_t2/RESULTS.md`) found BFGS does not ship: `n1 = 2` gain below threshold (geometric mean 1.6434, 4 cells below 1.00), `n1 = 3` not equivalent (E2 gate stop), `n1 = 4` incomplete. | No TVP speed claim; library unchanged. Removed from the 0.8.0 sequence. Any retry would be a new design and a new protocol with fresh seeds; none is planned. |
-| O10 | **D-C4.4 deferred** (2026-12-26, PR #40 review finding B1). The D-C4.4 validation run (full suite, references, recovery K5, timing on `H = 10,000`, with its own independent review and owner approval) moves to before the 0.7.0 release step. | Not a prerequisite for merging D-C4.5. No release may be cut until D-C4.4 is done and approved. |
+| O10 | **D-C4.4 deferred** (2026-12-26, PR #40 review finding B1). The D-C4.4 validation run (full suite, references, recovery K5, timing on `H = 10,000`, with its own independent review and owner approval) moves to before the 0.7.0 release step. | Not a prerequisite for merging D-C4.5. No release may be cut until D-C4.4 is done and approved. **Done:** merged as PR #43. |
 | O11 | **`pubtable` adapter for the 0.7.0 features left for later** (2026-12-26): scenario engine and exogenous mode. | After 0.7.0. `src/pubtable_quaids.src` and the D-C2.2 freeze manifest stay unchanged. |
-| O12 | **One 0.7.0 version bump and release-script update** (2026-12-26, PR #41 review finding B2), done as a separate release step after both 0.7.0 public PRs (D-C4.5, merged as #40, and D-C2.5) merge. | Neither public PR bumps the version. Until the release step, `docs/public-api.json` keeps `"version": "0.6.1"` while listing the new API. |
-| O13 | **D-C2.5 per-feature test extensions in a follow-up stage** (2026-12-26, PR #41 review finding B2): workflow, survey, robust, replicate, schema and print-format tests for exogenous mode (`dev/experiments/dc2_exogenous/README.md` section 5 item 6). | Not a prerequisite for merging D-C2.5. They land before the 0.7.0 release; no release is cut until they are merged. |
+| O12 | **One 0.7.0 version bump and release-script update** (2026-12-26, PR #41 review finding B2), done as a separate release step after both 0.7.0 public PRs (D-C4.5, merged as #40, and D-C2.5) merge. | Neither public PR bumps the version. Until the release step, `docs/public-api.json` keeps `"version": "0.6.1"` while listing the new API. **Done 2026-12-28** on branch `ec78/release-0.7.0` (not yet pushed). |
+| O13 | **D-C2.5 per-feature test extensions in a follow-up stage** (2026-12-26, PR #41 review finding B2): workflow, survey, robust, replicate, schema and print-format tests for exogenous mode (`dev/experiments/dc2_exogenous/README.md` section 5 item 6). | Not a prerequisite for merging D-C2.5. They land before the 0.7.0 release; no release is cut until they are merged. **Done:** merged as PR #42. |
 | O14 | **T2 harness follow-ups recorded as notes only** (2026-12-28). The `Get-CalRecordDir` bug and review nits N2, N5 and N7 touch files covered by the T2 pre-run and final manifests. | No edit to any hash-covered T2 file and no manifest re-issue; the T2 files stay frozen with O9. F7 lists them as required fixes for any future TVP protocol. |
 | O15 | **D-C2.2 freeze manifest: one pinned modification** (2026-12-30), for the `quaidsFull()` G0071 fix (branch `ec78/fix-quaidsfull-one-instrument`). `src/quaidsformula.src` is a v1 entry of the D-C2.2 freeze manifest, which hashes all of `src/`. The owner accepted exactly that one changed file, pinned by content, because no D-C2.4 harness driver reaches it: `dc2_includes.inc` includes only `quaids.sdf`, `quaidsutil`, `quaidsiv`, `quaidselas`, `quaidsslutzky`, `quaids`, `quaidsrobust` and `quaidsendog`, and no harness driver or other `src/` file includes `quaidsformula.src` or calls `quaidsFull`. The only frozen caller of `quaidsFull` is `tests/quaids_exogenous_test.e`, run through `tests/run_source_tests.ps1` (protocol section 11.3 prerequisite 3); its `instrVars` inputs (`0`, `12`, `"z"`) select identically before and after the fix. | Second re-issue by `dc2_reissue_manifest.py reissue-modified`: only the `quaidsformula.src` digest changes, from v1 blob `abf27ca` (`8357607e…`) to blob `e51e14e` (`de5334ac…`). The first re-issue is kept as `FREEZE_MANIFEST.r1.json` (`7d6ffde6…`), v1 as `FREEZE_MANIFEST.v1.json`; new digest `ff45d887…668c`. `check`/`verify` still fail on any other change to that file or to any other v1 file, so any future revert of `quaidsformula.src` needs another re-issue. Known limit: the no-reach screen is lexical and does not follow scripts that the `.ps1` runners launch. No protocol, seed, gate or design change; the D-C2.4 run (PR #34) is unaffected. |
 

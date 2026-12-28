@@ -12,7 +12,7 @@
 # forbidden generated artifacts/archive-level link check --
 # scripts/verify_release_artifact.ps1), a clean install into a real GAUSS
 # package directory, the installed-package public API test against that
-# exact artifact, and all 14 example smoke tests against that exact
+# exact artifact, and every example smoke test against that exact
 # install. That one call covers PR-601's Work-list items 2 through 8.
 # This script adds only the pieces nothing else does: item 1 (clean
 # worktree), item 9 (the numerical convergence sweep, captured not
