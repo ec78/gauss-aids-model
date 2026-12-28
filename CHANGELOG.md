@@ -265,6 +265,15 @@ output changes. The version bump to 0.7.0 is a separate release step.
     printers leave the print format unchanged.
 - `tests/run_source_tests.ps1` runs all seven.
 
+### Tests (roadmap F8, exogenous-mode guard gap)
+
+- Two new guard scripts check that `quaidsCurvatureBootstrapFit` and
+  `quaidsStabilityMultiStart` stop with the documented error when `aCtl`
+  requests exogenous mode:
+  `tests/guard_error_cases/curvature_bootstrap_exogenous_unsupported.e`
+  and `tests/guard_error_cases/stability_multistart_exogenous_unsupported.e`,
+  both run by `tests/run_source_tests.ps1`. No `src/` change.
+
 ### Documentation (design only)
 
 - Refreshed `dev/ROADMAP.md` (adopted as the working plan; baseline 0.6.1; TVP speed-up parked as owner decision O9 after T2) and `PROJECT_STATUS.md` (status as of 2026-12-25).

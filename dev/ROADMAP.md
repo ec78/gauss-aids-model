@@ -431,11 +431,13 @@ Ongoing items (each an S stage when taken up):
     `RESULTS.md` as changed on master, because `RESULTS.md` was edited after
     the run head `fb80e50` (results review nits N1, N3); it verifies at
     `fb80e50`, as `RESULTS.md` itself states.
-- **F8 Exogenous-mode guard gap** (open, from the PR #42 review, N5;
+- **F8 Exogenous-mode guard gap** (done; from the PR #42 review, N5;
   predates PR #41): `quaidsCurvatureBootstrapFit` and
   `quaidsStabilityMultiStart` reject exogenous mode in code, as the docs
-  state, but have no `tests/guard_error_cases/` script. Add two guard
-  scripts.
+  state. Guard scripts
+  `curvature_bootstrap_exogenous_unsupported.e` and
+  `stability_multistart_exogenous_unsupported.e` now check this; both
+  fail when the guard is removed. No `src/` change.
 
 ## 3. Cross-workstream dependencies and sequence
 
