@@ -208,7 +208,7 @@ model, in exactly this wording:
 
 
 Caveats from the same results file
-([RESULTS.md](../dev/experiments/dc2_size_power_d4/RESULTS.md)): the
+([RESULTS.md](https://github.com/ec78/gauss-aids-model/blob/master/dev/experiments/dc2_size_power_d4/RESULTS.md)): the
 overlap rule does not establish a size within [3%, 7%], and 10 of the 36
 gated (cell, variant) pairs have a Clopper-Pearson upper end above 7%, so
 they are compatible with a size somewhat above 7%. At T = 100 (not gated,

@@ -39,6 +39,10 @@ shipped output changes: `quaidsPreflight()`'s `weakIV` flag (see
   `examples/15_exogenous_and_endogeneity.e` and
   `examples/16_distributional_scenarios.e`; both need the 0.7.0 install,
   so they were held back until this step.
+- `docs/METHODOLOGY_NOTES.md`: the D-C2.4 results link now uses the
+  GitHub URL, like `README.md`'s links into `dev/`; the relative
+  `../dev/...` link failed the release artifact's archive-level link
+  check, because `dev/` is not shipped.
 - Release gate evidence in `dev/experiments/v070_release_gate/`.
 
 ### Fixed
