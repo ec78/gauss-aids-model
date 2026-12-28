@@ -68,7 +68,7 @@ aCtl.maxiter = 1;
 qM = quaidsFit(w, intcpt, prices, totexp, instr, aCtl);
 qL = quaidsFull(df_, sv, pv, "LogTotalExpenditure", "WageIncome", "HouseholdSize", aCtl);
 call check(maxAbs(qL.bestB, qM.bestB) == 0 and qL.ninst == 1,
-    "IV: one string name longer than 8 characters equals quaidsFit (was error G0071)");
+    "IV: one string name longer than 8 characters equals quaidsFit (was a G0071 type mismatch)");
 qN = quaidsFull(df_, sv, pv, "LogTotalExpenditure", 12, "HouseholdSize", aCtl);
 call check(maxAbs(qN.bestB, qM.bestB) == 0 and qN.ninst == 1,
     "IV: numeric column index 12 equals quaidsFit");
