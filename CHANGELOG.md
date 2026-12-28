@@ -13,6 +13,13 @@ example 15; see "Documentation (D-C2.5)" below). The version bump to 0.7.0
 is a separate release step, and `pubtable` support is deferred. The size
 and power study is D-C2.4.
 
+### Development (dev-only, roadmap F7, owner decision O14)
+
+- `dev/ROADMAP.md`: F7 now records the T2 harness follow-ups (the
+  `Get-CalRecordDir` calibration-record bug and review nits N2, N5, N7) as
+  required fixes for any future TVP protocol, and notes the known
+  `--prerun-verify` failure on master; the frozen T2 files are unchanged.
+
 ### Added (D-C2.3, `dev/EXOGENOUS_EXPENDITURE_MODE_DESIGN.md`)
 
 - Exogenous-expenditure mode: `quaidsControl.exogenous` (default 0, the IV
