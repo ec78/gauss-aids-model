@@ -401,20 +401,36 @@ Ongoing items (each an S stage when taken up):
   only; docs/tooling changes ride the next release with a CHANGELOG entry.
   Each release: gate record under `release_records/`, tag, GitHub release
   with asset checksum, CITATION date.
-- **F7 T2 follow-ups** (open, from PR #38; dev harness only, no library
-  effect):
-  - `dev/experiments/tvp_speed_t2/run_t2.ps1` line 893,
-    `Get-CalRecordDir`: it tests the internal `$resultsDir` instead of
-    the `-ResultsDir` parameter (PowerShell names are case-insensitive),
-    so calibration without `-ResultsDir` writes the record to the wrong
-    directory. Fix with a selftest; needs its own review.
-  - Review nits from
-    `dev/experiments/tvp_speed_t2/reviews/INDEPENDENT_RESULTS_REVIEW_T2.md`:
-    N2 (a future protocol should list "a gate stop in an earlier `n1`
-    left this `n1` unrun" as an INCOMPLETE trigger), N5
-    (`make_final_manifest.py --verify` should check the recorded freeze
-    and pre-run digests, and `--write`/`--verify` should hash the same
-    way), N7 (per-start P0 log names so resumes do not overwrite logs).
+- **F7 Required fixes for any future TVP protocol** (from PR #38 and the
+  T2 results review; owner decision O14, 2026-12-28). Not open work on the
+  T2 files: they stay frozen under O9 and O14 (`run_t2.ps1` and
+  `selftest/` are in `PRERUN_MANIFEST.json`, `results/make_final_manifest.py`
+  is in `results/FINAL_MANIFEST.json`), so none of these is fixed in the T2
+  tree. A future TVP speed harness, if O9 is ever reopened, must include:
+  - **`Get-CalRecordDir` bug** (`dev/experiments/tvp_speed_t2/run_t2.ps1`
+    line 893): it tests `$ResultsDir`, which is the same variable as the
+    internal `$resultsDir` (PowerShell names are case-insensitive), so a
+    calibration run without `-ResultsDir` writes the calibration record to
+    the results folder instead of `calibration/`. Fix it with a selftest
+    that fails before the fix and passes after.
+  - **N2** (`reviews/INDEPENDENT_RESULTS_REVIEW_T2.md`): the protocol lists
+    "a gate stop in an earlier `n1` left this `n1` unrun" as an INCOMPLETE
+    trigger.
+  - **N5**: `make_final_manifest.py --verify` checks the recorded freeze and
+    pre-run manifest digests, and `--write` and `--verify` hash files the
+    same way.
+  - **N7**: per-start P0 log names, so a resume does not overwrite the logs
+    of an earlier start.
+  - Known, not fixed: `python -I dev/experiments/tvp_speed_t2/make_freeze_manifest.py --prerun-verify`
+    already fails on master, because `RESULTS.md` and
+    `reviews/INDEPENDENT_RESULTS_REVIEW_T2.md` were added after the run and
+    are covered by the pre-run rule but not listed. `--verify` (the freeze
+    manifest) passes. A future harness should exclude post-run records from
+    the pre-run coverage rule.
+    Likewise `results/make_final_manifest.py --verify` reports
+    `RESULTS.md` as changed on master, because `RESULTS.md` was edited after
+    the run head `fb80e50` (results review nits N1, N3); it verifies at
+    `fb80e50`, as `RESULTS.md` itself states.
 - **F8 Exogenous-mode guard gap** (open, from the PR #42 review, N5;
   predates PR #41): `quaidsCurvatureBootstrapFit` and
   `quaidsStabilityMultiStart` reject exogenous mode in code, as the docs
@@ -449,7 +465,8 @@ D-C1; D-C3 and most later items wait for D-C1.
 - D-C4 scenario engine, first public slice (household CV/EV and
   weighted aggregation, with strata/FPC as implemented in D-C4.3).
 - In parallel, dev-only (no release content beyond records): A3
-  comparison and E2 data sourcing; F1 CI review and the F7 follow-ups.
+  comparison and E2 data sourcing; F1 CI review. F7 is recorded as
+  required fixes for a future TVP protocol only (O14).
 
 **0.8.0: opt-in full-information estimator.**
 - D-C1 for AIDS (and QUAIDS if A4 allows) as an opt-in sibling estimator,
@@ -489,6 +506,7 @@ D-C1; any TVP upstream speed change concurrently with another sslib repin.
 | O11 | **`pubtable` adapter for the 0.7.0 features left for later** (2026-12-26): scenario engine and exogenous mode. | After 0.7.0. `src/pubtable_quaids.src` and the D-C2.2 freeze manifest stay unchanged. |
 | O12 | **One 0.7.0 version bump and release-script update** (2026-12-26, PR #41 review finding B2), done as a separate release step after both 0.7.0 public PRs (D-C4.5, merged as #40, and D-C2.5) merge. | Neither public PR bumps the version. Until the release step, `docs/public-api.json` keeps `"version": "0.6.1"` while listing the new API. |
 | O13 | **D-C2.5 per-feature test extensions in a follow-up stage** (2026-12-26, PR #41 review finding B2): workflow, survey, robust, replicate, schema and print-format tests for exogenous mode (`dev/experiments/dc2_exogenous/README.md` section 5 item 6). | Not a prerequisite for merging D-C2.5. They land before the 0.7.0 release; no release is cut until they are merged. |
+| O14 | **T2 harness follow-ups recorded as notes only** (2026-12-28). The `Get-CalRecordDir` bug and review nits N2, N5 and N7 touch files covered by the T2 pre-run and final manifests. | No edit to any hash-covered T2 file and no manifest re-issue; the T2 files stay frozen with O9. F7 lists them as required fixes for any future TVP protocol. |
 
 ### 4.2 Still open
 
