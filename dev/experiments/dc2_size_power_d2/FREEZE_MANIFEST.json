@@ -142,7 +142,7 @@
   "src/quaidsdiagnostics.src": "99a29c635929afa2bf8440a4750b47c4410d0142012f4867d6c0de2f8e98edcd",
   "src/quaidselas.src": "f957c56103653800f6bdc347fb24aa5854bd2e62cd4ca3b4cec505dc69493862",
   "src/quaidsendog.src": "bc5a8d52d915847bc457a82251e4bdadceb2edd546f85a0df006509e2241cbeb",
-  "src/quaidsformula.src": "8357607e59292a09e8b50e37e60d6b8c94ee11b4939df5b91bdcca44c4482fef",
+  "src/quaidsformula.src": "de5334ac8487e05d06fb2159b72e5c6e686d3b5d43c021c2241bcf51c401db73",
   "src/quaidsiv.src": "a2116024212210e54232ab7771b2861fbd18044a348442b987670261f074d735",
   "src/quaidsreplicate.src": "1cd9b3c94998dd49d8120825642e440a8ea3f565c9e6823c77aa7c7a1ce81323",
   "src/quaidsrobust.src": "b8e44db344b67a5ee09ee1f88bfbe4cdbb5022c1f9e34b98442e8c73ed4cb2c0",
@@ -193,6 +193,34 @@
     }
    },
    "groupsNote": "the v1 `groups` map is kept unchanged; each added entry records its group",
+   "gCompatNote": "protocol section 8.2 G-COMPAT is unchanged: the run commit is still a branch from the freeze commit, where the v1 manifest verifies",
+   "hashForm": "sha256 of committed blob bytes after CRLF -> LF (the make_freeze_manifest.py rule)",
+   "tool": "dev/experiments/dc2_size_power_d2/dc2_reissue_manifest.py"
+  },
+  {
+   "date": "2026-12-30",
+   "decision": "owner decision O15 (2026-12-30): accept one pinned modification, src/quaidsformula.src (the quaidsFull() G0071 fix), because the D-C2.2/D-C2.4 harness never reaches it; every other change under src/ still fails",
+   "reason": "one pinned modification: src/quaidsformula.src (the quaidsFull() G0071 fix) replaces its v1 blob; the D-C2.2/D-C2.4 harness never reaches it; every other v1 entry, digest, seed, gate and design is unchanged, and any other change under src/ still fails",
+   "previousManifestSha256": "7d6ffde64873ed466eead99f490a188b96caebd0463378c2e2cc0a518590a089",
+   "previousManifestCopy": "dev/experiments/dc2_size_power_d2/FREEZE_MANIFEST.r1.json",
+   "checkedRevision": "d9b1fbe85693db91b6ab09e6afa3128de230e880",
+   "modified": {
+    "src/quaidsformula.src": {
+     "group": "src_tree",
+     "previousSha256": "8357607e59292a09e8b50e37e60d6b8c94ee11b4939df5b91bdcca44c4482fef",
+     "previousBlob": "abf27caee24142bfb9e98caa08020e9f4426c5ba",
+     "sha256": "de5334ac8487e05d06fb2159b72e5c6e686d3b5d43c021c2241bcf51c401db73",
+     "blob": "e51e14eb12ebc325aa9af67658a013a87db66dff",
+     "provenance": {
+      "fix": "quaidsFull() stopped with error G0071 when instrVars was one instrument name longer than 8 characters (CHANGELOG Unreleased, Fixed)",
+      "branch": "ec78/fix-quaidsfull-one-instrument (commits 0554235, d9b1fbe)",
+      "v1From": "92574e7 (D-C2.3, PR #22)",
+      "decision": "owner decision O15 (2026-12-30), dev/ROADMAP.md"
+     },
+     "kind": "modified v1 entry, pinned by content"
+    }
+   },
+   "noReachEvidence": "dev/experiments/dc2_size_power_d4/dc2_includes.inc #includes only src/quaids.sdf, src/quaidsutil.src, src/quaidsiv.src, src/quaidselas.src, src/quaidsslutzky.src, src/quaids.src, src/quaidsrobust.src, src/quaidsendog.src (plus tests/quaidsdgp.src and dc2_lib.src); no harness driver and no other src/ file includes quaidsformula.src or names quaidsFull; quaidsformula.src defines the same names as its v1 blob (checked by dc2_reissue_manifest.py check)",
    "gCompatNote": "protocol section 8.2 G-COMPAT is unchanged: the run commit is still a branch from the freeze commit, where the v1 manifest verifies",
    "hashForm": "sha256 of committed blob bytes after CRLF -> LF (the make_freeze_manifest.py rule)",
    "tool": "dev/experiments/dc2_size_power_d2/dc2_reissue_manifest.py"
