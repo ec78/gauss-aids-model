@@ -37,8 +37,13 @@
 **
 **            totexpVar  -- string, the log-total-expenditure column name.
 **
-**            instrVars  -- string array, instrument column name(s) for
-**                           log total expenditure.
+**            instrVars  -- instrument column(s) for log total expenditure:
+**                           a string array of column names, or numeric
+**                           column indices into data, or the scalar 0 for
+**                           no instruments (allowed only in exogenous
+**                           mode, quaidsSetExpenditureMode(aCtl,
+**                           exogenous); in the default IV mode quaidsFit()
+**                           stops with its instr = 0 error).
 **
 **            extraVars  -- string array of extra intercept-shifter column
 **                           names (demographics etc.), or the scalar 0 for
