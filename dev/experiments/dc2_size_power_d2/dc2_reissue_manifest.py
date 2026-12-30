@@ -21,8 +21,8 @@ fail on master. This tool adds exactly the files in ADDED to the manifest's
 Second re-issue, one pinned modification (owner decision O15, 2026-12-30).
 The quaidsFull() G0071 fix (branch ec78/fix-quaidsfull-one-instrument)
 changes src/quaidsformula.src, a v1 entry. The owner accepted exactly that
-one changed file, pinned by content, on the evidence that the D-C2.2/D-C2.4
-harness never reaches it. MODIFIED holds that one entry: the v1 blob it
+one changed file, pinned by content, on the evidence that no D-C2.4 harness
+driver reaches it (dev/ROADMAP.md O15). MODIFIED holds that one entry: the v1 blob it
 replaces and the new blob, each by git blob id and LF SHA-256. Nothing else
 is loosened: a different change to quaidsformula.src, or any change to any
 other v1 file, still fails `check` and `verify`. `reissue-modified` keeps
@@ -37,7 +37,7 @@ Usage (from any directory; needs git on PATH):
   python -I dc2_reissue_manifest.py reissue-modified --decision TEXT --date YYYY-MM-DD [--rev REV]
   python -I dc2_reissue_manifest.py verify  [--rev REV]
 
-All three hash committed blobs at REV (default HEAD) with CRLF normalized to
+All four hash committed blobs at REV (default HEAD) with CRLF normalized to
 LF, the rule of make_freeze_manifest.py, so they are checkout-independent.
 `check` and `verify` need a REV that contains the added files (master from
 the PR #24 squash merge c81dc7d on); on a revision without them they fail

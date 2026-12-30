@@ -27,16 +27,12 @@ and power study is D-C2.4.
   long name in exogenous mode, each equal to `quaidsFit()`; it fails
   before the fix) and guard `tests/guard_error_cases/formula_instr_zero_iv_mode.e`
   (scalar 0 in IV mode still stops with `quaidsFit()`'s error).
-  `src/quaidsformula.src` is hashed by the D-C2.2 freeze manifest
-  (`dev/experiments/dc2_size_power_d2/`), so the manifest is re-issued a
-  second time for this one file only (owner decision O15, 2026-12-30): its
-  digest moves from v1 blob `abf27ca` (`8357607e…`) to the fixed blob
-  `e51e14e` (`de5334ac…`), pinned by blob id and LF SHA-256, because the
-  D-C2.2/D-C2.4 harness never includes `quaidsformula.src` or calls
-  `quaidsFull`. The first re-issue is kept as `FREEZE_MANIFEST.r1.json`
-  (`7d6ffde6…a089`); the new digest is `ff45d887…668c`.
-  `dc2_reissue_manifest.py check`/`verify` (new `reissue-modified` command
-  and no-reach screen) still fail on any other change under `src/`.
+  `src/quaidsformula.src` is hashed by the D-C2.2 freeze manifest, so that
+  manifest is re-issued for this one file only, pinned by content (owner
+  decision O15 in `dev/ROADMAP.md` has the digests and evidence). No D-C2.4
+  harness driver reaches the file. Its only frozen caller,
+  `tests/quaids_exogenous_test.e`, passes `instrVars` values (`0`, `12`,
+  `"z"`) that select identically before and after the fix.
 
 ### Development (dev-only, roadmap F7, owner decision O14)
 

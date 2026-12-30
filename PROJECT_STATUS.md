@@ -167,8 +167,8 @@ run is unaffected. Merge PR #24 and PR #32 back to back.
 
 **Second D-C2.2 re-issue (2026-12-30, owner decision O15):** one pinned
 modification for the `quaidsFull()` G0071 fix: `src/quaidsformula.src`
-moves from v1 blob `abf27ca` to `e51e14e` (`de5334ac…`); the D-C2.2/D-C2.4
-harness never reaches it. First re-issue kept as `FREEZE_MANIFEST.r1.json`;
+moves from v1 blob `abf27ca` to `e51e14e` (`de5334ac…`); no D-C2.4 harness
+driver reaches it (see O15). First re-issue kept as `FREEZE_MANIFEST.r1.json`;
 new digest `ff45d887…668c` (`dc2_reissue_manifest.py check`/`verify`).
 
 **Stage E1 (DGP catalogue), 2026-12-23, PR #21:** independently reviewed;
