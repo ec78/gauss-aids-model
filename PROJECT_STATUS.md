@@ -125,9 +125,9 @@ inherits the fitted model's tier.
   nits N2, N5, N7. Branch `ec78/tvp-boundary-inference-b0` still exists
   after its merge; keep it.
 - **Next (recommended):** A3 done (branch `ec78/a3-mvp-comparison`,
-  awaiting owner approval); in progress: E2 (real-data sourcing; memo
-  drafted, owner decisions pending); then A4, A5 and 0.8.0 per the
-  roadmap.
+  awaiting owner approval); E2 done (PR #49, `cc51dd8`; owner decisions in
+  `dev/experiments/e2_data_sourcing/SOURCING.md` section 7); next: A4, A5,
+  E3 and 0.8.0 per the roadmap.
 
 **TVP speed stages T1 (design, PR 28) and T2 (study, PR 35), 2026-12-23
 to 2026-12-25, both merged; T2 result: BFGS does not ship; speed-up parked
