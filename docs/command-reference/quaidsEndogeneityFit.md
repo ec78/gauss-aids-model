@@ -69,6 +69,7 @@ Size and power evidence and its limits: see
 
 ```gauss
 aCtl = quaidsControlCreate();
+aCtl.linear = 1;
 aCtl.maxiter = 1;                                   // LA-AIDS
 eOut = quaidsEndogeneityFit(w, intcpt, prices, totexp, instr, aCtl);
 call printQuaidsEndogeneity(eOut);

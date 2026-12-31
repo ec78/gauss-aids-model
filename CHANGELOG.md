@@ -4,6 +4,40 @@ All notable changes to this project are documented here. Public semantic
 versioning begins with `0.1.0`; the higher-numbered entries below are retained
 as internal milestone history and were never public compatibility promises.
 
+## Unreleased
+
+Documentation fixes from the fresh-user readiness audit (stage A, docs
+correctness). No source, signature or output change; no version bump.
+
+- **LA-AIDS needs both switches.** Every LA-AIDS recipe and tier table
+  now sets `aCtl.linear = 1` *and* `aCtl.maxiter = 1`. With the default
+  `aCtl.linear = 0`, `aCtl.maxiter = 1` fits a one-step Stone-index
+  QUAIDS (with a `lambda` row) that 0.7.0 still labels `"LA-AIDS"` in
+  `qOut.model` (and as Stable in the scenario/incidence output). The
+  README and Feature Support Matrix list that combination separately,
+  with no established tier. The README TVP snippet and
+  `examples/14_tvp_aids_estimation.e` now fit their static model as
+  LA-AIDS (`maxiter = 1`); before, example 14 fit iterated AIDS.
+- **Stone index.** The methodology notes now say that the Stone index
+  weights log prices by the unweighted sample-mean shares (one fixed
+  weight vector), not by each observation's own shares.
+- **Survey-design scope.** One statement everywhere: strata, PSUs and an
+  FPC enter only the design-based SE (`seDesign`) of incidence tables;
+  the parameter covariance supports weights, clusters and replicate
+  weights, but not strata or FPC.
+- **Robust SEs.** The troubleshooting guide no longer calls the
+  closed-form sandwich a conservative upper bound. It now says what the
+  simplified bread leaves out and when to use the bootstrap.
+- Stale text: curvature imposition (`quaidsCurvatureFit`) and TVP
+  estimation (`quaidsTVPFit`) are no longer described as out of scope or
+  planned. Version strings say 0.7.0, not `0.1.0`. Example counts and
+  the `CLAUDE.md` reference are fixed in `examples/README.md`. The
+  preflight checklist points at `ivPartialF`. The elasticity section
+  leads with `quaidsElasFit`. `quaidsWelfareFit` states the money units
+  (`exp(totexpPt0)`) and the Stone-index `alpha0` caveat. The
+  `quaidsElasFit` `b` argument and the Quick Start preflight message are
+  clearer.
+
 ## 0.7.0 - 2026-12-30
 
 Minor release: exogenous-expenditure mode and applied welfare. New public

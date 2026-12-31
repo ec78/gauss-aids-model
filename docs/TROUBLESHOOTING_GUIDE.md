@@ -27,7 +27,7 @@ Guide](DATA_PREPARATION_GUIDE.md) instead.
 | `endogRobustStat`/`robustStat` is always missing | The robust (HC1/CR1) endogeneity Wald is not reported in this release; `endogRobustReason`/`robustReason` says why | Use the classical test (`endogTestStat`, `quaidsExogeneityTest`). |
 | `quaidsZeroFit`/`quaidsTrendFit`/`quaidsStabilityDiagnostics`/`quaidsStabilityMultiStart`/`quaidsCurvatureFit`/`quaidsCurvatureBootstrapFit` stops with an exogenous-mode error | These procedures do not support exogenous mode | Use the default IV mode (`quaidsSetExpenditureMode(aCtl, "iv")`). |
 | `quaidsPreflight` hard-fails on `shareAddOk` or `negativeShareCount` | Real, rounded data rarely sums to floating-point-exact `1`; negative shares usually indicate a genuine data error | See [Data Preparation Guide, Section 1](DATA_PREPARATION_GUIDE.md#1-budget-shares-and-total-expenditure) (row-normalize) and [Section 4](DATA_PREPARATION_GUIDE.md#4-missing-values-invalid-observations-zeros-and-corner-solutions) (negative shares/corner solutions). |
-| `qOut.converged == 0` after fitting with `aCtl.maxiter > 1` | The iterated estimator has no global-convergence guarantee -- a real, measured, and documented failure rate (58% for iterated AIDS, 76% for QUAIDS at default settings) | Try `aCtl.relax = .75` (a modest, evidence-backed mitigation), or fall back to the stable LA-AIDS baseline (`aCtl.maxiter = 1`). See [Model & Feature Support Tiers](../README.md#model--feature-support-tiers). |
+| `qOut.converged == 0` after fitting with `aCtl.maxiter > 1` | The iterated estimator has no global-convergence guarantee -- a real, measured, and documented failure rate (58% for iterated AIDS, 76% for QUAIDS at default settings) | Try `aCtl.relax = .75` (a modest, evidence-backed mitigation), or fall back to the stable LA-AIDS baseline (`aCtl.linear = 1` and `aCtl.maxiter = 1`). See [Model & Feature Support Tiers](../README.md#model--feature-support-tiers). |
 | The fit reports `qOut.converged == 1` but coefficients look economically implausible (wrong signs, extreme magnitudes) | A real, distinct failure mode from non-convergence: the iteration reached its OWN tolerance at a self-consistent but wrong fixed point ("converged-but-wrong" in the measured sweep, 19-21.5% of fits at default settings) -- `qOut.converged` proves tolerance convergence only, never solution uniqueness | There is no automated multi-start/stability diagnostic in this release (tracked as a deferred roadmap item). Manually cross-check: does `aCtl.relax = .75` or a different `aCtl.b0` starting value converge to a materially different answer? Do the signs/magnitudes match economic priors (e.g. own-price elasticities generally negative)? Compare against the stable LA-AIDS fit on the same data as a sanity baseline. See [Model & Feature Support Tiers](../README.md#model--feature-support-tiers) for the full caveat. |
 | `bootOut.nCompleted` is far below `nRequested` (curvature or robust bootstrap), or `rOut.nCompleted` is far below the number of replicate columns supplied (`quaidsReplicateWeightFit`) | Individual replicates/resamples are failing to converge or hitting a low-effective-sample-size guard, and are dropped rather than retried (bootstrap resamples get up to `5x` attempts to reach `B`; replicate-weight columns are fixed and never redrawn) | A low completion count is itself informative -- it suggests the base model/data combination is fragile. Check `nFailed` too; if most replicates fail, treat the resulting SE with real caution rather than as a routine result. See [quaidsCurvatureBootstrapFit](command-reference/quaidsCurvatureBootstrapFit.md), [quaidsRobustBootstrapFit](command-reference/quaidsRobustBootstrapFit.md), or [quaidsReplicateWeightFit](command-reference/quaidsReplicateWeightFit.md). |
 | `error G0025` for `ptFromQuaids`/`ptExport`/similar, or a `pubtable`/`optmt`-not-found error | The optional `pubtable`/`optmt` package is not installed, or was not loaded/`#include`d correctly | Install the optional package separately, then follow the exact `library`/`#include` pattern shown in [Reporting](../README.md#reporting-optional-pubtable) or [Curvature Imposition](../README.md#curvature-imposition-optional-optmt) -- both require the combined `library <pkg>, quaids;` form, not two separate `library` statements (a real GAUSS quirk: a second `library` statement can break an earlier one's own cross-file symbol resolution). |
@@ -113,13 +113,21 @@ cluster-robust standard errors -- but with a real, measured tradeoff:
   slower than a single AIDS fit, so choose `B` deliberately, especially
   for QUAIDS).
 
-**Recommendation**: if the sandwich's conservatism doesn't matter for your
-use case (e.g. you only need a defensible upper bound, or speed matters
-more than precision), use `quaidsRobustFit()` alone. If the gap between
-`se` and `qOut`'s classical SE looks implausibly large, or you need SE
-close to what the efficient estimator itself would produce, run
-`quaidsRobustBootstrapFit()` and prefer `seBoot`. Both are silent,
-struct-returning, and can be run in the same script.
+**Recommendation**: the sandwich is **not** a conservative upper bound.
+It differs from the full estimator's variance only by the terms its
+simplified bread leaves out (the price-index feedback of the iterated
+models, the homogeneity/symmetry restriction stage, and the first-stage
+variance of the IV control function), and those terms do not have a
+known sign, so the sandwich can be too small as well as too large. Use
+`quaidsRobustFit()` alone when it is close to exact: one-step fits
+(`aCtl.maxiter = 1`) without restrictions (`aCtl.homogenous = 0`), where
+it is the per-equation HC1/CR1 sandwich and leaves out only the
+first-stage variance, or a quick look at heteroskedasticity/clustering
+before a final run. Run `quaidsRobustBootstrapFit()` and prefer `seBoot`
+when the omitted terms can matter: iterated AIDS/QUAIDS, a restricted
+fit, a weak or only moderately strong instrument, or SEs that go into a
+paper. Both are silent, struct-returning, and can be run in the same
+script.
 
 ## See Also
 

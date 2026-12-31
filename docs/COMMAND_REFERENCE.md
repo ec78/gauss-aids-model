@@ -72,7 +72,8 @@ and `examples/15_exogenous_and_endogeneity.e`.
 
 A cheap, one-shot diagnostic for whether a fitted demand system's
 coefficients show a linear trend over time -- **not** genuine time-varying-
-parameter estimation (a planned Kalman-filter-based extension). Useful as
+parameter estimation, which is the optional Kalman-filter-based
+[quaidsTVPFit](command-reference/quaidsTVPFit.md) module below. Useful as
 a first, near-free check before investing in that much larger estimation
 effort.
 

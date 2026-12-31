@@ -20,8 +20,8 @@ None.
 
 | Field | Default | Meaning |
 | --- | --- | --- |
-| `linear` | `0` | `1` = LA-AIDS (linear); `0` = QUAIDS (quadratic log-expenditure term) |
-| `maxiter` | `50` | `1` = one-step linearized AIDS with Stone price index; `>1` = iterate |
+| `linear` | `0` | `1` = no quadratic term (LA-AIDS or iterated AIDS); `0` = quadratic log-expenditure term (QUAIDS) |
+| `maxiter` | `50` | `1` = one step with the Stone price index (LA-AIDS when `linear = 1`); `>1` = iterate with the translog index |
 | `homogenous` | `1` | `1` = impose homogeneity (and test/report symmetry); `0` = unconstrained |
 | `alpha0` | `0` | Fixed value of the translog price-index intercept `alpha_0` |
 | `err` | `.0001` | Relative parameter-change convergence tolerance |
@@ -35,10 +35,13 @@ Structure-inference return typing means callers do not need to pre-declare
 
 ## Remarks
 
-Set `aCtl.linear = 1` for LA-AIDS/iterated AIDS, `0` for QUAIDS. Set
-`aCtl.maxiter = 1` for the one-step Stone-index LA-AIDS special case
-(implies `aCtl.linear`'s value is irrelevant to the price index used, since
-`maxiter == 1` always uses the Stone index regardless). Set
+Set `aCtl.linear = 1` for LA-AIDS/iterated AIDS, `0` for QUAIDS. For the
+one-step Stone-index LA-AIDS special case set **both** `aCtl.linear = 1`
+and `aCtl.maxiter = 1`. `maxiter == 1` always uses the Stone index, but
+`linear` still controls the quadratic term: `linear = 0, maxiter = 1` (the
+default `linear` plus `maxiter = 1`) fits a one-step Stone-index QUAIDS
+with a `lambda` row, which 0.7.0 labels `"LA-AIDS"` in `qOut.model`
+although it is not LA-AIDS and has no established support tier. Set
 `aCtl.homogenous = 0` to fit unconstrained, e.g. before calling
 `quaidsHomogeneityTest`/`quaidsJointTest`, which both require an
 unconstrained fit.
@@ -46,7 +49,7 @@ unconstrained fit.
 **The defaults above (`linear=0`, `maxiter=50`) select QUAIDS with
 iteration -- the highest-risk combination on the support-tier list**: a
 200-seed sweep measured a 76% combined convergence-failure rate for QUAIDS
-at these settings, versus 0% for `maxiter=1` LA-AIDS. These coded defaults
+at these settings, versus 0% for LA-AIDS (`linear=1, maxiter=1`). These coded defaults
 are kept unchanged for `0.x` compatibility; always check `qOut.converged`
 after fitting, and see the [README's Model & Feature Support
 Tiers](../../README.md#model--feature-support-tiers) or the [Feature

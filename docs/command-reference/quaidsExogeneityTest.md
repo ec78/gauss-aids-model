@@ -73,6 +73,7 @@ does not establish exogeneity: check the first-stage partial F
 
 ```gauss
 aCtl = quaidsControlCreate();
+aCtl.linear = 1;
 aCtl.maxiter = 1;                         // LA-AIDS
 qOut = quaidsFit(w, intcpt, prices, totexp, instr, aCtl);
 

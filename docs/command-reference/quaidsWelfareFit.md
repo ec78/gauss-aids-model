@@ -35,7 +35,10 @@ wOut = quaidsWelfareFit(b, v, intcpt, pricesPt0, pricesPt1, totexpPt0, aCtl);
 `wOut` is a `quaidsWelfareOut` structure:
 
 - `cv`, `ev` (*scalar*) - compensating and equivalent variation, in
-  expenditure units (money, not log-money). **Sign convention**: both are
+  expenditure units (money, not log-money), for a household whose total
+  expenditure is `exp(totexpPt0)`. When `totexpPt0` is the sample mean of
+  log expenditure, as in the examples, that is the **geometric** mean of
+  expenditure, not the arithmetic mean. **Sign convention**: both are
   positive when the price change reduces welfare, negative when it
   improves welfare, and exactly zero when `pricesPt1 == pricesPt0`.
 - `seCV`, `seEV` (*scalar*) - delta-method standard errors.
@@ -45,6 +48,12 @@ wOut = quaidsWelfareFit(b, v, intcpt, pricesPt0, pricesPt1, totexpPt0, aCtl);
 - `pricesPt0`, `pricesPt1`, `totexpPt0` - echoed inputs.
 
 ## Remarks
+
+**LA-AIDS and `alpha0`.** A Stone-index fit (`aCtl.maxiter = 1`) has no
+translog constant in its price index, so evaluate its welfare at
+`aCtl.alpha0 = 0`, the `quaidsControlCreate()` default. Another value is
+allowed but changes the CV/EV levels; see
+[quaidsHouseholdWelfareFit](quaidsHouseholdWelfareFit.md) Remarks.
 
 Works for LA-AIDS, iterated AIDS, and QUAIDS alike -- unlike
 [quaidsCurvatureFit](quaidsCurvatureFit.md), this needs no new estimation

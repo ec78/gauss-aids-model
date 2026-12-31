@@ -37,10 +37,10 @@ at that observation.
 Unlike [quaidsElasFit](quaidsElasFit.md), which evaluates at one point,
 `quaidsSlutzky()` accepts an arbitrary sample (any number of rows).
 
-Curvature **imposition** (as opposed to this diagnosis-only check) is
-explicitly out of scope -- even the R `micEconAids` reference implementation
-used for cross-validation in this library only offers curvature diagnosis,
-not imposition as a constrained-estimation mode.
+This procedure only diagnoses curvature. To **impose** local concavity
+(negative semi-definiteness of the Slutzky matrix at the sample mean) as
+a constrained re-estimation, use the optional
+[quaidsCurvatureFit](quaidsCurvatureFit.md) module (requires `optmt`).
 
 ## Examples
 

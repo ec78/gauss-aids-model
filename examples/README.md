@@ -19,6 +19,8 @@ one feature area at a time. See that file's own header comment for a
 real, honest caveat about this synthetic data (individual budget shares
 can fall outside [0,1], even though they always sum to exactly 1 --
 explained there, and in [`01_basic_estimation.e`](01_basic_estimation.e)).
+`16_distributional_scenarios.e` builds its own household survey data
+inside the file instead.
 
 Run each example from this directory:
 
@@ -32,7 +34,7 @@ launched from any working directory (or via an absolute path, or from the
 GAUSS GUI) once `quaids` is installed, since every `#include` in this
 suite is now a bare filename resolving via GAUSS's own installed-package
 search path -- `cd examples` is the simplest, always-correct instruction,
-not a strict requirement for those 13. `00_real_data_quickstart.e` is the
+not a strict requirement for those 16. `00_real_data_quickstart.e` is the
 one exception: its `loadd()` call reads a real CSV by a `../tests/`-
 relative path, and GAUSS's file I/O has no package-search fallback the
 way `#include` does, so it genuinely needs `examples/` as the working
@@ -45,10 +47,9 @@ behind this section.
 (`10_curvature_imposition.e`, `13_pubtable_reporting.e`, and
 `14_tvp_aids_estimation.e` need the optional `optmt`/`pubtable`/`sslib`
 packages installed and loaded first, noted in their own header comments.
-`14_tvp_aids_estimation.e` also needs the `GAUSS26_CFG` environment-
-variable override documented in `CLAUDE.md`'s "tsmt package shadowing"
-note and in its own header comment -- the same requirement
-`tests/run_source_tests.ps1`'s `sslib`-dependent tests already have.)
+`14_tvp_aids_estimation.e` may also need a `GAUSS26_CFG` environment-
+variable override when another installed package shadows `tsmt`'s
+library catalog; its own header comment explains the symptom and the fix.)
 
 ## Reading order
 

@@ -79,6 +79,7 @@ equals the hand-run steps; the robust `seParam` equals
 
 ```gauss
 aCtl = quaidsControlCreate();
+aCtl.linear = 1;
 aCtl.maxiter = 1;                                   // LA-AIDS
 sc  = quaidsScenarioAdValorem("VAT 20% on food", zeros(1, 4), 0.2~0~0~0);
 des = quaidsSurveyDesignCreate(weight);

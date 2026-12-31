@@ -15,10 +15,9 @@ elasOut = quaidsElasFit(b, v, intcpt, prices, totexp, aCtl);
 ## Parameters
 
 - `b` (*matrix*) - parameter matrix; each column corresponds to a specific
-  share; row order is intercept | prices | lx | lx2 | u. Typically
-  `qOut.bestB`. Do not include the `u` (IV control-function residual)
-  block -- it is not used to compute elasticities; extra trailing rows
-  beyond `1+nint+n+nendog` are silently ignored.
+  share; row order is intercept | prices | lx | lx2 | u. Pass
+  `qOut.bestB`; the trailing `u` (IV control-function residual) rows are
+  ignored.
 - `v` (*matrix*) - variance of `vec(b)`. Typically `qOut.bestV`.
 - `intcpt` (*vector*) - independent variables at the evaluation point,
   **including** the leading constant (length `1+nint`); for a fit with no

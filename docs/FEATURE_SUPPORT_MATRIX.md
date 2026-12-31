@@ -16,7 +16,8 @@ same table in a shorter form next to the quick start.
 
 | Component | Tier | Why |
 | --- | --- | --- |
-| LA-AIDS (`aCtl.maxiter = 1`) | **Stable** | One-step Stone price index -- no iteration, so no convergence-failure mode of this kind exists. Tradeoff: linear-approximation bias (see the synthetic-validation tolerance of 1.20 vs. 0.10 for the iterated models). |
+| LA-AIDS (`aCtl.linear = 1`, `aCtl.maxiter = 1`) | **Stable** | One-step Stone price index -- no iteration, so no convergence-failure mode of this kind exists. Tradeoff: linear-approximation bias (see the synthetic-validation tolerance of 1.20 vs. 0.10 for the iterated models). |
+| One-step Stone-index QUAIDS (`aCtl.linear = 0`, `aCtl.maxiter = 1`) | Not established | Valid model (Stone index plus the quadratic term), but it is **not** LA-AIDS: 0.7.0 still labels it `"LA-AIDS"` in `qOut.model`. Check `qOut.linear`. No support tier has been measured for it. |
 | Iterated AIDS (`aCtl.linear=1`, `aCtl.maxiter>1`) | Experimental | A committed 200-seed sweep measured 58% combined failure at default settings (39% never converges, 19% converges to a self-consistent but wrong answer). Always check `qOut.converged`; `aCtl.relax=.75` measurably helps (see Notes below). |
 | QUAIDS (`aCtl.linear=0`, `aCtl.maxiter>1`) -- `quaidsControlCreate()`'s actual shipped default | Experimental (highest measured risk) | Same sweep measured 76% combined failure (54.5% never converges, 21.5% wrong). This is the library's own default combination -- do not rely on the coded defaults without explicitly checking `qOut.converged`. |
 | Zero-share correction (`quaidsZeroFit`) | Experimental | Inherits the base model's convergence risk above (it runs the same translog-price-index iteration), plus a simplified (non-sandwich) SE formula, approximate (not exact) adding-up in the corrected coefficients, and a known, non-trappable GAUSS `glm()` crash mode on some inputs -- see Notes below. |
@@ -39,7 +40,7 @@ answer on a known synthetic DGP. Naive successive-substitution on this
 nonlinear FGLS system can have multiple fixed points for a bad price draw;
 no amount of tolerance-tightening or damping changes which basin of
 attraction a given dataset's iteration falls into. For `aCtl.maxiter = 1`
-(LA-AIDS), `qOut.converged` is unconditionally `1` (there is no iteration
+(LA-AIDS, or the one-step Stone QUAIDS), `qOut.converged` is unconditionally `1` (there is no iteration
 to fail) and this caveat does not apply.
 
 ### What each stability flag proves
@@ -158,8 +159,10 @@ every AIDS structurally wrong fit, 27/27).
   the weighted estimator (via `quaidsWorkflowFit`'s argument) and
   recomputes the workflow's representative evaluation point as the
   weighted mean of intercept shifters, prices, and total expenditure.
-  Formal strata as a concept distinct from clustering, and
-  finite-population correction, remain future survey/microdata work.
+  Strata, PSUs and a finite-population correction (FPC) enter only the
+  design-based SE (`seDesign`) of distributional incidence tables; the
+  parameter estimates and their covariance support sampling weights,
+  clusters and replicate weights, but not strata or FPC.
 - Replicate-weight (jackknife/BRR-style) standard errors
   (`quaidsReplicateWeightFit`) implement the shared linear form underlying
   every linearized replication variance estimator,
