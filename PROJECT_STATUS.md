@@ -5,17 +5,21 @@ status`) at the start of a new session instead of relying on prior chat
 history. See `CLAUDE.md` for durable project knowledge and
 `dev/GOLD_STANDARD_TODO.md` for the full historical decision log.
 
-_Last updated: 2026-12-28 (0.7.0 release step, owner decision O12: version 0.7.0 committed on branch `ec78/release-0.7.0`, release gate run against a private package copy; not pushed, tagged or released; earlier: roadmap adopted 2026-12-25, D-C2.5, D-C4.5, D-C4.4, O13 and F8 merged)_
+_Last updated: 2026-12-30 (0.7.0 release step, owner decision O12: branch `ec78/release-0.7.0` rebased onto `master` `1fdd7d7` (quaidsFull G0071 fix, PR #46, O15); release gate GO on `c554ad8` against a private package copy; not pushed, tagged or released; earlier: roadmap adopted 2026-12-25, D-C2.5, D-C4.5, D-C4.4, O13 and F8 merged)_
 
 ## Current Objective
 
 **QUAIDS 0.7.0 release candidate (2026-12-28), not yet published.** The
 0.7.0 release step (owner decision O12) is committed on the local branch
-`ec78/release-0.7.0` on top of `master` `2cd74d3`: version 0.7.0 in
+`ec78/release-0.7.0` on top of `master` `1fdd7d7` (which has the
+`quaidsFull()` G0071 fix, PR #46, owner decision O15): version 0.7.0 in
 `package.json`, `CITATION.cff` (date-released 2026-12-28) and
 `docs/public-api.json`; CHANGELOG `## 0.7.0 - 2026-12-28`; examples 15
-and 16 added to `tests/run_examples_smoke.ps1`. Gate evidence:
-`dev/experiments/v070_release_gate/README.md`. **Still to do, each needs
+and 16 added to `tests/run_examples_smoke.ps1`. Release gate **GO**
+(2026-12-30) on `c554ad8`: full source suite, artifact (SHA-256
+`fa98a995…9b18f4a`), installed-package tests and all 17 example smoke
+tests passed (gate run 3 had failed `02_dataframe_input.e` on the G0071
+bug). Gate evidence: `dev/experiments/v070_release_gate/README.md`. **Still to do, each needs
 the owner's approval:** push the branch and open a PR, merge, tag
 `v0.7.0`, publish the GitHub release with the asset checksum, and install
 0.7.0 into `C:\gauss26\pkgs\quaids` on the CI runner. Until that install,
