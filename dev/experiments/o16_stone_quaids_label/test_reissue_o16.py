@@ -99,14 +99,17 @@ class RebuildTests(unittest.TestCase):
         put("anderson", man)
         self.assertTrue(any(b.startswith("anderson:") for b in t.verify_rebuild(REV)))
 
-    def test_chain_follow_through(self):
-        # tampering with d1 changes its digest: d2 (which hashes d1) must then fail too
+    def test_chain_member_tampered(self):
+        # a tampered d1 fails the rebuild itself. The rebuild chains d2 off
+        # d1's EXPECTED digest, so d2 is not flagged again here; the full
+        # verify's re-hash of d2's d1 entry (D-C2.3 verify) catches that too.
         c, man = load("d1")
         man["sourceBaseCommit"] = "tampered"
         put("d1", man)
         bad = t.verify_rebuild(REV)
         self.assertTrue(any(b.startswith("d1:") for b in bad), bad)
-        self.assertTrue(any(b.startswith("d2:") for b in bad), bad)
+        self.assertTrue(any("d2: hash mismatch dev/experiments/pr202_stability_d1/MANIFEST.json" in b
+                            for b in t.m.verify(REV)))
 
     def test_wrong_source_blob(self):
         saved = t.PINNED["src/quaids.src"]["blob"]

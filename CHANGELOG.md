@@ -20,7 +20,10 @@ No signature change.
   `quaidsEndogeneityFit()`, `printQuaids` and the `pubtable` titles. The
   scenario engine (`quaidsHouseholdWelfareFit`, `quaidsWelfareIncidence`,
   `quaidsScenarioWorkflowFit`) labels it the same way and reports tier
-  **Experimental**, not Stable. `"LA-AIDS"` (`linear = 1`, `maxiter = 1`),
+  **Experimental**, not Stable. `printQuaids` (and `quaids()`) print the
+  heading `STONE QUAIDS (ONE STEP, STONE PRICE INDEX, QUADRATIC TERM)` for
+  it instead of `LINEARIZED AIDS WITH STONE PRICE INDEX`, which LA-AIDS
+  keeps. `"LA-AIDS"` (`linear = 1`, `maxiter = 1`),
   `"AIDS"` and `"QUAIDS"` are unchanged, and no estimate changes. Code
   that tested `qOut.model $== "LA-AIDS"` to mean "one-step fit" should
   test `qOut.maxiter == 1` instead. New test
