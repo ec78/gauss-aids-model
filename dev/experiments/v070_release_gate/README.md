@@ -28,11 +28,22 @@ The stability summary has the same counts as the 0.6.0 gate and the D5
 report (startStable = 1: AIDS converged-but-wrong 20/38 and
 converged-correctly 84/84; QUAIDS 9/43 and 39/48).
 
-Earlier runs on the unrebased branch were NO-GO and are not kept here.
-Run 2 failed the archive link check, fixed in the METHODOLOGY_NOTES link
-commit. Run 3 failed `examples/02_dataframe_input.e` with G0071, fixed on
-master by PR #46.
+## Gate runs
+
+All runs used the same private GAUSS home. Times are local (UTC-6).
+Records are in `release_records/`, which is git-ignored. Only run 4's
+record is copied into this directory. Logs for runs 1 to 3 are not kept.
+
+| Run | Commit | Time | Verdict | What failed | Release record |
+|-----|--------|------|---------|-------------|----------------|
+| 1 | `79c07b5` | 2026-12-28, log ends 10:58:51 | none (stopped) | In the source suite's guard scripts, `#include quaids.sdf` failed with `error G0014 : File not found` under the private home, so 23 guards reported "expected guard diagnostic not observed". This was a private-home setup problem, not a `src/` defect: run 2 on the same commit passed the source suite. The run was stopped before the gate wrote a verdict. | **None.** Run 1 left no record. |
+| 2 | `79c07b5` | 2026-12-28 10:59:09 to 11:12:59 | NO-GO | Artifact build: the archive-level link check failed on `docs/METHODOLOGY_NOTES.md`'s relative `../dev/...` link (`dev/` is not shipped). The source suite passed. Fixed by `953a858` (now `c554ad8`). | `0.7.0-20261228-111259.json` |
+| 3 | `953a858` | 2026-12-28 11:14:16 to 11:37:23 | NO-GO | Example smoke: `examples/02_dataframe_input.e` stopped with `error G0071` in `quaidsFull()` (one instrument name longer than 8 characters). Everything before it passed, and 16 of 17 examples passed. Fixed on master by PR #46 (`1fdd7d7`). | `0.7.0-20261228-113723.json` |
+| 4 | `c554ad8` | 2026-12-30 18:12:33 to 18:49:31 | **GO** | Nothing. | `0.7.0-20261230-184931.json` (copied here) |
+
+Runs 1 to 3 were on the branch before the rebase onto `1fdd7d7`.
+Commit `953a858` became `c554ad8` in the rebase.
 
 The artifact was not tagged or released. This directory holds evidence
-only. The gate ran on `c554ad8`, and the commit that adds this directory
-changes only this directory and `PROJECT_STATUS.md`.
+only. The gate ran on `c554ad8`. The commit that added this directory
+(`6d83eec`) changed only this directory and `PROJECT_STATUS.md`.
