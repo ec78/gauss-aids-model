@@ -1,0 +1,119 @@
+{
+ "stage": "TVP speed T2 freeze manifest (protocol section 9)",
+ "protocol": "dev/TVP_SPEED_PROTOCOL.md",
+ "hash_rule": "sha256 of file bytes after CRLF -> LF normalization (= git blob)",
+ "git_head": "1126e5a0cbffbadf9f00b89a613c1af7e0a5192d",
+ "git_head_note": "informational; --verify compares file hashes and the sidecar only",
+ "versions": {
+  "python": "3.12.0",
+  "quaids_package_json": "0.6.1",
+  "sslib_pin": "v2.1.2 (a32885be37544c41e6379ffda1505f19b66855cb)",
+  "cmlmt_package_json": "0.0.0",
+  "gauss_readme_first_line": "====================================================================="
+ },
+ "groups": {
+  "documents": [
+   "dev/TVP_SPEED_DESIGN.md",
+   "dev/TVP_SPEED_PROTOCOL.md",
+   "dev/experiments/tvp_speed_t2/reviews/INDEPENDENT_PREFREEZE_REVIEW_T1.md"
+  ],
+  "environment": [
+   "sslib.pin.json",
+   "tests/gauss26_cfg_override/gauss.cfg"
+  ],
+  "manifest_script": [
+   "dev/experiments/tvp_speed_t2/make_freeze_manifest.py"
+  ],
+  "p0_tests": [
+   "tests/fixtures/tvp_loglik/README.md",
+   "tests/fixtures/tvp_loglik/export_tvp_loglik_fixture.e",
+   "tests/fixtures/tvp_loglik/sslib_nondiag_h_repro.py",
+   "tests/fixtures/tvp_loglik/statsmodels_reference.py",
+   "tests/fixtures/tvp_loglik/tvp_loglik_cases.txt",
+   "tests/fixtures/tvp_loglik/tvp_loglik_fixture.txt",
+   "tests/fixtures/tvp_loglik/tvp_loglik_reference.json",
+   "tests/fixtures/tvp_loglik/tvp_loglik_reference.txt",
+   "tests/quaidstvp_loglik_xcheck_test.e",
+   "tests/quaidstvpfit_test.e"
+  ],
+  "phase_c": [
+   "dev/experiments/tvp_conv_study/FREEZE.sha256",
+   "dev/experiments/tvp_conv_study/conv_chain.inc",
+   "dev/experiments/tvp_conv_study/conv_lib.src",
+   "dev/experiments/tvp_conv_study/results/summary.csv"
+  ],
+  "s0": [
+   "dev/experiments/tvp_speed_study/s0_lib.src"
+  ],
+  "src_chain": [
+   "examples/example_data.src",
+   "src/quaids.sdf",
+   "src/quaids.src",
+   "src/quaidselas.src",
+   "src/quaidsiv.src",
+   "src/quaidsslutzky.src",
+   "src/quaidstvp.src",
+   "src/quaidstvpelas.src",
+   "src/quaidstvpfit.src",
+   "src/quaidstvpkalman.src",
+   "src/quaidstvpmle.src",
+   "src/quaidstvpsmooth.src",
+   "src/quaidsutil.src",
+   "tests/quaidsfixtures.src"
+  ]
+ },
+ "files": {
+  "dev/TVP_SPEED_DESIGN.md": "d0d0a76fbf2301258842882e0d9658d690170f003cf49433bb587762740eafc6",
+  "dev/TVP_SPEED_PROTOCOL.md": "a3af3a3c2620f2dfcf4297e50bb7c1878eefb299c188fec9c996c4a1800559df",
+  "dev/experiments/tvp_conv_study/FREEZE.sha256": "50f99a53048b9d29b28a8e002b7b1ede8e9e62bd240e9d66cf91faeb2c03f33e",
+  "dev/experiments/tvp_conv_study/conv_chain.inc": "f913deb096cbcb4f7756d226eeb677490eb9a019977eb59bf91945fa1a811a1b",
+  "dev/experiments/tvp_conv_study/conv_lib.src": "a31e7a8704a66711a8f333c83b984a709e28107acfcd30f58857424303f18142",
+  "dev/experiments/tvp_conv_study/results/summary.csv": "6e1a5647c14f514a305c3bbba3d2d5d13c475929da9ad08d7a3071e108a51f92",
+  "dev/experiments/tvp_speed_study/s0_lib.src": "8fc5b0842caddd7586571329f37e70686e3e71a2c3ea4602706462ce3b63b509",
+  "dev/experiments/tvp_speed_t2/make_freeze_manifest.py": "007159bf3350090d65ecd82264e7d0b1147ecdaad5bbb5733fa452fdee03bfa7",
+  "dev/experiments/tvp_speed_t2/reviews/INDEPENDENT_PREFREEZE_REVIEW_T1.md": "8f97347d941c71c60fd52051eb73074ea971787e8c78e9ea9b9f14cde8b6752a",
+  "examples/example_data.src": "0707f4b98bcf6affdde243cfc22c3f9bde13e68ae0adf7b6950fc8d23ba3c219",
+  "src/quaids.sdf": "1bd60ba2dcc56c5bf2eb8bc5472a2a7d3591367dbc6ec506d6c6551dfa1a6972",
+  "src/quaids.src": "115d0e0bd5d70103e913afcdceb51315daad441964049991c05c3276ac0ebcd1",
+  "src/quaidselas.src": "f957c56103653800f6bdc347fb24aa5854bd2e62cd4ca3b4cec505dc69493862",
+  "src/quaidsiv.src": "a2116024212210e54232ab7771b2861fbd18044a348442b987670261f074d735",
+  "src/quaidsslutzky.src": "8a0599390f7baddd69c75b13acf08cf15640f2a25ce4a1dcdd55f298ff1f15b6",
+  "src/quaidstvp.src": "1c4a65fc1b705ba93916c0c770e5f66f714979a1bb71eea67570bc1c51caaa7a",
+  "src/quaidstvpelas.src": "61806182606355ca68a2710bcb6ec7d6de424ce65f93b45d48938bbd54e9dc28",
+  "src/quaidstvpfit.src": "bfc014697099f4571b4d5773ae4c7651e90509d4e3930e6fa3cca3542fe020cd",
+  "src/quaidstvpkalman.src": "6e60e68843cf2bcd22228d2627afb12801ffe50e5cda2c659d6e73ea9389d1c1",
+  "src/quaidstvpmle.src": "d81f8666b2a37e866b56b72114555679e67b7ff4387f1aadb4df05d354a61c74",
+  "src/quaidstvpsmooth.src": "80bd3ecceba2d47b54cf1ff4f8457412fc94945f9544b0264d8a94515e16aefc",
+  "src/quaidsutil.src": "8c35a998784e443753988d0ab5f461392e7ee9b23a0bb3ec895f76294c0030af",
+  "sslib.pin.json": "a1237c144c49bd803ef20a5aa8de9b4c3e6aed78c20ce9088c8fa66a030fe1be",
+  "tests/fixtures/tvp_loglik/README.md": "8c5fa48cba5b66f0bb26b836dad3ff65fb57b8ebf0531dcb210b2433cb1a76e8",
+  "tests/fixtures/tvp_loglik/export_tvp_loglik_fixture.e": "f13bc6c370fbaefbf364e9d2360e8def2f4b2ea9e3fca4cafc5c5a4fd54a9472",
+  "tests/fixtures/tvp_loglik/sslib_nondiag_h_repro.py": "f42343bc68b4279b4b9bc319429eb51e16aa34d9e50698283f0dd5c17f1bf11c",
+  "tests/fixtures/tvp_loglik/statsmodels_reference.py": "3e921f4d240d961634fe073732f2455fc8cc0e37a0a93197fdf6de3dd8f1414c",
+  "tests/fixtures/tvp_loglik/tvp_loglik_cases.txt": "c286de21c3cef4d408de2b5221adb77a015e3b77fc9da67dbf3c11e49a764c07",
+  "tests/fixtures/tvp_loglik/tvp_loglik_fixture.txt": "0b1ea094cac8189a2aef808da819c4f3d4ff846fed0e3af4904b8b6eb2b62e1d",
+  "tests/fixtures/tvp_loglik/tvp_loglik_reference.json": "b018d28ce247672b9fcebff6eef94851db8fbf3025ad8405bce6b38c1c8cc25e",
+  "tests/fixtures/tvp_loglik/tvp_loglik_reference.txt": "e63b7d635b29c0791d6cf1c879375f83735e9661eff0dd300707f94ab9924937",
+  "tests/gauss26_cfg_override/gauss.cfg": "5cbc4f3a27dcc3be88fa68097eb69d6cab7f21b4e14192fb6cdf7f294f961d95",
+  "tests/quaidsfixtures.src": "3c736a09ca1e15c48e56bef5b1e54077f6f13af1462ef8a407db33f0b504c3df",
+  "tests/quaidstvp_loglik_xcheck_test.e": "ab56edbfeb7a72f23574e8fe5095db3db6059acc0db48364c6cc8c418d88536d",
+  "tests/quaidstvpfit_test.e": "06bc6996f2138c300a5c1429d14290c2dd42af57848df5d87ba3431e89c94af4"
+ },
+ "installed_cmlmt_binding": {
+  "C:\\gauss26\\pkgs\\cmlmt\\src\\cmlmt.src": "9aa1a202e2de7435d708c7604d6ecc41462e71588d70c99318f5807cadf3e572",
+  "C:\\gauss26\\pkgs\\cmlmt\\src\\cmlmtutil.src": "4dc63fc57946986212484e1dc1b882adf2f32cedd3ab830b2577ea57e6dd5390",
+  "C:\\gauss26\\pkgs\\cmlmt\\src\\cmlmt.sdf": "4ab02517869acb60cd71af2bac6aea5945236854395fa7d25dba20d2eea5ee9f",
+  "C:\\gauss26\\pkgs\\cmlmt\\src\\cmlmt.dec": "4172ee7c6ad8312dcf799b3046bad1ef4933171039b3d73f0a4ac93662cb2cdf",
+  "C:\\gauss26\\pkgs\\cmlmt\\src\\cmlmt.ext": "c417ea957bcea710f31ff2df102af8df400be49a1b9633ac64e3e0e47f68e822"
+ },
+ "installed_informational": {
+  "C:\\gauss26\\pkgs\\cmlmt\\lib\\cmlmt.lcg": "fb3e3a34e860f024560589a9abd8a2e99c22ef370d073cb1f5ed85091b4ad2c4",
+  "C:\\gauss26\\pkgs\\tsmt\\lib\\tsmt.lcg": "d3887bbdd89d76d677b4f8e92374e212a46053efbe79e09559a1a538b64b0a42",
+  "C:\\gauss26\\pkgs\\tsmt\\src\\tsmt.sdf": "949093dd4974603d7ab21d607b98884b33516c591bc41984d1a2375301ffe356",
+  "C:\\gauss26\\pkgs\\tsmt\\src\\tsmt.dec": "9429404ae57abc85a12b946e945a5e85f572343642c5da0385b719b1cb1c16e0",
+  "C:\\gauss26\\pkgs\\tsmt\\src\\tsmt.ext": "99208bbdff25bf932daf1b13a5398da15e36e48b84509c6cb36c46c6e8fc614c",
+  "C:\\gauss26\\pkgs\\tsmt\\src\\cusum.src": "e8ebdeba9ba59cba58501a0bed17fea348229d3a1592afe4739f88117cd4d570",
+  "C:\\gauss26\\pkgs\\tsmt\\src\\kalman_filter.src": "62c09373bd287ab3c9753f0d0fede5dff225ef051861327bbefb48db508faea3",
+  "C:\\gauss26\\pkgs\\tsmt\\src\\tsmtgraphutil.src": "50a6c74abe3681a4faaa38e5a601c8d06ec056398f48de45c6f40ee4f1f0ccf3"
+ }
+}

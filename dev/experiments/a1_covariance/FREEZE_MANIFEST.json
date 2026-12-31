@@ -8,7 +8,7 @@
   "python": "3.12.0",
   "numpy": "2.5.1"
  },
- "sym_freeze_manifest_digest": "85860db9d4b0c8db24f9b4353755dbd09814e5ba8b1393b676575224fc3e71aa",
+ "sym_freeze_manifest_digest": "7d73150cf0d9e6e15d33814ee69ae3ee9c9a9a10d5ec46c85968e844844b2f5a",
  "frozen_facts": {
   "estimator_entry": "_quaidsSymMvpFit(w, intcpt, prices, totexp, instr, aCtl), aCtl.linear = 1, aCtl.homogenous = 1",
   "catalogue_commit": "55dd33e (PR #21 squash merge; head 3b2d4c3)",
@@ -89,10 +89,10 @@
   "dev/prototypes/aids_direct_lm/quaidsdirectmvp.src": "efdb278b8a1d57eb2eb2d00d0fadc80f312b05248d6cb7918fc56abbf837746f",
   "dev/prototypes/aids_direct_lm/quaidsdirectmvp_test.e": "2de491a027faf0a9de33d8204657aad34a30974797619fc0fe08fb22bbf1d392",
   "dev/prototypes/aids_direct_lm/quaidsdirectsym.src": "37bdaeca02feaabf03bc14b925e43011ba4f30eb71684f18d751e77fde75c215",
-  "dev/prototypes/aids_direct_lm/symmetry/SYM_FREEZE_MANIFEST.json": "85860db9d4b0c8db24f9b4353755dbd09814e5ba8b1393b676575224fc3e71aa",
-  "dev/prototypes/aids_direct_lm/symmetry/SYM_FREEZE_MANIFEST.sha256": "c2dafa4433c00ac7331b586880f9a3305afca59f1a25a3b79f2922480b1c0280",
+  "dev/prototypes/aids_direct_lm/symmetry/SYM_FREEZE_MANIFEST.json": "7d73150cf0d9e6e15d33814ee69ae3ee9c9a9a10d5ec46c85968e844844b2f5a",
+  "dev/prototypes/aids_direct_lm/symmetry/SYM_FREEZE_MANIFEST.sha256": "a6aad6e57e667962c9a27bf09bb2fb28de20b9fe244f5d743c4f8e444b539920",
   "src/quaids.sdf": "1bd60ba2dcc56c5bf2eb8bc5472a2a7d3591367dbc6ec506d6c6551dfa1a6972",
-  "src/quaids.src": "115d0e0bd5d70103e913afcdceb51315daad441964049991c05c3276ac0ebcd1",
+  "src/quaids.src": "0a8c72e9057a00dec120cded370a52dd72a7cefc922fc64f19de8562458f1bc4",
   "src/quaidselas.src": "f957c56103653800f6bdc347fb24aa5854bd2e62cd4ca3b4cec505dc69493862",
   "src/quaidsiv.src": "a2116024212210e54232ab7771b2861fbd18044a348442b987670261f074d735",
   "src/quaidsrobust.src": "b8e44db344b67a5ee09ee1f88bfbe4cdbb5022c1f9e34b98442e8c73ed4cb2c0",
@@ -101,5 +101,47 @@
   "tests/fixtures/published/blanciforti86_food32.csv": "0278e4f0011ae41f6122502ca196342be6d53afee0039e503ed3f89d8bc6333d",
   "tests/quaids_dgp_test.e": "03250d2b3c7886c1b76c24732568ac44ccaf4701a84a26f8ee4d415a442e7658",
   "tests/quaidsdgp.src": "d08d424d7bde211cd6d50855f8f596b49bba28855f1ca82bf3eb5fed5a1efa3d"
- }
+ },
+ "reissues": [
+  {
+   "stage": "O16",
+   "date": "2026-12-31",
+   "decision": "owner decision O16 (2026-12-31), dev/ROADMAP.md",
+   "reason": "one pinned modification of src/quaids.src (and, where hashed, src/quaidsscenario.src) for the Stone QUAIDS model label, and digests of re-issued manifests of the same chain; every other entry is unchanged",
+   "reach": "additions only: the added lines set the label string qOut.model = \"Stone QUAIDS\" (and the scenario engine's _qsModelName) when linear == 0 and maxiter == 1; no estimate, variance, seed, iteration or gate changes; no frozen harness, analyzer or gate reads qOut.model or the scenario tier for that combination (the PR-202/convergence-anderson Stone-QUAIDS start fits never read .model; dc2_prereq.e prints .model on linear = 1 cells only; analyzers key models by integer codes); see dev/ROADMAP.md O16",
+   "previousManifestSha256": "095789d5853d68c2f64b87a74c46317102dbbe0cf2ae0a79b3918c201c30b61b",
+   "previousManifestCopy": "dev/experiments/a1_covariance/FREEZE_MANIFEST.pre-o16.json",
+   "gitHead": "2fcd2aa411084e1e9d932a56358e27fbd7fd8849",
+   "entries": {
+    "dev/prototypes/aids_direct_lm/symmetry/SYM_FREEZE_MANIFEST.json": {
+     "kind": "chained-manifest",
+     "old": "85860db9d4b0c8db24f9b4353755dbd09814e5ba8b1393b676575224fc3e71aa",
+     "new": "7d73150cf0d9e6e15d33814ee69ae3ee9c9a9a10d5ec46c85968e844844b2f5a"
+    },
+    "dev/prototypes/aids_direct_lm/symmetry/SYM_FREEZE_MANIFEST.sha256": {
+     "kind": "chained-sidecar",
+     "old": "c2dafa4433c00ac7331b586880f9a3305afca59f1a25a3b79f2922480b1c0280",
+     "new": "a6aad6e57e667962c9a27bf09bb2fb28de20b9fe244f5d743c4f8e444b539920"
+    },
+    "src/quaids.src": {
+     "kind": "pinned-modification",
+     "old": "115d0e0bd5d70103e913afcdceb51315daad441964049991c05c3276ac0ebcd1",
+     "new": "0a8c72e9057a00dec120cded370a52dd72a7cefc922fc64f19de8562458f1bc4",
+     "previousBlob": "4c29795a106ecc2de59a0193d3e9a52d8dac4bad",
+     "blob": "e0615c6963681f51b6fb4a3d0e18626495d6f993",
+     "frozenBase": "92574e70ba44c7daf440846932520df36ec029d1",
+     "hashForm": "blob",
+     "linesAdded": 14,
+     "linesDeleted": 0,
+     "provenance": "33a8e0e + df16d3e (branch ec78/stage-a-docs-correctness), owner decision O16"
+    },
+    "field:sym_freeze_manifest_digest": {
+     "kind": "chained-digest-field",
+     "old": "85860db9d4b0c8db24f9b4353755dbd09814e5ba8b1393b676575224fc3e71aa",
+     "new": "7d73150cf0d9e6e15d33814ee69ae3ee9c9a9a10d5ec46c85968e844844b2f5a"
+    }
+   },
+   "tool": "dev/experiments/o16_stone_quaids_label/reissue_o16.py"
+  }
+ ]
 }
