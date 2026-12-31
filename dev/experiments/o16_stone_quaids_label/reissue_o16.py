@@ -28,10 +28,15 @@ Usage (needs git on PATH; hashes committed blobs, never the working tree):
   python -I dev/experiments/o16_stone_quaids_label/reissue_o16.py reissue --decision TEXT --date YYYY-MM-DD
   python -I dev/experiments/o16_stone_quaids_label/reissue_o16.py verify [--rev REV]
 
-`verify` is the D-C2.3 `verify` over this manifest set (every entry
-re-hashed at REV in its recorded form, sidecars, kept copies, digest
-fields), plus: each O16 record's pinned entries carry exactly the PINNED
-digests.
+`check` also requires each manifest to be exactly its pinned pre-O16
+issue (PRIOR) and the sources at REV to be the pinned blobs.
+
+`verify` rebuilds each expected re-issued manifest from its kept copy
+(which must be the PRIOR issue) with only the permitted substitutions and
+one matching O16 record, and requires byte equality with the committed
+manifest and its sidecar (verify_rebuild); then it runs the D-C2.3
+`verify` over this manifest set (every entry re-hashed at REV in its
+recorded form). Negative tests: test_reissue_o16.py (no GAUSS).
 
 Reach (why the pinned change does not alter any frozen result; recorded
 in dev/ROADMAP.md O16 and in each record): the change only adds lines,
@@ -102,15 +107,31 @@ PINNED = {
     "src/quaids.src": dict(
         old_blob="4c29795a106ecc2de59a0193d3e9a52d8dac4bad",
         old_sha256="115d0e0bd5d70103e913afcdceb51315daad441964049991c05c3276ac0ebcd1",
-        blob="e92d304ac175a2ab0ff2b0b535b7fe0b5825c90b",
-        sha256="29e8757028443e073653c3a46c2957909732e0ed329a874b5388cb1a4751b1f2",
-        provenance="33a8e0e (branch ec78/stage-a-docs-correctness), owner decision O16"),
+        blob="e0615c6963681f51b6fb4a3d0e18626495d6f993",
+        sha256="0a8c72e9057a00dec120cded370a52dd72a7cefc922fc64f19de8562458f1bc4",
+        provenance="33a8e0e + df16d3e (branch ec78/stage-a-docs-correctness), owner decision O16"),
     "src/quaidsscenario.src": dict(
         old_blob="d28b383dba277288a41c24bf4b94355ef91f9c17",
         old_sha256="6a4a9de723a1877da003c7f9d5115b95896dc24c4323cc454e5f1a41e27ad1c9",
         blob="6b910ed3dbfe906f471dc3740567f01df52e33a7",
         sha256="cfc5f9643803918dd1d37bb0e21600132b6ae409b58b7b5a0c727cc7e8636fa0",
         provenance="33a8e0e (branch ec78/stage-a-docs-correctness), owner decision O16"),
+}
+
+# Digest (LF bytes) of each manifest at its issue before O16 -- the trusted
+# previous state. `check` requires the current manifest to be exactly this
+# before a re-issue; `verify` requires the kept copy to be exactly this and
+# rebuilds the expected re-issued manifest from it.
+PRIOR = {
+    "anderson": "9c8b281be3a65daabcf48bce89d8a0c284194bc20b0c8e673d226c9540a4784c",
+    "d1": "1cd0bf373e55d99e8a8b12965101f3ba22d5a89591847cffaf8133d5bb090f44",
+    "sym": "85860db9d4b0c8db24f9b4353755dbd09814e5ba8b1393b676575224fc3e71aa",
+    "d2": "b8a04adc17f9f3909569edc4460ee43e703d41e1d2c6a98a3445fdd6c27d818e",
+    "prerun": "abcf7651682c08fd08d78e66c182d693eabd42c32419ec5c352b7ec3623967da",
+    "d5": "3e8da47bbb71a8e631f0347bb294e119a0100d4cf4df4789b085f0507e572420",
+    "a1": "095789d5853d68c2f64b87a74c46317102dbbe0cf2ae0a79b3918c201c30b61b",
+    "t2": "066fabf5d4b92d579e48bca1e9860ef5108fe297a3b5b25a00b9b4c62b479aeb",
+    "t2prerun": "09b9d53087037c6bc492eeb23065b3063bdd14a31df27827973adaedadc39e87",
 }
 
 REACH = ("additions only: the added lines set the label string qOut.model = \"Stone QUAIDS\" (and the "
@@ -171,6 +192,15 @@ def check(rev="HEAD", verbose=True):
             print(f"== {name}: {m.cfgs()[name]['path']}")
         p, plan = m.check_manifest(name, rev, verbose, pending)
         p = p + pin_problems(name, plan, rev, verbose)
+        cur = m.blob(rev, m.cfgs()[name]["path"])
+        cur_d = m.sha(m.lf(cur)) if cur is not None else "missing"
+        if cur_d != PRIOR[name]:
+            p.append(f"{name}: manifest digest {cur_d[:12]} is not the pinned pre-O16 issue {PRIOR[name][:12]}")
+        elif verbose:
+            print(f"  OK   manifest is the pinned pre-O16 issue {PRIOR[name][:12]}")
+        for full, pin in PINNED.items():
+            if blob_id(rev, full) != pin["blob"]:
+                p.append(f"{name}: {full} at {rev} is not the pinned O16 blob {pin['blob'][:12]}")
         allp[name] = (p, plan)
         if plan:
             pending[name] = m.sha(m.lf(m.blob(rev, m.cfgs()[name]["path"])))
@@ -239,22 +269,102 @@ def reissue(decision, date):
               f"{old_d[:12]} -> {newdig[name][:12]}; previous kept as {cp}")
 
 
+def _entry_digests(man, c):
+    return {full: d for _k, _r, full, d in m.entries(man, c["sections"])}
+
+
+def verify_rebuild(rev="HEAD"):
+    """Exact reconstruction (call install() first). For each manifest in
+    chain order: the kept copy is the pinned pre-O16 issue; the expected
+    re-issued manifest is that copy with ONLY the permitted substitutions
+    (each PINNED source entry from its pinned old to its pinned new digest,
+    each chained manifest/sidecar entry and digest field to the expected new
+    digest of its owner) and exactly one appended O16 record whose fields
+    and entries match those substitutions; it must equal the committed
+    manifest byte for byte, and the sidecar must name its digest. The
+    sources at REV must be the pinned blobs. Returns a list of problems."""
+    bad, newdig = [], {}
+    for full, pin in PINNED.items():
+        if blob_id(rev, full) != pin["blob"]:
+            bad.append(f"{full} at {rev} is not the pinned O16 blob {pin['blob'][:12]}")
+    owners = {}
+    for name, c in m.cfgs().items():
+        owners[c["path"]] = (name, "manifest")
+        if c["sidecar"]:
+            owners[c["sidecar"]] = (name, "sidecar")
+    for name, c in m.cfgs().items():
+        cur_b = m.blob(rev, c["path"])
+        kept_b = m.blob(rev, copy_path(c))
+        if cur_b is None or kept_b is None:
+            bad.append(f"{name}: manifest or kept copy {copy_path(c)} not committed at {rev}")
+            continue
+        cur_b, kept_b = m.lf(cur_b), m.lf(kept_b)
+        if m.sha(kept_b) != PRIOR[name]:
+            bad.append(f"{name}: kept copy is not the pinned pre-O16 issue {PRIOR[name][:12]}")
+            continue
+        prior, cur = json.loads(kept_b), json.loads(cur_b)
+        exp = json.loads(kept_b)
+        exp_entries = {}
+        for key, rel, full, old in m.entries(prior, c["sections"]):
+            if full in PINNED:
+                pin = PINNED[full]
+                if old != pin["old_sha256"]:
+                    bad.append(f"{name}: pre-O16 entry {full} is not the pinned old digest")
+                exp[key][rel] = pin["sha256"]
+                exp_entries[full] = dict(kind="pinned-modification", old=old, new=pin["sha256"],
+                                         previousBlob=pin["old_blob"], blob=pin["blob"])
+            elif full in owners and owners[full][0] in newdig:
+                owner, kind = owners[full]
+                new = (newdig[owner] if kind == "manifest"
+                       else m.sha(m.sidecar_text(newdig[owner], m.cfgs()[owner]["path"])))
+                exp[key][rel] = new
+                exp_entries[full] = dict(kind="chained-" + kind, old=old, new=new)
+        for field, owner in DIGEST_FIELDS.get(name, {}).items():
+            if owner in newdig:
+                exp_entries["field:" + field] = dict(kind="chained-digest-field", old=prior.get(field),
+                                                     new=newdig[owner])
+                exp[field] = newdig[owner]
+        hist = prior.get("reissues", [])
+        recs = cur.get("reissues", [])
+        if len(recs) != len(hist) + 1 or recs[:len(hist)] != hist:
+            bad.append(f"{name}: re-issue history is not the prior history plus exactly one record")
+            continue
+        rec = recs[-1]
+        want = dict(stage=STAGE, previousManifestSha256=PRIOR[name], previousManifestCopy=copy_path(c), tool=TOOL)
+        for k, v in want.items():
+            if rec.get(k) != v:
+                bad.append(f"{name}: O16 record field {k!r} is {rec.get(k)!r}, expected {v!r}")
+        got = rec.get("entries", {})
+        if set(got) != set(exp_entries):
+            bad.append(f"{name}: O16 record entries {sorted(got)} differ from the permitted substitutions "
+                       f"{sorted(exp_entries)}")
+        for full, e in exp_entries.items():
+            g = got.get(full, {})
+            for k, v in e.items():
+                if g.get(k) != v:
+                    bad.append(f"{name}: O16 record entry {full} field {k!r} is {g.get(k)!r}, expected {v!r}")
+            if e["kind"] == "pinned-modification":
+                base = g.get("frozenBase", "")
+                if g.get("hashForm") not in ("blob", "lf") or g.get("linesDeleted") != 0 \
+                        or blob_id(base, full) != e["previousBlob"]:
+                    bad.append(f"{name}: O16 record entry {full} has an invalid frozen base, form or deletions")
+        exp["reissues"] = hist + [rec]
+        exp_b = m.dump(exp, c["sort"])
+        if exp_b != cur_b:
+            bad.append(f"{name}: committed manifest differs from the prior issue with only the permitted "
+                       f"O16 substitutions (expected {m.sha(exp_b)[:12]}, committed {m.sha(cur_b)[:12]})")
+        newdig[name] = m.sha(exp_b)
+        if c["sidecar"]:
+            sb = m.blob(rev, c["sidecar"])
+            if sb is None or m.lf(sb) != m.sidecar_text(newdig[name], c["path"]):
+                bad.append(f"{name}: sidecar does not name the expected manifest digest {newdig[name][:12]}")
+    return bad
+
+
 def verify(rev="HEAD"):
     install()
-    bad = list(m.verify(rev))
-    for name, c in m.cfgs().items():
-        man = json.loads(m.lf(m.blob(rev, c["path"])))
-        recs = [r for r in man.get("reissues", []) if r.get("stage") == STAGE]
-        if len(recs) != 1:
-            bad.append(f"{name}: expected exactly one {STAGE} re-issue record, found {len(recs)}")
-            continue
-        for full, e in recs[0]["entries"].items():
-            if e.get("kind") != "pinned-modification":
-                continue
-            pin = PINNED.get(full)
-            if (pin is None or e.get("old") != pin["old_sha256"] or e.get("new") != pin["sha256"]
-                    or e.get("previousBlob") != pin["old_blob"] or e.get("blob") != pin["blob"]):
-                bad.append(f"{name}: O16 record entry {full} does not carry the pinned digests")
+    bad = verify_rebuild(rev)
+    bad += list(m.verify(rev))
     for b in bad:
         print(b)
     print(f"O16 verify {'OK' if not bad else 'FAILED'} at {rev}")

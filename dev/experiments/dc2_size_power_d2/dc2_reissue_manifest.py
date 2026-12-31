@@ -155,8 +155,8 @@ MODIFIED_O16 = {
         group="src_tree", entry="v1",
         prev_blob="4c29795a106ecc2de59a0193d3e9a52d8dac4bad",
         prev_sha256="115d0e0bd5d70103e913afcdceb51315daad441964049991c05c3276ac0ebcd1",
-        blob="e92d304ac175a2ab0ff2b0b535b7fe0b5825c90b",
-        sha256="29e8757028443e073653c3a46c2957909732e0ed329a874b5388cb1a4751b1f2"),
+        blob="e0615c6963681f51b6fb4a3d0e18626495d6f993",
+        sha256="0a8c72e9057a00dec120cded370a52dd72a7cefc922fc64f19de8562458f1bc4"),
     "src/quaidsscenario.src": dict(
         group="src_tree", entry="added",
         prev_blob="d28b383dba277288a41c24bf4b94355ef91f9c17",
@@ -165,8 +165,8 @@ MODIFIED_O16 = {
         sha256="cfc5f9643803918dd1d37bb0e21600132b6ae409b58b7b5a0c727cc7e8636fa0"),
 }
 O16_PROVENANCE = {"change": ("quaidsFit()/_qsModelName label linear == 0, maxiter == 1 as \"Stone QUAIDS\" "
-                             "(tier Experimental) instead of \"LA-AIDS\" (CHANGELOG Unreleased, Changed)"),
-                  "branch": "ec78/stage-a-docs-correctness (commit 33a8e0e)",
+                             "(tier Experimental) instead of \"LA-AIDS\" (CHANGELOG Unreleased, Changed), and printQuaids' one-step heading for it"),
+                  "branch": "ec78/stage-a-docs-correctness (commits 33a8e0e, df16d3e)",
                   "decision": "owner decision O16 (2026-12-31), dev/ROADMAP.md"}
 # lexical screen: no harness driver may compare a model label or read a tier
 O16_HARNESS_SCREEN = re.compile(r"\.model\s*\$==|\$==\s*[\w.]*\.model\b|\btier\b|_qsTier|_qsModelName|Stone QUAIDS",
