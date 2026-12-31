@@ -5,12 +5,18 @@ status`) at the start of a new session instead of relying on prior chat
 history. See `CLAUDE.md` for durable project knowledge and
 `dev/GOLD_STANDARD_TODO.md` for the full historical decision log.
 
-_Last updated: 2026-12-30 (0.7.0 release step, owner decision O12: branch `ec78/release-0.7.0` rebased onto `master` `1fdd7d7` (quaidsFull G0071 fix, PR #46, O15); release gate GO on `c554ad8` against a private package copy; not pushed, tagged or released; earlier: roadmap adopted 2026-12-25, D-C2.5, D-C4.5, D-C4.4, O13 and F8 merged)_
+_Last updated: 2026-12-31 (QUAIDS 0.7.0 released: PR #47 merged as `9ab6b83`, tag `v0.7.0`, GitHub release published, CI-runner install done, master CI green; earlier: 0.7.0 release step O12 with release gate GO on `c554ad8`, roadmap adopted 2026-12-25, D-C2.5, D-C4.5, D-C4.4, O13 and F8 merged)_
 
 ## Current Objective
 
-**QUAIDS 0.7.0 release candidate (release date 2026-12-30), not yet published.** The
-0.7.0 release step (owner decision O12) is committed on the local branch
+**QUAIDS 0.7.0 released.** Merged as PR #47 (`9ab6b83`, now `master`);
+tag `v0.7.0` on `9ab6b83`; GitHub release "QUAIDS 0.7.0" published
+2026-12-31 with asset `quaids.0.7.0.zip` (SHA-256
+`fa98a9951319d435176bef0dec9461954888755c5fbf31345de62f9bb9b18f4a`, the
+gate run 4 artifact); installed into `C:\gauss26\pkgs\quaids` for the CI
+runner on 2026-12-30; master CI run 52880309736 passed (attempt 2;
+attempt 1 failed only because the install ran during that run). The
+0.7.0 release step (owner decision O12) was the branch
 `ec78/release-0.7.0` on top of `master` `1fdd7d7` (which has the
 `quaidsFull()` G0071 fix, PR #46, owner decision O15): version 0.7.0 in
 `package.json`, `CITATION.cff` (date-released 2026-12-30) and
@@ -19,12 +25,7 @@ and 16 added to `tests/run_examples_smoke.ps1`. Release gate **GO**
 (2026-12-30) on `c554ad8`: full source suite, artifact (SHA-256
 `fa98a995…9b18f4a`), installed-package tests and all 17 example smoke
 tests passed (gate run 3 had failed `02_dataframe_input.e` on the G0071
-bug). Gate evidence: `dev/experiments/v070_release_gate/README.md`. **Still to do, each needs
-the owner's approval:** push the branch and open a PR, merge, tag
-`v0.7.0`, publish the GitHub release with the asset checksum, and install
-0.7.0 into `C:\gauss26\pkgs\quaids` on the CI runner. Until that install,
-master CI's example smoke step (against the installed 0.6.1) fails on
-examples 15 and 16. 0.7.0 contents: the distributional scenario engine
+bug). Gate evidence: `dev/experiments/v070_release_gate/README.md`. 0.7.0 contents: the distributional scenario engine
 public slice (D-C4.5, validated in D-C4.4), the exogenous-expenditure mode
 with the endogeneity test and weak-IV statistics (D-C2.5, Experimental),
 the O13 per-feature tests and the F8 guard scripts. All three
@@ -102,9 +103,9 @@ inherits the fitted model's tier.
   `Get-CalRecordDir` (`$ResultsDir`/`$resultsDir`) and results-review
   nits N2, N5, N7. Branch `ec78/tvp-boundary-inference-b0` still exists
   after its merge; keep it.
-- **Next (recommended):** publish 0.7.0 (owner approval: PR, tag,
-  release, CI-runner install); then 0.8.0 per the roadmap; in parallel A3
-  and E2.
+- **Next (recommended):** in progress: A3 (descriptive comparison of
+  the MVP with `quaidsFit()`) and E2 (real-data sourcing; memo drafted,
+  owner decisions pending); then 0.8.0 per the roadmap.
 
 **TVP speed stages T1 (design, PR 28) and T2 (study, PR 35), 2026-12-23
 to 2026-12-25, both merged; T2 result: BFGS does not ship; speed-up parked
@@ -246,8 +247,8 @@ merge). **All 0.7.0 pre-release items are cleared (2026-12-28):** D-C4.4
 (O10) was done, reviewed (`dev/experiments/dc4_4_validation/REVIEW_PR43.md`)
 and merged as #43; the O13 per-feature tests merged as #42; the O12
 release step (version bump, examples 15 and 16 in the smoke list, release
-gate) is the branch `ec78/release-0.7.0` described at the top of this
-section. Examples 15 and 16 were held out of the smoke list until then
+gate) was the branch `ec78/release-0.7.0`, merged as PR #47 and
+released 2026-12-31 (see the top of this section). Examples 15 and 16 were held out of the smoke list until then
 because CI runs it against the installed package, which lacked
 `quaidsendog.src` and `quaidsscenario.src` before 0.7.0.
 
