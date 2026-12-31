@@ -16,8 +16,10 @@ E1, P4, P5 (`dev/reviews/user_readiness_audit/REPORT.md`); CHANGELOG
 "Unreleased". D1 code half done as owner decision O16
 (`"Stone QUAIDS"` label, tier Experimental; manifests re-issued, see
 `dev/ROADMAP.md` O16). The A2 pre-run check now fails by design (A1 re-issued;
-owner accepted 2026-12-31, no A2 re-issue). Open: the GAUSS runs
-(`tests/quaids_model_label_test.e`, the source suite, example 14, S1-S10).
+owner accepted 2026-12-31, no A2 re-issue). GAUSS runs done 2026-12-31
+(label test 19/19, full source suite PASS, examples 14/03/06/12 PASS,
+S1-S10 checked with docs fixes; `dev/reviews/user_readiness_audit/
+STAGE_A_GAUSS_RUN.md`). Open: the merge question.
 Stage B (examples) comes later.
 
 **QUAIDS 0.7.0 released.** Merged as PR #47 (`9ab6b83`, now `master`);

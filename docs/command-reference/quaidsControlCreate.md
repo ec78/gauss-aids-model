@@ -25,7 +25,7 @@ None.
 | `homogenous` | `1` | `1` = impose homogeneity (and test/report symmetry); `0` = unconstrained |
 | `alpha0` | `0` | Fixed value of the translog price-index intercept `alpha_0` |
 | `err` | `.0001` | Relative parameter-change convergence tolerance |
-| `othnam` | `""` | Optional alternate variable names for printed output |
+| `othnam` | `""` | Alternate variable names for printed output. Not usable as of 0.7.0: the field is `string`-typed, so a `(K+N+H)x1` name vector (built with `$|` or `0$+`) fails with `G0071 : Type mismatch`, and a single string fails inside `quaidsFit` (`G0053 : Illegal index`). Leave it at `""`; output then uses `X1..`, `W1..Wn`, `Z1..`. |
 | `b0` | `0` | Optional user-supplied starting values; `0` = use built-in starting values. For `quaidsFit()`, a supplied matrix must match the reduced raw coefficient matrix shape used by the homogeneity stage (`qOut.homogB`). For `quaidsZeroFit()`, it must match the raw, pre-recovery coefficient shape (`zOut.bRaw`) -- **not** `zOut.b`, which is in recovered, absolute-price form and can differ in both shape and basis |
 | `relax` | `1` | Under-relaxation factor for the iterated (`aCtl.maxiter>1`) fixed-point update, `(0,1]`; `1` = no damping. See Remarks |
 | `exogenous` | `0` | Expenditure mode: `0` = IV control function (the default); `1` = exogenous (Experimental, prints a warning on every fit). Set it with [quaidsSetExpenditureMode](quaidsSetExpenditureMode.md) |

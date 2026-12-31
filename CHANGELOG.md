@@ -58,6 +58,16 @@ No signature change.
   (`exp(totexpPt0)`) and the Stone-index `alpha0` caveat. The
   `quaidsElasFit` `b` argument and the Quick Start preflight message are
   clearer.
+- **Checked with GAUSS** (audit statements S1-S10, record in
+  `dev/reviews/user_readiness_audit/STAGE_A_GAUSS_RUN.md`). The
+  `ptFromQuaids` and `ptModelFromQuaids` examples now `#include
+  quaids.sdf` after `library pubtable, quaids;` (without it every call
+  stops with "QUAIDS not installed"), and `ptFromQuaids` says that an
+  exogenous-mode fit stops with a row-name count error. The
+  `quaidsControlCreate` `othnam` row says the field cannot be used yet.
+  `quaidsRobustFit` says that its `weight` is not checked against the
+  fit. Example 06 now explains a negative CV by the negative fitted
+  Housing share, not by curvature.
 
 ## 0.7.0 - 2026-12-30
 

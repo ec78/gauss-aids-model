@@ -34,14 +34,20 @@ like every other file in `src/`. **Not** listed in `package.json`'s
 return-type annotation (`proc (struct ptTable) = ...`) needs
 `pubtable.sdf`'s struct types declared unconditionally, which would make
 `pubtable` a hard compile-time dependency for the whole `quaids` package
-to compile. A caller `#include`s it directly, after `quaids.sdf`,
-`quaids.src` and `pubtable.sdf`/`pubtable.src` (or `library quaids,
-pubtable;`).
+to compile. A caller `#include`s it directly. With `library` loading the
+order is `library pubtable, quaids;`, then `#include quaids.sdf`, then
+`#include pubtable_quaids.src`. Without the `quaids.sdf` include the
+adapter compiles but every call stops with `'ptFromQuaids' : QUAIDS not
+installed.`, because its body is guarded by the `quaids.sdf` define,
+which `library` loading does not set.
 
-**Expenditure mode not yet shown.** The adapter does not yet report
+**Exogenous mode not supported.** The adapter does not yet report
 the expenditure mode, the expenditure-endogeneity test or the first-stage
-partial F, and its tests do not cover exogenous-mode fits
-([quaidsSetExpenditureMode](quaidsSetExpenditureMode.md)). For those, add
+partial F. An exogenous-mode fit
+([quaidsSetExpenditureMode](quaidsSetExpenditureMode.md)) has no `u`
+row in `qOut.bestB`, but the adapter still adds a `qOut.unam` row name,
+so `ptFromQuaids`/`ptModelFromQuaids` stop with `ptModelSetNames:
+termNames must contain N labels.` For those, add
 the numbers by hand from `qOut.endogTest*`/`ivPartialF` (or the workflow
 fields). Adapter support is left for after 0.7.0.
 
@@ -49,6 +55,7 @@ fields). Adapter support is left for after 0.7.0.
 
 ```gauss
 library pubtable, quaids;
+#include quaids.sdf
 #include pubtable_quaids.src
 
 qOut = quaidsFit(w, intcpt, prices, totexp, instr, aCtl);

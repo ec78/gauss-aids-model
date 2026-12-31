@@ -1,0 +1,23 @@
+new;
+library quaids;
+#include ../../../../examples/example_data.src
+{ w, intcpt, prices, totexp, instr } = quaidsExampleData(3000, 204);
+aCtl = quaidsControlCreate(); aCtl.linear = 0; aCtl.maxiter = 100; aCtl.homogenous = 1; aCtl.err = .0001;
+qOut = quaidsFit(w, intcpt, prices, totexp, instr, aCtl);
+print "S6 converged=" qOut.converged " iterations=" qOut.iterations " model=" $+ qOut.model;
+intcptPt = meanc(qOut.intcptFull); pricesPt0 = meanc(prices); totexpPt0 = meanc(totexp);
+p1 = pricesPt0; p1[2] = p1[2] + ln(1.10);
+p2 = pricesPt0; p2[2] = p2[2] + ln(1.25);
+w1 = quaidsWelfareFit(qOut.bestB, qOut.bestV, intcptPt, pricesPt0, p1, totexpPt0, aCtl);
+w2 = quaidsWelfareFit(qOut.bestB, qOut.bestV, intcptPt, pricesPt0, p2, totexpPt0, aCtl);
+print "S6 CV10 EV10 CV25 EV25:" w1.cv w1.ev w2.cv w2.ev;
+sh0 = quaidsSharesFit(qOut.bestB, qOut.bestV, intcptPt, pricesPt0, totexpPt0, aCtl);
+sh1 = quaidsSharesFit(qOut.bestB, qOut.bestV, intcptPt, p2, totexpPt0, aCtl);
+print "S6 fitted shares at the mean (base):";
+print sh0.w';
+print "S6 fitted shares at the 25% Housing price:";
+print sh1.w';
+print "S6 first-order CV approx x*w_housing*dlnp (10%, 25%):" exp(totexpPt0)*sh0.w[2]*ln(1.10) exp(totexpPt0)*sh0.w[2]*ln(1.25);
+print "S6 observed mean Housing share:" meanc(w[.,2]);
+print "S6 Slutzky eigenvalues at the mean (one point):";
+call quaidsSlutzky(qOut.bestB, intcptPt', pricesPt0', totexpPt0, aCtl);

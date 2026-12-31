@@ -46,6 +46,7 @@ Not part of `package.json`'s `src` array -- see
 
 ```gauss
 library pubtable, quaids;
+#include quaids.sdf
 #include pubtable_quaids.src
 
 mdl = ptModelFromQuaids("Good 1", qOut, 1);
