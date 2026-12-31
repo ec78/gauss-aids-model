@@ -13,7 +13,7 @@ Use cases: consumer demand estimation, welfare analysis, elasticity
 calculation, testing demand-theory restrictions (homogeneity, symmetry,
 overidentification).
 
-This library is a **public alpha** (package version `0.6.0`). Its public
+This library is a **public alpha** (package version `0.7.0`). Its public
 API is usable, documented, and tested, but has not yet reached the
 compatibility guarantees of a `1.0.0` release -- see
 [Compatibility Policy](#compatibility-policy) below. The full feature set

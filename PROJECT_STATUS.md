@@ -5,11 +5,33 @@ status`) at the start of a new session instead of relying on prior chat
 history. See `CLAUDE.md` for durable project knowledge and
 `dev/GOLD_STANDARD_TODO.md` for the full historical decision log.
 
-_Last updated: 2026-12-25 (roadmap `dev/ROADMAP.md` adopted as the working plan; TVP speed-up parked after T2, owner decision O9; A2 covariance PASS, PR #36; D-C2.4 size/power pass for all three models, PR #34; D-C2.3 and D-C4.3 merged; next for 0.7.0: D-C2.5 and the D-C4 public slice)_
+_Last updated: 2026-12-30 (0.7.0 release step, owner decision O12: branch `ec78/release-0.7.0` rebased onto `master` `1fdd7d7` (quaidsFull G0071 fix, PR #46, O15); release gate GO on `c554ad8` against a private package copy; not pushed, tagged or released; earlier: roadmap adopted 2026-12-25, D-C2.5, D-C4.5, D-C4.4, O13 and F8 merged)_
 
 ## Current Objective
 
-**QUAIDS 0.6.1 is the current shipped release (2026-12-23).** Tag
+**QUAIDS 0.7.0 release candidate (release date 2026-12-30), not yet published.** The
+0.7.0 release step (owner decision O12) is committed on the local branch
+`ec78/release-0.7.0` on top of `master` `1fdd7d7` (which has the
+`quaidsFull()` G0071 fix, PR #46, owner decision O15): version 0.7.0 in
+`package.json`, `CITATION.cff` (date-released 2026-12-30) and
+`docs/public-api.json`; CHANGELOG `## 0.7.0 - 2026-12-30` (redated from 2026-12-28 to the publish day); examples 15
+and 16 added to `tests/run_examples_smoke.ps1`. Release gate **GO**
+(2026-12-30) on `c554ad8`: full source suite, artifact (SHA-256
+`fa98a995…9b18f4a`), installed-package tests and all 17 example smoke
+tests passed (gate run 3 had failed `02_dataframe_input.e` on the G0071
+bug). Gate evidence: `dev/experiments/v070_release_gate/README.md`. **Still to do, each needs
+the owner's approval:** push the branch and open a PR, merge, tag
+`v0.7.0`, publish the GitHub release with the asset checksum, and install
+0.7.0 into `C:\gauss26\pkgs\quaids` on the CI runner. Until that install,
+master CI's example smoke step (against the installed 0.6.1) fails on
+examples 15 and 16. 0.7.0 contents: the distributional scenario engine
+public slice (D-C4.5, validated in D-C4.4), the exogenous-expenditure mode
+with the endogeneity test and weak-IV statistics (D-C2.5, Experimental),
+the O13 per-feature tests and the F8 guard scripts. All three
+pre-release items (D-C4.4 under O10, the O13 tests, the O12 release
+step) are cleared.
+
+**Prior release: QUAIDS 0.6.1 (2026-12-23).** Tag
 `v0.6.1` points to commit `d9461ee`, which is `master`. The GitHub release
 asset `quaids.0.6.1.zip` has SHA-256
 `2b0a3499d129d1f5201a777469116be7dceecf42daacf6ffbfba86e1f614e14c`.
@@ -40,8 +62,10 @@ research report is
 Still open: the diagnostics excluded from 0.5.0 (O4), whether a new
 estimator becomes the default (O7), GAUSS 27 pre-release information (O8).
 
-**Roadmap status (2026-12-25).** Tiers are unchanged from 0.6.1; A2 and
-D-C2.4 are dev-only evidence and move no tier.
+**Roadmap status (2026-12-25; D-C2, D-C4 and F updated 2026-12-28).**
+Tiers are unchanged by 0.7.0: A2 and D-C2.4 are dev-only evidence and move
+no tier; the exogenous mode ships Experimental and the scenario engine
+inherits the fitted model's tier.
 - **A (direct LM):** A0 done (#18); A1 frozen (#31); P2 (#30) and P3
   (#29) done; **A2 done, verdict PASS** (#36,
   `dev/experiments/a2_covariance/RESULTS.md`; claim limited to the
@@ -55,31 +79,32 @@ D-C2.4 are dev-only evidence and move no tier.
   (#22, in CHANGELOG Unreleased), **D-C2.4 done, all three models pass**
   (#34, #37, `dev/experiments/dc2_size_power_d4/RESULTS.md`; 10 gated
   pairs pass but are not clean, and T = 100, ungated, over-rejects).
-  **D-C2.5 public integration in review** (2026-12-26, branch
-  `ec78/exogenous-expenditure-public-integration`; docs, `public-api.json`,
+  **D-C2.5 public integration merged** (#41; docs, `public-api.json`,
   7 command-reference pages, example 15, installed-API gate blocks; no
-  `src/` change, no version bump). The `pubtable` adapter is left for
+  `src/` change); O13 per-feature tests merged (#42); F8 guards merged
+  (#45); all in 0.7.0. The `pubtable` adapter is left for
   after 0.7.0 (owner decision O11); the robust endogeneity Wald
   stays withheld.
 - **D-C4:** D-C4.1 (#20), D-C4.3 merged (#24). PR #25 (check R1, the
   independent Python reference) was closed unmerged because its files had
   been replayed into #24 and merged with it; R1 is done. **D-C4.5 public
-  slice in review** (branch `ec78/distributional-scenario-engine-slice`):
+  slice merged** (#40):
   docs, `public-api.json`, 13 command-reference pages, example 16, for
   household CV/EV, scenarios, incidence with `seParam`/`seDesign`
   (strata/PSU/FPC) and the workflow entry point. Not public in 0.7.0:
   compare, replication/bootstrap, and the `pubtable` adapter (left for
   after 0.7.0, owner decision O11, 2026-12-26; `src/pubtable_quaids.src`
-  and the D-C2.2 manifest stay unchanged). D-C4.4 deferred to before the
-  0.7.0 release step (O10). No version bump (release step).
+  and the D-C2.2 manifest stay unchanged). D-C4.4 validation run done,
+  reviewed and merged (#43, O10). In 0.7.0.
 - **E:** E1 merged (#21). E2, E3, E4 not started; E2 (Poi 2012 data) is
   on the critical path for any external QUAIDS reference.
 - **F:** open T2 follow-ups (roadmap F7): `run_t2.ps1` line 893
   `Get-CalRecordDir` (`$ResultsDir`/`$resultsDir`) and results-review
   nits N2, N5, N7. Branch `ec78/tvp-boundary-inference-b0` still exists
   after its merge; keep it.
-- **Next (recommended):** 0.7.0 = D-C2.5 + D-C4 public slice; in
-  parallel A3 and E2.
+- **Next (recommended):** publish 0.7.0 (owner approval: PR, tag,
+  release, CI-runner install); then 0.8.0 per the roadmap; in parallel A3
+  and E2.
 
 **TVP speed stages T1 (design, PR 28) and T2 (study, PR 35), 2026-12-23
 to 2026-12-25, both merged; T2 result: BFGS does not ship; speed-up parked
@@ -152,7 +177,7 @@ the merge after fixes. The branch is now rebased onto 0.6.1 (`d9461ee`):
 Record and open items: `dev/experiments/dc2_exogenous/README.md` section 5.
 
 D-C2.4 (size/power study) is done since (PR #34, all three models pass).
-D-C2.5 (docs, `public-api.json`) is in review; version 0.7.0 is a separate release step.
+D-C2.5 (docs, `public-api.json`) merged as #41 and ships in 0.7.0.
 
 **D-C2.2 freeze manifest re-issue (2026-12-24, owner-approved, PR #32):**
 additions only, following the A0 precedent, so PR #24 (scenario engine) can
@@ -217,38 +242,14 @@ quaidsFit()'s unweighted Stone index; also affects the shipped
 master until D-C4.5 lands** (the D-C4.5 PR from branch
 `ec78/distributional-scenario-engine-slice` is what this waits on; the
 0.7.0 version bump is a separate release step after D-C2.5 and D-C4.5
-merge). **Open pre-release item: D-C4.4** (validation run: full suite,
-references, recovery K5, timing on `H = 10,000`, with its own independent
-review and owner approval) is deferred to before the 0.7.0 release step
-(owner decision O10, 2026-12-26); it does not block merging D-C4.5, but
-no release may be cut until it is done and approved. The run itself was
-done on 2026-12-27 (`dev/experiments/dc4_4_validation/README.md`):
-- the suite passed 21 of 21;
-- K5 passed;
-- R1 and R2 reran identical to the committed references;
-- the timing is descriptive only.
-
-It is waiting for independent review and owner approval. **Open pre-release
-item: the D-C2.5 per-feature test extensions** (workflow, survey, robust,
-replicate, schema, print format; owner decision O13, 2026-12-26) land in a
-follow-up stage; no release is cut until they are merged. That stage
-(Stage O13, branch `ec78/dc2-exog-feature-tests`, 2026-12-27) is in review:
-seven new `tests/quaids_exog_*_test.e` files, wired into
-`run_source_tests.ps1`, with no `src/` change. No test contradicted the
-public docs; there is one docs wording fix on `_exogInner` with
-`instr = 0` (review N4). The item is cleared when that PR merges. **Open
-pre-release item: the 0.7.0 version bump and release-script update**, one
-separate release step after D-C4.5 and D-C2.5 merge (owner decision O12,
-2026-12-26). Until then `docs/public-api.json` keeps `"version": "0.6.1"`
-while already listing the new 0.7.0 API.
-`examples/16_distributional_scenarios.e` is deliberately **not**
-in `tests/run_examples_smoke.ps1` yet: CI runs that list against the
-installed 0.6.1 package, which has no `quaidsscenario.src`, so adding it
-now would break master CI. Its smoke-list entry lands with the 0.7.0
-release step (after the rebuild and install).
-`examples/15_exogenous_and_endogeneity.e` (D-C2.5, PR #41) is held out of
-the smoke list for the same reason (the installed 0.6.1 lacks
-`quaidsendog.src`); its entry also lands with the 0.7.0 release step.
+merge). **All 0.7.0 pre-release items are cleared (2026-12-28):** D-C4.4
+(O10) was done, reviewed (`dev/experiments/dc4_4_validation/REVIEW_PR43.md`)
+and merged as #43; the O13 per-feature tests merged as #42; the O12
+release step (version bump, examples 15 and 16 in the smoke list, release
+gate) is the branch `ec78/release-0.7.0` described at the top of this
+section. Examples 15 and 16 were held out of the smoke list until then
+because CI runs it against the installed package, which lacked
+`quaidsendog.src` and `quaidsscenario.src` before 0.7.0.
 
 The 0.5.0-era items below are kept as history; where they conflict with
 the paragraph above or with `dev/ROADMAP.md`, those win.

@@ -4,14 +4,47 @@ All notable changes to this project are documented here. Public semantic
 versioning begins with `0.1.0`; the higher-numbered entries below are retained
 as internal milestone history and were never public compatibility promises.
 
-## Unreleased
+## 0.7.0 - 2026-12-30
 
-Roadmap stage D-C2.3 adds new `src/` code: the exogenous-expenditure mode
-with the endogeneity test and weak-instrument statistics. Stage D-C2.5
-makes it public API (docs, command-reference pages, `docs/public-api.json`,
-example 15; see "Documentation (D-C2.5)" below). The version bump to 0.7.0
-is a separate release step, and `pubtable` support is deferred. The size
-and power study is D-C2.4.
+Minor release: exogenous-expenditure mode and applied welfare. New public
+procedures, structs and struct fields; no existing signature changes. One
+shipped output changes: `quaidsPreflight()`'s `weakIV` flag (see
+"Changed" below).
+
+- **Distributional scenario engine, public slice** (D-C4.5, validated in
+  D-C4.4): household CV/EV, price and tax/subsidy scenarios, first- and
+  second-order approximations, revenue and excess burden, and
+  survey-weighted incidence tables with `seParam` and `seDesign`
+  (strata/PSU/FPC), plus the scenario workflow entry point. The results
+  inherit the fitted model's tier.
+- **Exogenous-expenditure mode** (D-C2.3, public in D-C2.5),
+  **Experimental**: offered alongside the IV default, with a printed
+  warning on every exogenous fit, the expenditure-endogeneity test
+  reported by default, and weak-instrument statistics. The D-C2.4
+  size/power evidence is stated only in its protocol template wording.
+- **Tests**: per-feature exogenous-mode test extensions (Stage O13) and
+  the exogenous-mode guard scripts for `quaidsCurvatureBootstrapFit` and
+  `quaidsStabilityMultiStart` (roadmap F8). Roadmap F7 records the T2
+  harness follow-ups as notes for any future TVP protocol (dev-only).
+- Not in 0.7.0: the `pubtable` adapter for these features (owner decision
+  O11), scenario comparison and replication (internal, may change), and
+  the robust endogeneity Wald (withheld).
+
+### Release (0.7.0 release step, owner decision O12)
+
+- Version 0.7.0 in `package.json`, `CITATION.cff` (date-released
+  2026-12-30), `docs/public-api.json` and this heading; `README.md` states
+  the package version. The release step set 2026-12-28; the date was
+  changed to the publish day, 2026-12-30, before the merge (owner decision).
+- `tests/run_examples_smoke.ps1` now runs
+  `examples/15_exogenous_and_endogeneity.e` and
+  `examples/16_distributional_scenarios.e`; both need the 0.7.0 install,
+  so they were held back until this step.
+- `docs/METHODOLOGY_NOTES.md`: the D-C2.4 results link now uses the
+  GitHub URL, like `README.md`'s links into `dev/`; the relative
+  `../dev/...` link failed the release artifact's archive-level link
+  check, because `dev/` is not shipped.
+- Release gate evidence in `dev/experiments/v070_release_gate/`.
 
 ### Fixed
 
@@ -108,7 +141,7 @@ and power study is D-C2.4.
 Distributional scenario engine, `src/quaidsscenario.src` (in
 `package.json`'s `src` array since D-C4.3, PR #24; public API from
 D-C4.5). New public procedures and structs; no existing signature or
-output changes. The version bump to 0.7.0 is a separate release step.
+output changes.
 
 - Scenario builders `quaidsScenarioPrice()`, `quaidsScenarioAdValorem()`
   (pass-through `rho`), `quaidsScenarioSpecific()` (per-unit, price
@@ -157,9 +190,9 @@ output changes. The version bump to 0.7.0 is a separate release step.
 - Docs: 13 command-reference pages, "Distributional Welfare and
   Incidence" sections in the methodology notes and usage guide, data
   preparation section 9, troubleshooting rows, feature support matrix and
-  README rows, and `examples/16_distributional_scenarios.e` (not yet in
-  `tests/run_examples_smoke.ps1`: that list runs against the installed
-  package, so the entry lands with the 0.7.0 release step).
+  README rows, and `examples/16_distributional_scenarios.e` (added to
+  `tests/run_examples_smoke.ps1` in the 0.7.0 release step: that list runs
+  against the installed package).
 - **Not public in 0.7.0** (installed with the file, undocumented, may
   change): `quaidsScenarioCompare()` / `printQuaidsScenarioCompare()`,
   `quaidsScenarioReplicateFit()` and `quaidsScenarioBootstrapFit()`, listed
@@ -176,8 +209,8 @@ output changes. The version bump to 0.7.0 is a separate release step.
   The `pubtable` adapter (design section 8.4) is left for after 0.7.0
   (owner decision O11, 2026-12-26); `src/pubtable_quaids.src` and the
   D-C2.2 freeze manifest stay unchanged. The D-C4.4 validation run is
-  deferred to before the 0.7.0 release step (owner decision O10); no
-  release is cut until it is done and approved.
+  deferred to before the 0.7.0 release step (owner decision O10); it was
+  done, reviewed and merged (PR #43) before the release.
 
 ### Development (dev-only, D-C4.4 scenario engine validation run)
 
@@ -192,8 +225,8 @@ output changes. The version bump to 0.7.0 is a separate release step.
   - The R2 R `survey` rerun: identical after line-ending normalisation.
   - Timing on `H = 10,000` (the fixture stacked five times): descriptive
     only, with no threshold and no performance claim.
-  - Drivers, raw logs and a README are included. The run still needs
-    independent review and owner approval.
+  - Drivers, raw logs and a README are included. Independent review
+    `REVIEW_PR43.md` (merge after fixes); merged as PR #43.
 
 ### Documentation (D-C2.5, public integration of the exogenous-expenditure mode)
 
@@ -228,11 +261,11 @@ output changes. The version bump to 0.7.0 is a separate release step.
   withheld-robust-test and `weakIV` rows.
 - New example `examples/15_exogenous_and_endogeneity.e`. It needs the
   0.7.0 install (examples use `library quaids;`), so its
-  `tests/run_examples_smoke.ps1` entry lands with the 0.7.0 release step,
-  not here (CI runs the smoke list against the installed 0.6.1). The installed-API gates
+  `tests/run_examples_smoke.ps1` entry landed with the 0.7.0 release step,
+  not in D-C2.5 (CI ran the smoke list against the installed 0.6.1). The installed-API gates
   `tests/package_public_api.e` and `package_public_api_core_only.e`
-  exercise the new procedures (checked against the source tree; to be run
-  against the installed package at the 0.7.0 release gate).
+  exercise the new procedures (checked against the source tree, and against the
+  installed package at the 0.7.0 release gate).
 - Not in this stage: the `pubtable` adapter (design section 8.4) is left
   for after 0.7.0 (owner decision O11, 2026-12-26); `src/pubtable_quaids.src`
   and the D-C2.2 freeze manifest stay unchanged.

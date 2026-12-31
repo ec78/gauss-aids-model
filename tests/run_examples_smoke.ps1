@@ -95,6 +95,12 @@ if (-not $SkipTVPKalman) {
     $examples += "14_tvp_aids_estimation.e"
 }
 
+# 0.7.0: core-only (library quaids;), so never skipped. They need the
+# 0.7.0 install (quaidsendog.src, quaidsscenario.src), which is why they
+# joined this list only at the 0.7.0 release step.
+$examples += "15_exogenous_and_endogeneity.e"
+$examples += "16_distributional_scenarios.e"
+
 if ($ExampleList.Count -gt 0) {
     # `powershell -File` hands a comma list over as ONE string, so split.
     $examples = @($ExampleList | ForEach-Object { $_ -split "," } | Where-Object { $_ })
