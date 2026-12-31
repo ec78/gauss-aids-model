@@ -29,3 +29,7 @@ release_records/
 # By-product of tests/run_source_tests.ps1 (an early step writes a
 # no-deps package-lock.json at the repo root); never tracked.
 /package-lock.json
+
+# Python bytecode (e.g. from the dev/experiments manifest tools)
+__pycache__/
+*.pyc
