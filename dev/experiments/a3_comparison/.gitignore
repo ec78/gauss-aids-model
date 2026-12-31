@@ -1,0 +1,7 @@
+# Python build artifacts (review S4)
+__pycache__/
+*.pyc
+# Generated job files: the template with four tokens filled in; regenerate
+# with regen_jobs.py (review output-size recommendation 1)
+out/jobs/*.e
+out_pilot/jobs/*.e

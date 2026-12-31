@@ -7,8 +7,12 @@ designs, sample sizes or data not run. It changes no shipped behaviour,
 tier or API. Design, cells, metrics and seeds: `README.md` (committed with
 the harness at `7678fcb`, before the study run).
 
-- Base `master` `9ab6b83` (0.7.0); harness commit `7678fcb`; branch
-  `ec78/a3-mvp-comparison`.
+- Base `master` `9ab6b83` (0.7.0); harness commit `7678fcb`, results
+  commit `e055677`; branch `ec78/a3-mvp-comparison`. After the independent
+  review the branch was rebased onto `master` `314c85d`, so these two
+  commits are now `6b7248b` and `c3dbf94` (same A3 content; the rebase
+  touched nothing in this directory). The hashes in the logs and below are
+  the ones recorded at run time.
 - Run 2026-12-31 06:29-10:09 (local time), GAUSS 26.1.4 (`C:\gauss26\tgauss.exe`)
   with a private GAUSS home (`GAUSS26_CFG`, README section 7), Python 3.12.0.
   One tgauss process at a time.
@@ -41,7 +45,12 @@ at the estimate, with the price index built from that estimate.
 The `_a3Crit` cross-check (exact for the MVP to 1e-14, and to 3e-8 for the
 shipped `homogCrit`) is what makes the criterion comparisons below
 meaningful: both estimators are scored by one function that reproduces
-each one's own number.
+each one's own number. The 3e-8 is not noise: shipped `homogCrit`
+(`src/quaids.src`, homogeneity stage) is computed from the residual moments
+of the last iteration, whose `lx` is built from the previous iterate `b0`,
+not from the returned `b`; with the default `err = 1e-4` a gap of this
+size is expected. The long-iteration arm's `homogCrit` was not recorded, so
+the gap cannot be shown to shrink with `err = 1e-10` from these files.
 
 ## 2. Outcomes and convergence
 
@@ -60,7 +69,7 @@ selected start needed 3-10 LM iterations. MVP selected starts are spread
 over many recipes (H: start 5 in 574 runs, 14 in 372, 3 in 228, ...), so
 the selection is not dominated by recipe 1 (Stone).
 
-## 3. Homogeneity-only endpoints (MH vs QH): the same estimand, two algorithms
+## 3. Homogeneity-only model (MH vs QH): two estimators
 
 Condensed from Table 3 (max |difference| over all coefficients, median
 [max] over replications; dCrit = crit(MH) - crit(QH)):
@@ -79,7 +88,8 @@ Condensed from Table 3 (max |difference| over all coefficients, median
 | other 11 cells | 9.7e-06 to 1.2e-05 (medians) | 3e-08 to 1.1e-06 (medians) | 98-100 MH higher |
 
 Pooled: MH has the higher criterion in 1677 replications, ties (|d| <=
-1e-8) in 273, and **QH is never higher (0 of 1950)**. The two points are
+1e-8) in 273, and **QH is never higher by more than the 1e-8 tie band (0 of 1950;
+smallest dCrit -1.4e-9)**. The two points are
 "the same point" (max difference <= 1e-6) in 101 replications (all 100 of
 D17, 1 of D03). Largest difference anywhere: 1.4e-04 (D06). Nothing
 crossed Table 7's 1e-3 outlier line.
@@ -89,10 +99,26 @@ fit is the same point as the default fit to within 1e-7 (per-cell median
 of max |QS - LS| 2e-12 to 1.2e-08, max 7.3e-08) and leaves the gap to MH
 unchanged (Table 4: MH-LH equals MH-QH to two digits in every cell).
 
-**Likely cause: the two algorithms stop at different points of the same
-objective.** Table 6b gives the gradient of the exact criterion
-(central difference, step 1e-5, over the homogeneity-only free
-coordinates):
+**Cause: they are different estimators.** The MVP's H endpoint maximises
+`-ln det(Sigma)` with the translog index built from the same coefficients
+(Gaussian quasi-ML). The shipped iteration (`src/quaids.src`, iteration
+loop) re-solves the share regressions with `lx` built from the previous
+iterate; the regressors are the same in every equation, so OLS equals SUR
+given the index, and its fixed point solves the OLS normal equations with
+the index frozen at the estimate. It does not solve the first-order
+conditions of the criterion, in which the index also moves with alpha and
+gamma. Iterated FGLS coincides with ML only for systems linear in the
+parameters, and here `lx` depends on them. Both estimators are consistent
+under correct specification; this is the standard iterated-linear AIDS
+fixed point, not a defect of `quaidsFit()`. The shipped covariance's
+Jacobian is the derivative of exactly those frozen-index equations, so the
+shipped inference is consistent with the estimator it computes. Under
+misspecification (D18) the two may have different pseudo-true values.
+
+As expected for an estimator that solves different equations, the shipped
+fixed point is not a stationary point of this criterion. Table 6b gives
+the gradient of the exact criterion (central difference, step 1e-5, over
+the homogeneity-only free coordinates):
 
 | | MVP H | shipped `b` | long `b` |
 | --- | --- | --- | --- |
@@ -102,19 +128,22 @@ coordinates):
 The two distributions do not overlap: every MVP H endpoint has a smaller
 gradient than every shipped fixed point. The MVP H endpoint is a
 near-stationary point of the criterion (as the LM stopping rule intends);
-the shipped fixed point, even iterated to 1e-10, is not. A reading
-consistent with this (not tested separately here): the shipped iteration
-re-solves the share regressions with the price index held at the previous
-coefficients, so its fixed point satisfies the regression normal
-equations given the index, not the first-order conditions of the
-criterion in which the index also moves with alpha and gamma. The
-resulting difference is small next to sampling error (Table 5: MH and QH
-are at the same distance from the truth to four digits in every cell),
-grows as T falls (1.1e-5 at T = 3000 to 5.9e-5 at T = 100) and is
-largest on D22. It is smallest where the index's dependence on the
-coefficients matters least or the objective is flat: D17 (small shares,
-small gamma), D03, and D08 (little price variation: coefficients differ
-by 1.6e-5 but the criteria tie).
+the shipped fixed point, even iterated to 1e-10, is not, as its own
+estimating equations imply. The finite-difference step was not varied
+(see section 7, limitations). The independent review checked that each
+shipped gradient has the size a local quadratic model predicts from the
+observed criterion and coefficient gaps (median ratio 2.0), so it is not
+finite-difference noise.
+
+The difference between the two estimators is small next to sampling error
+(Table 5: MH and QH are at the same distance from the truth to four digits
+in every cell). It grows as T falls (1.1e-5 at T = 3000 to 5.9e-5 at
+T = 100, roughly like T^-1/2, as a difference between two consistent
+estimators would; a description, not a test) and is largest on D22.
+Possibly it is smallest where the index's dependence on the coefficients
+matters least or the objective is flat: D17 (small shares, small gamma),
+D03, and D08 (little price variation: coefficients differ by 1.6e-5 but
+the criteria tie). That explanation was not tested.
 
 ## 4. Symmetric estimates (MS vs QS): two different estimators
 
@@ -146,16 +175,20 @@ D23) beta and the u row differ about as much as gamma.
 
 **Likely cause: the symmetry step.** MS maximises the criterion subject to
 symmetry. QS is shipped `quaidsFit()`'s minimum-distance projection of its
-homogeneity estimate onto symmetry, weighted by that fit's classical
-covariance and with the price index of the homogeneity estimate held
-fixed (`src/quaids.src`, symmetry block). It is not designed to maximise
+homogeneity estimate onto symmetry, weighted by the inverse of that fit's
+covariance `v` and with the price index of the homogeneity estimate held
+fixed (`src/quaids.src`, symmetry block). That `v` is the sandwich
+`Ji'Sgma*Ji` of the homogeneity stage; in IV mode `Sgma` includes the
+control-function (generated-regressor) term, so it is not the classical
+covariance. It is not designed to maximise
 the criterion, and Table 6b shows it does not: the symmetric-coordinate
 gradient at QS has per-cell medians 3.2e-02 to 4.1 (min 6.0e-03 over all
 1950), against 2.4e-05 to 2.4e-03 at MS (max 8.3e-03; the two overlap
 slightly at the extremes). The median MS-QS difference is 31 to 930 times the
 median MH-QH difference in every cell except D13 (1.9 times), so outside
 D13 the symmetry step, not the H-stage algorithm difference of section 3,
-accounts for almost all of it. It
+accounts for almost all of it (the H-stage difference is itself an
+estimator difference, section 3). It
 grows as T falls (median 1.5e-3 at T = 3000, 8.9e-3 at T = 100: a factor
 5.8 for a factor 30 in T, close to the square root), which is what two
 different consistent estimators would show; this is a description, not a
@@ -174,10 +207,11 @@ with QS's `symcCrit` directly.
 pfErr = max |estimate - truth| over every row except u (D18: the
 catalogue's IV-mode pseudo-true value). MH and QH are equally far from the
 truth to four digits in every cell. For the symmetric estimates the
-medians are close, and **QS is the closer of the two more often than MS**:
+medians are close, and **in 16 of 20 cells QS is the closer of the two
+more often than MS** (pooled: QS closer in 1190 of 1950):
 pfErr(MS) < pfErr(QS) in 760 of 1950 replications (24-48 of 100 on most
-cells; 55, 46, 58 and 61 of 100 on the instrument-strength cells D10, D11,
-D12 and D23, and 55 on D13; 15 of 50 on D04). Median pfErr, MS vs QS: e.g.
+cells; 46 of 100 on D11; MS closer more often on D10 (55), D12 (58), D13
+(55) and D23 (61); 15 of 50 on D04). Median pfErr, MS vs QS: e.g.
 0.0033 vs 0.0029 (D01), 0.0212 vs 0.0189 (D06), 0.0182 vs 0.0153 (D08),
 0.0052 vs 0.0057 (D23). This is one summary (a max-norm) of one
 replication count per cell; it says nothing about bias, variance or
@@ -199,20 +233,23 @@ machine with other users' GAUSS jobs present.
 
 ## 7. Summary of disagreements and their likely causes
 
-1. **H stage.** The MVP H endpoint and the shipped fixed point are
-   different points of the same objective: about 1e-5 in the coefficients
-   (up to 1.4e-4 at T = 100), 1e-7 to 1e-6 in the criterion, always in
-   the MVP's favour or tied. Not tolerance (the 1e-10 fixed point is
-   unchanged). Likely cause: the shipped fixed point is not a stationary
-   point of the criterion (gradient 1.6e-3 to 0.66 over all replications,
-   against at most 1.5e-4 at the MVP endpoint).
+1. **Homogeneity-only model.** The MVP H endpoint and the shipped
+   iterated fixed point differ by about 1e-5 in the coefficients (up to
+   1.4e-4 at T = 100) and 1e-7 to 1e-6 in the criterion, always in the
+   MVP's favour or tied. Not tolerance (the 1e-10 fixed point is
+   unchanged). Cause: the shipped iterated fixed point is a different
+   estimator (frozen-index normal equations), not the Gaussian quasi-ML;
+   as expected, it is not a stationary point of `-ln det(Sigma)`
+   (gradient 1.6e-3 to 0.66, against at most 1.5e-4 at the MVP endpoint).
+   The difference is far below sampling error and is not evidence of a
+   defect in `quaidsFit()`.
 2. **Symmetric estimates.** MS and QS differ by about 1e-3 to 1e-2 in the
    coefficients, mostly gamma, and MS has the higher criterion in 1948 of
    1950 replications. Likely cause: different symmetry methods
    (in-objective maximisation vs a fixed-index minimum-distance
    projection), so a different estimator, not a convergence failure of
    either. Despite the lower criterion, QS was nearer the truth (pfErr) in
-   more replications than MS in most cells.
+   more replications than MS in 16 of 20 cells.
 3. **No failures** of either estimator on these seeds. One long-iteration
    shipped run (D13 r = 51) did not reach 1e-10 in 1000 iterations;
    shipped defaults converged everywhere in at most 5 iterations.
@@ -220,6 +257,19 @@ machine with other users' GAUSS jobs present.
 None of this is a claim: the seeds are exploratory, the designs are
 synthetic and one-at-a-time departures from one baseline, and no
 threshold was tested.
+
+**Limitations** (review N5, N6):
+- The finite-difference step of the gradient diagnostic was fixed at
+  h = 1e-5 and not varied. At the extremes the MVP's largest H gradient
+  (1.5e-4) is only about 10 times below the shipped smallest (1.55e-3).
+  The review's quadratic-consistency check supports the separation, but
+  if A5 or D-C1 cites it, an h in {1e-4, 1e-6} check on the pilot
+  replications should come first.
+- The first pilot (r = 1, 2 of the study seeds, before the gradient
+  diagnostic existed) informed adding that diagnostic. Its output was
+  discarded and not committed; apart from the diagnostic, the design did
+  not change.
+- The long-iteration arm's `homogCrit` was not recorded (section 1).
 
 ## 8. Frozen files and manifest verification
 
@@ -259,19 +309,36 @@ lists every repository file changed since its recorded HEAD, and after the
 A3 commit that list also contains the A3 files. None of them is covered by
 any manifest.
 
+After the review (rebased onto `314c85d`, documentation-only changes)
+the verifiers were run again (`logs/manifest_verify_post_review.txt`).
+Every verifier has the same status as above. The `git diff` against the
+new base `314c85d` outside this directory shows 0 paths apart from the two
+status documents this closure updates (`dev/ROADMAP.md`,
+`PROJECT_STATUS.md`), which the script lists separately. The four
+repository docs checks (`verify_package_manifest.ps1`,
+`verify_public_api.ps1`, `verify_docs_consistency.ps1`,
+`verify_docs_quality.ps1`) pass. `314c85d`'s own changes since `9ab6b83`
+touch no `src/`, `tests/` or prototype file, so the run's inputs are
+unchanged on the new base.
+
 ## 9. For the owner
 
 - Nothing here needs a decision to keep the status quo; A3's gate is
   review plus owner approval (roadmap table A).
 - If D-C1 goes ahead, two descriptive facts here bear on its scope
-  questions (A5) without settling them: (a) the shipped H fixed point is
-  not the criterion maximiser, though the difference is far below
-  sampling error; (b) the MVP's symmetric estimate and the shipped
+  questions (A5) without settling them: (a) the shipped iterated fixed
+  point is a different estimator from the MVP's quasi-ML H endpoint
+  (frozen-index normal equations), so it is, as expected, not a
+  stationary point of `-ln det(Sigma)`; the difference is far below
+  sampling error and is not evidence of a defect in `quaidsFit()`; (b) the MVP's symmetric estimate and the shipped
   symmetric estimate are different estimators, and on these designs the
   shipped one was nearer the truth (max-norm) in most cells. Any claim
   about either would need a frozen protocol with fresh seeds; these seeds
   (61,000,000 + 10,000·c + r) are exploratory and should not be reused for
   one.
-- Output size: `out/` is about 18 MB of text, mostly the `COEF` rows
-  (full coefficient matrices of all arms), kept so later summaries need
-  no rerun.
+- Output size: `out/` is about 16 MB of text, almost all the `COEF` rows
+  (full coefficient matrices of all arms), kept uncompressed so later
+  summaries need no rerun. The 215 generated job files (`out*/jobs/*.e`)
+  were removed from the repository after the review; `regen_jobs.py`
+  rebuilds them byte for byte from the template.
+- Independent review and author responses: `REVIEW_A3.md`.

@@ -44,16 +44,30 @@ absolute-price recomputation equals the MVP criterion to 1e-9) relies on
 the same identity, and Table 8 of the results re-checks it on every
 replication.
 
-**Two different questions.** MH vs QH compares two algorithms aimed at the
-same estimator: the homogeneity-constrained maximiser of
-`-ln det(Sigma)` with the translog index built from the same coefficients
-(E2 evidence: the MVP's H endpoint), and the shipped iterated fixed point.
-MS vs QS compares two **different estimators** of the symmetric model: the
-MVP maximises the criterion subject to symmetry; shipped `quaidsFit()`
-projects its homogeneity estimate onto symmetry by minimum distance, using
-the classical covariance of that fit and the price index of the
-homogeneity estimate. Differences between MS and QS are therefore expected
-even when both "converge" and are described, not judged.
+**Two pairs of different estimators.** Both comparisons set two
+different estimators side by side; neither is a test of whether one
+implementation reaches the other's answer.
+- MH vs QH, the homogeneity-only model: the MVP's H endpoint maximises
+  `-ln det(Sigma)` with the translog index built from the same
+  coefficients (Gaussian quasi-ML; E2 evidence). The shipped iterated
+  fixed point solves the share-equation OLS normal equations with the
+  index evaluated at the estimate (frozen-index normal equations,
+  `src/quaids.src` iteration loop). Iterated FGLS coincides with ML only
+  for systems linear in the parameters, and here the regressor `lx`
+  depends on them, so these are two different estimators, both consistent
+  under correct specification. The shipped covariance's Jacobian is the
+  derivative of those frozen-index equations, so shipped inference is
+  consistent with the estimator it computes.
+- MS vs QS, the symmetric model: the MVP maximises the criterion subject
+  to symmetry; shipped `quaidsFit()` projects its homogeneity estimate
+  onto symmetry by minimum distance, weighted by the inverse of that fit's
+  covariance `v` (a sandwich `Ji'Sgma*Ji` that, in IV mode, includes the
+  control-function generated-regressor term) and with the price index of
+  the homogeneity estimate.
+
+Differences in both pairs are therefore expected even when every fit
+converges. They are described, not judged, and none is evidence of a
+defect in either estimator.
 
 ## 3. Designs (E1 catalogue, `tests/quaidsdgp.src`) and sample sizes
 
@@ -129,9 +143,12 @@ Two bands are used **only to count rows** in the tables, not as gates:
 Table 7 originally listed every replication whose H endpoints differ by more
 than 1e-6; cell 1 showed that this is every replication (a systematic gap
 of about 1e-5), so Table 7 now lists only outliers: H difference > 1e-3
-(`H_OUTLIER`), shipped higher by more than 1e-8, a missing MVP result or a
-shipped fit not converged. Only that table's row filter changed; no
-harness, data or other table.
+(`H_OUTLIER`), shipped higher by more than 1e-8, a missing MVP S or H
+result, or a shipped fit not converged (default `qConv` or long-iteration
+`lConv`). Only that table's row filter changed; no harness, data or other
+table. There is no intermediate commit for this amendment; its timing is
+as recorded by the author. The pooled counts of Tables 2-3 report every
+replication regardless of this filter.
 
 The full coefficient matrices of all six arms and the truth are written
 too (`COEF` rows), so any other summary can be computed later from the raw
@@ -150,7 +167,8 @@ r <= 100). The block is A3's alone and is not a confirmatory block: A3 is
 exploratory, so these seeds must not be reused for a later confirmatory
 claim either.
 
-**Overlap check (2026-12-31, on `9ab6b83`).** Searched for any integer in
+**Overlap check (2026-12-31, on `9ab6b83`; rerun with `seed_scan.py`,
+section 8).** Searched for any integer in
 60,000,000-62,999,999 (plain or with thousands separators, not part of a
 hexadecimal digest or decimal number) in every tracked file of the
 checkout (CSV/JSON/TXT outputs included), and with `git grep` on all 122
@@ -191,7 +209,9 @@ The first pilot showed that the long-iteration shipped fixed point is not
 the same point as the MVP's H endpoint. To describe that without a claim,
 one diagnostic was added **before** the study run, and the pilot was rerun
 with it (the version committed here): the finite-difference gradient of
-the exact criterion at each estimate (`_a3Grad`, section 4).
+the exact criterion at each estimate (`_a3Grad`, section 4). The first
+pilot's output was discarded; apart from adding that diagnostic, the
+design did not change.
 
 ## 7. How it runs (GAUSS isolation)
 
@@ -219,6 +239,10 @@ the exact criterion at each estimate (`_a3Grad`, section 4).
   fails with G0290 under the private home and succeeds under the shared
   configuration (`logs/probe_cfg.txt`; the control was run once by hand).
 - Only processes the runner started are ever stopped (watchdog, by PID).
+- The job files the runner wrote (`out*/jobs/*.e`) are the template with
+  four tokens filled in and are not committed; `python -I regen_jobs.py out`
+  (and `out_pilot`) rebuilds them exactly. `run_a3.ps1` writes them anew
+  on a rerun.
 
 ## 8. Files
 
@@ -230,8 +254,11 @@ the exact criterion at each estimate (`_a3Grad`, section 4).
 | `run_a3.ps1` | private GAUSS home, runner, watchdog, resume, `runlog.csv` |
 | `run_study.ps1` | the study run as executed (both `run_a3.ps1` calls, console logs, `logs/study_finished.txt`) |
 | `a3_analyze.py` | tables (`out/analysis/tables.md`) and `summary.json` |
+| `seed_scan.py` | the seed-overlap scan of section 5 (working tree, hex/decimal-aware, plus `git grep` over all refs) |
 | `verify_manifests.py` | runs every freeze/pre-run manifest verifier in `dev/` plus a `git diff` against the base; `logs/manifest_verify_<label>.txt` |
-| `out/`, `out_pilot/` | raw output (`c<cc>_r<first>_<last>.txt`), job logs, `runlog.csv`, analysis |
+| `out/`, `out_pilot/` | raw output (`c<cc>_r<first>_<last>.txt`), job logs (`jobs/*.log`, `*.log.err`), `runlog.csv`, analysis. The generated job files `jobs/*.e` are not committed (`.gitignore`). |
+| `regen_jobs.py` | rebuilds `out*/jobs/*.e` from the template and the output file names, byte for byte as `run_a3.ps1` wrote them (checked against all 215 run copies before they were removed) |
+| `REVIEW_A3.md` | the independent review and the author's responses |
 | `RESULTS.md` | results, written after the run |
 
 ## 9. Frozen files

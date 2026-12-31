@@ -83,8 +83,11 @@ inherits the fitted model's tier.
 - **A (direct LM):** A0 done (#18); A1 frozen (#31); P2 (#30) and P3
   (#29) done; **A2 done, verdict PASS** (#36,
   `dev/experiments/a2_covariance/RESULTS.md`; claim limited to the
-  private `_quaidsSymMvpFit`). Next: A3 and A4 (D5 orders A4 last), then
-  A5.
+  private `_quaidsSymMvpFit`). **A3 done** (exploratory, no claim;
+  `dev/experiments/a3_comparison/RESULTS.md`, review `REVIEW_A3.md`): the
+  MVP and shipped `quaidsFit()` are different estimators of both the
+  homogeneity-only and the symmetric model; no failures on 1,950
+  replications. Next: A4 (QUAIDS no-result seeds), then A5.
 - **C (TVP):** T0 done (#19); T1 done (#28); T2 done (#35, #38), BFGS does
   not ship; **speed-up parked** (owner decision O9, 2026-12-25; no speed
   claim, library unchanged, any retry is a new design and protocol with
@@ -121,9 +124,10 @@ inherits the fitted model's tier.
   `Get-CalRecordDir` (`$ResultsDir`/`$resultsDir`) and results-review
   nits N2, N5, N7. Branch `ec78/tvp-boundary-inference-b0` still exists
   after its merge; keep it.
-- **Next (recommended):** in progress: A3 (descriptive comparison of
-  the MVP with `quaidsFit()`) and E2 (real-data sourcing; memo drafted,
-  owner decisions pending); then 0.8.0 per the roadmap.
+- **Next (recommended):** A3 done (branch `ec78/a3-mvp-comparison`,
+  awaiting owner approval); in progress: E2 (real-data sourcing; memo
+  drafted, owner decisions pending); then A4, A5 and 0.8.0 per the
+  roadmap.
 
 **TVP speed stages T1 (design, PR 28) and T2 (study, PR 35), 2026-12-23
 to 2026-12-25, both merged; T2 result: BFGS does not ship; speed-up parked

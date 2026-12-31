@@ -48,13 +48,22 @@ def main():
         lines.append("      --- full output ---")
         lines.extend("      " + t for t in txt)
     # the strongest check: no tracked file outside this directory differs
-    # from the A3 base commit (master 9ab6b83), committed or not
-    BASE = "9ab6b8363b91ceae14b260d033ef4fb5477c4fc3"
+    # from the A3 base commit, committed or not. The base is the branch's
+    # merge base with origin/master (9ab6b83 for the study run; 314c85d after
+    # the post-review rebase). ALLOWED are the status documents the A3 stage
+    # updates at closure (dev/ROADMAP.md, PROJECT_STATUS.md): they are listed
+    # separately and are not covered by any manifest.
+    ALLOWED = {"dev/ROADMAP.md", "PROJECT_STATUS.md"}
+    BASE = subprocess.run(["git", "merge-base", "HEAD", "origin/master"], cwd=HERE,
+                          capture_output=True, text=True).stdout.strip() or "9ab6b8363b91ceae14b260d033ef4fb5477c4fc3"
     g = subprocess.run(["git", "diff", "--name-only", BASE, "--", os.path.join(DEV, ".."),
                         ":(top,exclude)dev/experiments/a3_comparison"], cwd=HERE, capture_output=True, text=True)
     u = subprocess.run(["git", "status", "--porcelain", "--", os.path.join(DEV, ".."),
                         ":(top,exclude)dev/experiments/a3_comparison"], cwd=HERE, capture_output=True, text=True)
     changed = [x for x in (g.stdout + u.stdout).splitlines() if x.strip()]
+    allowed = sorted({x for x in changed if x.split()[-1] in ALLOWED})
+    changed = [x for x in changed if x.split()[-1] not in ALLOWED]
+    lines.append("INFO allowed status-document changes vs base %s: %s" % (BASE[:7], allowed))
     lines.append("%-4s git diff vs base %s outside dev/experiments/a3_comparison: %d changed/untracked path(s) %s"
                  % ("OK" if not changed and g.returncode == 0 else "FAIL", BASE[:7], len(changed), changed))
     with open(out, "w", encoding="utf-8", newline="\n") as fh:

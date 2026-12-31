@@ -40,7 +40,7 @@ CELLS = {  # c: (label, catalogue id, T)
 # descriptive bands used only to count rows in the tables (not gates)
 CRIT_TIE = 1e-8      # |criterion difference| at or below this: "same objective value"
 COEF_SAME = 1e-6     # max |coefficient difference| at or below this: "same point"
-H_OUTLIER = 1e-3     # Table 7 lists H differences above this (set after study cell 1; see RESULTS.md)
+H_OUTLIER = 1e-3     # Table 7 lists H differences above this (set after study cell 1; see README.md section 4)
 
 
 def num(s):
