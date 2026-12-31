@@ -9,12 +9,12 @@ _Last updated: 2026-12-30 (0.7.0 release step, owner decision O12: branch `ec78/
 
 ## Current Objective
 
-**QUAIDS 0.7.0 release candidate (2026-12-28), not yet published.** The
+**QUAIDS 0.7.0 release candidate (release date 2026-12-30), not yet published.** The
 0.7.0 release step (owner decision O12) is committed on the local branch
 `ec78/release-0.7.0` on top of `master` `1fdd7d7` (which has the
 `quaidsFull()` G0071 fix, PR #46, owner decision O15): version 0.7.0 in
-`package.json`, `CITATION.cff` (date-released 2026-12-28) and
-`docs/public-api.json`; CHANGELOG `## 0.7.0 - 2026-12-28`; examples 15
+`package.json`, `CITATION.cff` (date-released 2026-12-30) and
+`docs/public-api.json`; CHANGELOG `## 0.7.0 - 2026-12-30` (redated from 2026-12-28 to the publish day); examples 15
 and 16 added to `tests/run_examples_smoke.ps1`. Release gate **GO**
 (2026-12-30) on `c554ad8`: full source suite, artifact (SHA-256
 `fa98a995…9b18f4a`), installed-package tests and all 17 example smoke

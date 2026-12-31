@@ -4,7 +4,7 @@ All notable changes to this project are documented here. Public semantic
 versioning begins with `0.1.0`; the higher-numbered entries below are retained
 as internal milestone history and were never public compatibility promises.
 
-## 0.7.0 - 2026-12-28
+## 0.7.0 - 2026-12-30
 
 Minor release: exogenous-expenditure mode and applied welfare. New public
 procedures, structs and struct fields; no existing signature changes. One
@@ -33,8 +33,9 @@ shipped output changes: `quaidsPreflight()`'s `weakIV` flag (see
 ### Release (0.7.0 release step, owner decision O12)
 
 - Version 0.7.0 in `package.json`, `CITATION.cff` (date-released
-  2026-12-28), `docs/public-api.json` and this heading; `README.md` states
-  the package version.
+  2026-12-30), `docs/public-api.json` and this heading; `README.md` states
+  the package version. The release step set 2026-12-28; the date was
+  changed to the publish day, 2026-12-30, before the merge (owner decision).
 - `tests/run_examples_smoke.ps1` now runs
   `examples/15_exogenous_and_endogeneity.e` and
   `examples/16_distributional_scenarios.e`; both need the 0.7.0 install,

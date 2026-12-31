@@ -44,6 +44,13 @@ record is copied into this directory. Logs for runs 1 to 3 are not kept.
 Runs 1 to 3 were on the branch before the rebase onto `1fdd7d7`.
 Commit `953a858` became `c554ad8` in the rebase.
 
+Release date: the gate ran before the release was redated from
+2026-12-28 to the publish day, 2026-12-30. The artifact built at
+`c554ad8` (SHA-256 above) therefore keeps 2026-12-28 in its own
+`CHANGELOG.md` and `CITATION.cff`, and the release record's
+`releaseNotes` keeps it too. The same happened with 0.6.0, whose date
+was set in a separate commit after its gate.
+
 The artifact was not tagged or released. This directory holds evidence
 only. The gate ran on `c554ad8`. The commit that added this directory
 (`6d83eec`) changed only this directory and `PROJECT_STATUS.md`.
