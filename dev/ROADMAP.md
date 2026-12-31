@@ -315,16 +315,16 @@ licence). Reference numbers must come from published tables, R
   allows exogenous expenditure) on Blanciforti86 stays the external check.
 - **C1, QUAIDS: validation weakens.** No maintained open QUAIDS
   implementation was found. The external check becomes (a) published
-  `quaids` output in Poi (2012), Stata Journal 12(3), reproduced on the
-  same data if the example data are obtainable (E2), and (b) an
+  QUAIDS output in Poi (2002), Stata Journal 2(4), and Poi (2008), 8(4),
+  reproduced on the same data (`food.dta`, committed in E2), and (b) an
   independently written open-source replica (Python `scipy` NLSUR,
   written by a separate agent from the paper's equations, not from this
   code). (b) is a second implementation, not third-party software, so the
   QUAIDS claim must say "agrees with a published table and an independent
   replica", never "matches Stata". If (a) is unobtainable, QUAIDS can
   reach at most Supported (scoped) on synthetic and replica evidence.
-- **C3 demographic scaling: weakens** the same way; use Poi (2012)'s
-  published `demographics()` tables if reproducible, plus the `rho = 0`
+- **C3 demographic scaling: weakens** the same way; use [R] `demandsys`'s
+  published demographic-scaling output on `food_consumption.dta` (E2), plus the `rho = 0`
   exact-reduction check and an independent replica.
 - **C6 censoring:** `quaidsce` is unavailable; use published two-step
   applications with data plus a synthetic latent DGP.
@@ -363,13 +363,13 @@ of the symmetry protocol were not run. No QUAIDS reference.
 | Stage | Content | Gate |
 | --- | --- | --- |
 | E1 | DGP catalogue: vary N goods, T, price variation, instrument strength, curvature/near-boundary cases, misspecification; generators in the new file `tests/quaidsdgp.src` (not `tests/quaidsfixtures.src`, which freeze manifests hash). Drafted 2026-12-23 and revised after independent review: [`DGP_CATALOGUE.md`](DGP_CATALOGUE.md), designs D01-D24. | Review; owner approval. |
-| E2 | Real-data sourcing with licence check: Poi (2012) example data, Lewbel-Pendakur 2009 (openICPSR 113307), one household survey. | Owner approval of each dataset. |
-| E3 | Reference numbers from open sources only (O5: no Stata): R `micEconAids` (AIDS), published tables (Poi 2012 for QUAIDS; Lewbel-Pendakur 2009 for EASI), and an independently written Python replica for QUAIDS. Scripts under `tests/fixtures/published/`. | Review; the replica's author must be a different agent from the D-C1 implementer. |
+| E2 | Real-data sourcing with licence check: Poi example data (`food.dta`), Lewbel-Pendakur 2009 (openICPSR 113307), one household survey. Decided 2026-12-31 ([`SOURCING.md`](experiments/e2_data_sourcing/SOURCING.md)): `food.dta` committed; ENIGH as the real-data holdout; EASI data deferred to C7. | Owner approval of each dataset. |
+| E3 | Reference numbers from open sources only (O5: no Stata): R `micEconAids` (AIDS), published tables (Poi 2002/2008 for QUAIDS; Lewbel-Pendakur 2009 for EASI, with C7), and an independently written Python replica for QUAIDS. Scripts under `tests/fixtures/published/`. | Review; the replica's author must be a different agent from the D-C1 implementer. |
 | E4 | Re-measure the shipped estimators on E1 (descriptive) to refresh the 200-seed sweep's single-DGP figures. | Review; owner approval before any doc change. |
 
 **Dependencies.** Feeds A1, D-C1, D-C3 and any tier change. E3 depends on
-D-C2 (exogenous mode for like-for-like numbers) and, for QUAIDS, on E2
-obtaining the Poi (2012) data.
+D-C2 (exogenous mode for like-for-like numbers) and, for QUAIDS, on the
+Poi `food.dta` committed in E2.
 **Effort.** M.
 
 ### F. Release and maintenance

@@ -356,3 +356,27 @@ expenditure instrument).
    terms?
 5. **`food_consumption.dta`:** record it now as the future C3
    demographic-scaling reference ([R] demandsys)?
+
+## 7. Owner decisions (2026-12-31)
+
+1. **`food.dta`: commit it with attribution.** It is committed unchanged
+   at `tests/fixtures/published/poi_food/food.dta` (sha256
+   `fa393d6c90c9468a344434a1ce7edadf39dd238923fc29231726beb0d684e6e4`,
+   from `https://www.stata-press.com/data/r19/food.dta`). The file is
+   accepted under the stata.com terms (informational, non-commercial use,
+   copyright notice kept) and attributed to StataCorp and Poi (2002, 2008,
+   2012). `poi_food/SOURCE.md` records the origin, terms and citations.
+2. **E3's QUAIDS reference is Poi (2002)/(2008), not Poi (2012).** Poi
+   (2012)'s table depends on covariates drawn with Stata's random-number
+   generator. `dev/ROADMAP.md` (workstream D, validation without Stata,
+   and E2/E3) is updated to match.
+3. **Household survey: Mexico ENIGH (INEGI)** is the real-data holdout.
+   Fetching it and deriving a committed subset is E3 work, not done here.
+4. **EASI data (Lewbel-Pendakur 2009; JAE 2021 archive): deferred** until
+   the EASI estimator (C7) is scheduled. Nothing is fetched or committed.
+5. **`food_consumption.dta` is recorded as the future C3
+   demographic-scaling reference**, via [R] `demandsys`'s scaling output.
+   It is not committed now (sha256
+   `547c3f60c8eb764dce4df5875d3f5d55c14f0308b058d71ef29625baed828e85`,
+   `https://www.stata-press.com/data/r19/food_consumption.dta`). Committing
+   it under the same terms as `food.dta` is a decision for C3.
