@@ -1,0 +1,12 @@
+
+GAUSS 26.1.4 (Aug 17 2026, 5565) 64-bit
+(C)Copyright 1984-2026 Aptech Systems, Inc.
+All Rights Reserved Worldwide.
+
+
+Job: probe_cfg.e ( C:\Users\Owner\orca\workspaces\gauss-aids-model\ningyo\dev\experiments\a3_comparison\jobs )
+Thu Dec 31 06:14:36 2026
+
+
+error G0290 : Library not found 'C:\Users\Owner\orca\workspaces\gauss-aids-model\ningyo\dev\experiments\a3_comparison\optmt.lcg'
+	C:\Users\Owner\orca\workspaces\gauss-aids-model\ningyo\dev\experiments\a3_comparison\jobs\probe_cfg.e, line 3

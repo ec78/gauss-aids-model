@@ -1,0 +1,225 @@
+/*
+** a3_lib.src -- A3 descriptive comparison of the private symmetric
+** direct-LM MVP _quaidsSymMvpFit() with shipped quaidsFit() (roadmap stage
+** A3, owner decision D6). EXPLORATORY: no evidence claim, no gate. See
+** README.md in this directory for the design, metrics and seeds.
+*/
+
+/* ------------------------------------------------------------------ */
+/* Cell table (README section 3). c = 1..20.                            */
+/* ------------------------------------------------------------------ */
+
+proc (1) = _a3NCells();
+    retp(20);
+endp;
+
+/* catalogue id of cell c */
+proc (1) = _a3CatalogueId(c);
+    local ids;
+    ids = 1|1|1|6|3|4|8|9|10|11|12|13|15|16|17|18|21|22|23|24;
+    if c < 1 or c > _a3NCells() or c /= round(c);
+        errorlog "_a3CatalogueId: cell c must be an integer in 1.._a3NCells().";
+        end;
+    endif;
+    retp(ids[c]);
+endp;
+
+/* the spec of cell c: the catalogue spec, with T edited for cells 2 and 3 */
+proc (1) = _a3Spec(c);
+    local s;
+    s = _quaidsDGPSpec(_a3CatalogueId(c));
+    if c == 2;
+        s[2] = 1000;
+    elseif c == 3;
+        s[2] = 250;
+    endif;
+    retp(s);
+endp;
+
+/* ------------------------------------------------------------------ */
+/* Seeds (README section 5): data seed = 61,000,000 + 10,000*c + r.     */
+/* ------------------------------------------------------------------ */
+
+proc (1) = _a3Seed(c, r);
+    if c < 1 or c > _a3NCells() or c /= round(c) or r < 1 or r > 9999 or r /= round(r);
+        print "A3 SEED GUARD: (c, r) outside the A3 block -- STOP.";
+        end;
+    endif;
+    retp(61000000 + 10000*c + r);
+endp;
+
+/* The truth to score against: the catalogue trueParams, except D18 (cell
+   16), whose AIDS fit is misspecified; there the IV-mode pseudo-true value
+   of the catalogue (_quaidsDGPPseudoTrue(18, 0), DGP_CATALOGUE.md s5). */
+proc (1) = _a3Truth(c, tp);
+    if _a3CatalogueId(c) == 18;
+        retp(_quaidsDGPPseudoTrue(18, 0));
+    endif;
+    retp(tp);
+endp;
+
+/* ------------------------------------------------------------------ */
+/* Exact criterion -ln det(Sigma) at a full (ng+1) x n coefficient      */
+/* matrix, the price index built from the same coefficients. Copy of    */
+/* _symCritFromFull() in dev/prototypes/aids_direct_lm/sym_harness.src  */
+/* (itself a copy of critFromFull() in quaidsdirect_test.e, check 2c:   */
+/* equals the MVP's own criterion to 1e-9). Missing if b is missing or  */
+/* the residual covariance is not positive definite.                    */
+/* ------------------------------------------------------------------ */
+proc (1) = _a3Crit(bFull, w, intcptFull, prices, totexp, u, alpha0);
+    local nif, n, n1, alphaT, G, a_p, lx, fitted, e, S, dd;
+    if ismiss(bFull);
+        retp(miss(0, 0));
+    endif;
+    nif = cols(intcptFull);
+    n = cols(prices);
+    n1 = n - 1;
+    alphaT = intcptFull*bFull[1:nif, .];
+    G = bFull[nif+1:nif+n, .];
+    a_p = alpha0 + sumc((prices.*alphaT)') + .5*sumc(((prices*G).*prices)');
+    lx = totexp - a_p;
+    fitted = alphaT + prices*G + lx*bFull[nif+n+1, .] + u*bFull[nif+n+2, .];
+    e = w[., 1:n1] - fitted[., 1:n1];
+    S = e'e/rows(w);
+    dd = det(S);
+    if not (dd > 0) or dd >= 1e308;
+        retp(miss(0, 0));
+    endif;
+    retp(-ln(dd));
+endp;
+
+/* ------------------------------------------------------------------ */
+/* Difference metrics                                                    */
+/* ------------------------------------------------------------------ */
+
+/* 1 if b is a non-missing, finite matrix of the given shape */
+proc (1) = _a3Usable(b, r, c);
+    if rows(b) /= r or cols(b) /= c;
+        retp(0);
+    endif;
+    if ismiss(b);
+        retp(0);
+    endif;
+    retp(maxc(abs(vec(b))) < 1e308);
+endp;
+
+/* Block-wise max |a - b| of two (ng+1) x n full matrices with nif
+   intercept rows: overall | intercept rows | gamma rows | beta row | u row.
+   All missing when either is unusable. */
+proc (1) = _a3BlockDiff(a, b, nif, n);
+    local d, rr;
+    rr = nif + n + 2;
+    if not _a3Usable(a, rr, n) or not _a3Usable(b, rr, n);
+        retp(miss(zeros(5, 1), 0));
+    endif;
+    d = abs(a - b);
+    retp(maxc(vec(d)) | maxc(vec(d[1:nif, .])) | maxc(vec(d[nif+1:nif+n, .]))
+        | maxc(d[nif+n+1, .]') | maxc(d[nif+n+2, .]'));
+endp;
+
+/* max |b - truth| over every row except the u row (as the A2 harness's
+   _a2PfErr / sym_analyze.py pf_err); missing if b is unusable */
+proc (1) = _a3PfErr(b, tr);
+    local r;
+    r = rows(tr);
+    if not _a3Usable(b, r, cols(tr));
+        retp(miss(0, 0));
+    endif;
+    retp(maxc(maxc(abs(b[1:r-1, .] - tr[1:r-1, .]))));
+endp;
+
+/* max |G - G'| of the n x n gamma block of a full matrix */
+proc (1) = _a3Asym(b, nif, n);
+    local G;
+    if not _a3Usable(b, nif+n+2, n);
+        retp(miss(0, 0));
+    endif;
+    G = b[nif+1:nif+n, .];
+    retp(maxc(vec(abs(G - G'))));
+endp;
+
+/* a difference of two possibly-missing scalars (a - b) */
+proc (1) = _a3Sub(a, b);
+    if scalmiss(a) or scalmiss(b);
+        retp(miss(0, 0));
+    endif;
+    retp(a - b);
+endp;
+
+/* ------------------------------------------------------------------ */
+/* Output                                                                */
+/* ------------------------------------------------------------------ */
+
+/* "TAG,v1,v2,..." with %.17g, missing as "." */
+proc (0) = _a3Put(fh, tag, x);
+    local s;
+    s = tag $+ "," $+ strjoin(sprintf("%.17g", vec(x))', ",") $+ "\n";
+    call fputs(fh, s);
+endp;
+
+/* ------------------------------------------------------------------ */
+/* Stationarity of the exact criterion (a likely-cause diagnostic).     */
+/* ------------------------------------------------------------------ */
+
+/* reduced ng x n1 raw of a full (ng+1) x n matrix: drop the n-th gamma
+   row and the n-th column (the inverse of _quaidsDirectFull) */
+proc (1) = _a3Raw(bFull, nif, n);
+    local keep;
+    keep = seqa(1, 1, nif+n-1) | seqa(nif+n+1, 1, 2);
+    retp(bFull[keep, 1:n-1]);
+endp;
+
+/*
+** { gInf, rtErr } = _a3Grad(bFull, sym, h, w, intcptFull, prices, totexp, u, alpha0)
+**
+** Inf-norm of the central-difference gradient (step h, unscaled) of
+** _a3Crit with respect to the free coordinates of the reduced raw: every
+** entry for sym = 0 (the homogeneity-only model), and for sym = 1 every
+** non-gamma entry plus the upper triangle of the n1 x n1 gamma block, an
+** off-diagonal step moving (i,j) and (j,i) together (the symmetric model).
+** The full matrix of each step is rebuilt by _quaidsDirectFull (called,
+** unchanged). rtErr = max |_quaidsDirectFull(_a3Raw(b)) - b|, the
+** round-trip check that b satisfies adding-up and homogeneity. Both
+** missing if b is unusable.
+*/
+proc (2) = _a3Grad(bFull, sym, h, w, intcptFull, prices, totexp, u, alpha0);
+    local nif, n, n1, raw, rtErr, g, i, j, e, fu, fd, gi, gam0;
+    nif = cols(intcptFull);
+    n = cols(prices);
+    n1 = n - 1;
+    if not _a3Usable(bFull, nif+n+2, n);
+        retp(miss(0, 0), miss(0, 0));
+    endif;
+    raw = _a3Raw(bFull, nif, n);
+    rtErr = maxc(vec(abs(_quaidsDirectFull(raw, nif) - bFull)));
+    gam0 = nif;                      /* gamma rows are gam0+1 .. gam0+n1 */
+    g = 0;
+    i = 1;
+    do while i <= rows(raw);
+        j = 1;
+        do while j <= n1;
+            gi = 1;
+            if sym and i > gam0 and i <= gam0+n1;
+                if (i-gam0) > j;
+                    gi = 0;          /* lower triangle: moved with (j, i) */
+                endif;
+            endif;
+            if gi;
+                e = zeros(rows(raw), n1);
+                e[i, j] = h;
+                if sym and i > gam0 and i <= gam0+n1 and (i-gam0) /= j;
+                    e[gam0+j, i-gam0] = h;
+                endif;
+                fu = _a3Crit(_quaidsDirectFull(raw + e, nif), w, intcptFull, prices, totexp, u, alpha0);
+                fd = _a3Crit(_quaidsDirectFull(raw - e, nif), w, intcptFull, prices, totexp, u, alpha0);
+                if scalmiss(fu) or scalmiss(fd);
+                    retp(miss(0, 0), rtErr);
+                endif;
+                g = maxc(g | abs((fu - fd)/(2*h)));
+            endif;
+            j = j+1;
+        endo;
+        i = i+1;
+    endo;
+    retp(g, rtErr);
+endp;
