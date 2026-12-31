@@ -13,11 +13,12 @@ _Last updated: 2026-12-31 (QUAIDS 0.7.0 released: PR #47 merged as `9ab6b83`, ta
 (branch `ec78/stage-a-docs-correctness`, not pushed). Docs fixes for
 audit findings D1 (docs half), D3, D4, D5, D8, D9, D10, D11, D16, D17,
 E1, P4, P5 (`dev/reviews/user_readiness_audit/REPORT.md`); CHANGELOG
-"Unreleased". Open: the D1 code half (label or reject
-`linear = 0, maxiter = 1`) waits on an owner decision, because
-`src/quaids.src` and `src/quaidsscenario.src` are hash-covered by freeze
-manifests. The GAUSS confirmations S1-S10 and the example 14 smoke run are
-still to do. Stage B (examples) comes later.
+"Unreleased". D1 code half done as owner decision O16
+(`"Stone QUAIDS"` label, tier Experimental; manifests re-issued, see
+`dev/ROADMAP.md` O16). Open: owner confirmation of the A2 pre-run
+consequence noted in O16; Codex review of the src diff; the GAUSS runs
+(`tests/quaids_model_label_test.e`, the source suite, example 14, S1-S10).
+Stage B (examples) comes later.
 
 **QUAIDS 0.7.0 released.** Merged as PR #47 (`9ab6b83`, now `master`);
 tag `v0.7.0` on `9ab6b83`; GitHub release "QUAIDS 0.7.0" published
