@@ -2,10 +2,8 @@
 
 Status: **adopted as the working plan** (owner, 2026-12-25); owner
 decisions of 2026-12-23 and 2026-12-25 recorded in section 4.1; status
-refreshed 2026-12-30. Baseline: QUAIDS 0.6.1, tag `v0.6.1` (on commit
-`d9461ee`); 0.7.0 release step done on branch `ec78/release-0.7.0`,
-rebased 2026-12-30 onto `master` `1fdd7d7` (PR #46), release gate GO on
-`c554ad8`, independent review MERGE; not yet published (O12). This document plans work; it
+refreshed 2026-12-31. Baseline: QUAIDS 0.7.0, tag `v0.7.0` (on commit
+`9ab6b83`, the merge of PR #47), released 2026-12-31 (O12). This document plans work; it
 makes no claim about shipped behaviour. Shipped behaviour is in `README.md`
 and `docs/FEATURE_SUPPORT_MATRIX.md`; current work state is in
 `PROJECT_STATUS.md`; the engineering history is in
@@ -256,7 +254,8 @@ Source and full rationale: the
   contradicted the public docs. The only docs change is a wording fix on
   `_exogInner` with `instr = 0` (review N4). The O13 pre-release item is
   cleared. **Release step O12 done (2026-12-28):** version 0.7.0 on the
-  local branch `ec78/release-0.7.0`; publishing awaits owner approval.
+  local branch `ec78/release-0.7.0`; merged as PR #47 and released
+  2026-12-31 (O12).
 - **D-C4.** D-C4.1 design done (PR #20,
   [scenario engine design](SCENARIO_ENGINE_DESIGN.md)). D-C4.3
   implementation merged (PR #24, `src/quaidsscenario.src`, installed by
@@ -355,7 +354,8 @@ small samples, real data, and cross-implementation references.
 **Status.** Nearly all estimator evidence uses one synthetic DGP (N = 5,
 T = 3000); the E1 catalogue (`dev/DGP_CATALOGUE.md`, 24 designs,
 generators in `tests/quaidsdgp.src`) is merged (PR #21) and used by A1-A2
-and D-C2.4. E2, E3 and E4 not started. E2 (Poi 2012 data) is on the
+and D-C2.4. E2 in progress (sourcing memo drafted on branch
+`ec78/e2-data-sourcing`, owner decisions pending); E3 and E4 not started. E2 (Poi 2012 data) is on the
 critical path for any external QUAIDS reference. Real data: Blanciforti86 (R and Python references, LA-AIDS and
 iterated AIDS only). The small-sample panel (U7) and real-data holdout (U8)
 of the symmetry protocol were not run. No QUAIDS reference.
@@ -464,9 +464,10 @@ D-C1; D-C3 and most later items wait for D-C1.
 
 ### Recommended sequence
 
-**0.7.0: exogenous mode and applied welfare.** All items below merged;
-release step O12 done on branch `ec78/release-0.7.0` (2026-12-28);
-push, tag and GitHub release await owner approval.
+**0.7.0: exogenous mode and applied welfare.** Released 2026-12-31:
+all items below merged; release step O12 merged as PR #47 (`9ab6b83`),
+tagged `v0.7.0`, GitHub release published (see O12). Next: A3 and E2
+(in progress, below), then 0.8.0.
 - D-C2.5: public integration of the exogenous mode (alongside the
   mandatory-IV default, with a printed warning), the endogeneity test
   reported by default and weak-IV reporting (public API, version bump),
@@ -513,7 +514,7 @@ D-C1; any TVP upstream speed change concurrently with another sslib repin.
 | O9 | **TVP speed-up parked** (2026-12-25). T2 (PR #35, `dev/experiments/tvp_speed_t2/RESULTS.md`) found BFGS does not ship: `n1 = 2` gain below threshold (geometric mean 1.6434, 4 cells below 1.00), `n1 = 3` not equivalent (E2 gate stop), `n1 = 4` incomplete. | No TVP speed claim; library unchanged. Removed from the 0.8.0 sequence. Any retry would be a new design and a new protocol with fresh seeds; none is planned. |
 | O10 | **D-C4.4 deferred** (2026-12-26, PR #40 review finding B1). The D-C4.4 validation run (full suite, references, recovery K5, timing on `H = 10,000`, with its own independent review and owner approval) moves to before the 0.7.0 release step. | Not a prerequisite for merging D-C4.5. No release may be cut until D-C4.4 is done and approved. **Done:** merged as PR #43. |
 | O11 | **`pubtable` adapter for the 0.7.0 features left for later** (2026-12-26): scenario engine and exogenous mode. | After 0.7.0. `src/pubtable_quaids.src` and the D-C2.2 freeze manifest stay unchanged. |
-| O12 | **One 0.7.0 version bump and release-script update** (2026-12-26, PR #41 review finding B2), done as a separate release step after both 0.7.0 public PRs (D-C4.5, merged as #40, and D-C2.5) merge. | Neither public PR bumps the version. Until the release step, `docs/public-api.json` keeps `"version": "0.6.1"` while listing the new API. **Done 2026-12-28** on branch `ec78/release-0.7.0`. 2026-12-30: rebased onto `master` `1fdd7d7` (the `quaidsFull()` G0071 fix, PR #46, O15); release gate run 4 GO on `c554ad8` (`dev/experiments/v070_release_gate/README.md`); independent review of `6d83eec`: MERGE. Owner decisions (2026-12-30): push and open the PR; redate the release (CHANGELOG, `CITATION.cff`) to the publish day at merge time (done: 2026-12-30); after the merge, install the gate-built 0.7.0 into `C:\gauss26\pkgs\quaids` for CI. Not yet merged, tagged or published. |
+| O12 | **One 0.7.0 version bump and release-script update** (2026-12-26, PR #41 review finding B2), done as a separate release step after both 0.7.0 public PRs (D-C4.5, merged as #40, and D-C2.5) merge. | Neither public PR bumps the version. Until the release step, `docs/public-api.json` keeps `"version": "0.6.1"` while listing the new API. **Done 2026-12-28** on branch `ec78/release-0.7.0`. 2026-12-30: rebased onto `master` `1fdd7d7` (the `quaidsFull()` G0071 fix, PR #46, O15); release gate run 4 GO on `c554ad8` (`dev/experiments/v070_release_gate/README.md`); independent review of `6d83eec`: MERGE. Owner decisions (2026-12-30): push and open the PR; redate the release (CHANGELOG, `CITATION.cff`) to the publish day at merge time (done: 2026-12-30); after the merge, install the gate-built 0.7.0 into `C:\gauss26\pkgs\quaids` for CI. **Released:** merged as PR #47 (`9ab6b83`); tag `v0.7.0` on `9ab6b83`; GitHub release "QUAIDS 0.7.0" published 2026-12-31 with asset `quaids.0.7.0.zip` (SHA-256 `fa98a9951319d435176bef0dec9461954888755c5fbf31345de62f9bb9b18f4a`, the gate run 4 artifact); installed into `C:\gauss26\pkgs\quaids` for the CI runner 2026-12-30; master CI run 52880309736 passed (attempt 2; attempt 1 failed only because the install ran during it). |
 | O13 | **D-C2.5 per-feature test extensions in a follow-up stage** (2026-12-26, PR #41 review finding B2): workflow, survey, robust, replicate, schema and print-format tests for exogenous mode (`dev/experiments/dc2_exogenous/README.md` section 5 item 6). | Not a prerequisite for merging D-C2.5. They land before the 0.7.0 release; no release is cut until they are merged. **Done:** merged as PR #42. |
 | O14 | **T2 harness follow-ups recorded as notes only** (2026-12-28). The `Get-CalRecordDir` bug and review nits N2, N5 and N7 touch files covered by the T2 pre-run and final manifests. | No edit to any hash-covered T2 file and no manifest re-issue; the T2 files stay frozen with O9. F7 lists them as required fixes for any future TVP protocol. |
 | O15 | **D-C2.2 freeze manifest: one pinned modification** (2026-12-30), for the `quaidsFull()` G0071 fix (branch `ec78/fix-quaidsfull-one-instrument`). `src/quaidsformula.src` is a v1 entry of the D-C2.2 freeze manifest, which hashes all of `src/`. The owner accepted exactly that one changed file, pinned by content, because no D-C2.4 harness driver reaches it: `dc2_includes.inc` includes only `quaids.sdf`, `quaidsutil`, `quaidsiv`, `quaidselas`, `quaidsslutzky`, `quaids`, `quaidsrobust` and `quaidsendog`, and no harness driver or other `src/` file includes `quaidsformula.src` or calls `quaidsFull`. The only frozen caller of `quaidsFull` is `tests/quaids_exogenous_test.e`, run through `tests/run_source_tests.ps1` (protocol section 11.3 prerequisite 3); its `instrVars` inputs (`0`, `12`, `"z"`) select identically before and after the fix. | Second re-issue by `dc2_reissue_manifest.py reissue-modified`: only the `quaidsformula.src` digest changes, from v1 blob `abf27ca` (`8357607e…`) to blob `e51e14e` (`de5334ac…`). The first re-issue is kept as `FREEZE_MANIFEST.r1.json` (`7d6ffde6…`), v1 as `FREEZE_MANIFEST.v1.json`; new digest `ff45d887…668c`. `check`/`verify` still fail on any other change to that file or to any other v1 file, so any future revert of `quaidsformula.src` needs another re-issue. Known limit: the no-reach screen is lexical and does not follow scripts that the `.ps1` runners launch. No protocol, seed, gate or design change; the D-C2.4 run (PR #34) is unaffected. |
