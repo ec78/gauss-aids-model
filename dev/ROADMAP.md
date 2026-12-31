@@ -354,9 +354,12 @@ small samples, real data, and cross-implementation references.
 **Status.** Nearly all estimator evidence uses one synthetic DGP (N = 5,
 T = 3000); the E1 catalogue (`dev/DGP_CATALOGUE.md`, 24 designs,
 generators in `tests/quaidsdgp.src`) is merged (PR #21) and used by A1-A2
-and D-C2.4. E2 in progress (sourcing memo drafted on branch
-`ec78/e2-data-sourcing`, owner decisions pending); E3 and E4 not started. E2 (Poi 2012 data) is on the
-critical path for any external QUAIDS reference. Real data: Blanciforti86 (R and Python references, LA-AIDS and
+and D-C2.4. E2 done pending merge (branch `ec78/e2-data-sourcing`; owner
+decisions in [`SOURCING.md`](experiments/e2_data_sourcing/SOURCING.md)
+section 7: `food.dta` committed with attribution in
+`tests/fixtures/published/poi_food/`, QUAIDS reference Poi 2002/2008,
+ENIGH as the real-data holdout, EASI data deferred to C7,
+`food_consumption.dta` noted for C3); E3 and E4 not started. Real data: Blanciforti86 (R and Python references, LA-AIDS and
 iterated AIDS only). The small-sample panel (U7) and real-data holdout (U8)
 of the symmetry protocol were not run. No QUAIDS reference.
 
