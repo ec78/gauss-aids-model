@@ -125,6 +125,13 @@ Per replication (`a3_job.template.e`, columns in `a3_analyze.py`
 Two bands are used **only to count rows** in the tables, not as gates:
 `|dCrit| <= 1e-8` is a criterion tie; max |coefficient difference|
 `<= 1e-6` is "the same point". They were fixed here before the study run.
+**Amendment (after study cell 1, before any other cell was analysed):**
+Table 7 originally listed every replication whose H endpoints differ by more
+than 1e-6; cell 1 showed that this is every replication (a systematic gap
+of about 1e-5), so Table 7 now lists only outliers: H difference > 1e-3
+(`H_OUTLIER`), shipped higher by more than 1e-8, a missing MVP result or a
+shipped fit not converged. Only that table's row filter changed; no
+harness, data or other table.
 
 The full coefficient matrices of all six arms and the truth are written
 too (`COEF` rows), so any other summary can be computed later from the raw
@@ -190,8 +197,10 @@ the exact criterion at each estimate (`_a3Grad`, section 4).
 
     powershell -ExecutionPolicy Bypass -File run_a3.ps1 -ProbeCfg
     powershell -ExecutionPolicy Bypass -File run_a3.ps1 -Pilot
-    powershell -ExecutionPolicy Bypass -File run_a3.ps1 -Cells 1,2,3,4,5,7,8,9,10,11,12,13,14,15,16,17,18,19,20 -R 100
-    powershell -ExecutionPolicy Bypass -File run_a3.ps1 -Cells 6 -R 50
+    powershell -ExecutionPolicy Bypass -File run_study.ps1
+        (detached; runs run_a3.ps1 in-process: the N = 5 cells at R = 100,
+        then cell 6 at R = 50; powershell -File cannot pass -Cells 1,2,...
+        as an array, so the study goes through this wrapper)
     python -I a3_analyze.py --out out --pilot out_pilot
     python -I verify_manifests.py before   (and: after)
 
@@ -219,6 +228,7 @@ the exact criterion at each estimate (`_a3Grad`, section 4).
 | `a3_lib.src` | cell table, seed rule and guard, truth (D18 pseudo-true), `_a3Crit`, difference metrics, output |
 | `a3_job.template.e` | one job: per replication, data, the three fits, metrics, `REP` and `COEF` rows |
 | `run_a3.ps1` | private GAUSS home, runner, watchdog, resume, `runlog.csv` |
+| `run_study.ps1` | the study run as executed (both `run_a3.ps1` calls, console logs, `logs/study_finished.txt`) |
 | `a3_analyze.py` | tables (`out/analysis/tables.md`) and `summary.json` |
 | `verify_manifests.py` | runs every freeze/pre-run manifest verifier in `dev/` plus a `git diff` against the base; `logs/manifest_verify_<label>.txt` |
 | `out/`, `out_pilot/` | raw output (`c<cc>_r<first>_<last>.txt`), job logs, `runlog.csv`, analysis |
