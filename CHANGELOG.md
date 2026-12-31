@@ -13,6 +13,27 @@ example 15; see "Documentation (D-C2.5)" below). The version bump to 0.7.0
 is a separate release step, and `pubtable` support is deferred. The size
 and power study is D-C2.4.
 
+### Fixed
+
+- `quaidsFull()` stopped with `error G0071 : Type mismatch` when
+  `instrVars` was one instrument name longer than 8 characters (for
+  example `examples/02_dataframe_input.e`'s `"WageIncome"`). The D-C2.3
+  check for scalar `instrVars = 0` compared the name with 0 inside the
+  same `and` as the type test, and GAUSS evaluates both operands. The
+  comparison now runs only for a numeric `instrVars`; selection is
+  otherwise unchanged. Introduced in D-C2.3 (PR #22) and never released
+  (not in 0.6.1). New test `tests/quaids_formula_instr_test.e` (one long
+  and one short name, numeric indices, a two-name list, scalar 0 and a
+  long name in exogenous mode, each equal to `quaidsFit()`; it fails
+  before the fix) and guard `tests/guard_error_cases/formula_instr_zero_iv_mode.e`
+  (scalar 0 in IV mode still stops with `quaidsFit()`'s error).
+  `src/quaidsformula.src` is hashed by the D-C2.2 freeze manifest, so that
+  manifest is re-issued for this one file only, pinned by content (owner
+  decision O15 in `dev/ROADMAP.md` has the digests and evidence). No D-C2.4
+  harness driver reaches the file. Its only frozen caller,
+  `tests/quaids_exogenous_test.e`, passes `instrVars` values (`0`, `12`,
+  `"z"`) that select identically before and after the fix.
+
 ### Development (dev-only, roadmap F7, owner decision O14)
 
 - `dev/ROADMAP.md`: F7 now records the T2 harness follow-ups (the

@@ -37,8 +37,13 @@
 **
 **            totexpVar  -- string, the log-total-expenditure column name.
 **
-**            instrVars  -- string array, instrument column name(s) for
-**                           log total expenditure.
+**            instrVars  -- instrument column(s) for log total expenditure:
+**                           a string array of column names, or numeric
+**                           column indices into data, or the scalar 0 for
+**                           no instruments (allowed only in exogenous
+**                           mode, quaidsSetExpenditureMode(aCtl,
+**                           exogenous); in the default IV mode quaidsFit()
+**                           stops with its instr = 0 error).
 **
 **            extraVars  -- string array of extra intercept-shifter column
 **                           names (demographics etc.), or the scalar 0 for
@@ -68,10 +73,17 @@ proc (struct quaidsOut) = quaidsFull(data, shareVars, priceVars, totexpVar, inst
     /* D-C2.3: scalar instrVars = 0 means no instruments, which quaidsFit()
        accepts only in exogenous mode. Anything else selects columns exactly
        as before (names, or numeric column indices), so a numeric selector
-       is never silently turned into "no instruments". */
+       is never silently turned into "no instruments".
+       GAUSS evaluates both operands of "and", so instrVars == 0 is tested
+       only inside the type 6 branch: comparing a string name longer than
+       8 characters with 0 is a type mismatch (error G0071). */
     if (type(instrVars) == 6 or type(instrVars) == 13) and rows(instrVars)*cols(instrVars) == 1;
-        if type(instrVars) == 6 and instrVars == 0;
-            instr = 0;
+        if type(instrVars) == 6;
+            if instrVars == 0;
+                instr = 0;
+            else;
+                instr = data[., instrVars];
+            endif;
         else;
             instr = data[., instrVars];
         endif;

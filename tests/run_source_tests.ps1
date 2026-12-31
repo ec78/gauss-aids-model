@@ -161,6 +161,7 @@ if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 $gaussTests = @(
     "quaids_schema_test.e",
     "quaids_formula_parity_test.e",
+    "quaids_formula_instr_test.e",
     "quaids_synthetic_validation_test.e",
     "quaids_published_validation_test.e",
     "quaids_hypothesis_tests_test.e",
@@ -499,6 +500,10 @@ $guardTests = @(
     },
     [pscustomobject]@{
         Script = "guard_error_cases\exog_instr_zero_iv_mode.e"
+        Expected = 'quaidsFit: instr = 0 (no instruments) is allowed only in exogenous mode'
+    },
+    [pscustomobject]@{
+        Script = "guard_error_cases\formula_instr_zero_iv_mode.e"
         Expected = 'quaidsFit: instr = 0 (no instruments) is allowed only in exogenous mode'
     },
     [pscustomobject]@{
