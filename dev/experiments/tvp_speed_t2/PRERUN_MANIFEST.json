@@ -2,7 +2,7 @@
  "stage": "TVP speed T2 pre-run manifest (protocol section 9)",
  "protocol": "dev/TVP_SPEED_PROTOCOL.md",
  "hash_rule": "sha256 of file bytes after CRLF -> LF normalization (= git blob)",
- "freeze_manifest_digest": "066fabf5d4b92d579e48bca1e9860ef5108fe297a3b5b25a00b9b4c62b479aeb",
+ "freeze_manifest_digest": "44b7f4bff14d6c6ebf2f1829176ec1eceaf514e920b51a09f85316fa359eb758",
  "harness_review_approved_commit": "5f5488f436c82271b5a30a0980749c9fb3306988",
  "git_head": "6a9efd32db0aff3d6113976375bb09551f229d47",
  "git_head_note": "informational; --prerun-verify compares file hashes and the sidecars only",
@@ -34,5 +34,25 @@
   "dev/experiments/tvp_speed_t2/t2_lib.src": "404539fdeef464802bd35ef92fe01f9fe46db86c8188acc581b56bee38749165",
   "dev/experiments/tvp_speed_t2/t2_screen.template.e": "537e082f4c6c6c070000fa6b285c5d5bcde2dc145fd39d13747cf8b7de67a51d",
   "dev/experiments/tvp_speed_t2/test_analyze_t2.py": "b3dae9b8e094ab55967133af65e2a66ab94bae89a0e27a54e4468b99a89e6a01"
- }
+ },
+ "reissues": [
+  {
+   "stage": "O16",
+   "date": "2026-12-31",
+   "decision": "owner decision O16 (2026-12-31), dev/ROADMAP.md",
+   "reason": "one pinned modification of src/quaids.src (and, where hashed, src/quaidsscenario.src) for the Stone QUAIDS model label, and digests of re-issued manifests of the same chain; every other entry is unchanged",
+   "reach": "additions only: the added lines set the label string qOut.model = \"Stone QUAIDS\" (and the scenario engine's _qsModelName) when linear == 0 and maxiter == 1; no estimate, variance, seed, iteration or gate changes; no frozen harness, analyzer or gate reads qOut.model or the scenario tier for that combination (the PR-202/convergence-anderson Stone-QUAIDS start fits never read .model; dc2_prereq.e prints .model on linear = 1 cells only; analyzers key models by integer codes); see dev/ROADMAP.md O16",
+   "previousManifestSha256": "09b9d53087037c6bc492eeb23065b3063bdd14a31df27827973adaedadc39e87",
+   "previousManifestCopy": "dev/experiments/o16_stone_quaids_label/kept/tvp_speed_t2.PRERUN_MANIFEST.pre-o16.json",
+   "gitHead": "cfb992d1582e5832b930d7e8291bb7066a56e20c",
+   "entries": {
+    "field:freeze_manifest_digest": {
+     "kind": "chained-digest-field",
+     "old": "066fabf5d4b92d579e48bca1e9860ef5108fe297a3b5b25a00b9b4c62b479aeb",
+     "new": "44b7f4bff14d6c6ebf2f1829176ec1eceaf514e920b51a09f85316fa359eb758"
+    }
+   },
+   "tool": "dev/experiments/o16_stone_quaids_label/reissue_o16.py"
+  }
+ ]
 }
