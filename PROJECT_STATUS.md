@@ -15,8 +15,8 @@ audit findings D1 (docs half), D3, D4, D5, D8, D9, D10, D11, D16, D17,
 E1, P4, P5 (`dev/reviews/user_readiness_audit/REPORT.md`); CHANGELOG
 "Unreleased". D1 code half done as owner decision O16
 (`"Stone QUAIDS"` label, tier Experimental; manifests re-issued, see
-`dev/ROADMAP.md` O16). Open: owner confirmation of the A2 pre-run
-consequence noted in O16; Codex review of the src diff; the GAUSS runs
+`dev/ROADMAP.md` O16). The A2 pre-run check now fails by design (A1 re-issued;
+owner accepted 2026-12-31, no A2 re-issue). Open: the GAUSS runs
 (`tests/quaids_model_label_test.e`, the source suite, example 14, S1-S10).
 Stage B (examples) comes later.
 
