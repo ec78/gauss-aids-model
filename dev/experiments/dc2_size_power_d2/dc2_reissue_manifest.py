@@ -249,7 +249,10 @@ def load_v1():
     return path, read_lf(path)
 
 
-def check(rev="HEAD", verbose=True, v1=None):
+def check(rev="HEAD", verbose=True, v1=None, o16=True):
+    # o16: check the third-issue (O16) state -- the O16 pins and the O16
+    # reach screen. False checks the second-issue (O15) state: quaids.src at
+    # its v1 digest and quaidsscenario.src at its first-issue pin.
     problems = []
     say = print if verbose else (lambda *a, **k: None)
     if v1 is None:
@@ -281,7 +284,7 @@ def check(rev="HEAD", verbose=True, v1=None):
                 problems.append(f"{rel}: changed since the freeze and not the approved blob "
                                 f"{pin['blob'][:12]} (sha256 {pin['sha256'][:12]}); {rev} has {bid[:12]} ({now[:12]})")
             continue
-        if rel in MODIFIED_O16 and MODIFIED_O16[rel]["entry"] == "v1":
+        if o16 and rel in MODIFIED_O16 and MODIFIED_O16[rel]["entry"] == "v1":
             pin = MODIFIED_O16[rel]
             bid = blob_id_at(rev, rel)
             ok = digest == pin["prev_sha256"] and now == pin["sha256"] and bid == pin["blob"]
@@ -298,11 +301,11 @@ def check(rev="HEAD", verbose=True, v1=None):
             problems.append(f"{rel}: changed since the freeze ({now[:12]} != {digest[:12]})")
     for rel, pin in sorted(ADDED.items()):
         now, bid = digest_at(rev, rel), blob_id_at(rev, rel)
-        o16 = MODIFIED_O16.get(rel)
-        if o16 is not None and o16["entry"] == "added":
-            if o16["prev_sha256"] != pin["sha256"] or o16["prev_blob"] != pin["blob"]:
+        o16pin = MODIFIED_O16.get(rel) if o16 else None
+        if o16pin is not None and o16pin["entry"] == "added":
+            if o16pin["prev_sha256"] != pin["sha256"] or o16pin["prev_blob"] != pin["blob"]:
                 problems.append(f"{rel}: O16 previous pin is not the approved addition")
-            pin = o16
+            pin = o16pin
         ok = (rel.startswith("src/") and rel not in v1["files"]
               and now == pin["sha256"] and bid == pin["blob"])
         say(f"{'OK  ' if ok else 'FAIL'} added {rel} ({pin['group']}): {rev} blob {bid[:12]} sha256 {now[:12]}; "
@@ -332,7 +335,8 @@ def check(rev="HEAD", verbose=True, v1=None):
         if hits:
             problems.append(f"{rel}: defined name(s) {', '.join(hits)} occur in the frozen set (possible shadowing)")
     problems += check_no_reach(rev, v1, say)
-    problems += check_o16_reach(rev, v1, say)
+    if o16:
+        problems += check_o16_reach(rev, v1, say)
     say("note: hashes, the src/ tree and a lexical screen only; see Limits in the docstring")
     return problems, v1, v1_bytes
 
@@ -469,7 +473,7 @@ def check_o16_reach(rev, v1, say):
 def reissue(decision, date, rev):
     if os.path.exists(V1_COPY):
         sys.exit(f"REFUSED: {V1_COPY} exists; the manifest was already re-issued")
-    problems, man, v1_bytes = check(rev)
+    problems, man, v1_bytes = check(rev, o16=False)
     if problems:
         print("\n".join(problems))
         sys.exit("REFUSED: re-issue preconditions fail")
@@ -509,7 +513,7 @@ def reissue_modified(decision, date, rev):
     r1_bytes = read_lf(MANIFEST)
     if sha(r1_bytes) != R1_DIGEST:
         sys.exit(f"REFUSED: FREEZE_MANIFEST.json digest {sha(r1_bytes)} is not the first re-issue {R1_DIGEST}")
-    problems = check(rev)[0]
+    problems = check(rev, o16=False)[0]
     if problems:
         print("\n".join(problems))
         sys.exit("REFUSED: re-issue preconditions fail")
@@ -556,7 +560,7 @@ def reissue_modified_o16(decision, date, rev):
     r2_bytes = read_lf(MANIFEST)
     if sha(r2_bytes) != R2_DIGEST:
         sys.exit(f"REFUSED: FREEZE_MANIFEST.json digest {sha(r2_bytes)} is not the second re-issue {R2_DIGEST}")
-    problems = check(rev)[0]
+    problems = check(rev, o16=True)[0]
     if problems:
         print("\n".join(problems))
         sys.exit("REFUSED: re-issue preconditions fail")
@@ -707,8 +711,11 @@ def verify(rev="HEAD"):
             r2 = json.loads(r2_bytes)
             verify_second(r2, r1, v1, rec1, rec2, bad)
             verify_third(man, r2, recs, bad)
+    # the checks of the issue the manifest is at: three records = O16 pins and
+    # screen; two records = the O15 state (O15 pins, no O16 screen)
     problems = check(rev, verbose=False,
-                     v1=(f"{rev}:{REL_DIR}/FREEZE_MANIFEST.v1.json", v1_bytes) if v1_bytes is not None else None)[0]
+                     v1=(f"{rev}:{REL_DIR}/FREEZE_MANIFEST.v1.json", v1_bytes) if v1_bytes is not None else None,
+                     o16=len(recs) == 3)[0]
     bad += problems
     for rel, digest in sorted(man["files"].items()):
         if digest_at(rev, rel) != digest:
@@ -725,6 +732,8 @@ def main():
     sub = ap.add_subparsers(dest="cmd", required=True)
     c = sub.add_parser("check")
     c.add_argument("--rev", default="HEAD")
+    c.add_argument("--issue", type=int, choices=(2, 3), default=3,
+                   help="3 (default): the O16 state and its pins; 2: the O15 state")
     r = sub.add_parser("reissue")
     r.add_argument("--decision", required=True)
     r.add_argument("--date", required=True)
@@ -741,7 +750,7 @@ def main():
     v.add_argument("--rev", default="HEAD")
     a = ap.parse_args()
     if a.cmd == "check":
-        problems = check(a.rev)[0]
+        problems = check(a.rev, o16=a.issue == 3)[0]
         for p in problems:
             print(p)
         print("check " + ("FAILED" if problems else "OK: re-issue preconditions hold"))

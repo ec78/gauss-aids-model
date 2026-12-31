@@ -3,7 +3,7 @@
  "hash_rule": "sha256 of file bytes after CRLF -> LF normalization (= git blob)",
  "git_head": "e9dea8f6213758405dbcbe295fe5655c322c4ca1",
  "git_head_note": "commit the pre-run files were written on; the manifest itself is committed next",
- "d2_freeze_manifest_digest": "b76ea47d8fb1a4fcd337a6c260fa4ad57a85fdbbcc2c225dc101c680c4f7bcee",
+ "d2_freeze_manifest_digest": "b8a04adc17f9f3909569edc4460ee43e703d41e1d2c6a98a3445fdd6c27d818e",
  "d2_freeze_commit": "229e10b (D2 freeze); manifest re-issued in D4 (src/quaids.sdf hash only, owner-approved)",
  "versions": {
   "gauss": "GAUSS 26.1.4 (Aug 17 2026, 5565) 64-bit",
@@ -63,7 +63,7 @@
   "src/quaidsiv.src": "a2116024212210e54232ab7771b2861fbd18044a348442b987670261f074d735",
   "src/quaidselas.src": "f957c56103653800f6bdc347fb24aa5854bd2e62cd4ca3b4cec505dc69493862",
   "src/quaidsslutzky.src": "8a0599390f7baddd69c75b13acf08cf15640f2a25ce4a1dcdd55f298ff1f15b6",
-  "src/quaids.src": "29e8757028443e073653c3a46c2957909732e0ed329a874b5388cb1a4751b1f2",
+  "src/quaids.src": "115d0e0bd5d70103e913afcdceb51315daad441964049991c05c3276ac0ebcd1",
   "tests/quaidsfixtures.src": "3c736a09ca1e15c48e56bef5b1e54077f6f13af1462ef8a407db33f0b504c3df",
   "tests/fixtures/published/blanciforti86_food32.csv": "0278e4f0011ae41f6122502ca196342be6d53afee0039e503ed3f89d8bc6333d",
   "dev/experiments/convergence-anderson/direct_objective.src": "5d0b761f81a50d69f9631455ca8cd099e27eeb60fd71b7030860e53df24f3b8e",
@@ -85,8 +85,8 @@
   "dev/experiments/pr202_stability_d5/d5_lib.py": "37189aed2bfeac1c7257c99fe4826fd361a04aab18dc528c0172e79e001db49d",
   "dev/experiments/pr202_stability_d5/d5_analyze.py": "213c98d8cad2680c004740e006d05a437a34ec3a0fcf81e483e87e7f74896090",
   "dev/experiments/pr202_stability_d5/test_d5_analyze.py": "86b3cfa92998ee3498ea0586a3040208669108ae11189acecd21f6e34bd9e924",
-  "dev/experiments/pr202_stability_d2/FREEZE_MANIFEST.json": "b76ea47d8fb1a4fcd337a6c260fa4ad57a85fdbbcc2c225dc101c680c4f7bcee",
-  "dev/experiments/pr202_stability_d2/FREEZE_MANIFEST.sha256": "d88bd36d92dda04b059b41cbd6ca21d7b74c24dea0c01f52771610bae9fa1c82"
+  "dev/experiments/pr202_stability_d2/FREEZE_MANIFEST.json": "b8a04adc17f9f3909569edc4460ee43e703d41e1d2c6a98a3445fdd6c27d818e",
+  "dev/experiments/pr202_stability_d2/FREEZE_MANIFEST.sha256": "02a6a194e4050f15379b1cf8ba5d875a3ba701050b9f1f67e05dc388ce26b0dd"
  },
  "reissues": [
   {
@@ -160,46 +160,6 @@
     }
    },
    "tool": "dev/experiments/dc2_exogenous/reissue_frozen_manifests.py"
-  },
-  {
-   "stage": "O16",
-   "date": "2026-12-31",
-   "decision": "owner decision O16 (2026-12-31), dev/ROADMAP.md",
-   "reason": "one pinned modification of src/quaids.src (and, where hashed, src/quaidsscenario.src) for the Stone QUAIDS model label, and digests of re-issued manifests of the same chain; every other entry is unchanged",
-   "reach": "additions only: the added lines set the label string qOut.model = \"Stone QUAIDS\" (and the scenario engine's _qsModelName) when linear == 0 and maxiter == 1; no estimate, variance, seed, iteration or gate changes; no frozen harness, analyzer or gate reads qOut.model or the scenario tier for that combination (the PR-202/convergence-anderson Stone-QUAIDS start fits never read .model; dc2_prereq.e prints .model on linear = 1 cells only; analyzers key models by integer codes); see dev/ROADMAP.md O16",
-   "previousManifestSha256": "abcf7651682c08fd08d78e66c182d693eabd42c32419ec5c352b7ec3623967da",
-   "previousManifestCopy": "dev/experiments/pr202_stability_d5/PRERUN_MANIFEST.pre-o16.json",
-   "gitHead": "cfb992d1582e5832b930d7e8291bb7066a56e20c",
-   "entries": {
-    "src/quaids.src": {
-     "kind": "pinned-modification",
-     "old": "115d0e0bd5d70103e913afcdceb51315daad441964049991c05c3276ac0ebcd1",
-     "new": "29e8757028443e073653c3a46c2957909732e0ed329a874b5388cb1a4751b1f2",
-     "previousBlob": "4c29795a106ecc2de59a0193d3e9a52d8dac4bad",
-     "blob": "e92d304ac175a2ab0ff2b0b535b7fe0b5825c90b",
-     "frozenBase": "92574e70ba44c7daf440846932520df36ec029d1",
-     "hashForm": "blob",
-     "linesAdded": 9,
-     "linesDeleted": 0,
-     "provenance": "33a8e0e (branch ec78/stage-a-docs-correctness), owner decision O16"
-    },
-    "dev/experiments/pr202_stability_d2/FREEZE_MANIFEST.json": {
-     "kind": "chained-manifest",
-     "old": "b8a04adc17f9f3909569edc4460ee43e703d41e1d2c6a98a3445fdd6c27d818e",
-     "new": "b76ea47d8fb1a4fcd337a6c260fa4ad57a85fdbbcc2c225dc101c680c4f7bcee"
-    },
-    "dev/experiments/pr202_stability_d2/FREEZE_MANIFEST.sha256": {
-     "kind": "chained-sidecar",
-     "old": "02a6a194e4050f15379b1cf8ba5d875a3ba701050b9f1f67e05dc388ce26b0dd",
-     "new": "d88bd36d92dda04b059b41cbd6ca21d7b74c24dea0c01f52771610bae9fa1c82"
-    },
-    "field:d2_freeze_manifest_digest": {
-     "kind": "chained-digest-field",
-     "old": "b8a04adc17f9f3909569edc4460ee43e703d41e1d2c6a98a3445fdd6c27d818e",
-     "new": "b76ea47d8fb1a4fcd337a6c260fa4ad57a85fdbbcc2c225dc101c680c4f7bcee"
-    }
-   },
-   "tool": "dev/experiments/o16_stone_quaids_label/reissue_o16.py"
   }
  ]
 }

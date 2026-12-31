@@ -10,11 +10,16 @@
 **   linear = 1, maxiter > 1   -> "AIDS"          (unchanged, Experimental)
 **   linear = 0, maxiter > 1   -> "QUAIDS"        (unchanged, Experimental)
 ** Checked in quaidsFit() (qOut.model), in the scenario engine's private
-** _qsModelName()/_qsTier(), through quaidsHouseholdWelfareFit() /
-** quaidsWelfareIncidence(), and through quaidsScenarioWorkflowFit(). Also
-** checks that a Stone QUAIDS fit really carries the lambda row (one more
-** coefficient row than LA-AIDS on the same data) and that the stability
-** diagnostic still treats it as NOT-ITERATED.
+** _qsModelName()/_qsTier(), through quaidsScenarioWorkflowFit() (which
+** calls the household welfare and the shared incidence core directly), and
+** through the public quaidsWelfareIncidence() wrapper on the workflow's
+** household welfare. Also checks that a Stone QUAIDS fit really carries
+** the lambda row (one more coefficient row than LA-AIDS on the same data),
+** that both one-step fits report iterations = 0 and converged = 1 (the
+** values quaidsFit() sets when maxiter == 1), that the stability
+** diagnostic still treats Stone QUAIDS as NOT-ITERATED, and that
+** printQuaids() prints the Stone QUAIDS heading for linear = 0 and the
+** unchanged LA-AIDS heading for linear = 1.
 **
 ** Run from the tests/ directory:
 **   tgauss -b -x quaids_model_label_test.e
@@ -59,6 +64,8 @@ struct quaidsControl aIA;
 struct quaidsControl aIQ;
 struct quaidsControl aSQs;
 struct quaidsControl aLAs;
+struct quaidsHHWelfareOut hwSQ;
+struct quaidsIncidenceOut incSQ;
 struct quaidsSurveyDesign des;
 struct quaidsScenario sc;
 
@@ -85,7 +92,27 @@ call check(qSQ.model $== "Stone QUAIDS" and qSQ.linear == 0 and qSQ.maxiter == 1
 call check(qIA.model $== "AIDS", "linear = 1, maxiter = 100: model AIDS (unchanged)");
 call check(qIQ.model $== "QUAIDS", "linear = 0, maxiter = 100: model QUAIDS (unchanged)");
 call check(rows(qSQ.bestB) == rows(qLA.bestB) + 1, "Stone QUAIDS carries the lambda row (one more bestB row than LA-AIDS)");
-call check(qLA.converged == 1 and qSQ.converged == 1 and qLA.iterations == qSQ.iterations, "both one-step fits report converged with the same iteration count");
+call check(qLA.converged == 1 and qSQ.converged == 1 and qLA.iterations == 0 and qSQ.iterations == 0, "both one-step fits report converged = 1 and iterations = 0 (the maxiter == 1 values set by quaidsFit)");
+
+/* printQuaids one-step headings (O16): capture the printout, then search it */
+output file = .model_label_print.txt reset;
+screen off;
+call printQuaids(qSQ);
+screen on;
+output off;
+pSQ = strreplace(getf(".model_label_print.txt", 0), chrs(13), "");
+output file = .model_label_print.txt reset;
+screen off;
+call printQuaids(qLA);
+screen on;
+output off;
+pLA = strreplace(getf(".model_label_print.txt", 0), chrs(13), "");
+call deleteFile(".model_label_print.txt");
+call check(strindx(pSQ, "STONE QUAIDS (ONE STEP, STONE PRICE INDEX, QUADRATIC TERM)", 1) > 0
+    and strindx(pSQ, "LINEARIZED AIDS WITH STONE PRICE INDEX", 1) == 0,
+    "printQuaids, linear = 0, maxiter = 1: Stone QUAIDS heading, not the LA-AIDS heading");
+call check(strindx(pLA, "LINEARIZED AIDS WITH STONE PRICE INDEX", 1) > 0 and strindx(pLA, "STONE QUAIDS", 1) == 0,
+    "printQuaids, linear = 1, maxiter = 1: LA-AIDS heading unchanged");
 
 dSQ = quaidsStabilityDiagnostics(qSQ);
 call check(dSQ.status == 7 and dSQ.statusLabel $== "NOT-ITERATED", "Stone QUAIDS: quaidsStabilityDiagnostics still NOT-ITERATED");
@@ -109,6 +136,10 @@ aSQs.alpha0 = 0;
 scSQ = quaidsScenarioWorkflowFit(wq, ziq, prq, txq, instrq, aSQs, sc, des, grp);
 call check(scSQ.model $== "Stone QUAIDS" and scSQ.tier $== "Experimental", "quaidsScenarioWorkflowFit: Stone QUAIDS, tier Experimental");
 call check(scSQ.inc.model $== "Stone QUAIDS" and scSQ.inc.tier $== "Experimental", "workflow incidence: Stone QUAIDS, tier Experimental");
+hwSQ = scSQ.hw;
+call check(hwSQ.model $== "Stone QUAIDS", "workflow household welfare: model Stone QUAIDS");
+incSQ = quaidsWelfareIncidence(hwSQ, des, grp);
+call check(incSQ.model $== "Stone QUAIDS" and incSQ.tier $== "Experimental", "public quaidsWelfareIncidence on that welfare: Stone QUAIDS, tier Experimental");
 
 aLAs = aLA;
 aLAs.alpha0 = 0;

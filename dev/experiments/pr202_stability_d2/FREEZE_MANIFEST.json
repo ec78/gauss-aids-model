@@ -86,7 +86,7 @@
   "dev/experiments/convergence-anderson/anderson_sweep_output.txt": "51ff70ca9fb523fb266b9b5aa8be8c1a38ce8879e5b171e4dead7808b7f03682",
   "dev/experiments/convergence-anderson/direct_objective.src": "5d0b761f81a50d69f9631455ca8cd099e27eeb60fd71b7030860e53df24f3b8e",
   "dev/experiments/convergence-anderson/pilot_lib.src": "55361d219e663f12cfd3cf8b9a839cbd7079c969388886a1e0ffc2112450e498",
-  "dev/experiments/pr202_stability_d1/MANIFEST.json": "92bfa043da70805470e71ec44cb9f7b3ca7c921178ccd8a36c145a03a2f276c6",
+  "dev/experiments/pr202_stability_d1/MANIFEST.json": "1cd0bf373e55d99e8a8b12965101f3ba22d5a89591847cffaf8133d5bb090f44",
   "dev/experiments/pr202_stability_d1/README.md": "b914910eb8b9e2531bd591e15a2b3836ce2998b48da5dbe4560565cca7589c09",
   "dev/experiments/pr202_stability_d1/RESULTS.md": "85ee67f6e73d86bc9dbcf61049e9d15a49a7e392b8b72efc6394ffbb28034c69",
   "dev/experiments/pr202_stability_d1/d1_analyze.py": "bf929c58f55c66c2cd47a9586c3842dea8ef52ca07c4abb092062beb4ebb5399",
@@ -105,9 +105,9 @@
   "dev/experiments/pr202_stability_d1/out/seeds_m1.csv": "50a6e051afb366497612757421545d0e0afaa6c140630bcbc5a952404f45baeb",
   "dev/experiments/pr202_stability_d2/make_freeze_manifest.py": "24a4ceb811ee12cf65ffb69196bc144aa1a3fc2d283c1ebab3844ec14a7b92bf",
   "dev/prototypes/aids_direct_lm/quaidsdirect.src": "add3eb1b5be6bc2f8cc750b46cae3cd15167fe20450c0e0b339af2f0d5a55f19",
-  "dev/prototypes/aids_direct_lm/symmetry/SYM_FREEZE_MANIFEST.json": "94ec28ea875bc8c23572c8d5431a35e691ef777b5993824f426049c966ce5502",
+  "dev/prototypes/aids_direct_lm/symmetry/SYM_FREEZE_MANIFEST.json": "85860db9d4b0c8db24f9b4353755dbd09814e5ba8b1393b676575224fc3e71aa",
   "src/quaids.sdf": "1bd60ba2dcc56c5bf2eb8bc5472a2a7d3591367dbc6ec506d6c6551dfa1a6972",
-  "src/quaids.src": "29e8757028443e073653c3a46c2957909732e0ed329a874b5388cb1a4751b1f2",
+  "src/quaids.src": "115d0e0bd5d70103e913afcdceb51315daad441964049991c05c3276ac0ebcd1",
   "src/quaidselas.src": "f957c56103653800f6bdc347fb24aa5854bd2e62cd4ca3b4cec505dc69493862",
   "src/quaidsiv.src": "a2116024212210e54232ab7771b2861fbd18044a348442b987670261f074d735",
   "src/quaidsslutzky.src": "8a0599390f7baddd69c75b13acf08cf15640f2a25ce4a1dcdd55f298ff1f15b6",
@@ -173,41 +173,6 @@
     }
    },
    "tool": "dev/experiments/dc2_exogenous/reissue_frozen_manifests.py"
-  },
-  {
-   "stage": "O16",
-   "date": "2026-12-31",
-   "decision": "owner decision O16 (2026-12-31), dev/ROADMAP.md",
-   "reason": "one pinned modification of src/quaids.src (and, where hashed, src/quaidsscenario.src) for the Stone QUAIDS model label, and digests of re-issued manifests of the same chain; every other entry is unchanged",
-   "reach": "additions only: the added lines set the label string qOut.model = \"Stone QUAIDS\" (and the scenario engine's _qsModelName) when linear == 0 and maxiter == 1; no estimate, variance, seed, iteration or gate changes; no frozen harness, analyzer or gate reads qOut.model or the scenario tier for that combination (the PR-202/convergence-anderson Stone-QUAIDS start fits never read .model; dc2_prereq.e prints .model on linear = 1 cells only; analyzers key models by integer codes); see dev/ROADMAP.md O16",
-   "previousManifestSha256": "b8a04adc17f9f3909569edc4460ee43e703d41e1d2c6a98a3445fdd6c27d818e",
-   "previousManifestCopy": "dev/experiments/pr202_stability_d2/FREEZE_MANIFEST.pre-o16.json",
-   "gitHead": "cfb992d1582e5832b930d7e8291bb7066a56e20c",
-   "entries": {
-    "dev/experiments/pr202_stability_d1/MANIFEST.json": {
-     "kind": "chained-manifest",
-     "old": "1cd0bf373e55d99e8a8b12965101f3ba22d5a89591847cffaf8133d5bb090f44",
-     "new": "92bfa043da70805470e71ec44cb9f7b3ca7c921178ccd8a36c145a03a2f276c6"
-    },
-    "dev/prototypes/aids_direct_lm/symmetry/SYM_FREEZE_MANIFEST.json": {
-     "kind": "chained-manifest",
-     "old": "85860db9d4b0c8db24f9b4353755dbd09814e5ba8b1393b676575224fc3e71aa",
-     "new": "94ec28ea875bc8c23572c8d5431a35e691ef777b5993824f426049c966ce5502"
-    },
-    "src/quaids.src": {
-     "kind": "pinned-modification",
-     "old": "115d0e0bd5d70103e913afcdceb51315daad441964049991c05c3276ac0ebcd1",
-     "new": "29e8757028443e073653c3a46c2957909732e0ed329a874b5388cb1a4751b1f2",
-     "previousBlob": "4c29795a106ecc2de59a0193d3e9a52d8dac4bad",
-     "blob": "e92d304ac175a2ab0ff2b0b535b7fe0b5825c90b",
-     "frozenBase": "92574e70ba44c7daf440846932520df36ec029d1",
-     "hashForm": "blob",
-     "linesAdded": 9,
-     "linesDeleted": 0,
-     "provenance": "33a8e0e (branch ec78/stage-a-docs-correctness), owner decision O16"
-    }
-   },
-   "tool": "dev/experiments/o16_stone_quaids_label/reissue_o16.py"
   }
  ]
 }

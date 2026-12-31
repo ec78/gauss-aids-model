@@ -946,7 +946,12 @@ proc 0 = printQuaids(struct quaidsOut qOut);
     /* ITERATION SUMMARY */
 
     if qOut.maxiter == 1;
+        /* O16: the one-step fit with linear == 0 keeps the quadratic term */
+        if qOut.linear == 0;
+            "STONE QUAIDS (ONE STEP, STONE PRICE INDEX, QUADRATIC TERM)";
+        else;
         "LINEARIZED AIDS WITH STONE PRICE INDEX";
+        endif;
         "";
     else;
         "PROPER AIDS ESTIMATION WITH FIXED ALPHA0";
