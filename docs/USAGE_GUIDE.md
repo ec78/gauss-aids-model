@@ -152,6 +152,7 @@ All three are the same estimator, `quaidsFit`, selected by
 | --- | --- | --- | --- | --- |
 | LA-AIDS | `1` | `1` | Stone (linear approximation) | **Stable** -- no iteration, no convergence-failure mode |
 | Iterated AIDS | `1` | `> 1` | Nonlinear translog, iterated | Experimental -- 58% combined failure rate at defaults (see below) |
+| Stone QUAIDS | `0` | `1` | Stone, plus the quadratic term | Experimental -- not LA-AIDS; no reliability measured |
 | QUAIDS | `0` | `> 1` | Nonlinear translog, iterated, plus a quadratic log-expenditure term | Experimental, highest measured risk -- 76% combined failure at defaults, and `quaidsControlCreate()`'s own shipped default |
 
 ```gauss
@@ -174,10 +175,11 @@ Set **both** switches for LA-AIDS. `aCtl.maxiter == 1` always uses the
 Stone index and never iterates, but `aCtl.linear` still decides whether
 the quadratic term is in the model. With the default `aCtl.linear = 0`,
 `aCtl.maxiter = 1` fits a one-step Stone-index *QUAIDS* (an extra `lambda`
-row in `qOut.bestB`), and in 0.7.0 `qOut.model` still reports it as
-`"LA-AIDS"`. That combination is a valid model, but it is not LA-AIDS and
-it has no established support tier. Check `qOut.linear` (not
-`qOut.model`) to see whether a fit has the quadratic term. For
+row in `qOut.bestB`), which `qOut.model` reports as `"Stone QUAIDS"`.
+That combination is a valid model, but it is not LA-AIDS, and its support
+tier is Experimental (no reliability has been measured for it). 0.7.0 and
+earlier labelled it `"LA-AIDS"`, so for fits from those versions check
+`qOut.linear` to see whether a fit has the quadratic term. For
 `aCtl.maxiter > 1`, `qOut.model` reports which of `"AIDS"`/`"QUAIDS"` was
 actually fit.
 

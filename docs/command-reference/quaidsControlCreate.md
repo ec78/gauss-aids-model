@@ -40,8 +40,8 @@ one-step Stone-index LA-AIDS special case set **both** `aCtl.linear = 1`
 and `aCtl.maxiter = 1`. `maxiter == 1` always uses the Stone index, but
 `linear` still controls the quadratic term: `linear = 0, maxiter = 1` (the
 default `linear` plus `maxiter = 1`) fits a one-step Stone-index QUAIDS
-with a `lambda` row, which 0.7.0 labels `"LA-AIDS"` in `qOut.model`
-although it is not LA-AIDS and has no established support tier. Set
+with a `lambda` row, labelled `"Stone QUAIDS"` in `qOut.model` (support
+tier Experimental; 0.7.0 and earlier labelled it `"LA-AIDS"`). Set
 `aCtl.homogenous = 0` to fit unconstrained, e.g. before calling
 `quaidsHomogeneityTest`/`quaidsJointTest`, which both require an
 unconstrained fit.

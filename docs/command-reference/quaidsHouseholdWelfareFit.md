@@ -42,9 +42,8 @@ hw = quaidsHouseholdWelfareFit(b, intcpt, P0, sc, totexp, aCtl, onInvalid="flag"
 - `totexp` (*matrix*) - `H x 1` log total expenditure.
 - `aCtl` (*`quaidsControl` structure*) - `aCtl.linear` selects AIDS
   (`1`) or QUAIDS (`0`), `aCtl.alpha0` is the translog constant in `a(p)`,
-  and `aCtl.maxiter = 1` labels the model LA-AIDS (in 0.7.0 this label
-  is also used for `aCtl.linear = 0`, which is a one-step Stone-index
-  QUAIDS, not LA-AIDS). Use the control the
+  and `aCtl.maxiter = 1` labels the model LA-AIDS with `aCtl.linear = 1`
+  or Stone QUAIDS with `aCtl.linear = 0`. Use the control the
   coefficients were estimated with.
 - `onInvalid` (*string*, optional) - `"flag"` (default): invalid
   households get missing values and are counted. `"error"`: stop if any
@@ -58,7 +57,7 @@ hw = quaidsHouseholdWelfareFit(b, intcpt, P0, sc, totexp, aCtl, onInvalid="flag"
 `hw` is a `quaidsHHWelfareOut` structure (per-household fields are
 `H x 1` unless stated; positive values are losses):
 
-- `n`, `nint`, `nobs` (`H`), `model` (`"LA-AIDS"`, `"AIDS"`, `"QUAIDS"`),
+- `n`, `nint`, `nobs` (`H`), `model` (`"LA-AIDS"`, `"Stone QUAIDS"`, `"AIDS"`, `"QUAIDS"`),
   `scenarioName`, `scenarioKind`.
 - `cv`, `ev` - exact CV and EV in money; `cvShare`, `evShare` - the same
   divided by `x = exp(totexp)`.

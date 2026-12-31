@@ -68,6 +68,8 @@
 **
 **                          if aCtl.maxiter = 1 then linearized AIDS with Stone
 **                                    price index is estimated
+**                                    (with aCtl.linear = 0 the quadratic term
+**                                    stays in: qOut.model = "Stone QUAIDS")
 **
 **              aCtl.homogenous -- global scalar
 **
@@ -216,6 +218,13 @@ proc (struct quaidsOut) = quaidsFit(w,  intcpt,  prices,  totexp,  instr,  struc
         model = "AIDS";
     else;
         model = "QUAIDS";
+    endif;
+    /* Owner decision O16 (2026-12-31): maxiter == 1 with linear == 0 keeps
+       the quadratic term on the Stone index, so it is not LA-AIDS. Label it
+       "Stone QUAIDS" (support tier Experimental). Additions only: the
+       labels of the other three combinations are unchanged. */
+    if aCtl.maxiter == 1 and not aCtl.linear;
+        model = "Stone QUAIDS";
     endif;
 
     qOut.model = model;

@@ -49,7 +49,7 @@ qOut = quaidsFit(w, intcpt, prices, totexp, instr, aCtl, weight=myWeight);
 `qOut` is a `quaidsOut` structure (~75 fields; see `src/quaids.sdf`),
 grouped by phase:
 
-- Metadata: `model` (`"LA-AIDS"`/`"AIDS"`/`"QUAIDS"`), `n`, `nint`, `ninst`,
+- Metadata: `model` (`"LA-AIDS"`/`"Stone QUAIDS"`/`"AIDS"`/`"QUAIDS"`; `"Stone QUAIDS"` is `aCtl.linear = 0` with `aCtl.maxiter = 1`), `n`, `nint`, `ninst`,
   `nu`, `nobs`, name vectors (`xnam`, `wnam`, `znam`, `unam`), `intcptFull`.
 - IV first-stage diagnostics: `ivB`, `ivSE`, `ivT`, `ivPvt`, `ivRsq`, `ivFstat`, ...
 - Homogeneity-constrained (or unconstrained) estimates: `homogB`, `homogV`, ...

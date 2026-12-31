@@ -195,6 +195,11 @@ proc (1) = _qsDiv(a, d);
 endp;
 
 proc (1) = _qsModelName(struct quaidsControl aCtl);
+    /* Owner decision O16: same labels as quaidsFit(). "Stone QUAIDS" is not
+       "LA-AIDS", so _qsTier() gives it Experimental. */
+    if aCtl.maxiter == 1 and not aCtl.linear;
+        retp("Stone QUAIDS");
+    endif;
     if aCtl.maxiter == 1;
         retp("LA-AIDS");
     elseif aCtl.linear;

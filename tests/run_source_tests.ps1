@@ -199,7 +199,9 @@ $gaussTests = @(
     "quaids_incidence_test.e",
     "quaids_scenario_approx_test.e",
     "quaids_scenario_workflow_test.e",
-    "quaids_scenario_recovery_test.e"
+    "quaids_scenario_recovery_test.e",
+    # Owner decision O16: model label/tier for linear x maxiter
+    "quaids_model_label_test.e"
 )
 
 # Private direct-LM prototype: present in a source checkout only (see header).

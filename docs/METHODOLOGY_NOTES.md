@@ -61,8 +61,8 @@ starting value, whatever `aCtl.linear` is; iteration only applies when
 `aCtl.maxiter > 1`. `aCtl.linear` still decides whether the quadratic
 term is included: LA-AIDS is `aCtl.linear = 1` **and** `aCtl.maxiter = 1`.
 `aCtl.linear = 0` with `aCtl.maxiter = 1` is a one-step Stone-index
-QUAIDS (with a `lambda` row), which 0.7.0 still labels `"LA-AIDS"` in
-`qOut.model`; its support tier is not established.
+QUAIDS (with a `lambda` row), labelled `"Stone QUAIDS"` in `qOut.model`
+(Experimental; 0.7.0 and earlier labelled it `"LA-AIDS"`).
 
 ## QUAIDS: The Quadratic Extension
 

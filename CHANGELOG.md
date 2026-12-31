@@ -7,15 +7,33 @@ as internal milestone history and were never public compatibility promises.
 ## Unreleased
 
 Documentation fixes from the fresh-user readiness audit (stage A, docs
-correctness). No source, signature or output change; no version bump.
+correctness), and one shipped-output change: the model label and tier of
+the `aCtl.linear = 0`, `aCtl.maxiter = 1` combination (see "Changed").
+No signature change.
+
+### Changed
+
+- **`"Stone QUAIDS"` label (owner decision O16).** `quaidsFit()` with
+  `aCtl.linear = 0` and `aCtl.maxiter = 1` (a one-step Stone-index fit
+  that keeps the quadratic term) now sets `qOut.model = "Stone QUAIDS"`
+  instead of `"LA-AIDS"`. The same label flows to `quaidsWorkflowFit()`,
+  `quaidsEndogeneityFit()`, `printQuaids` and the `pubtable` titles. The
+  scenario engine (`quaidsHouseholdWelfareFit`, `quaidsWelfareIncidence`,
+  `quaidsScenarioWorkflowFit`) labels it the same way and reports tier
+  **Experimental**, not Stable. `"LA-AIDS"` (`linear = 1`, `maxiter = 1`),
+  `"AIDS"` and `"QUAIDS"` are unchanged, and no estimate changes. Code
+  that tested `qOut.model $== "LA-AIDS"` to mean "one-step fit" should
+  test `qOut.maxiter == 1` instead. New test
+  `tests/quaids_model_label_test.e`.
+
+### Documentation
 
 - **LA-AIDS needs both switches.** Every LA-AIDS recipe and tier table
   now sets `aCtl.linear = 1` *and* `aCtl.maxiter = 1`. With the default
   `aCtl.linear = 0`, `aCtl.maxiter = 1` fits a one-step Stone-index
-  QUAIDS (with a `lambda` row) that 0.7.0 still labels `"LA-AIDS"` in
-  `qOut.model` (and as Stable in the scenario/incidence output). The
-  README and Feature Support Matrix list that combination separately,
-  with no established tier. The README TVP snippet and
+  QUAIDS (with a `lambda` row), now labelled `"Stone QUAIDS"` (see
+  "Changed"). The README and Feature Support Matrix list it as a separate,
+  Experimental row. The README TVP snippet and
   `examples/14_tvp_aids_estimation.e` now fit their static model as
   LA-AIDS (`maxiter = 1`); before, example 14 fit iterated AIDS.
 - **Stone index.** The methodology notes now say that the Stone index
