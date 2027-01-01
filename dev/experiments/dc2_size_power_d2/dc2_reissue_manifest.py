@@ -194,10 +194,10 @@ R3_DIGEST = "aede2818314a1d110098eb5a8d9caf18617e8768dd047ea62f7612c63f0f5565"
 # Fourth re-issue: four pinned additions (owner decision O17, 2027-01-01),
 # stage C of the fresh-user audit. New files only; no earlier entry changes.
 ADDED_O17 = {
-    "src/pubtable_quaidsext.src": dict(group="src_tree", blob="@BLOB_EXT@", sha256="@SHA_EXT@"),
-    "src/quaidsdata.src": dict(group="src_tree", blob="@BLOB_DATA@", sha256="@SHA_DATA@"),
-    "src/quaidspost.src": dict(group="src_tree", blob="@BLOB_POST@", sha256="@SHA_POST@"),
-    "src/quaidsslutzkyfit.src": dict(group="src_tree", blob="@BLOB_SLUTZKY@", sha256="@SHA_SLUTZKY@"),
+    "src/pubtable_quaidsext.src": dict(group="src_tree", blob="94ad7f1c926423c77fa617920c22845bc1e65c09", sha256="58d5d085a2205c8b8a96c5292b7fe15ce741886790a9a6efd1e9b1821cfcbf04"),
+    "src/quaidsdata.src": dict(group="src_tree", blob="699c220f2a43ca5910382641b74fba9945ecb0ea", sha256="e1ed6c722f194f17dfa1ea4ca74f153fe66d79f6f2a9a039b1cfe80cf14bd4a8"),
+    "src/quaidspost.src": dict(group="src_tree", blob="a2a959987348add0151cc4a40a9860d222535a3b", sha256="e7e5f2f7479e5cbc4a64fd36a8456f8dd4c1a0b7b3f1a9b3e2b38e4e4be33ef2"),
+    "src/quaidsslutzkyfit.src": dict(group="src_tree", blob="4f861a8d50d79932d939de2640f958d507121478", sha256="6147b22f04202131845dc639a90e291a1feb1f04fe4ac3462919612b3b3035dc"),
 }
 O17_PROVENANCE = {"change": ("stage C (additive API) of the fresh-user audit: new public procedures in new "
                              "files only (CHANGELOG Unreleased, Added); no recorded file is edited"),
