@@ -147,6 +147,9 @@ struct quaidsOut {
     matrix ivPartialF;          // first-stage excluded-instrument F (classical)
     matrix ivPartialFPval;
     matrix ivPartialRsq;        // partial R-squared of the excluded instruments
+    matrix weightNorm;          // T x 1 weight used by the fit, normalized to
+                                //   sum to nobs, in fit order; ones(T,1) when
+                                //   unweighted (0.8.0; read by quaidsRobustFit)
 };
 
 /*

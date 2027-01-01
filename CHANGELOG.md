@@ -174,15 +174,29 @@ run record `dev/reviews/user_readiness_audit/STAGE_D_RUN.md`):
   `tests/quaids_slutzky_legacy_test.e` (compensated finite differences on
   asymmetric gamma, AIDS and QUAIDS, independent of the elasticity code).
 - **`quaidsRobustFit()` checks the sample and the weight against the fit
-  (U8).** It stops if `w` has a different number of rows from
-  `qOut.nobs`, if `qOut` is weighted and no `weight=` is passed, if `qOut`
-  is unweighted and a non-constant weight is passed, or if the weight's
-  Kish effective sample size differs from `qOut.effN`. A rescaled copy of
-  the fit's weight, and a constant weight on an unweighted fit, are still
-  accepted, because the sandwich does not depend on them. Before, a weighted fit followed by
+  (U8).** `quaidsFit()` now stores its weight, normalized to sum to `nobs`
+  and in fit order, as the new field `qOut.weightNorm` (ones when
+  unweighted). `quaidsRobustFit()` stops if `w` has a different number of
+  rows from `qOut.nobs`, or if its `weight` (no weight counts as ones),
+  normalized the same way, differs elementwise from `qOut.weightNorm` by
+  more than `1e-10` relative: a missing weight for a weighted fit, a
+  non-constant weight for an unweighted fit, a permutation, or a
+  different vector, even one with the same Kish effective n. A rescaled
+  copy of the fit's weight, a constant weight on an unweighted fit, and no
+  weight on a constant-weight fit are still accepted, because the sandwich
+  does not depend on them. Before, a weighted fit followed by
   `quaidsRobustFit(qOut, w, prices, totexp, aCtl)` returned an unweighted
-  sandwich without a message. `quaidsRobustFullFit()`, the workflows and
-  the bootstrap already passed the fit's weight and are unaffected.
+  sandwich without a message. **`quaidsRobustFullFit()` is affected the
+  same way**: it passes its own `weight` argument (default `0`) on, so
+  `quaidsRobustFullFit(qOut, w, prices, totexp, aCtl)` on a weighted fit
+  now stops instead of returning an unweighted sandwich; pass `weight=`.
+  The workflows and the bootstrap pass the fit's weight and are
+  unaffected.
+- **`qOut.effN` no longer underflows for very small weight scales.** When
+  every weight is below `1e-100` the weight is scaled by its largest value
+  before squaring (a `1e-160` scale gave a visibly different Kish n).
+  For every other weight the formula, and `effN`, are unchanged bit for
+  bit.
 - **Errors use `errorlog` and name the procedure (U13).** `quaidsFit`,
   `quaidsFull`, `quaidsHomogeneityTest`, `quaidsJointTest` and
   `quaidsQuadraticTest` used `print "ERROR - ..."; stop;`; they now use
@@ -192,7 +206,10 @@ run record `dev/reviews/user_readiness_audit/STAGE_D_RUN.md`):
   `quaidsCurvatureFit` and `quaidsCurvatureBootstrapFit` messages.
 - **`quaidsFit()` row-count guard (U13).** `prices` and `totexp` must have
   one row per row of `w` (`totexp` T x 1), and `intcpt` and `instr` too
-  unless scalar `0`. A mismatch used to fail with a raw GAUSS shape error.
+  unless a nonmissing scalar `0` (any other scalar, including `1` and
+  missing, is refused). `instr = 0` is still refused in the default IV
+  mode with its own message. A mismatch used to fail with a raw GAUSS
+  shape error.
 - **`printQuaids()` warns on a fit that did not converge.** The report
   starts with a warning (iterations, last change, "not valid results")
   when `qOut.converged /= 1`. Converged fits print as before.
@@ -205,7 +222,11 @@ run record `dev/reviews/user_readiness_audit/STAGE_D_RUN.md`):
 - **Added: `quaidsRobustBootstrapFit()` full-basis fields.**
   `rbOut.bestB`, `bestV` and `bestSE`: the bootstrap covariance in
   `qOut.bestB`'s basis, equal to `quaidsRobustBootstrapCovariance()` on the
-  same draws (new struct fields at the end of `quaidsRobustBootOut`).
+  same draws (new struct fields at the end of `quaidsRobustBootOut`). With
+  one completed draw `bestB = qOut.bestB` and `bestV`/`bestSE` are missing
+  (as `seBoot` already was).
+- **Added: `quaidsOut.weightNorm`** (new field at the end of `quaidsOut`),
+  the fit's normalized weight, read by `quaidsRobustFit()`.
 - `src/quaids.sdf` comments: internal history references replaced by
   one-line field meanings (P8). No code change.
 

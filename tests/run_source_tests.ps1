@@ -235,6 +235,7 @@ if ($hasDirectLM) {
 if (-not $SkipPubtable) {
     $gaussTests += "quaids_pubtable_test.e"
     $gaussTests += "quaids_pubtable_ext_test.e"
+    $gaussTests += "quaids_pubtable_names_test.e"
 }
 
 if (-not $SkipCurvature) {
@@ -781,11 +782,51 @@ $guardTests = @(
     },
     [pscustomobject]@{
         Script = "guard_error_cases\robust_different_weight.e"
-        Expected = "quaidsRobustFit: weight is not the vector used in the fit (its Kish effective sample size differs from qOut.effN; a rescaled copy is accepted)."
+        Expected = "quaidsRobustFit: weight is not the vector used in the fit (normalized to sum to nobs, it differs from qOut.weightNorm; a rescaled copy is accepted)."
     },
     [pscustomobject]@{
         Script = "guard_error_cases\robust_rows_mismatch.e"
         Expected = "quaidsRobustFit: w has a different number of rows from the fitted sample (qOut.nobs)."
+    },
+    [pscustomobject]@{
+        Script = "guard_error_cases\quaidsfit_intcpt_scalar_nonzero.e"
+        Expected = "quaidsFit: intcpt must be scalar 0 or have one row per row of w."
+    },
+    [pscustomobject]@{
+        Script = "guard_error_cases\quaidsfit_intcpt_scalar_missing.e"
+        Expected = "quaidsFit: intcpt must be scalar 0 or have one row per row of w."
+    },
+    [pscustomobject]@{
+        Script = "guard_error_cases\quaidsfit_instr_scalar_nonzero.e"
+        Expected = "quaidsFit: instr must have one row per row of w."
+    },
+    [pscustomobject]@{
+        Script = "guard_error_cases\quaidsfit_instr_scalar_missing.e"
+        Expected = "quaidsFit: instr must have one row per row of w."
+    },
+    [pscustomobject]@{
+        Script = "guard_error_cases\quaidsfit_totexp_two_cols.e"
+        Expected = "quaidsFit: prices and totexp must have one row per row of w (totexp a T x 1 vector)."
+    },
+    [pscustomobject]@{
+        Script = "guard_error_cases\robust_kish_collision.e"
+        Expected = "quaidsRobustFit: weight is not the vector used in the fit (normalized to sum to nobs, it differs from qOut.weightNorm; a rescaled copy is accepted)."
+    },
+    [pscustomobject]@{
+        Script = "guard_error_cases\robust_permuted_weight.e"
+        Expected = "quaidsRobustFit: weight is not the vector used in the fit (normalized to sum to nobs, it differs from qOut.weightNorm; a rescaled copy is accepted)."
+    },
+    [pscustomobject]@{
+        Script = "guard_error_cases\robust_near_constant_weight.e"
+        Expected = "quaidsRobustFit: qOut was fitted without a sampling weight (or with a constant one); omit weight or pass 0."
+    },
+    [pscustomobject]@{
+        Script = "guard_error_cases\robustfull_weighted_fit_no_weight.e"
+        Expected = "quaidsRobustFit: qOut was fitted with a sampling weight; pass the same vector as weight=."
+    },
+    [pscustomobject]@{
+        Script = "guard_error_cases\curvature_fit_requires_homogeneity.e"
+        Expected = "quaidsCurvatureFit: qOut must come from a homogeneity+symmetry-constrained fit (aCtl = quaidsSetHomogeneity(aCtl, 1))"
     },
     [pscustomobject]@{
         Script = "guard_error_cases\curvature_requires_homogeneity.e"

@@ -9,9 +9,16 @@
 **   quaidsFit         the new row-count guard accepts the valid forms:
 **                     intcpt = 0, instr = 0 in exogenous mode, a weight
 **   quaidsRobustFit   U8: a matching weight (and no weight on an unweighted
-**                     fit) still gives the same result as before
+**                     fit) still gives the same result as before; a rescaled
+**                     copy (including a 1e-160 scale), a constant weight on
+**                     an unweighted fit and no weight on a constant-weight
+**                     fit are accepted; qOut.weightNorm is the normalized
+**                     fit weight (the refusals are guard scripts)
 **   quaidsRobustBootstrapFit  U11: bestB/bestV/bestSE equal
-**                     quaidsRobustBootstrapCovariance() on the same draws
+**                     quaidsRobustBootstrapCovariance() on the same draws and
+**                     an independent per-draw full-basis reconstruction; with
+**                     one completed draw bestB = qOut.bestB and bestV/bestSE
+**                     (and seBoot) are missing
 **
 ** Run from the tests/ directory:
 **   tgauss -b -x quaids_stage_d_test.e
@@ -40,6 +47,27 @@ proc (0) = check(cond, label);
         print "FAIL  " $+ label;
         nfail = nfail + 1;
     endif;
+endp;
+
+/* Independent full-basis reconstruction of one bootstrap draw: the reduced
+   draw br (vec of a redRows x n1 matrix) gets the reference-price gamma row
+   by homogeneity and equation n by adding-up (constant offset 1 on the
+   first row). Written from the model restrictions, not from
+   _quaidsRobustExpansionT. */
+proc (1) = tFullDraw(br, redRows, fullRows, nint1, n, n1);
+    local bred, bf;
+    bred = reshape(br, n1, redRows)';
+    if n1 == n and redRows == fullRows;
+        retp(bred);
+    endif;
+    bf = zeros(fullRows, n);
+    bf[1:nint1, 1:n1] = bred[1:nint1, .];
+    bf[nint1+1:nint1+n1, 1:n1] = bred[nint1+1:nint1+n1, .];
+    bf[nint1+n, 1:n1] = -sumc(bred[nint1+1:nint1+n1, .])';
+    bf[nint1+n+1:fullRows, 1:n1] = bred[nint1+n1+1:redRows, .];
+    bf[., n] = -sumc(bf[., 1:n1]');
+    bf[1, n] = bf[1, n] + 1;
+    retp(bf);
 endp;
 
 proc (1) = has(sa, needle);
@@ -99,9 +127,20 @@ rW5 = quaidsRobustFit(qW, w, prices, totexp, aL, weight=5*wt);
 call check(maxc(maxc(abs(rW5.se - rW.se)./rW.se)) < 1e-10, "quaidsRobustFit: a rescaled copy of the fit's weight is accepted and gives the same sandwich");
 rU1 = quaidsRobustFit(qL, w, prices, totexp, aL, weight=ones(rows(w), 1));
 call check(maxc(maxc(abs(rU1.se - rU.se))) < 1e-12, "quaidsRobustFit: a constant weight on an unweighted fit is accepted and equals no weight");
-/* a rescaled weight has a different sum and is refused (guard script);
-   the same vector gives the same SEs as the fit's normalization */
+rT = quaidsRobustFit(qW, w, prices, totexp, aL, weight=1e-160*wt);
+call check(maxc(maxc(abs(rT.se - rW.se)./rW.se)) < 1e-10, "quaidsRobustFit: a 1e-160 rescaling of the fit's weight is accepted and gives the same sandwich");
+qT = quaidsFit(w, intcpt, prices, totexp, instr, aL, 1e-160*wt);
+call check(abs(qT.effN - qW.effN) < 1e-10*qW.effN, "quaidsFit: effN does not depend on a 1e-160 weight scale (Kish n scaled before squaring)");
+/* HEAD-ONLY BEGIN (fields added in 0.8.0; stripped by the base comparison) */
+call check(maxc(abs(qT.weightNorm - qW.weightNorm)) < 1e-12, "quaidsFit: weightNorm does not depend on a 1e-160 weight scale");
+call check(rows(qW.weightNorm) == rows(w) and maxc(abs(qW.weightNorm - wt*rows(w)/sumc(wt))) < 1e-12
+    and maxc(abs(qL.weightNorm - 1)) == 0, "quaidsFit: weightNorm is the weight normalized to sum to nobs, ones when unweighted");
+/* HEAD-ONLY END */
+qC = quaidsFit(w, intcpt, prices, totexp, instr, aL, 3*ones(rows(w), 1));
+rC = quaidsRobustFit(qC, w, prices, totexp, aL);
+call check(qC.weighted == 1 and maxc(maxc(abs(rC.se - rU.se)./rU.se)) < 1e-10, "quaidsRobustFit: no weight on a constant-weight fit is accepted and equals the unweighted sandwich");
 
+/* HEAD-ONLY BEGIN (fields added in 0.8.0; stripped by the base comparison) */
 /* ---- U11: bootstrap full-basis fields ---- */
 rb = quaidsRobustBootstrapFit(w, intcpt, prices, totexp, instr, aL, 5, 0, 11);
 { bF, vF } = quaidsRobustBootstrapCovariance(qL, rb, aL);
@@ -109,9 +148,27 @@ call check(rb.nCompleted >= 2 and maxc(maxc(abs(rb.bestB - qL.bestB))) == 0, "bo
 call check(maxc(maxc(abs(rb.bestV - vF))) == 0, "bootstrap: bestV = quaidsRobustBootstrapCovariance()");
 call check(maxc(maxc(abs(rb.bestSE - reshape(sqrt(diag(vF)), cols(bF), rows(bF))'))) == 0 and rows(rb.bestSE) == rows(qL.bestB)
     and cols(rb.bestSE) == cols(qL.bestB), "bootstrap: bestSE = sqrt(diag(bestV)) in bestB's shape");
+redRows = rows(rb.b);
+fullRows = rows(qL.bestB);
+nint1 = 1 + qL.nint;
+bRec = tFullDraw(vec(rb.b), redRows, fullRows, nint1, qL.n, cols(rb.b));
+call check(maxc(maxc(abs(bRec - qL.bestB))) < 1e-10, "bootstrap reference: the per-draw reconstruction maps rb.b to qOut.bestB");
+dF = zeros(rows(rb.bBoot), fullRows*qL.n);
+r = 1;
+do while r <= rows(rb.bBoot);
+    dF[r, .] = vec(tFullDraw(rb.bBoot[r, .]', redRows, fullRows, nint1, qL.n, cols(rb.b)))';
+    r = r + 1;
+endo;
+dF = dF - meanc(dF)';
+vRef = dF'dF/(rows(rb.bBoot) - 1);
+call check(maxc(maxc(abs(rb.bestV - vRef))) < 1e-12*maxc(1|maxc(abs(vec(vRef)))), "bootstrap: bestV = the covariance of the reconstructed full-basis draws (B - 1 denominator)");
+rb1 = quaidsRobustBootstrapFit(w, intcpt, prices, totexp, instr, aL, 1, 0, 11);
+call check(rb1.nCompleted == 1 and maxc(maxc(abs(rb1.bestB - qL.bestB))) == 0 and scalmiss(rb1.bestV) and scalmiss(rb1.bestSE)
+    and sumc(vec(missrv(rb1.seBoot, -999) .== -999)) == rows(rb1.seBoot)*cols(rb1.seBoot), "bootstrap, one draw: bestB = qOut.bestB; bestV, bestSE and seBoot are missing");
 rbW = quaidsRobustBootstrapFit(w, intcpt, prices, totexp, instr, aL, 5, 0, 11, wt);
 { bFW, vFW } = quaidsRobustBootstrapCovariance(qW, rbW, aL);
 call check(maxc(maxc(abs(rbW.bestV - vFW))) == 0 and maxc(maxc(abs(rbW.bestB - qW.bestB))) < 1e-10, "bootstrap (weighted): bestV = the two-step result; bestB = qOut.bestB (the base fit uses the normalized weight: rounding only)");
+/* HEAD-ONLY END */
 
 print;
 if nfail == 0;

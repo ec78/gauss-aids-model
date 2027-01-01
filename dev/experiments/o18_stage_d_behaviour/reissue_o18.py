@@ -143,11 +143,31 @@ GOLDEN_BLOCKS = (
     (843, ["WARNING: this fit did not converge (qOut.converged = 0, 200 iterations, last change 190.8).", _W2, _W3, ""]),
 )
 
-# procedures whose behaviour stage D changes; no frozen harness driver may name them
-CHANGED_PROCS = ("quaidsSlutzky", "printQuaids", "quaidsRobustFit", "quaidsRobustBootstrapFit",
-                 "ptFromQuaids", "ptModelFromQuaids", "quaidsHomogeneityTest", "quaidsJointTest",
-                 "quaidsQuadraticTest", "quaidsFull", "quaidsTrendFit", "quaidsCurvatureFit",
-                 "quaidsCurvatureBootstrapFit")
+# procedures whose behaviour stage D changes directly; the reach screen adds
+# every src procedure that calls one, transitively (changed_closure), and
+# matches case-insensitively (GAUSS names are case-insensitive)
+DIRECT_CHANGED = ("quaidsSlutzky", "printQuaids", "quaidsRobustFit", "quaidsRobustBootstrapFit",
+                  "ptFromQuaids", "ptModelFromQuaids", "quaidsHomogeneityTest", "quaidsJointTest",
+                  "quaidsQuadraticTest", "quaidsFull", "quaidsTrendFit", "quaidsCurvatureFit",
+                  "quaidsCurvatureBootstrapFit", "quaidsFit", "_quaidsNormalizeWeight")
+CHANGED_PROCS = DIRECT_CHANGED
+# D-C2.4 driver calls into the changed set that are known to be compatible:
+# (driver file, lower-case name) -> (exact number of calls, reason)
+_FIT_OK = ("the fit's own consistent sample: w, prices and totexp with T rows, the shifters and instruments "
+           "T-row matrices or scalar 0, no sampling weight; the new row guards pass, weightNorm is ones and "
+           "effN = nobs as before, and no estimate changes (the G0 numeric golden, 28 IV fits, every field, "
+           "is bit-identical)")
+_UNW = ("called with weight 0 (the default): _quaidsNormalizeWeight's unweighted branch returns "
+        "(0, ones(T,1), nobs, nobs) exactly as at BASE; the scaled Kish n applies only to a real weight "
+        "below 1e-100")
+REACH_ALLOWED = {
+    ("dc2_lib.src", "quaidsfit"): (2, "lines 549 and 635: " + _FIT_OK),
+    ("dc2_lib.src", "_quaidsauxivfit"): (1, "line 652, weight 0: refits quaidsFit on the same consistent sample; "
+                                          + _FIT_OK),
+    ("dc2_lib.src", "_quaidsnormalizeweight"): (1, "line 302, _quaidsNormalizeWeight(0, nobs, ...): " + _UNW),
+    ("dc2_lib.src", "quaidsweakivfit"): (1, "line 702, no weight argument: " + _UNW),
+    ("dc2_prereq.e", "quaidsfit"): (2, "lines 162 and 196 (intcpt 0 at 196): " + _FIT_OK),
+}
 # the two frozen files that name quaidsSlutzky/quaidsRobustFit and why the change does not reach them
 REACH_EXCEPTIONS = {
     "dev/experiments/convergence-anderson/slutzky_eig_check.e":
@@ -161,14 +181,29 @@ REACH_EXCEPTIONS = {
 
 REACH = ("stage D changes, all outside every frozen computation: quaidsSlutzky (printed eigenvalue summaries "
          "only; unchanged for symmetric gamma), quaidsRobustFit (refuses a sample or weight that is not the "
-         "fit's; unchanged otherwise), errorlog instead of print+stop and a quaidsFit row-count guard (error "
-         "paths only), printQuaids warning for a fit that did not converge (print only), ptFromQuaids/"
-         "ptModelFromQuaids (refusal, exogenous export, names, notes), new quaidsRobustBootOut fields, "
+         "fit's, up to scale, compared elementwise with the new qOut.weightNorm; unchanged otherwise), errorlog instead of print+stop and a quaidsFit row-count guard (error "
+         "paths only; only a nonmissing scalar 0 is a shifter or instrument sentinel), Kish n scaled before "
+         "squaring only when every weight is below 1e-100 (otherwise bit-identical), printQuaids warning for a fit that did not converge (print only), ptFromQuaids/"
+         "ptModelFromQuaids (refusal, exogenous export, names, notes), new quaidsRobustBootOut and quaidsOut fields, "
          "comments (quaids.sdf, docs in source). No estimate, variance, seed, iteration, gate or protocol "
          "changes for valid inputs: the G0 numeric golden (28 IV fits, every field) stays bit-identical. "
-         "No frozen harness driver names a changed procedure except "
+         "Every other frozen driver (case-insensitive scan of dev/experiments and dev/prototypes): quaidsFit "
+         "is called in 164 files, always with matrix or scalar-0 shifters and instruments (no other scalar), "
+         "weighted only in dc4_4_validation/timing_h10000.e, a timing run with ordinary weights (Kish n "
+         "unchanged there); quaidsStabilityMultiStart (pr202 d3/d5) refits through quaidsFit on its "
+         "own unweighted samples; _quaidsNormalizeWeight(0, ...) in convergence-anderson/pilot_lib.src is the "
+         "unchanged unweighted branch, and quaidsfit_anderson_prototype.src keeps its own copy of quaidsFit; "
+         "quaidsSlutzky and quaidsRobustFit are named only by "
          + "; ".join(f"{k}: {v}" for k, v in REACH_EXCEPTIONS.items())
+         + ". D-C2.4 drivers (screened case-insensitively against the changed procedures and every src "
+           "procedure that calls one, including the legacy quaids() wrapper): only the allow-listed "
+           "compatible calls "
+         + "; ".join(f"{f} {k} x{n} ({why})" for (f, k), (n, why) in sorted(REACH_ALLOWED.items()))
          + "; see dev/ROADMAP.md O18")
+
+
+DECISION = "owner decision O18 (2027-01-01), dev/ROADMAP.md"
+DATE = "2027-01-01"
 
 
 def provenance(rel):
@@ -258,26 +293,42 @@ def chain_check(rev="HEAD", verbose=True):
     return allp
 
 
-def chain_reissue(decision, date):
-    allp = chain_check("HEAD", verbose=True)
+def authorized_head(rev):
+    """The revision every O18 record must name: the parent of the last commit
+    (in rev's history) that changed any re-issued manifest, i.e. the clean
+    HEAD the re-issue ran at. Read from git history, never from a record."""
+    paths = [c["path"] for c in m.cfgs().values()] + [f"{DC22}/FREEZE_MANIFEST.json"]
+    try:
+        last = m.git("log", "-1", "--format=%H", rev, "--", *paths).strip()
+        return m.git("rev-parse", last + "^").strip() if last else None
+    except Exception:
+        return None
+
+
+def chain_build(head, decision, date):
+    """The complete expected O18 issue of every chain, A1 and T2 manifest,
+    built from the manifests and sources at `head` (where the re-issue
+    preconditions must hold), the pins and the approved decision and date.
+    Returns ({name: dict(old, new, side, copy)}, problems)."""
+    install()
+    allp = chain_check(head, verbose=False)
     probs = [p for v in allp.values() for p in v[0]]
     if probs:
-        print("\n".join(probs))
-        sys.exit("REFUSED: chain re-issue preconditions fail")
-    head = m.git("rev-parse", "HEAD").strip()
-    newdig = {}
+        return {}, probs
+    out, newdig = {}, {}
     for name, c in m.cfgs().items():
         plan = allp[name][1]
-        if not plan:
-            print(f"{name}: nothing to change, not re-issued")
+        old_b = m.blob(head, c["path"])
+        if not plan or old_b is None:
+            probs.append(f"{name}: nothing to re-issue at {head}")
             continue
-        old_bytes = m.read_lf(c["path"])
+        old_bytes = m.lf(old_b)
         old_d = m.sha(old_bytes)
         man = json.loads(old_bytes)
         rec = {}
         for key, rel, full, kind, info in plan:
             if kind == "frozen":
-                new = m.sha(m.FORMS[info["form"]](m.blob("HEAD", full)))
+                new = m.sha(m.FORMS[info["form"]](m.blob(head, full)))
                 man[key][rel] = new
                 pin = PINNED[full]
                 rec[full] = dict(kind="pinned-modification", old=info["old"], new=new,
@@ -295,8 +346,6 @@ def chain_reissue(decision, date):
                 man[key][rel] = new
                 rec[full] = dict(kind=kind, old=info["old"], new=new)
         cp = copy_path(c)
-        if os.path.exists(os.path.join(ROOT, cp)):
-            sys.exit(f"REFUSED: {cp} exists")
         man.setdefault("reissues", []).append(dict(
             stage=STAGE, date=date, decision=decision,
             reason=("pinned modifications of the stage D source files this manifest hashes (not additions "
@@ -304,118 +353,182 @@ def chain_reissue(decision, date):
                     "chain; every other entry is unchanged"),
             reach=REACH, previousManifestSha256=old_d, previousManifestCopy=cp, gitHead=head,
             entries=rec, tool=TOOL))
-        os.makedirs(os.path.dirname(os.path.join(ROOT, cp)), exist_ok=True)
-        with open(os.path.join(ROOT, cp), "wb") as fh:
-            fh.write(old_bytes)
         nb = m.dump(man, c["sort"])
-        with open(os.path.join(ROOT, c["path"]), "wb") as fh:
-            fh.write(nb)
         newdig[name] = m.sha(nb)
-        if c["sidecar"]:
+        out[name] = dict(old=old_bytes, new=nb, copy=cp,
+                         side=m.sidecar_text(newdig[name], c["path"]) if c["sidecar"] else None)
+    return out, probs
+
+
+def chain_reissue(decision, date):
+    head = m.git("rev-parse", "HEAD").strip()
+    built, probs = chain_build(head, decision, date)
+    if probs:
+        print("\n".join(probs))
+        sys.exit("REFUSED: chain re-issue preconditions fail")
+    for name, c in m.cfgs().items():
+        if os.path.exists(os.path.join(ROOT, built[name]["copy"])):
+            sys.exit(f"REFUSED: {built[name]['copy']} exists")
+    for name, c in m.cfgs().items():
+        b = built[name]
+        os.makedirs(os.path.dirname(os.path.join(ROOT, b["copy"])), exist_ok=True)
+        with open(os.path.join(ROOT, b["copy"]), "wb") as fh:
+            fh.write(b["old"])
+        with open(os.path.join(ROOT, c["path"]), "wb") as fh:
+            fh.write(b["new"])
+        if b["side"] is not None:
             with open(os.path.join(ROOT, c["sidecar"]), "wb") as fh:
-                fh.write(m.sidecar_text(newdig[name], c["path"]))
-        print(f"{name}: re-issued {len(rec)} entr{'y' if len(rec) == 1 else 'ies'}; "
-              f"{old_d[:12]} -> {newdig[name][:12]}; previous kept as {cp}")
+                fh.write(b["side"])
+        n_ent = len(json.loads(b["new"])["reissues"][-1]["entries"])
+        print(f"{name}: re-issued {n_ent} entr{'y' if n_ent == 1 else 'ies'}; "
+              f"{m.sha(b['old'])[:12]} -> {m.sha(b['new'])[:12]}; previous kept as {b['copy']}")
 
 
 def chain_verify_rebuild(rev="HEAD"):
-    """Each kept copy is the O16 issue at BASE; the committed manifest is that
-    copy with only the pinned substitutions (and chained digests) and one O18
-    record; the sidecar names it; the sources at REV are the pinned blobs."""
-    bad, newdig = [], {}
+    """Each kept copy is the O16 issue at BASE; each committed manifest and
+    sidecar equals, byte for byte, the complete O18 issue rebuilt from the
+    authorized revision (authorized_head), the pins and the approved
+    decision and date -- no field of the committed record is trusted; the
+    sources at REV are the pinned blobs."""
+    bad = []
     for full in CHAIN_PINNED:
         if blob_id(rev, full) != PINNED[full]["blob"]:
             bad.append(f"{full} at {rev} is not the pinned O18 blob {PINNED[full]['blob'][:12]}")
-    owners = {}
+    head = authorized_head(rev)
+    if head is None:
+        return bad + ["chain: no commit re-issuing the manifests found"]
+    built, probs = chain_build(head, DECISION, DATE)
+    bad += [f"chain at the authorized revision {head[:12]}: {p}" for p in probs]
     for name, c in m.cfgs().items():
-        owners[c["path"]] = (name, "manifest")
-        if c["sidecar"]:
-            owners[c["sidecar"]] = (name, "sidecar")
-    for name, c in m.cfgs().items():
+        if name not in built:
+            bad.append(f"{name}: no expected O18 issue could be built")
+            continue
+        b = built[name]
         cur_b, kept_b = m.blob(rev, c["path"]), m.blob(rev, copy_path(c))
         if cur_b is None or kept_b is None:
             bad.append(f"{name}: manifest or kept copy {copy_path(c)} not committed at {rev}")
             continue
         cur_b, kept_b = m.lf(cur_b), m.lf(kept_b)
         base_b = m.blob(BASE, c["path"])
-        if base_b is None or m.lf(base_b) != kept_b or not m.sha(kept_b).startswith(PRIOR[name]):
+        if (base_b is None or m.lf(base_b) != kept_b or kept_b != b["old"]
+                or not m.sha(kept_b).startswith(PRIOR[name])):
             bad.append(f"{name}: kept copy is not the O16 issue at BASE {PRIOR[name]}")
-            continue
-        prior, cur, exp = json.loads(kept_b), json.loads(cur_b), json.loads(kept_b)
-        exp_entries = {}
-        for key, rel, full, old in m.entries(prior, c["sections"]):
-            if full in CHAIN_PINNED:
-                pin = PINNED[full]
-                if old != pin["old_sha256"]:
-                    bad.append(f"{name}: pre-O18 entry {full} is not the pinned old digest")
-                exp[key][rel] = pin["sha256"]
-                exp_entries[full] = dict(kind="pinned-modification", old=old, new=pin["sha256"],
-                                         previousBlob=pin["old_blob"], blob=pin["blob"])
-            elif full in owners and owners[full][0] in newdig:
-                owner, kind = owners[full]
-                new = (newdig[owner] if kind == "manifest"
-                       else m.sha(m.sidecar_text(newdig[owner], m.cfgs()[owner]["path"])))
-                exp[key][rel] = new
-                exp_entries[full] = dict(kind="chained-" + kind, old=old, new=new)
-        for field, owner in DIGEST_FIELDS.get(name, {}).items():
-            if owner in newdig:
-                exp_entries["field:" + field] = dict(kind="chained-digest-field", old=prior.get(field),
-                                                     new=newdig[owner])
-                exp[field] = newdig[owner]
-        hist, recs = prior.get("reissues", []), cur.get("reissues", [])
-        if len(recs) != len(hist) + 1 or recs[:len(hist)] != hist:
-            bad.append(f"{name}: re-issue history is not the prior history plus exactly one record")
-            continue
-        rec = recs[-1]
-        want = dict(stage=STAGE, previousManifestSha256=m.sha(kept_b), previousManifestCopy=copy_path(c), tool=TOOL)
-        for k, v in want.items():
-            if rec.get(k) != v:
-                bad.append(f"{name}: O18 record field {k!r} is {rec.get(k)!r}, expected {v!r}")
-        got = rec.get("entries", {})
-        if set(got) != set(exp_entries):
-            bad.append(f"{name}: O18 record entries {sorted(got)} differ from the permitted substitutions "
-                       f"{sorted(exp_entries)}")
-        for full, e in exp_entries.items():
-            g = got.get(full, {})
-            for k, v in e.items():
-                if g.get(k) != v:
-                    bad.append(f"{name}: O18 record entry {full} field {k!r} is {g.get(k)!r}, expected {v!r}")
-        exp["reissues"] = hist + [rec]
-        exp_b = m.dump(exp, c["sort"])
-        if exp_b != cur_b:
-            bad.append(f"{name}: committed manifest differs from the prior issue with only the permitted "
-                       f"O18 substitutions (expected {m.sha(exp_b)[:12]}, committed {m.sha(cur_b)[:12]})")
-        newdig[name] = m.sha(exp_b)
+        if cur_b != b["new"]:
+            bad.append(f"{name}: committed manifest is not the complete expected O18 issue "
+                       f"(expected {m.sha(b['new'])[:12]}, committed {m.sha(cur_b)[:12]}; every record field "
+                       f"is rebuilt from {head[:12]}, the pins, the decision and the date)")
         if c["sidecar"]:
             sb = m.blob(rev, c["sidecar"])
-            if sb is None or m.lf(sb) != m.sidecar_text(newdig[name], c["path"]):
-                bad.append(f"{name}: sidecar does not name the expected manifest digest {newdig[name][:12]}")
+            if sb is None or m.lf(sb) != b["side"]:
+                bad.append(f"{name}: sidecar is not exactly the expected text for {m.sha(b['new'])[:12]}")
     return bad
 
 
 # ------------------------------------------------------------------ D-C2.2
-def dc22_expected(r4, rec):
+def dc22_build(head, decision, date):
+    """The complete expected fifth issue and its sidecar, from the fourth
+    issue at `head` (which must be the one at BASE), the pins and the
+    approved decision and date."""
+    r4_b = t.blob(head, f"{DC22}/FREEZE_MANIFEST.json")
+    if r4_b is None or t.sha(r4_b) != R4_DIGEST:
+        return None, [f"D-C2.2 manifest at {head} is not the fourth issue {R4_DIGEST[:12]}"]
+    r4_bytes = t.lf(r4_b)
+    r4 = json.loads(r4_bytes)
+    rec = dict(
+        stage=STAGE, date=date, decision=decision,
+        reason=(f"{len(PINNED)} pinned modifications of src/ files (stage D behaviour changes; not additions "
+                "only; pinned by content on both sides); no other entry, seed, gate or design changes, and any "
+                "other change under src/ still fails"),
+        previousManifestSha256=R4_DIGEST, previousManifestCopy=R4_COPY,
+        checkedRevision=head,
+        modified={rel: dict(previousSha256=p["old_sha256"], previousBlob=p["old_blob"], sha256=p["sha256"],
+                            blob=p["blob"], provenance=provenance(rel)) for rel, p in sorted(PINNED.items())},
+        reach=REACH,
+        gCompatNote=("protocol section 8.2 G-COMPAT is unchanged: the run commit is still a branch from the "
+                     "freeze commit, where the v1 manifest verifies"),
+        hashForm="sha256 of committed blob bytes after CRLF -> LF (the make_freeze_manifest.py rule)",
+        tool=TOOL)
     man = json.loads(json.dumps(r4))
     for rel, pin in PINNED.items():
         man["files"][rel] = pin["sha256"]
     man["reissues"] = r4["reissues"] + [rec]
-    return man
+    data = t.dump(man)
+    return dict(old=r4_bytes, new=data, side=f"{t.sha(data)}  FREEZE_MANIFEST.json\n".encode()), []
 
 
-def dc22_reach(rev):
-    """lexical: no D-C2.4 harness driver names a changed procedure; the
-    modified files define the same names as at BASE, except the one new
-    private helper, which no frozen file or driver names"""
+def _strip_strings(text):
+    return re.sub(r'"(?:[^"\\\n]|\\.)*"', '""', text)
+
+
+def _bodies(text):
+    """proc name (lower case) -> body text, lexical, comments and string
+    literal contents stripped (a name inside a message is not a call)"""
+    text = _strip_strings(t.strip_comments(text))
+    out = {}
+    for mm in re.finditer(r"(?im)^[ \t]*proc\b[^=\n]*=\s*([A-Za-z_]\w*)\s*\(", text):
+        end = re.compile(r"(?im)^[ \t]*endp\s*;").search(text, mm.end())
+        body = text[mm.end():end.start() if end else len(text)]
+        out[mm.group(1).lower()] = out.get(mm.group(1).lower(), "") + "\n" + body
+    return out
+
+
+def _calls(text):
+    """called identifiers (lower case) -> count; GAUSS names are case-insensitive"""
+    cnt = {}
+    for mm in re.finditer(r"(?<![\w])([A-Za-z_]\w*)\s*\(", text):
+        k = mm.group(1).lower()
+        cnt[k] = cnt.get(k, 0) + 1
+    return cnt
+
+
+def changed_closure(rev):
+    """the directly changed procedures plus every src procedure that calls
+    one, transitively (the legacy quaids() wrapper, quaidsRobustFullFit(),
+    the workflows, ...); lower case"""
+    bodies = {}
+    for r in t.src_tree_at(rev):
+        for k, v in _bodies((t.blob(rev, r) or b"").decode("utf-8", errors="replace")).items():
+            bodies[k] = bodies.get(k, "") + v
+    calls = {k: set(_calls(v)) for k, v in bodies.items()}
+    closure = {p.lower() for p in DIRECT_CHANGED}
+    grew = True
+    while grew:
+        grew = False
+        for k, c in calls.items():
+            if k not in closure and c & closure:
+                closure.add(k)
+                grew = True
+    return closure
+
+
+def dc22_reach(rev, verbose=False):
+    """no D-C2.4 harness driver calls a changed procedure, directly or through
+    a src procedure that calls one (case-insensitive), except the
+    allow-listed calls, each with its exact count and reason; the modified
+    files define the same names as at BASE, except the one new private
+    helper, which no frozen file or driver names"""
     bad = []
     drivers = [p for p in t.git("ls-tree", "--name-only", rev, "--", t.HARNESS_DIR + "/").splitlines()
                if p.lower().endswith(t.HARNESS_EXT)]
     if not drivers:
         bad.append("no D-C2.4 harness drivers found")
+    closure = changed_closure(rev)
     for p in drivers:
-        text = t.strip_comments((t.blob(rev, p) or b"").decode("utf-8", errors="replace"))
-        hits = [w for w in CHANGED_PROCS if re.search(r"(?<![\w])" + w + r"\s*\(", text)]
-        if hits:
-            bad.append(f"D-C2.4 harness driver {p} calls {', '.join(hits)}")
+        text = _strip_strings(t.strip_comments((t.blob(rev, p) or b"").decode("utf-8", errors="replace")))
+        own = set(_bodies(text))
+        got = {k: v for k, v in _calls(text).items() if k in closure and k not in own}
+        for k, n in sorted(got.items()):
+            allow = REACH_ALLOWED.get((os.path.basename(p), k))
+            if allow is not None and allow[0] == n:
+                if verbose:
+                    print(f"  OK   {p}: {k} x{n} allowed: {allow[1]}")
+                continue
+            name = next((c for c in DIRECT_CHANGED if c.lower() == k), k)
+            bad.append(f"D-C2.4 harness driver {p} calls {name} ({n} call(s); "
+                       + ("not allow-listed" if allow is None else f"allow-listed for {allow[0]}") + ")")
+        for (f, k), (n, why) in REACH_ALLOWED.items():
+            if f == os.path.basename(p) and k not in got:
+                bad.append(f"allow-listed call {f}: {k} x{n} no longer present; review the allow-list")
     added_names = set()
     for rel in PINNED:
         before = set(t.defined_names((t.blob(BASE, rel) or b"").decode("utf-8", errors="replace")))
@@ -458,45 +571,34 @@ def dc22_check(rev="HEAD", verbose=True):
     missing = [r for r in PINNED if r not in man["files"]]
     if missing:
         bad.append(f"pinned files not in the manifest: {missing}")
-    r = dc22_reach(rev)
+    r = dc22_reach(rev, verbose)
     say(f"{'OK  ' if not r else 'FAIL'} D-C2.4 harness and shadowing screen")
     return bad + r
 
 
 def dc22_reissue(decision, date):
-    probs = dc22_check("HEAD")
+    head = t.git("rev-parse", "HEAD").strip()
+    probs = dc22_check(head)
+    if os.path.exists(os.path.join(ROOT, R4_COPY)):
+        probs.append(f"{R4_COPY} exists")
+    b, p2 = dc22_build(head, decision, date)
+    probs += p2
     if probs:
         print("\n".join(probs))
         sys.exit("REFUSED: D-C2.2 re-issue preconditions fail")
-    if os.path.exists(os.path.join(ROOT, R4_COPY)):
-        sys.exit(f"REFUSED: {R4_COPY} exists")
-    r4_bytes = t.read_lf(os.path.join(ROOT, DC22, "FREEZE_MANIFEST.json"))
-    r4 = json.loads(r4_bytes)
-    rec = dict(
-        stage=STAGE, date=date, decision=decision,
-        reason=("twelve pinned modifications of src/ files (stage D behaviour changes; not additions only; "
-                "pinned by content on both sides); no other entry, seed, gate or design changes, and any "
-                "other change under src/ still fails"),
-        previousManifestSha256=R4_DIGEST, previousManifestCopy=R4_COPY,
-        checkedRevision=t.git("rev-parse", "HEAD").strip(),
-        modified={rel: dict(previousSha256=p["old_sha256"], previousBlob=p["old_blob"], sha256=p["sha256"],
-                            blob=p["blob"], provenance=provenance(rel)) for rel, p in sorted(PINNED.items())},
-        reach=REACH,
-        gCompatNote=("protocol section 8.2 G-COMPAT is unchanged: the run commit is still a branch from the "
-                     "freeze commit, where the v1 manifest verifies"),
-        hashForm="sha256 of committed blob bytes after CRLF -> LF (the make_freeze_manifest.py rule)",
-        tool=TOOL)
-    data = t.dump(dc22_expected(r4, rec))
     with open(os.path.join(ROOT, R4_COPY), "wb") as fh:
-        fh.write(r4_bytes)
+        fh.write(b["old"])
     with open(os.path.join(ROOT, DC22, "FREEZE_MANIFEST.json"), "wb") as fh:
-        fh.write(data)
-    with open(os.path.join(ROOT, DC22, "FREEZE_MANIFEST.sha256"), "w", encoding="utf-8", newline="\n") as fh:
-        fh.write(f"{t.sha(data)}  FREEZE_MANIFEST.json\n")
-    print(f"D-C2.2: fifth issue {t.sha(data)[:12]}; fourth kept as {R4_COPY}")
+        fh.write(b["new"])
+    with open(os.path.join(ROOT, DC22, "FREEZE_MANIFEST.sha256"), "wb") as fh:
+        fh.write(b["side"])
+    print(f"D-C2.2: fifth issue {t.sha(b['new'])[:12]}; fourth kept as {R4_COPY}")
 
 
 def dc22_verify(rev="HEAD"):
+    """the committed fifth issue and sidecar equal, byte for byte, the
+    complete issue rebuilt from the authorized revision, the pins and the
+    approved decision and date"""
     bad = []
     cur, side, kept = (t.blob(rev, f"{DC22}/FREEZE_MANIFEST.json"), t.blob(rev, f"{DC22}/FREEZE_MANIFEST.sha256"),
                        t.blob(rev, R4_COPY))
@@ -504,28 +606,23 @@ def dc22_verify(rev="HEAD"):
         return [f"D-C2.2: manifest, sidecar or {R4_COPY} not committed at {rev}"]
     if t.sha(kept) != R4_DIGEST or t.blob(BASE, f"{DC22}/FREEZE_MANIFEST.json") != kept:
         bad.append("D-C2.2: kept r4 copy is not the fourth issue at BASE")
-    if side.split()[0].decode() != t.sha(cur):
-        bad.append("D-C2.2: sidecar does not match the manifest")
-    man, r4 = json.loads(cur), json.loads(kept)
-    recs = man.get("reissues", [])
-    if len(recs) != len(r4["reissues"]) + 1 or recs[:-1] != r4["reissues"]:
-        bad.append("D-C2.2: re-issue history is not the fourth issue's plus exactly one record")
-        return bad
-    rec = recs[-1]
-    for k, v in dict(stage=STAGE, previousManifestSha256=R4_DIGEST, previousManifestCopy=R4_COPY, tool=TOOL).items():
-        if rec.get(k) != v:
-            bad.append(f"D-C2.2: O18 record field {k!r} is {rec.get(k)!r}")
-    want_mod = {rel: (p["old_sha256"], p["old_blob"], p["sha256"], p["blob"]) for rel, p in PINNED.items()}
-    got_mod = {rel: (e.get("previousSha256"), e.get("previousBlob"), e.get("sha256"), e.get("blob"))
-               for rel, e in rec.get("modified", {}).items()}
-    if got_mod != want_mod:
-        bad.append("D-C2.2: O18 record modifications differ from the pins")
-    for rel, p in PINNED.items():
-        if r4["files"].get(rel) != p["old_sha256"]:
-            bad.append(f"D-C2.2: fourth-issue entry {rel} is not the pinned old digest")
-    if t.dump(dc22_expected(r4, rec)) != cur:
-        bad.append("D-C2.2: committed manifest differs from the fourth issue with only the O18 substitutions")
-    for rel, digest in sorted(man["files"].items()):
+    head = authorized_head(rev)
+    if head is None:
+        return bad + ["D-C2.2: no commit re-issuing the manifest found"]
+    b, probs = dc22_build(head, DECISION, DATE)
+    bad += [f"D-C2.2 at the authorized revision {head[:12]}: {p}" for p in probs]
+    if b is not None:
+        if t.lf(kept) != b["old"]:
+            bad.append("D-C2.2: kept r4 copy is not the fourth issue at the authorized revision")
+        if t.lf(cur) != b["new"]:
+            bad.append(f"D-C2.2: committed manifest is not the complete expected fifth issue (expected "
+                       f"{t.sha(b['new'])[:12]}, committed {t.sha(cur)[:12]}; every record field is rebuilt "
+                       f"from {head[:12]}, the pins, the decision and the date)")
+        if t.lf(side) != b["side"]:
+            bad.append("D-C2.2: sidecar is not exactly the expected text (digest, two spaces, "
+                       "FREEZE_MANIFEST.json, newline)")
+    man = json.loads(cur)
+    for rel, digest in sorted(man.get("files", {}).items()):
         if t.digest_at(rev, rel) != digest:
             bad.append(f"D-C2.2: hash mismatch {rel} at {rev}")
     if t.src_tree_at(rev) != t.src_tree_at(BASE):
@@ -593,8 +690,8 @@ def main():
     sub = ap.add_subparsers(dest="cmd", required=True)
     sub.add_parser("check").add_argument("--rev", default="HEAD")
     r = sub.add_parser("reissue")
-    r.add_argument("--decision", required=True)
-    r.add_argument("--date", required=True)
+    r.add_argument("--decision", default=DECISION)
+    r.add_argument("--date", default=DATE)
     sub.add_parser("verify").add_argument("--rev", default="HEAD")
     a = ap.parse_args()
     if a.cmd == "check":
@@ -604,6 +701,8 @@ def main():
         print("check " + ("FAILED" if probs else "OK: re-issue preconditions hold"))
         return 1 if probs else 0
     if a.cmd == "reissue":
+        if (a.decision, a.date) != (DECISION, DATE):
+            sys.exit(f"REFUSED: the approved record is decision {DECISION!r}, date {DATE!r}")
         if m.git("status", "--porcelain").strip():
             sys.exit("REFUSED: working tree not clean; commit first (the tool hashes committed blobs at HEAD)")
         probs = check("HEAD")

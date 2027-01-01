@@ -1,5 +1,5 @@
 /*
-** Expected-failure guard test (stage D, 0.8.0): quaidsRobustFit() must reject a weight vector that is not the fit's (U8; checked through the Kish effective sample size, so a rescaled copy such as 2*wt is accepted and a different vector such as wt^2 is not).
+** Expected-failure guard test (stage D, 0.8.0): quaidsRobustFit() must reject a weight vector that is not the fit's (U8; the normalized weights are compared elementwise, so a rescaled copy such as 2*wt is accepted and a different vector such as wt^2 is not).
 */
 
 new;

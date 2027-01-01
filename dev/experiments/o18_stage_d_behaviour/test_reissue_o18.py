@@ -6,7 +6,9 @@ Each test reads the committed blobs at HEAD (after the O18 re-issue) and
 replaces one blob IN MEMORY (the D-C2.3 tool's blob cache for the chain and
 the golden, a patched blob() for D-C2.2), so no file or commit is touched.
 A tampered manifest gets a matching sidecar unless the test is about the
-sidecar. Each baseline (no tampering) must pass; every tampered case must
+sidecar. Forged record fields are tested on terminal manifests (A1, the T2
+pre-run manifest, D-C2.2), which no later digest covers, so only the
+complete rebuilt record can catch them. Each baseline (no tampering) must pass; every tampered case must
 fail. The full `verify` (which also re-hashes every entry and verifies the
 O16 and O17 issues at BASE) is run separately.
 """
@@ -98,11 +100,49 @@ class ChainTests(unittest.TestCase):
         cput("a1", man, sidecar=False)
         self.assertTrue(failed(o.chain_verify_rebuild(REV), "a1:"))
 
-    def test_record_entry_deletions_forged(self):
+    def test_record_entry_blob_forged(self):
         c, man = cload("d1")
         man["reissues"][-1]["entries"]["src/quaids.src"]["blob"] = "0" * 40
         cput("d1", man)
         self.assertTrue(failed(o.chain_verify_rebuild(REV), "d1:"))
+
+    # forged record fields on terminal manifests (A1, T2 pre-run): no later
+    # manifest hashes them, so only the complete rebuilt record can catch these
+    def forge(self, name, edit):
+        c, man = cload(name)
+        edit(man["reissues"][-1])
+        cput(name, man)
+        return failed(o.chain_verify_rebuild(REV), name + ":")
+
+    def test_a1_lines_deleted_forged(self):
+        self.assertTrue(self.forge("a1", lambda r: r["entries"]["src/quaids.src"].update(linesDeleted=9999)))
+
+    def test_a1_frozen_base_forged(self):
+        self.assertTrue(self.forge("a1", lambda r: r["entries"]["src/quaids.src"].update(frozenBase="0" * 40)))
+
+    def test_a1_hash_form_forged(self):
+        self.assertTrue(self.forge("a1", lambda r: r["entries"]["src/quaids.src"].update(hashForm="forged")))
+
+    def test_a1_provenance_forged(self):
+        self.assertTrue(self.forge("a1", lambda r: r["entries"]["src/quaidsrobust.src"].update(provenance="x")))
+
+    def test_t2prerun_decision_forged(self):
+        self.assertTrue(self.forge("t2prerun", lambda r: r.update(decision="forged decision")))
+
+    def test_t2prerun_git_head_forged(self):
+        self.assertTrue(self.forge("t2prerun", lambda r: r.update(gitHead="0" * 40)))
+
+    def test_t2prerun_reach_forged(self):
+        self.assertTrue(self.forge("t2prerun", lambda r: r.update(reach="forged reach")))
+
+    def test_t2prerun_extra_field(self):
+        self.assertTrue(self.forge("t2prerun", lambda r: r.update(note="added")))
+
+    def test_sidecar_wrong_name(self):
+        c = m.cfgs()["a1"]
+        side = m.lf(m.blob(REV, c["sidecar"]))
+        m._blob_cache[(REV, c["sidecar"])] = side.split(b" ")[0] + b"  wrong.json\n"
+        self.assertTrue(failed(o.chain_verify_rebuild(REV), "a1:"))
 
     def test_wrong_source_blob(self):
         saved = o.PINNED["src/quaidsslutzky.src"]["blob"]
@@ -176,12 +216,67 @@ class DC22Tests(unittest.TestCase):
         self.put(man, sidecar=False)
         self.assertTrue(any("sidecar" in b for b in o.dc22_verify(REV)))
 
-    def test_harness_driver_calls_changed_proc(self):
-        drv = f"{t.HARNESS_DIR}/dc2_harness.e"
+    def forge(self, edit):
+        man = self.man()
+        edit(man["reissues"][-1])
+        self.put(man)
+        return o.dc22_verify(REV)
+
+    def test_decision_forged(self):
+        self.assertTrue(any("complete expected fifth issue" in b
+                            for b in self.forge(lambda r: r.update(decision="forged"))))
+
+    def test_checked_revision_forged(self):
+        self.assertTrue(any("complete expected fifth issue" in b
+                            for b in self.forge(lambda r: r.update(checkedRevision="0" * 40))))
+
+    def test_reach_forged(self):
+        self.assertTrue(any("complete expected fifth issue" in b
+                            for b in self.forge(lambda r: r.update(reach="forged"))))
+
+    def test_provenance_forged(self):
+        self.assertTrue(any("complete expected fifth issue" in b for b in self.forge(
+            lambda r: r["modified"]["src/quaids.src"].update(provenance="forged"))))
+
+    def test_sidecar_digest_then_wrong_name(self):
+        data = _real_tblob(REV, DMAN)
+        self.over[DSIDE] = f"{t.sha(data)}  wrong.json\n".encode()
+        self.assertTrue(any("sidecar" in b for b in o.dc22_verify(REV)))
+
+    def driver(self, name, extra):
+        drv = f"{t.HARNESS_DIR}/{name}"
         base = _real_tblob(REV, drv)
         self.assertIsNotNone(base, drv)
-        self.over[drv] = base + b"\ncall quaidsSlutzky(b, i, p, x, c);\n"
-        self.assertTrue(any("calls quaidsSlutzky" in b for b in o.dc22_verify(REV)))
+        self.over[drv] = base + extra
+        return o.dc22_reach(REV)
+
+    def test_harness_driver_calls_changed_proc(self):
+        bad = self.driver("dc2_harness.e", b"\ncall quaidsSlutzky(b, i, p, x, c);\n")
+        self.assertTrue(any("calls quaidsSlutzky" in b for b in bad))
+
+    def test_harness_driver_calls_changed_proc_uppercase(self):
+        bad = self.driver("dc2_harness.e", b"\ncall QUAIDSSLUTZKY(b, i, p, x, c);\n")
+        self.assertTrue(any("calls quaidsSlutzky" in b for b in bad))
+
+    def test_harness_driver_calls_legacy_wrapper(self):
+        bad = self.driver("dc2_harness.e", b"\ncall quaids(w, d, p, x, z, c);\n")
+        self.assertTrue(any(" calls quaids (" in b for b in bad))
+
+    def test_harness_driver_calls_indirect_entry_point(self):
+        bad = self.driver("dc2_harness.e", b"\nr = quaidsRobustFullFit(q, w, p, x, c);\n")
+        self.assertTrue(any("calls quaidsrobustfullfit" in b.lower() for b in bad))
+
+    def test_extra_allow_listed_call(self):
+        bad = self.driver("dc2_lib.src", b"\nq2 = quaidsFit(w, d, lnp, totexp, z, aCtl);\n")
+        self.assertTrue(any("calls quaidsFit (3 call(s)" in b for b in bad))
+
+    def test_name_in_string_is_not_a_call(self):
+        self.assertEqual(self.driver("dc2_harness.e", b'\nprint "see quaidsSlutzky(...)";\n'), [])
+
+    def test_allow_list_has_reasons(self):
+        self.assertTrue(o.REACH_ALLOWED)
+        for (f, k), (n, why) in o.REACH_ALLOWED.items():
+            self.assertTrue(n >= 1 and len(why) > 40, (f, k))
 
 
 class GoldenTests(unittest.TestCase):
