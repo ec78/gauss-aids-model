@@ -200,6 +200,34 @@ D-C2.2 re-issue, made by `dc2_reissue_manifest.py reissue-added-o17`:
 
 ## Test results
 
+### Review round (code under test: `a1729cc`)
+
+All runs used the private cfg, and the private package copy was refreshed
+with the fixed files and a rebuilt `.lcg`.
+
+| Run | Result |
+| --- | --- |
+| `tests/quaids_post_test.e` | ALL 53 CHECKS PASSED |
+| `tests/quaids_slutzkyfit_test.e` | ALL 73 CHECKS PASSED |
+| `tests/quaids_data_test.e` | ALL 11 CHECKS PASSED |
+| `tests/quaids_pubtable_ext_test.e` | ALL 22 CHECKS PASSED |
+| 19 new guard scripts, plus the 2 Slutzky guards with new messages | each fails with its expected diagnostic, checked one by one and again in the suite |
+| `tests/package_public_api.e` / `package_public_api_core_only.e` (private package) | PASS / ALL CHECKS PASSED |
+| `tests/run_source_tests.ps1` (full) | **PASS**: 62 test files with `ALL N CHECKS PASSED` and 125 guard diagnostics observed (106 + 19); `verify_sslib_pin.ps1 -Strict` PASS |
+| `tests/run_examples_smoke.ps1` | **PASS (17 examples)** |
+| The four checks (`verify_package_manifest`, `verify_public_api`, `verify_docs_consistency`, `verify_docs_quality`) | all PASS |
+| `dc2_reissue_manifest.py verify` / `check` | `manifest OK against committed blobs at HEAD (47 files; sidecar d9c45af1…)` / OK |
+| `make_freeze_manifest.py --verify` | `MANIFEST OK (47 files)` |
+| `test_dc2_reissue_o17.py` | 14 tests OK (12 before, plus the two deleted-older-entry fixtures) |
+| `reissue_o16.py verify` / `test_reissue_o16.py` | OK / 11 tests OK |
+| `a2 --verify-prerun` | PRERUN FAILED, "an A1 re-issue", by design (unchanged) |
+| `verify_b3_freeze.py` | fails as on `master` (unchanged, see below) |
+
+`tests/gauss26_cfg_override/gauss.cfg` was restored before the commits
+(checked with `cmp` against the saved copy).
+
+### First round (code under test: `63bbea5`)
+
 All runs used the private cfg. The code under test is commit `63bbea5`;
 the later commits change only the freeze tool pins, the manifest and this
 record.
