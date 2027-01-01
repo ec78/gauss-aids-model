@@ -25,7 +25,10 @@ smoke, the four checks, the installed-API tests and every freeze verify
 pass (the a2 pre-run check and `verify_b3_freeze` fail as expected). An
 independent review (FIX FIRST, 7 findings) is fixed: the first re-issue
 was withdrawn and the manifests re-issued through the fixed verifier
-(`4c16c0c`). Next: owner review, then push/PR.
+(`4c16c0c`); the recheck's two partial findings (per-row weight tolerance
+with matching zeros; reach allow-list compared to BASE with arguments) are
+fixed and the manifests re-issued again (`a41991f`). Next: owner review,
+then push/PR.
 
 **Done (merged as `177816f`, PR #54): fresh-user audit stage C, additive API**
 (branch `ec78/stage-c-api` from `master` `dc14119`). Findings U2, U3, U4, U6, U9, U10, U11, U12, U14 plus the stage B

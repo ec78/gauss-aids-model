@@ -47,7 +47,7 @@ describe the state after the fixes.
 | ID | Done as | Test (fails at `177816f`, passes at head) |
 | --- | --- | --- |
 | D1 (API half) | Already done by O16 on master: `linear = 0, maxiter = 1` is labelled "Stone QUAIDS". Stage D only updates the `quaids.sdf` model comment to list it. | `tests/quaids_model_label_test.e` (O16), still 19/19. |
-| U8 | `quaidsFit` stores its weight, normalized to sum to `nobs` and in fit order, as the new field `qOut.weightNorm` (ones when unweighted). `quaidsRobustFit` stops if `w` does not have `qOut.nobs` rows, or if its own weight, normalized the same way (no weight = ones), differs elementwise from `qOut.weightNorm` by more than `1e-10` relative. A rescaled copy of the fit's weight (including a `1e-160` scale), a constant weight on an unweighted fit, and no weight on a constant-weight fit are accepted, because the sandwich does not depend on them. `quaidsRobustFullFit` forwards its `weight` (default `0`), so it now stops on a weighted fit without `weight=`. Kish's n is scaled before squaring when every weight is below `1e-100`, and otherwise unchanged bit for bit. | Nine guard scripts: `robust_weighted_fit_no_weight`, `robust_unweighted_fit_with_weight`, `robust_different_weight`, `robust_rows_mismatch`, `robust_kish_collision` ((1,4,4) vs (2,2,5), equal Kish n), `robust_permuted_weight`, `robust_near_constant_weight` (1 +/- 5e-6), `robustfull_weighted_fit_no_weight`; none fires at base. `tests/quaids_stage_d_test.e` checks the accepted calls (matching, rescaled, `1e-160` scale, constant, constant-weight omission) give the same sandwich, `weightNorm`, and that `effN` does not depend on a `1e-160` scale (fails at base). |
+| U8 | `quaidsFit` stores its weight, normalized to sum to `nobs` and in fit order, as the new field `qOut.weightNorm` (ones when unweighted). `quaidsRobustFit` stops if `w` does not have `qOut.nobs` rows, or if its own weight, normalized the same way (no weight = ones), differs from `qOut.weightNorm`: the zero weights must be in the same rows, and each row must agree to `1e-10` times the larger of its two values (since the recheck; a global tolerance let a zero and a tiny weight swap). A rescaled copy of the fit's weight (including a `1e-160` scale), a constant weight on an unweighted fit, and no weight on a constant-weight fit are accepted, because the sandwich does not depend on them. `quaidsRobustFullFit` forwards its `weight` (default `0`), so it now stops on a weighted fit without `weight=`. Kish's n is scaled before squaring when every weight is below `1e-100`, and otherwise unchanged bit for bit. | Nine guard scripts: `robust_weighted_fit_no_weight`, `robust_unweighted_fit_with_weight`, `robust_different_weight`, `robust_rows_mismatch`, `robust_kish_collision` ((1,4,4) vs (2,2,5), equal Kish n), `robust_permuted_weight`, `robust_near_constant_weight` (1 +/- 5e-6), `robust_zero_weight_swap`, `robust_tiny_weight_swap` (both pass the global check at `0793ef3`), `robustfull_weighted_fit_no_weight`; none fires at base. `tests/quaids_stage_d_test.e` checks the accepted calls (matching, rescaled, `1e-160` scale, constant, constant-weight omission) give the same sandwich, `weightNorm`, and that `effN` does not depend on a `1e-160` scale (fails at base). |
 | U13 | `quaidsFit`, `quaidsFull`, `quaidsHomogeneityTest`, `quaidsJointTest`, `quaidsQuadraticTest`: `print "ERROR - ..."; stop;` became `errorlog "<proc>: ..."; end;`. `quaidsQuadraticTest`'s existing refusal of an AIDS fit (`aCtl.linear = 1`, already checked at base) is now an `errorlog` message that names the switch. `quaidsFit` gains row-count guards for `prices`, `totexp` (T x 1), `intcpt` and `instr`; only a nonmissing scalar `0` is exempt (any other scalar, including `1` and missing, is refused), and `instr = 0` keeps its own IV-mode refusal. | Fifteen guard scripts (`quaidsfit_*` including the scalar `1`, scalar missing and T x 2 `totexp` cases, `quaidsfull_length_mismatch`, `*test_requires_*`); at base the row and scalar cases failed deep inside the estimator with a generic GAUSS error, the rest printed the old text. The existing `exog_instr_zero_iv_mode` guard still sees the IV-mode refusal. |
 | U13 leftover | Messages that recommended setting `aCtl.homogenous` now name the setter `quaidsSetHomogeneity(aCtl, 0/1)`: the three tests, `quaidsTrendFit`, `quaidsCurvatureFit`/`quaidsCurvatureBootstrapFit`. | Guards `curvature_fit_requires_homogeneity` (ordinary fit) and `curvature_requires_homogeneity` (bootstrap); the trend guard expectation in `run_source_tests.ps1`. |
 | P8 | History comments in `src/quaids.sdf` replaced by one-line field meanings. Comments only. | n/a (no behaviour); the manifests that hash `quaids.sdf` are re-issued. |
@@ -79,7 +79,7 @@ D-C2.2/D-C2.4, D-C2.3 chain, A1, A2 and T2 studies.
 | pubtable guards, notes, names | No harness calls `ptFromQuaids`/`ptModelFromQuaids`. | None. Re-issue (A1 hashes only core files; the pubtable file is hashed by the whole-tree D-C2.2 manifest). |
 | Bootstrap fields | Additions to `quaids.sdf`; no harness builds `quaidsRobustBootOut`. | None. Re-issue. |
 | P8 and other comments | Comments only (`quaids.sdf`, `quaidsslutzkyfit.src`, `quaidspost.src`, `pubtable_quaidsext.src`). | None. Re-issue. |
-| D-C2.4 drivers | Screened case-insensitively (string literals and comments removed) against the directly changed procedures plus every `src` procedure that calls one, transitively: 38 names at head, including the legacy `quaids()` wrapper (it calls `printQuaids` and `quaidsSlutzky`), `quaidsRobustFullFit`, the workflows and the scenario procedures. The drivers call only allow-listed compatible procedures, each with its exact call count and reason: `dc2_lib.src` `quaidsFit` x2, `_quaidsAuxIVFit` x1 (refits `quaidsFit`), `_quaidsNormalizeWeight` x1 and `quaidsWeakIVFit` x1 (both with weight 0, whose branch is unchanged); `dc2_prereq.e` `quaidsFit` x2. Every `quaidsFit` call uses the fit's own consistent, unweighted sample, where the new guards pass and no estimate changes. The earlier claim that no driver calls a changed procedure was wrong: it missed these `quaidsFit` calls (the reviewer's finding 3). The shadowing screen's only added name is `_quaidsSlutzkyEigObs`. | None. |
+| D-C2.4 drivers | Screened case-insensitively (string literals and comments removed) against the directly changed procedures plus every `src` procedure that calls one, transitively: 38 names at head, including the legacy `quaids()` wrapper (it calls `printQuaids` and `quaidsSlutzky`), `quaidsRobustFullFit`, the workflows and the scenario procedures. The drivers call only allow-listed compatible procedures, each with its exact call count and reason, and (since the recheck) each driver with allow-listed calls must equal its BASE content and each allowed call, arguments included, must be the BASE call: `dc2_lib.src` `quaidsFit` x2, `_quaidsAuxIVFit` x1 (refits `quaidsFit`), `_quaidsNormalizeWeight` x1 and `quaidsWeakIVFit` x1 (both with weight 0, whose branch is unchanged); `dc2_prereq.e` `quaidsFit` x2. Every `quaidsFit` call uses the fit's own consistent, unweighted sample, where the new guards pass and no estimate changes. The earlier claim that no driver calls a changed procedure was wrong: it missed these `quaidsFit` calls (the reviewer's finding 3). The shadowing screen's only added name is `_quaidsSlutzkyEigObs`. | None. |
 
 ## Re-issues (O18)
 
@@ -161,13 +161,27 @@ added, and the drivers call only the allow-listed compatible procedures
 | 6 | Low | No evidence for the one-draw bootstrap branch; the bootstrap checks reused the production helper. | A `B = 1` run checks `bestB = qOut.bestB` and missing `bestV`, `bestSE` and `seBoot` (`stdc` of one row returns missing values, so no extra guard was needed); a direct reference rebuilds every draw in the full basis from the adding-up and homogeneity restrictions and checks `bestV` against their covariance. |
 | 7 | Low | No assertion for the ordinary curvature homogeneity message; no isolated base result for the long pubtable names. | Guard `curvature_fit_requires_homogeneity`; `tests/quaids_pubtable_names_test.e` (IV fit only) fails 2 of 3 at base; the base comparison is now the reproducible script `stage_d_base/run_base_comparison.py`. |
 
+### Recheck (of `0793ef3`)
+
+The recheck resolved five findings and left two partial, fixed in `d1dee2e`:
+
+| # | Finding | Fix |
+| --- | --- | --- |
+| 1 (U8) | One global tolerance (`1e-10` times the largest weight) let a zero and a tiny positive weight swap rows and still pass. | The zero weights must be in the same rows, and each row's absolute difference must be at most `1e-10` times the larger of its two magnitudes. Guards `robust_zero_weight_swap` (100, 0, 5e-9 vs 100, 5e-9, 0) and `robust_tiny_weight_swap` (100, 1e-9, 5e-9 vs 100, 5e-9, 1e-9); both print "guard did not fire" at `0793ef3`. `quaids_stage_d_test.e` checks that a rescaled weight with zeros in the same rows is accepted with the same sandwich. |
+| 2 (reach) | The allow-list checked call counts only, so a same-count argument change passed (`_quaidsNormalizeWeight(0, ...)` to `seqa(1, 1, nobs)` at `dc2_lib.src:302`). | A driver with allow-listed calls must equal its BASE content (LF), and each allowed procedure's calls, arguments included (whitespace collapsed, case-insensitive), must equal BASE's. Negative tests `test_same_count_argument_substitution` and `test_allow_listed_driver_other_change`. |
+
+Because `src/quaidsrobust.src` changed, the O18 issue was withdrawn again in
+`d1dee2e` (manifests restored to their `177816f` content, kept copies
+removed), the pin refreshed (`2cac67c`) and every manifest re-issued through
+the verifier (`a41991f`).
+
 ## Test results
 
 All GAUSS runs used the private cfg and the private package copy (which
 matches `src/` and `package.json` byte for byte). The code under test is
-`0d4d3ba` (the review fixes `b5ff6f4` plus the pins); `4c16c0c` changes
-only manifests, sidecars and kept copies, and the later commits only the
-O18 tool's test isolation, the sidecar check and the records.
+`2cac67c` (the recheck fixes `d1dee2e` plus the pin); `a41991f` changes
+only manifests, sidecars and kept copies, and the later commit only the
+records.
 
 Earlier rounds, for the record: the first full run (at `9f53efc`) found
 that a raw-sum weight check rejected a constant and a rescaled weight
@@ -182,17 +196,17 @@ checked against the committed manifest itself.
 
 | Run | Result at head |
 | --- | --- |
-| `tests/quaids_stage_d_test.e` | ALL 22 CHECKS PASSED |
+| `tests/quaids_stage_d_test.e` | ALL 24 CHECKS PASSED |
 | `tests/quaids_slutzky_legacy_test.e` | ALL 14 CHECKS PASSED |
 | `tests/quaids_iv_regression_golden_test.e` (print golden with the O18 structure check and seven negative cases; numeric golden) | ALL 15 CHECKS PASSED; numeric golden bit-identical |
 | `tests/quaids_pubtable_test.e` / `quaids_pubtable_names_test.e` | ALL 42 / ALL 3 CHECKS PASSED |
-| 27 stage D guard scripts (17 before the review, 10 added) | each fails with its expected diagnostic |
-| `tests/run_source_tests.ps1` (full: bootstrap, curvature, pubtable, TVP/sslib) at `4c16c0c` | **PASS**: 65 test files with `ALL N CHECKS PASSED`, 152 guard diagnostics observed; `verify_sslib_pin.ps1 -Strict` PASS |
-| `tests/run_examples_smoke.ps1` at `4c16c0c` | **PASS (17 examples)** |
+| 29 stage D guard scripts (17 before the review, 10 added, 2 in the recheck) | each fails with its expected diagnostic |
+| `tests/run_source_tests.ps1` (full: bootstrap, curvature, pubtable, TVP/sslib) at `a41991f` | **PASS**: 65 test files with `ALL N CHECKS PASSED`, 154 guard diagnostics observed; `verify_sslib_pin.ps1 -Strict` PASS |
+| `tests/run_examples_smoke.ps1` at `a41991f` | **PASS (17 examples)** |
 | `verify_package_manifest`, `verify_public_api`, `verify_docs_consistency`, `verify_docs_quality` | all PASS |
 | `tests/package_public_api.e` / `package_public_api_core_only.e` (private package) | PASS / ALL CHECKS PASSED |
-| `reissue_o18.py check` (before the re-issue) / `verify` | OK / `O18 verify OK at HEAD` (rebuilds every record and sidecar from the authorized revision `0d4d3ba`; also the O16, D-C2.3 and D-C2.2 verifies at `177816f`) |
-| `test_reissue_o18.py` | 43 tests OK (chain 19, D-C2.2 20, golden 4) |
+| `reissue_o18.py check` (before the re-issue) / `verify` | OK / `O18 verify OK at HEAD` (rebuilds every record and sidecar from the authorized revision `2cac67c`; also the O16, D-C2.3 and D-C2.2 verifies at `177816f`) |
+| `test_reissue_o18.py` | 45 tests OK (chain 19, D-C2.2 22, golden 4) |
 | `test_reissue_o16.py` / `test_dc2_reissue_o17.py` (pinned to `177816f`) | 11 tests OK / 14 tests OK |
 | `reissue_o16.py verify --rev 177816f` | `O16 verify OK` |
 | `dc2_reissue_manifest.py verify --rev 177816f` | `manifest OK ... (47 files; sidecar d9c45af1…)` |
@@ -212,11 +226,11 @@ adaptations are documented in the script):
 | `quaids_pubtable_test.e` | FAIL: the notes check; then stops at the exogenous export (`ptModelSetNames: termNames must contain 9 labels.`) |
 | `quaids_pubtable_names_test.e` | 2 CHECKS FAILED: `GAMMA_Food` and `GAMMA_Footwear` are cut to 8 characters |
 | `quaids_iv_regression_golden_test.e` | 1 CHECK FAILED: the output equals the old golden, not the O18 one |
-| 27 stage D guard scripts | none shows its expected message |
+| 27 stage D guard scripts (the two recheck guards: run at `0793ef3`, where neither fires) | none shows its expected message |
 
 ## Head
 
-Code and freeze state: `4c16c0c`, plus the O18 tool fixes and records
+Code and freeze state: `a41991f`, plus the records
 in the commit that adds this section (`ec78/stage-d-behaviour`). Not
 pushed; no PR; no merge. `tests/gauss26_cfg_override/gauss.cfg` is
 unchanged on the branch.
