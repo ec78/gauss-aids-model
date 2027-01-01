@@ -2,7 +2,8 @@
 
   python -I dev/experiments/o16_stone_quaids_label/test_reissue_o16.py
 
-Each test reads the committed blobs at HEAD (after the O16 re-issue), then
+Each test reads the committed blobs at REV (177816f, the last O16-current
+commit), then
 replaces a manifest and its sidecar IN MEMORY (the tool's blob cache), so
 the sidecar always matches the tampered manifest, and expects
 verify_rebuild to fail. The baseline (no tampering) must pass. Uses
@@ -17,7 +18,10 @@ import unittest
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # -I omits the script directory
 import reissue_o16 as t  # noqa: E402
 
-REV = "HEAD"
+# The last commit where the O16 issue is the current one (O18 re-issued
+# these manifests after it; dev/experiments/o18_stage_d_behaviour/
+# reissue_o18.py verifies the O16 state here and chains O18 to it).
+REV = os.environ.get("O16_TEST_REV", "177816f52dbf339fb98c05af09dd4ada04ea0c2d")
 
 
 def load(name):

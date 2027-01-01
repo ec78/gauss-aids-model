@@ -179,9 +179,13 @@ output file = ^f1 reset;
 call printQuaids(qN);
 output off;
 s = getf(f1, 0);
-call check(strindx(s, banner, 1) == 1 and has(s, "Endogeneity test unavailable: auxiliary IV fit did not converge")
+/* 0.8.0 (stage D): qN did not converge (maxiter = 2), so printQuaids' warning
+   comes first and the banner follows it directly */
+call check(qN.converged == 0 and strindx(s, "WARNING: this fit did not converge", 1) == 1
+    and strindx(s, banner, 1) > 1 and strindx(s, banner, 1) < strindx(s, "TROUBLESHOOTING_GUIDE.md.", 1) + 40
+    and has(s, "Endogeneity test unavailable: auxiliary IV fit did not converge")
     and has(s, "First-stage partial F (excluded instruments): "),
-    "printQuaids (exogenous, test unavailable): banner gives the reason and still the partial F");
+    "printQuaids (exogenous, test unavailable, not converged): warning, then the banner with the reason and still the partial F");
 
 /* exogenous fit without intercept shifters (nint = 0): prints without error */
 qE00 = quaidsFit(w, 0, prices, totexp, 0, aCtl);

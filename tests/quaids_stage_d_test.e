@@ -95,6 +95,10 @@ rU = quaidsRobustFit(qL, w, prices, totexp, aL);
 rU0 = quaidsRobustFit(qL, w, prices, totexp, aL, 0, 0);
 call check(maxc(maxc(abs(rU.se - rU0.se))) == 0 and minc(vec(rU.se)) > 0, "quaidsRobustFit: unweighted fit, no weight or weight = 0, runs");
 call check(maxc(maxc(abs(rW.se - rU.se))) > 1e-8, "quaidsRobustFit: the weighted and unweighted sandwiches differ (why the guard matters)");
+rW5 = quaidsRobustFit(qW, w, prices, totexp, aL, weight=5*wt);
+call check(maxc(maxc(abs(rW5.se - rW.se)./rW.se)) < 1e-10, "quaidsRobustFit: a rescaled copy of the fit's weight is accepted and gives the same sandwich");
+rU1 = quaidsRobustFit(qL, w, prices, totexp, aL, weight=ones(rows(w), 1));
+call check(maxc(maxc(abs(rU1.se - rU.se))) < 1e-12, "quaidsRobustFit: a constant weight on an unweighted fit is accepted and equals no weight");
 /* a rescaled weight has a different sum and is refused (guard script);
    the same vector gives the same SEs as the fit's normalization */
 

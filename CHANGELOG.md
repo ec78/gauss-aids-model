@@ -176,8 +176,10 @@ run record `dev/reviews/user_readiness_audit/STAGE_D_RUN.md`):
 - **`quaidsRobustFit()` checks the sample and the weight against the fit
   (U8).** It stops if `w` has a different number of rows from
   `qOut.nobs`, if `qOut` is weighted and no `weight=` is passed, if `qOut`
-  is unweighted and a weight is passed, or if the weight's raw sum differs
-  from `qOut.weightSum`. Before, a weighted fit followed by
+  is unweighted and a non-constant weight is passed, or if the weight's
+  Kish effective sample size differs from `qOut.effN`. A rescaled copy of
+  the fit's weight, and a constant weight on an unweighted fit, are still
+  accepted, because the sandwich does not depend on them. Before, a weighted fit followed by
   `quaidsRobustFit(qOut, w, prices, totexp, aCtl)` returned an unweighted
   sandwich without a message. `quaidsRobustFullFit()`, the workflows and
   the bootstrap already passed the fit's weight and are unaffected.

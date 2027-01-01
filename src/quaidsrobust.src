@@ -480,7 +480,7 @@ endp;
 
 proc (struct quaidsRobustOut) = quaidsRobustFit(struct quaidsOut qOut, w, prices, totexp, struct quaidsControl aCtl, clusterId=0, weight=0);
 
-    local nobs, n, nint, n1, nendog, intcptFull, fittedW, lx, lx2, U,
+    local fitEff, callEff, nobs, n, nint, n1, nendog, intcptFull, fittedW, lx, lx2, U,
         pricesHybrid, endog, X, k, Kdof, gg, Infl, i, un, G, D, InflG,
         Meat, c, bread, v, se, bHatReduced, clusterScalar, ggInv, oldtrp,
         isWeighted, rootWt, rawWeightSum, effN;
@@ -514,16 +514,27 @@ proc (struct quaidsRobustOut) = quaidsRobustFit(struct quaidsOut qOut, w, prices
        formula below unchanged when weight is supplied. */
     { isWeighted, weight, rawWeightSum, effN } =
         _quaidsNormalizeWeight(weight, nobs, "quaidsRobustFit");
-    if qOut.weighted == 1 and not isWeighted;
-        errorlog "quaidsRobustFit: qOut was fitted with a sampling weight; pass the same vector as weight=.";
-        end;
+    /* U8 (0.8.0): the weight must be the fit's, up to scale. The sandwich
+       is invariant to rescaling the weight, and a constant weight equals
+       no weight, so the check compares Kish's effective sample size
+       (scale invariant; equal to nobs exactly when the weight is
+       constant or absent), not the raw sum. */
+    fitEff = nobs;
+    if qOut.weighted == 1;
+        fitEff = qOut.effN;
     endif;
-    if qOut.weighted /= 1 and isWeighted;
-        errorlog "quaidsRobustFit: qOut was fitted without a sampling weight; omit weight or pass 0.";
-        end;
+    callEff = nobs;
+    if isWeighted;
+        callEff = effN;
     endif;
-    if isWeighted and abs(rawWeightSum - qOut.weightSum) > 1e-10*maxc(1|abs(qOut.weightSum));
-        errorlog "quaidsRobustFit: weight is not the vector used in the fit (its sum differs from qOut.weightSum).";
+    if abs(callEff - fitEff) > 1e-10*nobs;
+        if abs(fitEff - nobs) > 1e-10*nobs and abs(callEff - nobs) <= 1e-10*nobs;
+            errorlog "quaidsRobustFit: qOut was fitted with a sampling weight; pass the same vector as weight=.";
+        elseif abs(fitEff - nobs) <= 1e-10*nobs;
+            errorlog "quaidsRobustFit: qOut was fitted without a sampling weight (or with a constant one); omit weight or pass 0.";
+        else;
+            errorlog "quaidsRobustFit: weight is not the vector used in the fit (its Kish effective sample size differs from qOut.effN; a rescaled copy is accepted).";
+        endif;
         end;
     endif;
     rootWt = sqrt(weight);

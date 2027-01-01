@@ -3,7 +3,8 @@ manifest, dc2_reissue_manifest.py (no GAUSS).
 
   python -I dev/experiments/dc2_size_power_d2/test_dc2_reissue_o17.py
 
-Each test reads the committed blobs at HEAD (after the O17 re-issue) and
+Each test reads the committed blobs at REV (177816f, the last O17-current
+commit) and
 replaces one blob IN MEMORY (a patched blob()), so no file or commit is
 touched. A tampered manifest always gets a sidecar that matches it. The
 baseline (no tampering) must pass `verify`; every tampered case must fail
@@ -17,7 +18,10 @@ import unittest
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # -I omits the script directory
 import dc2_reissue_manifest as t  # noqa: E402
 
-REV = "HEAD"
+# The last commit where the O17 issue is the current one (O18 re-issued
+# these manifests after it; dev/experiments/o18_stage_d_behaviour/
+# reissue_o18.py verifies the O17 state here and chains O18 to it).
+REV = os.environ.get("O17_TEST_REV", "177816f52dbf339fb98c05af09dd4ada04ea0c2d")
 MAN = f"{t.REL_DIR}/FREEZE_MANIFEST.json"
 SIDE = f"{t.REL_DIR}/FREEZE_MANIFEST.sha256"
 R3 = f"{t.REL_DIR}/FREEZE_MANIFEST.r3.json"

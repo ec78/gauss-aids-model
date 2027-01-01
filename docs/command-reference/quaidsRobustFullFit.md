@@ -23,7 +23,8 @@ rfOut = quaidsRobustFullFit(qOut, w, prices, totexp, aCtl, clusterId=cl, weight=
 - `weight` (*OPTIONAL keyword, default `0`*) - the sampling weight of the
   fit. Pass the same weight as the fit: from 0.8.0
   [quaidsRobustFit](quaidsRobustFit.md) refuses a missing, extra or
-  different weight (checked against `qOut.weighted` and `qOut.weightSum`).
+  different weight (checked against `qOut.weighted` and `qOut.effN`; a
+  rescaled copy of the fit's weight is accepted).
 
 ## Returns
 

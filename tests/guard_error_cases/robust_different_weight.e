@@ -1,5 +1,5 @@
 /*
-** Expected-failure guard test (stage D, 0.8.0): quaidsRobustFit() must reject a weight vector that is not the fit's (U8; checked through the raw weight sum).
+** Expected-failure guard test (stage D, 0.8.0): quaidsRobustFit() must reject a weight vector that is not the fit's (U8; checked through the Kish effective sample size, so a rescaled copy such as 2*wt is accepted and a different vector such as wt^2 is not).
 */
 
 new;
@@ -20,5 +20,5 @@ aCtl.linear = 1;
 aCtl.maxiter = 1;
 wt = .5 + rndu(rows(w), 1);
 qOut = quaidsFit(w, intcpt, prices, totexp, instr, aCtl, wt);
-rOut = quaidsRobustFit(qOut, w, prices, totexp, aCtl, weight=2*wt);
+rOut = quaidsRobustFit(qOut, w, prices, totexp, aCtl, weight=wt^2);
 print "guard did not fire";

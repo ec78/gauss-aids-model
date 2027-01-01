@@ -777,11 +777,11 @@ $guardTests = @(
     },
     [pscustomobject]@{
         Script = "guard_error_cases\robust_unweighted_fit_with_weight.e"
-        Expected = "quaidsRobustFit: qOut was fitted without a sampling weight; omit weight or pass 0."
+        Expected = "quaidsRobustFit: qOut was fitted without a sampling weight (or with a constant one); omit weight or pass 0."
     },
     [pscustomobject]@{
         Script = "guard_error_cases\robust_different_weight.e"
-        Expected = "quaidsRobustFit: weight is not the vector used in the fit (its sum differs from qOut.weightSum)."
+        Expected = "quaidsRobustFit: weight is not the vector used in the fit (its Kish effective sample size differs from qOut.effN; a rescaled copy is accepted)."
     },
     [pscustomobject]@{
         Script = "guard_error_cases\robust_rows_mismatch.e"
