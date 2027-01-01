@@ -5,13 +5,33 @@ status`) at the start of a new session instead of relying on prior chat
 history. See `CLAUDE.md` for durable project knowledge and
 `dev/GOLD_STANDARD_TODO.md` for the full historical decision log.
 
-_Last updated: 2027-01-01 (fresh-user audit stage C on `ec78/stage-c-api`; stage B merged as `dc14119`, PR #53; A3 merged as `fcfb912`, stage A as `efbf870`; QUAIDS 0.7.0 released: PR #47 merged as `9ab6b83`, tag `v0.7.0`, GitHub release published, CI-runner install done, master CI green; earlier: 0.7.0 release step O12 with release gate GO on `c554ad8`, roadmap adopted 2026-12-25, D-C2.5, D-C4.5, D-C4.4, O13 and F8 merged)_
+_Last updated: 2027-01-01 (fresh-user audit stage D on `ec78/stage-d-behaviour`; stage C merged as `177816f`, PR #54; stage B merged as `dc14119`, PR #53; A3 merged as `fcfb912`, stage A as `efbf870`; QUAIDS 0.7.0 released: PR #47 merged as `9ab6b83`, tag `v0.7.0`, GitHub release published, CI-runner install done, master CI green; earlier: 0.7.0 release step O12 with release gate GO on `c554ad8`, roadmap adopted 2026-12-25, D-C2.5, D-C4.5, D-C4.4, O13 and F8 merged)_
 
 ## Current Objective
 
-**In progress (2027-01-01): fresh-user audit stage C, additive API**
-(branch `ec78/stage-c-api` from `master` `dc14119`; committed, not pushed,
-no PR). Findings U2, U3, U4, U6, U9, U10, U11, U12, U14 plus the stage B
+**In progress (2027-01-01): fresh-user audit stage D, behaviour changes**
+(branch `ec78/stage-d-behaviour` from `master` `177816f`; committed, not
+pushed, no PR). `quaidsSlutzky()` fixed for asymmetric gamma; U8
+`quaidsRobustFit()` weight/sample guard (elementwise against the new
+`qOut.weightNorm`); U13 `errorlog` messages and a
+`quaidsFit()` row-count guard; `printQuaids` warning for a fit that did
+not converge; `ptFromQuaids` convergence guard, exogenous export, names and
+notes; bootstrap full-basis fields; P8. Thirteen freeze-hashed `src/` files
+changed: pinned re-issues of D-C2.2, the D-C2.3 chain, A1 and T2, and an
+additions-only re-issue of the G0 print golden (owner decision O18,
+`dev/ROADMAP.md`). Record, results and the stage E list:
+`dev/reviews/user_readiness_audit/STAGE_D_RUN.md`. Full source suite, examples
+smoke, the four checks, the installed-API tests and every freeze verify
+pass (the a2 pre-run check and `verify_b3_freeze` fail as expected). An
+independent review (FIX FIRST, 7 findings) is fixed: the first re-issue
+was withdrawn and the manifests re-issued through the fixed verifier
+(`4c16c0c`); the recheck's two partial findings (per-row weight tolerance
+with matching zeros; reach allow-list compared to BASE with arguments) are
+fixed and the manifests re-issued again (`a41991f`). Next: owner review,
+then push/PR.
+
+**Done (merged as `177816f`, PR #54): fresh-user audit stage C, additive API**
+(branch `ec78/stage-c-api` from `master` `dc14119`). Findings U2, U3, U4, U6, U9, U10, U11, U12, U14 plus the stage B
 leftovers that fit C (U9, U3, U4, the smoke-script completion marker).
 18 new public procedures and 4 structs in four new files
 (`src/quaidspost.src`, `src/quaidsslutzkyfit.src`, `src/quaidsdata.src`,

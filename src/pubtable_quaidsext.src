@@ -38,8 +38,8 @@
 ** ptModelFromQuaids(), with the u rows only when the fit has them (an
 ** exogenous-mode fit has nu = 0 and no u row). Built as native string
 ** arrays, so "GAMMA_" + a good name is not cut to an 8-character legacy
-** cell (Food and Footwear stay GAMMA_Food and GAMMA_Footwear; the old
-** adapter's legacy concatenation makes both GAMMA_Fo). The names must be
+** cell (Food and Footwear stay GAMMA_Food and GAMMA_Footwear; before
+** 0.8.0 the old adapter's legacy concatenation made both GAMMA_Fo). The names must be
 ** distinct: ptModelCompare() matches rows by name.
 */
 proc (1) = _ptQxNames(xnam, wnam, unam, linear, nu);

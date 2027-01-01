@@ -33,13 +33,14 @@ Load order: the Reporting extension block in
 (`pubtable_quaids.src` first, then `pubtable_quaidsext.src`).
 
 With `v = 0` the body equals that of `ptFromQuaids` whenever the
-`GAMMA_` row names are distinct in both. The differences are the convergence
-guard, exogenous-mode support, and full-length `GAMMA_` row names. The
-older adapter cuts `GAMMA_` plus a name to 8 characters, so Food and
-Footwear collide there and their rows merge; here they stay
-`GAMMA_Food` and `GAMMA_Footwear` (see
-[ptModelFromQuaidsV](ptModelFromQuaidsV.md)). `ptFromQuaids` is
-unchanged. Name the goods first with [quaidsSetNames](quaidsSetNames.md).
+`GAMMA_` row names are distinct in both. From 0.8.0 `ptFromQuaids` also
+refuses a fit that did not converge, exports an exogenous-mode fit, keeps
+full-length `GAMMA_` row names (`GAMMA_Food`, `GAMMA_Footwear`; before
+0.8.0 both were cut to `GAMMA_Fo` and their rows merged), and notes the
+SE type and tier. What remains here is the choice of covariance and the
+check for repeated row names (see
+[ptModelFromQuaidsV](ptModelFromQuaidsV.md)). Name the goods first with
+[quaidsSetNames](quaidsSetNames.md).
 
 What can be exported, and with which adapter:
 

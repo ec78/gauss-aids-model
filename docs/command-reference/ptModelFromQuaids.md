@@ -27,8 +27,11 @@ block (`GAMMA_` + good name, one row per good) | `BETA_LX` |
 `LAMBDA_LX2` (QUAIDS only) | one row per IV control-function residual term
 (`qOut.unam`, `qOut.nu` rows -- present for every default IV-mode fit;
 an exogenous-mode fit, see
-[quaidsSetExpenditureMode](quaidsSetExpenditureMode.md), has `nu = 0` and
-is not yet covered by this adapter's tests).
+[quaidsSetExpenditureMode](quaidsSetExpenditureMode.md), has `nu = 0` and,
+from 0.8.0, no residual row). From 0.8.0 the `GAMMA_` names are not cut to
+8 characters, and a fit with `qOut.converged /= 1` is refused
+(`ptModelFromQuaids: qOut.converged is not 1; a fit that did not converge
+is not exported.`).
 
 ## Remarks
 

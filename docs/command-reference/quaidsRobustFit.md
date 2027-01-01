@@ -32,10 +32,10 @@ rOut = quaidsRobustFit(qOut, w, prices, totexp, aCtl, clusterId=householdId, wei
   same sampling weight passed to [quaidsFit](quaidsFit.md) to produce
   `qOut` (if any). Omit, or pass scalar `0`, for the unweighted sandwich.
   Scalar `0` is the only scalar sentinel; scalar nonzero weights are rejected.
-  The proc does not check this against `qOut.weighted`: for a weighted
-  `qOut`, omitting `weight` silently gives an unweighted sandwich around
-  the weighted coefficients (standard errors off by up to 13% in a
-  synthetic check), with no message. Pass the fit's own weight.
+  From 0.8.0 it must be the fit's weight up to scale, checked against
+  `qOut.weightNorm` (see Remarks); before 0.8.0, omitting it for a
+  weighted `qOut` silently gave an unweighted sandwich around the weighted
+  coefficients (standard errors off by up to 13% in a synthetic check).
   **Uses a DIFFERENT scaling convention from `quaidsFit()`'s own
   `sqrt(weight)` WLS trick** -- see Remarks.
 
@@ -53,6 +53,37 @@ rOut = quaidsRobustFit(qOut, w, prices, totexp, aCtl, clusterId=householdId, wei
   `clusterId = 0`.
 
 ## Remarks
+
+**Sample and weight must be the fit's (0.8.0).** `w`, `prices` and
+`totexp` must have `qOut.nobs` rows, and `weight` must be the vector the
+fit used, up to scale. `quaidsFit()` stores its weight, normalized to sum
+to `nobs` and in fit order, as `qOut.weightNorm` (`ones(T,1)` for an
+unweighted fit). `quaidsRobustFit()` normalizes `weight` the same way (no
+weight counts as ones) and compares the two elementwise: the zero weights
+must be in the same rows, and in every row the difference must be at most
+`1e-10` times the larger of the two values (a per-row tolerance, so even a
+tiny weight cannot move to another row). A mismatch stops with one of:
+
+- `quaidsRobustFit: qOut was fitted with a sampling weight; pass the same
+  vector as weight=.` (a weighted, non-constant fit and no weight);
+- `quaidsRobustFit: qOut was fitted without a sampling weight (or with a
+  constant one); omit weight or pass 0.` (an unweighted or constant-weight
+  fit and a non-constant weight);
+- `quaidsRobustFit: weight is not the vector used in the fit (normalized to
+  sum to nobs, it differs from qOut.weightNorm; a rescaled copy is
+  accepted).` (any other difference, including a row permutation, or a
+  different vector with the same sum and sum of squares).
+
+The sandwich does not change when the weight is rescaled, and a constant
+weight is the same as no weight, so these are accepted: `5*wt` or
+`1e-160*wt` for a fit on `wt`; `ones(T,1)` for an unweighted fit; no
+weight for a fit on a constant weight. Before 0.8.0 a weighted fit
+followed by `quaidsRobustFit(qOut, w, prices, totexp, aCtl)` returned an
+unweighted sandwich around the weighted coefficients with no message. The
+row check does not prove that `w`, `prices` and `totexp` are the fit's own
+rows; pass the same data. A `quaidsOut` without `weightNorm` (built by
+hand, not by `quaidsFit()`) is treated as unweighted unless
+`qOut.weighted = 1`, in which case it stops.
 
 **The math**: every existing covariance in this library
 (`qOut.homogV`/`symcV`, the IV first stage, `quaidsCurvatureFit`'s

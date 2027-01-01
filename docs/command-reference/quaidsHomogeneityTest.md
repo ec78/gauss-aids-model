@@ -26,6 +26,11 @@ Wald test of the null hypothesis that homogeneity holds
 
 ## Remarks
 
+On a fit with homogeneity imposed it stops with `quaidsHomogeneityTest: requires an
+unconstrained fit; set aCtl = quaidsSetHomogeneity(aCtl, 0) before
+quaidsFit().` (0.8.0: an `errorlog` message; before, a printed `ERROR -`
+line that recommended `aCtl.homogenous = 0`).
+
 Reads `qOut.b` (the final, absolute-price-form, unconstrained gamma
 matrix) and `qOut.v` (its covariance), and builds the restriction vector
 via a selection matrix `L`: `stat = (L'*vec(b))' * inv(L'*V*L) *

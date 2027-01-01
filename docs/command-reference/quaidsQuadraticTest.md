@@ -34,6 +34,12 @@ term, not that plain AIDS fits equally well.
 
 ## Remarks
 
+On a fit with homogeneity imposed it stops with `quaidsQuadraticTest:
+requires an unconstrained fit; set aCtl = quaidsSetHomogeneity(aCtl, 0)
+before quaidsFit().`, and on an AIDS fit with `quaidsQuadraticTest:
+requires a QUAIDS fit (aCtl.linear = 0); ...` (0.8.0: `errorlog`
+messages; before, printed `ERROR -` lines).
+
 **Only ever callable on a QUAIDS fit.** When `aCtl.linear = 1` (AIDS),
 `lambda` is not a nuisance parameter fixed at zero -- it is not estimated
 at all, and `qOut.b` is one row shorter with no `lambda` row to select.

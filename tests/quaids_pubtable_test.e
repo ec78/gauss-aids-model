@@ -34,6 +34,10 @@ library pubtable;
 #include ../src/quaidsdiagnostics.src
 #include ../src/quaidsstability.src
 #include ../src/quaidsworkflow.src
+#include ../src/quaidsendog.src
+#include ../src/quaidsreplicate.src
+#include ../src/quaidsscenario.src
+#include ../src/quaidspost.src
 #include ../src/pubtable_quaids.src;
 #include quaidsfixtures.src;
 
@@ -202,6 +206,49 @@ call check(fileContains(texText, "GAMMA"), "export .tex: contains a GAMMA_ coeff
 call check(fileContains(mdText, "|"), "export .md: contains Markdown table pipes");
 call check(fileContains(csvText, ","), "export .csv: contains comma-separated fields");
 call check(fileContains(csvText, "CONSTANT"), "export .csv: contains the CONSTANT row label");
+
+
+/* --- 0.8.0 (stage D): ptFromQuaids notes, exogenous fits, long names.
+   Each check fails on the pre-0.8.0 adapter; the non-converged refusal is
+   guard_error_cases/ptfromquaids_nonconverged.e. --- */
+
+proc (1) = hasNote(struct ptTable tbl, txt);
+    local i;
+    i = 1;
+    do while i <= rows(tbl.notes);
+        if strindx(tbl.notes[i], txt, 1) > 0;
+            retp(1);
+        endif;
+        i = i + 1;
+    endo;
+    retp(0);
+endp;
+
+call check(hasNote(coefTbl, "classical") and hasNote(coefTbl, "Support tier: " $+ quaidsTier(qOut)),
+    "ptFromQuaids: notes name the SE type and the support tier (" $+ quaidsTier(qOut) $+ ")");
+
+aCtlX = quaidsSetExpenditureMode(aCtl, "exogenous");
+qX = quaidsFit(w, intcpt, prices, totexp, 0, aCtlX);
+mX = ptModelFromQuaids("g1", qX, 1);
+call check(qX.nu == 0 and rows(mX.termNames) == rows(qX.bestB),
+    "ptModelFromQuaids: exogenous-mode fit exports with one name per row (no u row)");
+tblX = ptFromQuaids(qX);
+call check(rows(tblX.rowNames) == rows(tblX.body) and cols(tblX.body) == n,
+    "ptFromQuaids: exogenous-mode fit exports");
+
+gn = "Food" $| "Footwear";
+i = 3;
+do while i <= n;
+    gn = gn $| ("Good" $+ ftos(i, "%*.*lf", 1, 0));
+    i = i + 1;
+endo;
+qN = quaidsSetNames(qOut, gn);
+mN = ptModelFromQuaids("g1", qN, 1);
+call check(mN.termNames[qN.nint + 2] $== "GAMMA_Food" and mN.termNames[qN.nint + 3] $== "GAMMA_Footwear",
+    "ptModelFromQuaids: GAMMA_ names are not cut to 8 characters (GAMMA_Food, GAMMA_Footwear)");
+tblN = ptFromQuaids(qN);
+call check(rows(tblN.body) == rows(coefTbl.body),
+    "ptFromQuaids: Food and Footwear stay distinct rows in the compared table");
 
 
 print;

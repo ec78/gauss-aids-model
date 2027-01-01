@@ -152,7 +152,17 @@ proc (4) = _quaidsNormalizeWeight(weight, nobs, caller);
 
     isWeighted = 1;
     rawWeightSum = sumc(weight);
-    effN = (rawWeightSum^2)/sumc(weight^2);
+    /* Kish's n. When every weight is below 1e-100 the squares can
+       underflow (subnormal below about 1.5e-154), so the weight is first
+       scaled by its largest value; otherwise the formula is the one used
+       before 0.8.0, bit for bit (the G0 numeric golden dumps effN).
+       Weights are capped below 1e100, so the squares cannot overflow. */
+    if maxc(weight) < 1e-100;
+        effN = weight/maxc(weight);
+        effN = (sumc(effN)^2)/sumc(effN^2);
+    else;
+        effN = (rawWeightSum^2)/sumc(weight^2);
+    endif;
     weight = weight*nobs/rawWeightSum;
 
     retp(isWeighted, weight, rawWeightSum, effN);

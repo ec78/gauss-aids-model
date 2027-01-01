@@ -480,7 +480,7 @@ endp;
 
 proc (struct quaidsRobustOut) = quaidsRobustFit(struct quaidsOut qOut, w, prices, totexp, struct quaidsControl aCtl, clusterId=0, weight=0);
 
-    local nobs, n, nint, n1, nendog, intcptFull, fittedW, lx, lx2, U,
+    local fitWn, wTol, fitEff, callEff, nobs, n, nint, n1, nendog, intcptFull, fittedW, lx, lx2, U,
         pricesHybrid, endog, X, k, Kdof, gg, Infl, i, un, G, D, InflG,
         Meat, c, bread, v, se, bHatReduced, clusterScalar, ggInv, oldtrp,
         isWeighted, rootWt, rawWeightSum, effN;
@@ -501,6 +501,11 @@ proc (struct quaidsRobustOut) = quaidsRobustFit(struct quaidsOut qOut, w, prices
         errorlog "quaidsRobustFit: w, prices, and totexp must match the fitted sample dimensions.";
         end;
     endif;
+    /* 0.8.0 (stage D, U8): the sample and the weight must be the fit's */
+    if nobs /= qOut.nobs;
+        errorlog "quaidsRobustFit: w has a different number of rows from the fitted sample (qOut.nobs).";
+        end;
+    endif;
 
     /* Milestone 26/28: optional keyword sampling-weight argument,
        normalized so sum(weight)==nobs, matching quaidsFit()'s own
@@ -509,6 +514,37 @@ proc (struct quaidsRobustOut) = quaidsRobustFit(struct quaidsOut qOut, w, prices
        formula below unchanged when weight is supplied. */
     { isWeighted, weight, rawWeightSum, effN } =
         _quaidsNormalizeWeight(weight, nobs, "quaidsRobustFit");
+    /* U8 (0.8.0): the weight must be the fit's, up to scale. Both sides
+       are normalized to sum to nobs (no weight = ones) and compared
+       elementwise, in fit order: the zero weights must be in the same
+       rows, and each row's difference must be at most 1e-10 times the
+       larger of its two magnitudes (a per-row, not a global, tolerance,
+       so a tiny weight cannot move to another row). The
+       sandwich does not change when the weight is rescaled, and a
+       constant weight is the same as no weight. qOut.weightNorm is set by
+       quaidsFit(); a quaidsOut without it (built by hand) is treated as
+       unweighted only if qOut.weighted is not 1. */
+    fitWn = qOut.weightNorm;
+    if rows(fitWn) /= nobs or cols(fitWn) /= 1;
+        if qOut.weighted == 1;
+            errorlog "quaidsRobustFit: qOut.weightNorm is missing or has the wrong size; use a quaidsOut from quaidsFit().";
+            end;
+        endif;
+        fitWn = ones(nobs, 1);
+    endif;
+    wTol = 1e-10*maxc((abs(weight)~abs(fitWn))');
+    fitEff = sumc(abs(fitWn - 1) .> 1e-10*maxc((abs(fitWn)~ones(nobs, 1))')) == 0;
+    callEff = sumc(abs(weight - 1) .> 1e-10*maxc((abs(weight)~ones(nobs, 1))')) == 0;
+    if sumc((weight .== 0) ./= (fitWn .== 0)) > 0 or sumc(abs(weight - fitWn) .> wTol) > 0;
+        if not fitEff and callEff and not isWeighted;
+            errorlog "quaidsRobustFit: qOut was fitted with a sampling weight; pass the same vector as weight=.";
+        elseif fitEff;
+            errorlog "quaidsRobustFit: qOut was fitted without a sampling weight (or with a constant one); omit weight or pass 0.";
+        else;
+            errorlog "quaidsRobustFit: weight is not the vector used in the fit (normalized to sum to nobs, it differs from qOut.weightNorm; a rescaled copy is accepted).";
+        endif;
+        end;
+    endif;
     rootWt = sqrt(weight);
 
     if qOut.nu == 0;
@@ -783,6 +819,8 @@ proc (struct quaidsRobustBootOut) = quaidsRobustBootstrapFit(w, intcpt, prices, 
         completed, failed, attempts, maxAttempts, gDraw, idx,
         wB, intcptB, pricesB, totexpB, instrB, weightB, status, bVec, bBoot, seBoot,
         j, oneCluster, clusterScalar, isWeighted, rawWeightSum, effN, instrScalar;
+    /* 0.8.0: full-basis fields */
+    local bFull, vFull;
     struct quaidsOut qOut;
     struct quaidsRobustOut rOut;
     struct quaidsRobustBootOut rbOut;
@@ -945,6 +983,19 @@ proc (struct quaidsRobustBootOut) = quaidsRobustBootstrapFit(w, intcpt, prices, 
     rbOut.nAttempts = attempts;
     rbOut.nClusters = nClusters;
     rbOut.seed = seed;
+
+    /* 0.8.0 (stage D, U11): the bootstrap covariance in qOut.bestB's full
+       basis, as quaidsRobustBootstrapCovariance() gives it */
+    if completed >= 2;
+        { bFull, vFull } = quaidsRobustBootstrapCovariance(qOut, rbOut, aCtl);
+        rbOut.bestB = bFull;
+        rbOut.bestV = vFull;
+        rbOut.bestSE = reshape(sqrt(diag(vFull)), cols(bFull), rows(bFull))';
+    else;
+        rbOut.bestB = qOut.bestB;
+        rbOut.bestV = error(0);
+        rbOut.bestSE = error(0);
+    endif;
 
     retp(rbOut);
 endp;

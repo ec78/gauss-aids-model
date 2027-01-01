@@ -10,28 +10,21 @@ struct quaidsControl {
     matrix err;
     matrix b0;
     matrix relax;
-    matrix exogenous;           // D-C2.3: 0 = IV control function (the
-                                //   default), 1 = log total expenditure
-                                //   treated as exogenous. Unset ({}) or 0
-                                //   runs the IV path unchanged. Set it with
-                                //   quaidsSetExpenditureMode().
-    matrix _exogInner;          // D-C2.3, PRIVATE: set to 1 only by the
-                                //   package's own refitting helpers on their
-                                //   inner fits (they print the exogenous
-                                //   warning once per top-level call and need
-                                //   no auxiliary IV fit per replicate). Not a
-                                //   public option; never set it by hand.
+    matrix exogenous;           // 0 or unset = IV control function (default),
+                                //   1 = exogenous log total expenditure; set
+                                //   with quaidsSetExpenditureMode()
+    matrix _exogInner;          // PRIVATE: set only by the package's own
+                                //   refitting helpers; never set it by hand
 };
 
 /*
 ** quaidsOut -- struct returned by quaidsFit() (and, via its qOut.b/v/bS/vS
-** fields, the raw legacy return values of quaids()). See the Milestone 1
-** section of GOLD_STANDARD_TODO.md and the CLAUDE.md field-by-field notes
-** for how each block maps back to the pre-Milestone-1 printed tables.
+** fields, the raw legacy return values of quaids()). printQuaids() prints
+** the blocks below in the same order.
 */
 struct quaidsOut {
     // Metadata
-    string model;              // "LA-AIDS" | "AIDS" | "QUAIDS"
+    string model;              // "LA-AIDS" | "Stone QUAIDS" | "AIDS" | "QUAIDS"
     matrix linear;
     matrix homogeneous;        // preferred spelling
     matrix homogenous;         // deprecated read alias through the 0.x series
@@ -59,18 +52,13 @@ struct quaidsOut {
     matrix enam;
     matrix intcptFull;          // intcpt with the constant column prepended
     matrix u;                   // first-stage IV residuals
-    matrix weighted;             // Milestone 26: 1 if a sampling-weight
-                                 //   argument was supplied to quaidsFit(), 0
-                                 //   otherwise (the default, byte-identical
-                                 //   to every pre-Milestone-26 release)
-    matrix weightSum;            // Milestone 26: sum of the RAW (as-supplied,
-                                 //   not internally renormalized) weight
-                                 //   vector; == nobs when weighted==0
-    matrix effN;                 // Milestone 26: Kish's effective sample size,
+    matrix weighted;             // 1 if a sampling weight was passed to
+                                 //   quaidsFit(), 0 otherwise
+    matrix weightSum;            // sum of the weight as supplied (before
+                                 //   normalization); == nobs when unweighted
+    matrix effN;                 // Kish effective sample size,
                                  //   (sum w)^2 / sum(w^2); == nobs when
-                                 //   weighted==0. Informational only -- not
-                                 //   used to override degrees-of-freedom
-                                 //   anywhere in this pass.
+                                 //   unweighted; informational only
 
     // Instrumental-variables first-stage regression (log total expenditure on instruments)
     matrix ivB;
@@ -144,8 +132,8 @@ struct quaidsOut {
     matrix bestB;
     matrix bestV;
 
-    // D-C2.3 exogenous-expenditure mode (dev/EXOGENOUS_EXPENDITURE_MODE_DESIGN.md
-    // section 4.3). Additions only: every field above keeps its IV-mode value.
+    // Exogenous-expenditure mode (quaidsSetExpenditureMode()); on an IV fit
+    // the fields above keep their meaning.
     matrix exogenous;           // 0 = IV fit (nu = 1), 1 = exogenous fit (nu = 0)
     matrix endogTestValid;      // 1 if the endogeneity test below was computed
     matrix endogTestStat;       // Wald chi2 on the u coefficients of the
@@ -159,12 +147,15 @@ struct quaidsOut {
     matrix ivPartialF;          // first-stage excluded-instrument F (classical)
     matrix ivPartialFPval;
     matrix ivPartialRsq;        // partial R-squared of the excluded instruments
+    matrix weightNorm;          // T x 1 weight used by the fit, normalized to
+                                //   sum to nobs, in fit order; ones(T,1) when
+                                //   unweighted (0.8.0; read by quaidsRobustFit)
 };
 
 /*
 ** quaidsElasOut -- struct returned by quaidsElasFit(): income and price
 ** elasticities (and their delta-method standard errors) at a single
-** evaluation point. See the Milestone 5 section of GOLD_STANDARD_TODO.md.
+** evaluation point.
 */
 struct quaidsElasOut {
     matrix n;      // number of goods
@@ -180,8 +171,7 @@ struct quaidsElasOut {
 /*
 ** quaidsSharesOut -- struct returned by quaidsSharesFit(): the model-
 ** implied predicted budget share vector (and its delta-method covariance/
-** standard errors) at a single evaluation point. See the Milestone 16
-** section of GOLD_STANDARD_TODO.md.
+** standard errors) at a single evaluation point.
 */
 struct quaidsSharesOut {
     matrix n;      // number of goods
@@ -195,8 +185,7 @@ struct quaidsSharesOut {
 ** quaidsCurvOut -- struct returned by quaidsCurvatureFit(): a homogeneity+
 ** symmetry-constrained AIDS/LA-AIDS fit re-estimated under an additional
 ** local curvature (Slutzky negative semidefiniteness) restriction at the
-** sample mean, via the Diewert-Wales Cholesky reparametrization. See the
-** Milestone 10 section of GOLD_STANDARD_TODO.md.
+** sample mean, via the Diewert-Wales Cholesky reparametrization.
 */
 struct quaidsCurvOut {
     matrix n;         // number of goods
@@ -206,7 +195,7 @@ struct quaidsCurvOut {
     matrix cholA;     // n1 x n1, the estimated lower-triangular Cholesky factor
     matrix b;         // curvature-constrained coefficient matrix: intercept
                       //   | gamma | beta, plus a trailing lambda row for
-                      //   QUAIDS fits (Milestone 13). No u row (unlike
+                      //   QUAIDS fits. No u row (unlike
                       //   qOut.bestB) -- the u-coefficient is estimated
                       //   internally (profiled out alongside beta/lambda
                       //   given each candidate A) but not reported here
@@ -229,7 +218,7 @@ struct quaidsCurvOut {
 ** quaidsCurvBootOut -- struct returned by quaidsCurvatureBootstrapFit(): an
 ** i.i.d. row (pairs) bootstrap standard error for a quaidsCurvatureFit()
 ** coefficient vector, reported alongside (not replacing) the existing
-** delta-method SE. See the Milestone 15 section of GOLD_STANDARD_TODO.md.
+** delta-method SE.
 */
 struct quaidsCurvBootOut {
     matrix n;           // number of goods
@@ -251,7 +240,7 @@ struct quaidsCurvBootOut {
 ** quaidsWelfareOut -- struct returned by quaidsWelfareFit(): exact
 ** compensating variation (CV) and equivalent variation (EV) for a price
 ** change from a base point to a new point, holding nominal expenditure
-** fixed. See the Milestone 11 section of GOLD_STANDARD_TODO.md.
+** fixed.
 */
 struct quaidsWelfareOut {
     matrix cv;    // compensating variation (money, not log-money)
@@ -270,13 +259,9 @@ struct quaidsWelfareOut {
 ** coefficients corrected for zero budget shares via the Shonkwiler-Yen
 ** (1999) two-step procedure, with a per-good first-stage probit
 ** correcting for the probability of a corner (zero-share) solution.
-** Milestone 30 added homogeneity/symmetry imposition on top of the
-** correction (aCtl.homogenous=1) alongside the original unconstrained
-** mode, plus a bugfix converting the reported gamma coefficients to
-** genuine absolute-price form in BOTH modes (previously left in a
-** mixed relative/absolute basis -- see src/quaidszerocorrect.src's own
-** header). See the Milestone 19 and Milestone 30 sections of
-** GOLD_STANDARD_TODO.md.
+** Homogeneity and symmetry can be imposed (quaidsSetHomogeneity(aCtl, 1))
+** or left unconstrained; gamma is reported in absolute-price form in both
+** modes.
 */
 struct quaidsZeroOut {
     matrix n;          // number of goods
@@ -332,9 +317,8 @@ struct quaidsZeroOut {
 ** robust or cluster-robust covariance for an already-fitted quaidsFit()
 ** result's bestB, generalizing the classic S.*.inv(gg) sandwich to a
 ** per-observation (robust) or per-cluster (cluster-robust) score
-** aggregation. Uses a SIMPLIFIED bread (inv(gg)-based, not quaidsFit()'s
-** own nonlinear-feedback-corrected Ji) -- see the Milestone 20 section of
-** GOLD_STANDARD_TODO.md.
+** aggregation. Uses a simplified bread (inv(gg)-based, not quaidsFit()'s
+** own nonlinear-feedback-corrected Ji).
 */
 struct quaidsRobustOut {
     matrix n;          // number of goods
@@ -355,7 +339,7 @@ struct quaidsRobustOut {
 ** cluster-aware nonparametric bootstrap alternative to quaidsRobustFit()'s
 ** closed-form sandwich, resampling whole clusters (or, when clusterId is
 ** unset, plain i.i.d. rows -- the same special case quaidsRobustFit()
-** itself uses). See the Milestone 20 section of GOLD_STANDARD_TODO.md.
+** itself uses).
 */
 struct quaidsRobustBootOut {
     matrix n;
@@ -372,6 +356,12 @@ struct quaidsRobustBootOut {
     matrix nAttempts;
     matrix nClusters;
     matrix seed;
+    matrix bestB;      // 0.8.0: base fit's qOut.bestB (full coefficient basis)
+    matrix bestV;      // 0.8.0: bootstrap covariance of vec(bestB), as
+                       //   quaidsRobustBootstrapCovariance() returns it;
+                       //   missing if fewer than 2 replications completed
+    matrix bestSE;     // 0.8.0: sqrt(diag(bestV)) in bestB's shape; missing
+                       //   if fewer than 2 replications completed
 };
 
 /*
@@ -419,20 +409,18 @@ struct quaidsPreflightOut {
     matrix minClusterSize;
     matrix singletonClusters;
     matrix clusterWarning;
-    matrix weightValid;         // Milestone 26: 1 if weight==0 (unweighted)
-                                // or a valid Tx1 finite/nonnegative/positive-
-                                // sum weight vector was supplied
-    matrix weightSum;           // Milestone 26: sum of the raw weight vector;
+    matrix weightValid;         // 1 if weight==0 (unweighted) or a valid Tx1
+                                // finite, nonnegative, positive-sum weight
+    matrix weightSum;           // sum of the raw weight vector;
                                 // == nobs when unweighted
-    matrix effN;                // Milestone 26: Kish's effective sample size,
+    matrix effN;                // Kish effective sample size,
                                 // (sum w)^2 / sum(w^2); == nobs when unweighted
     matrix controlValid;
     matrix convergenceRisk;
-    matrix ivPartialF;          // D-C2.3: classical excluded-instrument
-                                //   (partial) first-stage F; weakIV now
-                                //   compares this, not ivFstat, with the
-                                //   Stock-Yogo 10% size value
-    matrix ivWeakThreshold;     // D-C2.3: the threshold weakIV used (Stock-Yogo
+    matrix ivPartialF;          // classical excluded-instrument (partial)
+                                //   first-stage F; weakIV compares this with
+                                //   the Stock-Yogo 10% size value
+    matrix ivWeakThreshold;     // the threshold weakIV used (Stock-Yogo
                                 //   2SLS 10% maximal size for ninst
                                 //   instruments, 10 beyond the table)
 };
@@ -453,17 +441,15 @@ struct quaidsWorkflowOut {
     matrix nobs;
     matrix nint;
     matrix wnam;
-    matrix weighted;            // Milestone 26: echoes qOut.weighted -- 1 if
-                                 //   an estimator sampling-weight argument was
-                                 //   supplied to quaidsWorkflowFit(), 0
-                                 //   otherwise. NOT the same concept as
-                                 //   surveyWeighted below (Milestone 25's
-                                 //   weighted-evaluation-point-only feature).
-    matrix weightSum;           // Milestone 26: echoes qOut.weightSum
-    matrix effN;                // Milestone 26: echoes qOut.effN
-    matrix preflightWeightValid;  // Milestone 26: echoes pOut.weightValid
-    matrix preflightWeightSum;    // Milestone 26: echoes pOut.weightSum
-    matrix preflightEffN;         // Milestone 26: echoes pOut.effN
+    matrix weighted;            // echoes qOut.weighted: 1 if a sampling
+                                 //   weight was passed to the estimator. Not
+                                 //   surveyWeighted below (a weighted
+                                 //   evaluation point only).
+    matrix weightSum;           // echoes qOut.weightSum
+    matrix effN;                // echoes qOut.effN
+    matrix preflightWeightValid;  // echoes pOut.weightValid
+    matrix preflightWeightSum;    // echoes pOut.weightSum
+    matrix preflightEffN;         // echoes pOut.effN
     matrix preflightOk;
     matrix preflightErrors;
     matrix preflightWarnings;
@@ -550,20 +536,16 @@ struct quaidsWorkflowOut {
     matrix scenarioPrices0;
     matrix scenarioPrices1;
     matrix scenarioTotexp0;
-    matrix stabilityStatus;       // 0.6.0 (PR-202 D4): cheap-tier
-                                   //   quaidsStabilityDiagnostics() status
-                                   //   code of the core fit (7 = NOT-ITERATED
-                                   //   for LA-AIDS). Additive only: postValid
-                                   //   and every other field keep their meaning.
-    string stabilityLabel;        // 0.6.0: its status label
-    matrix stabilityEstablished;  // 0.6.0: always 0 -- the workflow helpers
-                                   //   run only the cheap tier, which never
-                                   //   establishes stability; only
+    matrix stabilityStatus;       // cheap-tier quaidsStabilityDiagnostics()
+                                   //   status code of the core fit
+                                   //   (7 = NOT-ITERATED for LA-AIDS)
+    string stabilityLabel;        // its status label
+    matrix stabilityEstablished;  // always 0: the workflow helpers run only
+                                   //   the cheap tier; only
                                    //   quaidsStabilityMultiStart()'s
-                                   //   startStable = 1 does that.
-    // D-C2.3 (dev/EXOGENOUS_EXPENDITURE_MODE_DESIGN.md section 4.5): the
-    // expenditure-endogeneity test and weak-IV report, run by default in
-    // both modes. Additions only: every field above keeps its meaning.
+                                   //   startStable = 1 establishes stability
+    // The expenditure-endogeneity test and weak-IV report, run by default in
+    // both expenditure modes.
     string expenditureMode;       // "iv" | "exogenous"
     matrix endogTestValid;
     matrix endogTestStat;
@@ -584,7 +566,7 @@ struct quaidsWorkflowOut {
 ** quaidsReplicateOut -- struct returned by quaidsReplicateWeightFit():
 ** replicate-weight (jackknife/BRR-style) standard errors for quaidsFit(),
 ** from a caller-supplied set of pre-computed replicate weight columns and
-** scale factor(s). See the Milestone 27 section of GOLD_STANDARD_TODO.md.
+** scale factor(s).
 */
 struct quaidsReplicateOut {
     matrix n;            // number of goods
@@ -648,46 +630,16 @@ struct quaidsTrendOut {
 /*
 ** quaidsTVPControl -- struct passed to quaidsTVPFit(): options for the
 ** genuine time-varying-parameter (Kalman-filter-based) AIDS estimator.
-** TVP-AIDS initiative, Stage 6. Deliberately minimal (mirrors
-** quaidsControl's own minimalism) -- H and q0 stay explicit required
-** arguments to quaidsTVPFit() itself, not control-struct fields, since
-** they are data-dependent inputs, not tunable defaults. Only matrix/
-** string fields (no sslib struct types) -- keeps this core src/quaids.sdf
-** file free of any sslib dependency, exactly like quaidsCurvOut's own
-** optmt-free fields below stay free of any optmt dependency; see
-** src/quaidstvpfit.src's own header for the full quaidsTVPFit() contract.
+** H and q0 are required arguments of quaidsTVPFit(), not fields here.
+** Only matrix and string fields, so this file needs no sslib types; see
+** src/quaidstvpfit.src for the full quaidsTVPFit() contract.
 */
 struct quaidsTVPControl {
-    matrix smooth;   // 1 (default) to also run the Stage 4 RTS smoother;
+    matrix smooth;   // 1 (default) to also run the RTS smoother;
                      //   0 to return only the filtered (causal) path
     matrix othnam;   // legacy character matrix of good names, or 0 (default)
-                     //   for auto W1..Wn. `matrix`, not `string` (unlike
-                     //   quaidsControl.othnam) -- confirmed directly that a
-                     //   `string`-typed struct field rejects a real
-                     //   multi-row character-matrix assignment with a
-                     //   GAUSS `error G0071 : Type mismatch` (found via
-                     //   examples/14_tvp_aids_estimation.e, the first
-                     //   place in this codebase either othnam field is
-                     //   ever assigned a REAL non-default value -- every
-                     //   existing quaidsControl.othnam usage only ever
-                     //   sets it to "" and never exercises this path).
-                     //   `matrix` is the same type every OUTPUT struct's
-                     //   own name field (wnam/xnam/unam/enam) already uses
-                     //   successfully for real character-matrix content.
-                     //   A SECOND, separate gotcha found the same way: a
-                     //   value built with $| (vertical string concat --
-                     //   e.g. examples/example_data.src's own
-                     //   quaidsExampleGoodNames()) is STILL rejected even
-                     //   by this `matrix`-typed field -- confirmed via an
-                     //   isolated repro that $| produces a type distinct
-                     //   from the legacy character matrix $+/ftocv()
-                     //   produces, and only the latter is accepted. Fix:
-                     //   coerce with a leading `0$+` (e.g. `tvpCtl.othnam
-                     //   = 0$+quaidsExampleGoodNames();`) before assigning
-                     //   -- confirmed this recovers the legacy form
-                     //   correctly. See both call sites (examples/
-                     //   14_tvp_aids_estimation.e, tests/
-                     //   quaidstvpfit_test.e) for the working pattern.
+                     //   for W1..Wn. A value built with $| must be coerced
+                     //   first: tvpCtl.othnam = 0$+names;
     matrix maxIters; // CMLMT iteration cap for the Q MLE (positive
                      //   integer), PER CMLMT PASS. Default 1e5, CMLMT's
                      //   own default -- identical to the pre-0.4.0
@@ -713,12 +665,10 @@ struct quaidsTVPControl {
 };
 
 /*
-** quaidsTVPOut -- struct returned by quaidsTVPFit(). TVP-AIDS initiative,
-** Stage 6 -- the consolidated public entry point wrapping Stage 1's
-** state-vector construction, Stage 3's MLE-fitted Q (against a
-** caller-fixed H, via Stage 2's Kalman filter internally), Stage 4's RTS
-** smoother (if tvpCtl.smooth), and Stage 5's state-to-coefficients
-** recovery at the final period -- see src/quaidstvpfit.src's own header
+** quaidsTVPOut -- struct returned by quaidsTVPFit(): the state vector,
+** the MLE-fitted Q (against a caller-fixed H, via the Kalman filter), the
+** RTS smoother (if tvpCtl.smooth), and the state-to-coefficients recovery
+** at the final period -- see src/quaidstvpfit.src's own header
 ** for the full contract and src/quaidstvp.src's own header for the state
 ** vector's layout (k_states = 2*n1 + n1*(n1+1)/2). No sslib struct types
 ** here either, same reasoning as quaidsTVPControl above -- filtered/
@@ -727,8 +677,7 @@ struct quaidsTVPControl {
 */
 struct quaidsTVPOut {
     matrix n;               // number of goods
-    matrix n1;               // n - 1 (homogeneity always imposed, as
-                             //   throughout this initiative)
+    matrix n1;               // n - 1 (homogeneity always imposed)
     matrix nobs;
     matrix k_states;         // 2*n1 + n1*(n1+1)/2
     matrix wnam;              // legacy character matrix of good names

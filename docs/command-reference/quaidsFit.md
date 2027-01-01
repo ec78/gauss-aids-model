@@ -77,7 +77,12 @@ grouped by phase:
   `effN` is Kish's effective sample size, `(sum w)^2 / sum(w^2)` -- a
   standard survey diagnostic for how much unequal weighting has degraded
   precision; also equals `nobs` when unweighted. Informational only, not
-  used to override degrees of freedom anywhere in this proc.
+  used to override degrees of freedom anywhere in this proc. From 0.8.0,
+  when every weight is below `1e-100`, it is computed after scaling by the
+  largest weight, so a very small scale does not underflow.
+- `weightNorm` (0.8.0): the T x 1 weight the fit used, normalized to sum to
+  `nobs`, in fit order; `ones(T,1)` when unweighted.
+  [quaidsRobustFit](quaidsRobustFit.md) compares its own `weight` against it.
 - Expenditure mode (additions; IV-mode values of every other field are
   unchanged): `exogenous` (`0` IV, `1` exogenous). For exogenous fits:
   `nu = 0` and no `u` row in `homogB`/`b`/`bS`/`bestB` or their
@@ -95,6 +100,18 @@ grouped by phase:
   [quaidsWeakIVFit](quaidsWeakIVFit.md) for an IV fit.
 
 ## Remarks
+
+**Input shapes (0.8.0).** `quaidsFit()` checks, before fitting, that
+`prices` has one column per share, that `prices` and `totexp` (T x 1)
+have one row per row of `w`, and that `intcpt` and `instr` do too unless
+they are a nonmissing scalar `0` (any other scalar, such as `1` or a
+missing value, is refused; `instr = 0` is further refused in the default IV
+mode with its own message). A mismatch stops
+with an `errorlog` message naming `quaidsFit` (for example `quaidsFit:
+prices and totexp must have one row per row of w (totexp a T x 1
+vector).`). Before 0.8.0 a column mismatch printed `ERROR - not same
+number of prices and shares.` and a row mismatch failed with a raw GAUSS
+shape error.
 
 In the default IV mode `quaidsFit()` prints nothing. Use [printQuaids](printQuaids.md) to
 reproduce the estimation-stage console report from the returned struct, or

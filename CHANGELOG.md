@@ -22,7 +22,10 @@ Documentation fixes from the fresh-user readiness audit (stage A, docs
 correctness; stage B, onboarding and examples), one shipped-output
 change: the model label and tier of the `aCtl.linear = 0`,
 `aCtl.maxiter = 1` combination (see "Changed"), and stage C's additive API
-(see "Added"). No existing signature changes. The version stays 0.7.0 in
+(see "Added"), and stage D's behaviour changes (see "Changed": the
+`quaidsSlutzky()` fix, the `quaidsRobustFit()` weight guard, `errorlog`
+messages and row-count checks, the `printQuaids` convergence warning and
+the `ptFromQuaids` guard). No existing signature changes. The version stays 0.7.0 in
 `package.json` until the release; the new public API means the release is
 0.8.0.
 
@@ -155,6 +158,78 @@ only, owner decision O17).
   that tested `qOut.model $== "LA-AIDS"` to mean "one-step fit" should
   test `qOut.maxiter == 1` instead. New test
   `tests/quaids_model_label_test.e`.
+
+Stage D of the fresh-user audit (behaviour changes, owner decision O18;
+run record `dev/reviews/user_readiness_audit/STAGE_D_RUN.md`):
+
+- **`quaidsSlutzky()` is correct on unconstrained fits.** It now evaluates
+  the share-form Slutzky matrix `s = dw/dln p' + (dw/dln x) w' - diag(w) +
+  w w'` directly at each observation and prints the eigenvalues of its
+  symmetric part. The old closed form equalled `s'` only for symmetric
+  gamma: on an unconstrained fit it dropped `dw/dln x * p'(gamma -
+  gamma')/2` and sent a nonsymmetric matrix to `eigh`, so the printed
+  eigenvalues were wrong (by up to 0.07 on the test data). Fits with
+  symmetry imposed print the same table as before. Also reached through
+  the legacy `quaids()` wrapper's report. New test
+  `tests/quaids_slutzky_legacy_test.e` (compensated finite differences on
+  asymmetric gamma, AIDS and QUAIDS, independent of the elasticity code).
+- **`quaidsRobustFit()` checks the sample and the weight against the fit
+  (U8).** `quaidsFit()` now stores its weight, normalized to sum to `nobs`
+  and in fit order, as the new field `qOut.weightNorm` (ones when
+  unweighted). `quaidsRobustFit()` stops if `w` has a different number of
+  rows from `qOut.nobs`, or if its `weight` (no weight counts as ones),
+  normalized the same way, differs elementwise from `qOut.weightNorm` (the
+  zero weights must be in the same rows, and each row must agree to `1e-10`
+  times the larger of its two values): a missing weight for a weighted fit, a
+  non-constant weight for an unweighted fit, a permutation, or a
+  different vector, even one with the same Kish effective n. A rescaled
+  copy of the fit's weight, a constant weight on an unweighted fit, and no
+  weight on a constant-weight fit are still accepted, because the sandwich
+  does not depend on them. Before, a weighted fit followed by
+  `quaidsRobustFit(qOut, w, prices, totexp, aCtl)` returned an unweighted
+  sandwich without a message. **`quaidsRobustFullFit()` is affected the
+  same way**: it passes its own `weight` argument (default `0`) on, so
+  `quaidsRobustFullFit(qOut, w, prices, totexp, aCtl)` on a weighted fit
+  now stops instead of returning an unweighted sandwich; pass `weight=`.
+  The workflows and the bootstrap pass the fit's weight and are
+  unaffected.
+- **`qOut.effN` no longer underflows for very small weight scales.** When
+  every weight is below `1e-100` the weight is scaled by its largest value
+  before squaring (a `1e-160` scale gave a visibly different Kish n).
+  For every other weight the formula, and `effN`, are unchanged bit for
+  bit.
+- **Errors use `errorlog` and name the procedure (U13).** `quaidsFit`,
+  `quaidsFull`, `quaidsHomogeneityTest`, `quaidsJointTest` and
+  `quaidsQuadraticTest` used `print "ERROR - ..."; stop;`; they now use
+  `errorlog "procName: ..."; end;` like the rest of the package. The test
+  messages recommend `aCtl = quaidsSetHomogeneity(aCtl, 0)` instead of the
+  deprecated `aCtl.homogenous = 0`, as do the `quaidsTrendFit`,
+  `quaidsCurvatureFit` and `quaidsCurvatureBootstrapFit` messages.
+- **`quaidsFit()` row-count guard (U13).** `prices` and `totexp` must have
+  one row per row of `w` (`totexp` T x 1), and `intcpt` and `instr` too
+  unless a nonmissing scalar `0` (any other scalar, including `1` and
+  missing, is refused). `instr = 0` is still refused in the default IV
+  mode with its own message. A mismatch used to fail with a raw GAUSS
+  shape error.
+- **`printQuaids()` warns on a fit that did not converge.** The report
+  starts with a warning (iterations, last change, "not valid results")
+  when `qOut.converged /= 1`. Converged fits print as before.
+- **`ptFromQuaids()`/`ptModelFromQuaids()`** refuse a fit that did not
+  converge; export an exogenous-mode fit (they used to stop with
+  `ptModelSetNames: termNames must contain N labels.`); keep full-length
+  `GAMMA_` row names (Food and Footwear used to collide as `GAMMA_Fo` and
+  merge rows); and `ptFromQuaids` notes the SE type and the support tier
+  under the table.
+- **Added: `quaidsRobustBootstrapFit()` full-basis fields.**
+  `rbOut.bestB`, `bestV` and `bestSE`: the bootstrap covariance in
+  `qOut.bestB`'s basis, equal to `quaidsRobustBootstrapCovariance()` on the
+  same draws (new struct fields at the end of `quaidsRobustBootOut`). With
+  one completed draw `bestB = qOut.bestB` and `bestV`/`bestSE` are missing
+  (as `seBoot` already was).
+- **Added: `quaidsOut.weightNorm`** (new field at the end of `quaidsOut`),
+  the fit's normalized weight, read by `quaidsRobustFit()`.
+- `src/quaids.sdf` comments: internal history references replaced by
+  one-line field meanings (P8). No code change.
 
 ### Documentation
 

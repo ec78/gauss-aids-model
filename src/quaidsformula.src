@@ -62,9 +62,8 @@ proc (struct quaidsOut) = quaidsFull(data, shareVars, priceVars, totexpVar, inst
     local w, prices, totexp, instr, intcpt;
 
     if rows(shareVars) /= rows(priceVars);
-        "ERROR - quaidsFull: shareVars and priceVars must be the same length";
-        "        (one price column per share column, in matching order).";
-        stop;
+        errorlog "quaidsFull: shareVars and priceVars must be the same length (one price column per share column, in matching order).";
+        end;
     endif;
 
     w = data[., shareVars];

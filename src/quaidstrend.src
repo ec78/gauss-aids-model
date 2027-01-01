@@ -101,7 +101,7 @@ proc (struct quaidsTrendOut) = quaidsTrendFit(w, intcpt, prices, totexp, instr, 
     _quaidsRejectExogenous(_quaidsExogMode(aCtl, "quaidsTrendFit"), "quaidsTrendFit");
 
     if aCtl.homogenous /= 1;
-        errorlog "quaidsTrendFit: requires aCtl.homogenous == 1 -- see the proc header's Remarks for why the exact adding-up/homogeneity guarantee this diagnostic relies on needs the reference good's price dropped from the shared design.";
+        errorlog "quaidsTrendFit: requires homogeneity imposed, aCtl = quaidsSetHomogeneity(aCtl, 1) -- see the proc header's Remarks for why the exact adding-up/homogeneity guarantee this diagnostic relies on needs the reference good's price dropped from the shared design.";
         end;
     endif;
 

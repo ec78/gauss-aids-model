@@ -26,6 +26,11 @@ hold, against an unconstrained fit.
 
 ## Remarks
 
+On a fit with homogeneity imposed it stops with `quaidsJointTest: requires an
+unconstrained fit; set aCtl = quaidsSetHomogeneity(aCtl, 0) before
+quaidsFit().` (0.8.0: an `errorlog` message; before, a printed `ERROR -`
+line that recommended `aCtl.homogenous = 0`).
+
 A symmetric gamma matrix with adding-up already imposed automatically
 satisfies homogeneity too (row `i` sum = column `i` sum by symmetry = `0`
 by adding-up), so there is no separate "symmetry only, given adding-up"

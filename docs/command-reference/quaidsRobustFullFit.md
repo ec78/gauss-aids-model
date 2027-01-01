@@ -21,8 +21,14 @@ rfOut = quaidsRobustFullFit(qOut, w, prices, totexp, aCtl, clusterId=cl, weight=
 - `clusterId` (*OPTIONAL keyword, default `0`*) - T x 1 cluster codes, or
   `0` for the heteroskedasticity-robust case.
 - `weight` (*OPTIONAL keyword, default `0`*) - the sampling weight of the
-  fit. Pass the same weight as the fit (it is not checked against
-  `qOut.weighted`).
+  fit. It is passed on to [quaidsRobustFit](quaidsRobustFit.md), so from
+  0.8.0 the same rules apply: it must be the fit's weight up to scale,
+  compared elementwise with `qOut.weightNorm`. In particular, for a
+  weighted `qOut` the default `weight = 0` now stops with `quaidsRobustFit:
+  qOut was fitted with a sampling weight; pass the same vector as
+  weight=.`; before 0.8.0 it returned an unweighted sandwich. A rescaled
+  copy of the fit's weight, and no weight for a constant-weight fit, are
+  accepted.
 
 ## Returns
 

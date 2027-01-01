@@ -121,12 +121,44 @@ proc (struct quaidsOut) = quaidsFit(w,  intcpt,  prices,  totexp,  instr,  struc
     /* D-C2.3 exogenous-expenditure mode: its locals are declared in this
        separate statement so the declaration above stays unchanged. */
     local exog, exogInstr, exogInner, intcptIn, pricesIn, weightIn;
+    local intZero, insZero;
     struct quaidsOut qOut;
 
     nobs = rows(w);
+    /* 0.8.0 (stage D, U13): errorlog guards, with a row-count check */
     if cols(prices) ne cols(w);
-        "ERROR - not same number of prices and shares.";
-        stop;
+        errorlog "quaidsFit: prices and w must have the same number of columns (one log-price column per share).";
+        end;
+    endif;
+    if rows(prices) /= nobs or rows(totexp) /= nobs or cols(totexp) /= 1;
+        errorlog "quaidsFit: prices and totexp must have one row per row of w (totexp a T x 1 vector).";
+        end;
+    endif;
+    /* Only a nonmissing scalar 0 is a sentinel ("no shifters", "no
+       instruments"); any other scalar must pass the row check. */
+    intZero = 0;
+    if rows(intcpt)*cols(intcpt) == 1;
+        if not scalmiss(intcpt);
+            if intcpt == 0;
+                intZero = 1;
+            endif;
+        endif;
+    endif;
+    insZero = 0;
+    if rows(instr)*cols(instr) == 1;
+        if not scalmiss(instr);
+            if instr == 0;
+                insZero = 1;
+            endif;
+        endif;
+    endif;
+    if not intZero and rows(intcpt) /= nobs;
+        errorlog "quaidsFit: intcpt must be scalar 0 or have one row per row of w.";
+        end;
+    endif;
+    if not insZero and rows(instr) /= nobs;
+        errorlog "quaidsFit: instr must have one row per row of w.";
+        end;
     endif;
     n = cols(prices);
     n1 = n - aCtl.homogenous;
@@ -141,10 +173,8 @@ proc (struct quaidsOut) = quaidsFit(w,  intcpt,  prices,  totexp,  instr,  struc
        prints the warning. */
     exog = _quaidsExogMode(aCtl, "quaidsFit");
     exogInstr = 1;
-    if rows(instr)*cols(instr) == 1;
-        if not scalmiss(instr) and instr == 0;
-            exogInstr = 0;
-        endif;
+    if insZero;
+        exogInstr = 0;
     endif;
     if not exog and not exogInstr;
         errorlog "quaidsFit: instr = 0 (no instruments) is allowed only in exogenous mode, quaidsSetExpenditureMode(aCtl, \"exogenous\"); the default IV mode needs a T x L instrument matrix.";
@@ -245,6 +275,7 @@ proc (struct quaidsOut) = quaidsFit(w,  intcpt,  prices,  totexp,  instr,  struc
     qOut.weighted = isWeighted;
     qOut.weightSum = rawWeightSum;
     qOut.effN = effN;
+    qOut.weightNorm = weight;
 
 
     /*****************************************************************/
@@ -865,6 +896,16 @@ proc 0 = printQuaids(struct quaidsOut qOut);
     /* D-C2.3: exogenous fits print a warning banner instead of the
        first-stage block; IV output is unchanged */
     local exogP;
+
+    /* 0.8.0 (stage D): a fit that did not converge says so before any
+       table; a converged fit prints exactly as before */
+    if qOut.converged /= 1;
+        print "WARNING: this fit did not converge (qOut.converged = 0, " $+ ftos(qOut.iterations, "%*.*lf", 1, 0)
+            $+ " iterations, last change " $+ ftos(qOut.finalErr, "%*.*lg", 1, 4) $+ ").";
+        print "         The estimates, standard errors and tests below are not valid results;";
+        print "         raise aCtl.maxiter, change the start, or see TROUBLESHOOTING_GUIDE.md.";
+        print;
+    endif;
 
     exogP = _quaidsPrintExogBanner(qOut);
     if not exogP;
