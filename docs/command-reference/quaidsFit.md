@@ -96,6 +96,16 @@ grouped by phase:
 
 ## Remarks
 
+**Input shapes (0.8.0).** `quaidsFit()` checks, before fitting, that
+`prices` has one column per share, that `prices` and `totexp` (T x 1)
+have one row per row of `w`, and that `intcpt` (unless scalar `0`) and
+`instr` (unless scalar `0` in exogenous mode) do too. A mismatch stops
+with an `errorlog` message naming `quaidsFit` (for example `quaidsFit:
+prices and totexp must have one row per row of w (totexp a T x 1
+vector).`). Before 0.8.0 a column mismatch printed `ERROR - not same
+number of prices and shares.` and a row mismatch failed with a raw GAUSS
+shape error.
+
 In the default IV mode `quaidsFit()` prints nothing. Use [printQuaids](printQuaids.md) to
 reproduce the estimation-stage console report from the returned struct, or
 use the backward-compatible [quaids](quaids.md) wrapper to fit, print, and

@@ -34,11 +34,12 @@ Load order: the Reporting extension block in
 (`pubtable_quaids.src` first, then `pubtable_quaidsext.src`).
 
 With `v = 0` the model equals [ptModelFromQuaids](ptModelFromQuaids.md)'s.
-The differences from that adapter: a fit with `converged /= 1` is refused
-(`errorlog` + `end`), and an exogenous-mode fit (no `u` row) exports.
+Both refuse a fit with `converged /= 1` (`errorlog` + `end`) and export an
+exogenous-mode fit (no `u` row); `ptModelFromQuaids` does so from 0.8.0.
 The row names are native strings, so `GAMMA_` plus a good name is not cut
 to 8 characters: Food and Footwear give `GAMMA_Food` and `GAMMA_Footwear`
-(the older adapter gives `GAMMA_Fo` for both). The names must be distinct
+(before 0.8.0 `ptModelFromQuaids` gave `GAMMA_Fo` for both). Only this
+adapter checks for repeated names. The names must be distinct
 (case-insensitively), because `ptModelCompare` matches rows by name; a
 repeated name, such as a shifter called `BETA_LX`, is an error.
 

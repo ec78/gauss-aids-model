@@ -205,6 +205,8 @@ $gaussTests = @(
     # Stage C of the fresh-user audit (additive API)
     "quaids_post_test.e",
     "quaids_slutzkyfit_test.e",
+    "quaids_slutzky_legacy_test.e",
+    "quaids_stage_d_test.e",
     "quaids_data_test.e"
 )
 
@@ -459,7 +461,7 @@ $guardTests = @(
     },
     [pscustomobject]@{
         Script = "guard_error_cases\trend_requires_homogenous.e"
-        Expected = "quaidsTrendFit: requires aCtl.homogenous == 1"
+        Expected = "quaidsTrendFit: requires homogeneity imposed, aCtl = quaidsSetHomogeneity(aCtl, 1)"
     },
     [pscustomobject]@{
         Script = "guard_error_cases\tvp_elas_bad_linear.e"
@@ -727,9 +729,81 @@ $guardTests = @(
         Script = "guard_error_cases\slutzkyfit_indefinite_jvj.e"
         Expected = "quaidsSlutzkyFit: the delta-method covariance J*v*J' has a materially negative variance; v is not a valid covariance of vec(b)."
     }
+,
+    # Stage D (0.8.0): U13 errorlog guards, quaidsFit row counts, U8, ptFromQuaids
+    [pscustomobject]@{
+        Script = "guard_error_cases\quaidsfit_cols_mismatch.e"
+        Expected = "quaidsFit: prices and w must have the same number of columns (one log-price column per share)."
+    },
+    [pscustomobject]@{
+        Script = "guard_error_cases\quaidsfit_totexp_rows.e"
+        Expected = "quaidsFit: prices and totexp must have one row per row of w (totexp a T x 1 vector)."
+    },
+    [pscustomobject]@{
+        Script = "guard_error_cases\quaidsfit_prices_rows.e"
+        Expected = "quaidsFit: prices and totexp must have one row per row of w (totexp a T x 1 vector)."
+    },
+    [pscustomobject]@{
+        Script = "guard_error_cases\quaidsfit_intcpt_rows.e"
+        Expected = "quaidsFit: intcpt must be scalar 0 or have one row per row of w."
+    },
+    [pscustomobject]@{
+        Script = "guard_error_cases\quaidsfit_instr_rows.e"
+        Expected = "quaidsFit: instr must have one row per row of w."
+    },
+    [pscustomobject]@{
+        Script = "guard_error_cases\quaidsfull_length_mismatch.e"
+        Expected = "quaidsFull: shareVars and priceVars must be the same length (one price column per share column, in matching order)."
+    },
+    [pscustomobject]@{
+        Script = "guard_error_cases\homogtest_requires_unconstrained.e"
+        Expected = "quaidsHomogeneityTest: requires an unconstrained fit; set aCtl = quaidsSetHomogeneity(aCtl, 0) before quaidsFit()."
+    },
+    [pscustomobject]@{
+        Script = "guard_error_cases\jointtest_requires_unconstrained.e"
+        Expected = "quaidsJointTest: requires an unconstrained fit; set aCtl = quaidsSetHomogeneity(aCtl, 0) before quaidsFit()."
+    },
+    [pscustomobject]@{
+        Script = "guard_error_cases\quadtest_requires_unconstrained.e"
+        Expected = "quaidsQuadraticTest: requires an unconstrained fit; set aCtl = quaidsSetHomogeneity(aCtl, 0) before quaidsFit()."
+    },
+    [pscustomobject]@{
+        Script = "guard_error_cases\quadtest_requires_quaids.e"
+        Expected = "quaidsQuadraticTest: requires a QUAIDS fit (aCtl.linear = 0); an AIDS fit never estimates a quadratic (lambda) term to test."
+    },
+    [pscustomobject]@{
+        Script = "guard_error_cases\robust_weighted_fit_no_weight.e"
+        Expected = "quaidsRobustFit: qOut was fitted with a sampling weight; pass the same vector as weight=."
+    },
+    [pscustomobject]@{
+        Script = "guard_error_cases\robust_unweighted_fit_with_weight.e"
+        Expected = "quaidsRobustFit: qOut was fitted without a sampling weight; omit weight or pass 0."
+    },
+    [pscustomobject]@{
+        Script = "guard_error_cases\robust_different_weight.e"
+        Expected = "quaidsRobustFit: weight is not the vector used in the fit (its sum differs from qOut.weightSum)."
+    },
+    [pscustomobject]@{
+        Script = "guard_error_cases\robust_rows_mismatch.e"
+        Expected = "quaidsRobustFit: w has a different number of rows from the fitted sample (qOut.nobs)."
+    },
+    [pscustomobject]@{
+        Script = "guard_error_cases\curvature_requires_homogeneity.e"
+        Expected = "quaidsCurvatureBootstrapFit: requires homogeneity imposed, aCtl = quaidsSetHomogeneity(aCtl, 1)"
+    }
 )
 
 if (-not $SkipPubtable) {
+    $guardTests += @(
+    [pscustomobject]@{
+        Script = "guard_error_cases\ptfromquaids_nonconverged.e"
+        Expected = "ptFromQuaids: qOut.converged is not 1; a fit that did not converge is not exported."
+    },
+    [pscustomobject]@{
+        Script = "guard_error_cases\ptmodelfromquaids_nonconverged.e"
+        Expected = "ptModelFromQuaids: qOut.converged is not 1; a fit that did not converge is not exported."
+    }
+    )
     $guardTests += [pscustomobject]@{
         Script = "guard_error_cases\ptfromquaidsv_nonconverged.e"
         Expected = "ptFromQuaidsV: qOut.converged is not 1; a fit that did not converge is not exported."

@@ -19,23 +19,37 @@
 **
 ** Output: nothing.
 **
-** Print: descriptive statistics on the eigenvalues of the Slutzky matrix
-**        computed observation by observation.
+** Print: descriptive statistics on the eigenvalues of the symmetric part
+**        of the Slutzky matrix, computed observation by observation.
+**        0.8.0: the matrix is the direct compensated derivative, correct
+**        for an unconstrained (asymmetric gamma) fit as well; before 0.8.0
+**        it was right only when gamma was symmetric.
 **
 *******************************************************************************/
 
-proc 0 = quaidsSlutzky(b, intcpt, prices, totexp, struct quaidsControl aCtl);
+/*
+** _quaidsSlutzkyEigObs -- eigenvalues (ascending, one row per observation)
+** of the symmetric part of the Slutzky matrix in share form,
+** s = dw/dln p' + (dw/dln x) w' - diag(w) + w w' (rows = goods), evaluated
+** directly at each observation. 0.8.0 (stage D): the earlier closed form
+** -diag(w) + w'w + gamma + (...)*lx equals this only for symmetric gamma;
+** on an unconstrained fit it dropped dw/dln x * p'(gamma - gamma')/2 and
+** sent a possibly nonsymmetric matrix to eigh. The terms are those of
+** quaidsSlutzkyFit() (quaidsslutzkyfit.src), written out here so that this
+** file needs no other source file.
+*/
+proc (1) = _quaidsSlutzkyEigObs(b, intcpt, prices, totexp, struct quaidsControl aCtl);
 
-    local nint, n, alpha, gama, _beta, lambda, w, wepc, mu, a_p,
-        lx, lx2, b_p, omat, mask, fmt, nobs, i, va, min, mean, std, max, Q1, Q2, Q3, vnames;
+    local nint, n, nobs, alpha, gama, gsym, _beta, lambda, a_p, lx, lx2, b_p,
+        w, i, wi, dw, g, m, s, va;
 
-    nint =  cols(intcpt);
+    nint = cols(intcpt);
     n = cols(prices);
     nobs = rows(prices);
 
     alpha = intcpt*b[1:nint, .];
-    clear intcpt;
     gama = b[nint+1:nint+n, .];
+    gsym = .5*(gama + gama');
     _beta = b[nint+n+1, .];
 
     a_p = aCtl.alpha0 + sumc((prices.*alpha)') + .5*sumc(((prices*gama).*prices)');
@@ -49,27 +63,33 @@ proc 0 = quaidsSlutzky(b, intcpt, prices, totexp, struct quaidsControl aCtl);
         w = w + lx2*lambda;
     endif;
 
-    nobs = rows(w);
-    i=1;
-    do while i<=nobs;
-
+    va = zeros(nobs, n);
+    i = 1;
+    do while i <= nobs;
+        wi = w[i, .]';
+        dw = _beta';
         if not aCtl.linear;
-            mu = lambda*lx[i]/b_p[i];
-        else;
-            mu = 0;
+            dw = dw + 2*lambda'*lx[i]/b_p[i];
         endif;
-
-        wepc = -diagrv(eye(n), w[i, .]') + w[i, .]'w[i, .] + gama
-            + (_beta'_beta + _beta'mu + mu'_beta + 2*mu'mu)*lx[i];
-
-        if i==1;
-            va = eigh(wepc)';
-        else;
-            va = va | eigh(wepc)';
+        /* gradient of the translog index: alpha + gamma_sym * ln p */
+        g = alpha[i, .] + prices[i, .]*gsym;
+        m = gama' - dw*g;
+        if not aCtl.linear;
+            m = m - lambda'*lx2[i]*_beta;
         endif;
-
-        i = i+1;
+        s = m - diagrv(eye(n), wi) + (wi + dw)*wi';
+        va[i, .] = eigh(.5*(s + s'))';
+        i = i + 1;
     endo;
+
+    retp(va);
+endp;
+
+proc 0 = quaidsSlutzky(b, intcpt, prices, totexp, struct quaidsControl aCtl);
+
+    local omat, mask, fmt, va, min, mean, std, max, Q1, Q2, Q3, vnames;
+
+    va = _quaidsSlutzkyEigObs(b, intcpt, prices, totexp, aCtl);
 
     print;
     "ANALYSIS OF EIGENVALUES OF SLUTZKY MATRIX";

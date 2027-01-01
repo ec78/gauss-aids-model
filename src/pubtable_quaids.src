@@ -97,8 +97,11 @@ endp;
 ** layout (see tests/quaidsfixtures.src's trueParams stacking comment):
 ** intercept block (qOut.xnam) | price/gamma block (one row per good) |
 ** BETA_LX | LAMBDA_LX2 (QUAIDS only) | one row per IV control-function
-** residual term (qOut.unam, qOut.nu rows -- always >= 1, since
-** quaidsFit() always treats log total expenditure as endogenous).
+** residual term (qOut.unam, qOut.nu rows; none on an exogenous-mode fit).
+** 0.8.0 (stage D): a fit that did not converge is refused; an exogenous-
+** mode fit (qOut.nu = 0) exports with no residual row (before, the extra
+** name made the adapter fail); GAMMA_ names are native strings, so good
+** names longer than two characters are no longer cut to "GAMMA_" plus two.
 ** quaidsElas_() only reads the first 1+nint+n+nendog rows of b and
 ** silently ignores any trailing rows, which is how it can accept the same
 ** qOut.bestB unmodified -- but a coefficient *report* should show the
@@ -115,6 +118,10 @@ proc (struct ptModel) = ptModelFromQuaids(...);
         struct quaidsOut qOut;
         { name, qOut, eqIdx } = dynargsGet(1|3);
 
+        if qOut.converged /= 1;
+            errorlog "ptModelFromQuaids: qOut.converged is not 1; a fit that did not converge is not exported.";
+            end;
+        endif;
         k = rows(qOut.bestB);
         idx = seqa((eqIdx - 1) * k + 1, 1, k);
 
@@ -122,11 +129,13 @@ proc (struct ptModel) = ptModelFromQuaids(...);
         seCol = sqrt(diag(qOut.bestV[idx, idx]));
         pvalCol = 2 * cdfnc(abs(estCol ./ seCol));
 
-        rowNames = _ptQuaidsToStrArray(qOut.xnam | (0$+"GAMMA_"$+qOut.wnam) | (0$+"BETA_LX"));
+        rowNames = _ptQuaidsToStrArray(qOut.xnam) $| ("GAMMA_" $+ _ptQuaidsToStrArray(qOut.wnam)) $| "BETA_LX";
         if not qOut.linear;
             rowNames = rowNames $| "LAMBDA_LX2";
         endif;
-        rowNames = rowNames $| _ptQuaidsToStrArray(qOut.unam);
+        if qOut.nu > 0;
+            rowNames = rowNames $| _ptQuaidsToStrArray(qOut.unam);
+        endif;
 
         mdl = ptModelCreate(name, estCol, seCol);
         mdl = ptModelSetNames(mdl, rowNames);
@@ -142,6 +151,8 @@ endp;
 /*
 ** ptFromQuaids: one comparison column per good/equation, via
 ** ptModelCompare -- mirrors ptFromQardl's per-quantile comparison table.
+** 0.8.0 (stage D): refuses a fit that did not converge, and notes the SE
+** type and the support tier (quaidsTier()) under the table.
 */
 proc (struct ptTable) = ptFromQuaids(...);
     local ss, jj, wnamSA;
@@ -152,6 +163,10 @@ proc (struct ptTable) = ptFromQuaids(...);
         struct ptModel models;
         qOut = dynargsGet(1);
 
+        if qOut.converged /= 1;
+            errorlog "ptFromQuaids: qOut.converged is not 1; a fit that did not converge is not exported.";
+            end;
+        endif;
         wnamSA = _ptQuaidsToStrArray(qOut.wnam);
         ss = qOut.n;
         models = reshape(ptModelFromQuaids(wnamSA[1], qOut, 1), ss, 1);
@@ -163,6 +178,8 @@ proc (struct ptTable) = ptFromQuaids(...);
         tbl = ptModelCompare(models);
         tbl = ptSetTitle(tbl, qOut.model $+ " results");
         tbl.stubName = "Term";
+        tbl = ptSetNotes(tbl, "Standard errors: classical (qOut.bestV); p-values from the normal distribution."
+            $| ("Support tier: " $+ quaidsTier(qOut) $+ "."));
     #else;
         _library_missing_error(currentprocname(), "QUAIDS");
     #endif;

@@ -27,12 +27,25 @@ call quaidsSlutzky(b, intcpt, prices, totexp, aCtl);
 
 Nothing (prints to the console): a table of eigenvalue descriptive
 statistics (mean, std dev, min, Q1, Q2, Q3, max) computed observation by
-observation, from smallest to biggest. Demand theory implies the Slutzky
+observation, from smallest to biggest. The eigenvalues are those of the
+symmetric part `(s + s')/2` of the share-form Slutzky matrix
+`s = dw/dln p' + (dw/dln x) w' - diag(w) + w w'`, the matrix
+[quaidsSlutzkyFit](quaidsSlutzkyFit.md) returns at one point. Demand theory implies the Slutzky
 matrix should be negative semi-definite; negative eigenvalues are
 consistent with theory, positive eigenvalues indicate a theory violation
 at that observation.
 
 ## Remarks
+
+**Changed in 0.8.0.** Before 0.8.0 the matrix was the closed form
+`-diag(w) + w'w + gamma + (beta'beta + ...) * lx`, which is the Slutzky
+matrix only when gamma is symmetric. On an unconstrained fit it dropped
+the term `dw/dln x * p'(gamma - gamma')/2` and took the eigenvalues of a
+possibly nonsymmetric matrix, so the printed eigenvalues were wrong (by up
+to 0.07 on the test data). A fit with symmetry imposed prints the same
+table as before (the two agree to rounding). The check is
+`tests/quaids_slutzky_legacy_test.e`, against compensated finite
+differences of the share equations.
 
 Unlike [quaidsElasFit](quaidsElasFit.md), which evaluates at one point,
 `quaidsSlutzky()` accepts an arbitrary sample (any number of rows).

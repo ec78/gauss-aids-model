@@ -377,7 +377,8 @@ endp;
 **
 ** Format:   rfOut = quaidsRobustFullFit(qOut, w, prices, totexp, aCtl, clusterId=0, weight=0);
 **
-** Input:    as quaidsRobustFit(). Pass the same weight as the fit.
+** Input:    as quaidsRobustFit(). Pass the same weight as the fit
+**           (quaidsRobustFit() refuses a missing or different one).
 **
 ** Output:   struct quaidsRobustFullOut (defined in quaidspost.src).
 **

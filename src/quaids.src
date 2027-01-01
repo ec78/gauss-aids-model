@@ -124,9 +124,22 @@ proc (struct quaidsOut) = quaidsFit(w,  intcpt,  prices,  totexp,  instr,  struc
     struct quaidsOut qOut;
 
     nobs = rows(w);
+    /* 0.8.0 (stage D, U13): errorlog guards, with a row-count check */
     if cols(prices) ne cols(w);
-        "ERROR - not same number of prices and shares.";
-        stop;
+        errorlog "quaidsFit: prices and w must have the same number of columns (one log-price column per share).";
+        end;
+    endif;
+    if rows(prices) /= nobs or rows(totexp) /= nobs or cols(totexp) /= 1;
+        errorlog "quaidsFit: prices and totexp must have one row per row of w (totexp a T x 1 vector).";
+        end;
+    endif;
+    if rows(intcpt)*cols(intcpt) /= 1 and rows(intcpt) /= nobs;
+        errorlog "quaidsFit: intcpt must be scalar 0 or have one row per row of w.";
+        end;
+    endif;
+    if rows(instr)*cols(instr) /= 1 and rows(instr) /= nobs;
+        errorlog "quaidsFit: instr must have one row per row of w.";
+        end;
     endif;
     n = cols(prices);
     n1 = n - aCtl.homogenous;
@@ -865,6 +878,16 @@ proc 0 = printQuaids(struct quaidsOut qOut);
     /* D-C2.3: exogenous fits print a warning banner instead of the
        first-stage block; IV output is unchanged */
     local exogP;
+
+    /* 0.8.0 (stage D): a fit that did not converge says so before any
+       table; a converged fit prints exactly as before */
+    if qOut.converged /= 1;
+        print "WARNING: this fit did not converge (qOut.converged = 0, " $+ ftos(qOut.iterations, "%*.*lf", 1, 0)
+            $+ " iterations, last change " $+ ftos(qOut.finalErr, "%*.*lg", 1, 4) $+ ").";
+        print "         The estimates, standard errors and tests below are not valid results;";
+        print "         raise aCtl.maxiter, change the start, or see TROUBLESHOOTING_GUIDE.md.";
+        print;
+    endif;
 
     exogP = _quaidsPrintExogBanner(qOut);
     if not exogP;

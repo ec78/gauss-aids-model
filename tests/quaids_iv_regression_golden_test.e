@@ -41,6 +41,46 @@ proc (0) = check(cond, label);
     endif;
 endp;
 
+/* the lines of a text file, CR removed */
+proc (1) = g0Lines(fname);
+    local fh, sa, cls;
+    fh = fopen(fname, "r");
+    sa = fgetsat(fh, 1000000);
+    cls = close(fh);
+    retp(strreplace(sa, chrs(13), ""));
+endp;
+
+/* 1 only if gNew is gOld with the O18 warning block (exact text, the
+   iteration count and last change of that fit) inserted before old lines
+   348 and 844, and nothing else changed */
+proc (1) = g0ReissueOk(gOld, gNew);
+    local w2, w3, b1, b2;
+    if rows(gOld) /= 1643 or rows(gNew) /= rows(gOld) + 8;
+        retp(0);
+    endif;
+    w2 = "         The estimates, standard errors and tests below are not valid results;";
+    w3 = "         raise aCtl.maxiter, change the start, or see TROUBLESHOOTING_GUIDE.md.";
+    b1 = "WARNING: this fit did not converge (qOut.converged = 0, 200 iterations, last change 7.987)." $| w2 $| w3 $| "";
+    b2 = "WARNING: this fit did not converge (qOut.converged = 0, 200 iterations, last change 190.8)." $| w2 $| w3 $| "";
+    if not (gNew[1:347] $== gOld[1:347]);
+        retp(0);
+    endif;
+    if not (gNew[348:351] $== b1);
+        retp(0);
+    endif;
+    if not (gNew[352:847] $== gOld[348:843]);
+        retp(0);
+    endif;
+    if not (gNew[848:851] $== b2);
+        retp(0);
+    endif;
+    if not (gNew[852:rows(gNew)] $== gOld[844:rows(gOld)]);
+        retp(0);
+    endif;
+    retp(1);
+endp;
+
+
 load golden = fixtures/g0/g0_iv_golden;
 now = _quaidsG0Run();
 
@@ -71,9 +111,17 @@ qh = quaidsFit(w, intcpt, prices, totexp, instr, hCtl);
 call check(qh.exogenous == 0 and maxc(maxc(abs(qh.bestB - q.bestB))) == 0,
     "hand-built quaidsControl with exogenous unset ({}) runs the IV path unchanged");
 
-/* G0 print golden: IV-mode printQuaids() output for five fits, generated
-   at adce0bd (dev/experiments/dc2_exogenous/make_print_golden.e), must be
-   unchanged byte for byte (line endings normalized) */
+/* G0 print golden: IV-mode printQuaids() output for five fits. The
+   original golden, generated at adce0bd
+   (dev/experiments/dc2_exogenous/make_print_golden.e), is kept unchanged as
+   fixtures/g0/g0_print_golden.pre-o18.txt. Owner decision O18 (stage D,
+   0.8.0) re-issued fixtures/g0/g0_print_golden.txt additions-only: the
+   printQuaids() warning for a fit that did not converge adds one 4-line
+   block before fits 3 and 4 (iterated AIDS and QUAIDS, maxiter 200, which
+   do not converge). The output must equal the re-issued golden byte for
+   byte (line endings normalized), and the re-issued golden must equal the
+   original plus exactly those two blocks at those positions; the negative
+   cases below show that check rejects any other difference. */
 output file = .g0_print_now.txt reset;
 screen off;
 _quaidsG0PrintAll();
@@ -83,7 +131,29 @@ pNow = strreplace(getf(".g0_print_now.txt", 0), chrs(13), "");
 pGold = strreplace(getf("fixtures/g0/g0_print_golden.txt", 0), chrs(13), "");
 call deleteFile(".g0_print_now.txt");
 call check(strlen(pGold) > 50000 and pNow $== pGold,
-    "IV-mode printQuaids output (5 fits) is identical to the pre-D-C2.3 print golden");
+    "IV-mode printQuaids output (5 fits) is identical to the O18 re-issued print golden");
+
+gOld = g0Lines("fixtures/g0/g0_print_golden.pre-o18.txt");
+gNew = g0Lines("fixtures/g0/g0_print_golden.txt");
+call check(rows(gOld) == 1643 and gOld[348] $== "INSTRUMENTAL REGRESSION(S)" and gOld[844] $== "INSTRUMENTAL REGRESSION(S)",
+    "kept pre-O18 golden: 1643 lines, fits 3 and 4 start at lines 348 and 844");
+call check(g0ReissueOk(gOld, gNew), "O18 golden = pre-O18 golden plus exactly two warning blocks, before lines 348 and 844");
+
+/* negative cases: every other difference is rejected */
+t = gNew; t[100] = t[100] $+ " ";
+call check(not g0ReissueOk(gOld, t), "negative: a changed line outside the blocks is rejected");
+t = gNew[1:347] $| gNew[349:351] $| gNew[348] $| gNew[352:rows(gNew)];
+call check(not g0ReissueOk(gOld, t), "negative: a reordered warning block is rejected");
+t = gNew[1:346] $| gOld[347] $| gNew[347:rows(gNew)];
+call check(not g0ReissueOk(gOld, t), "negative: a block one line late (extra line) is rejected");
+t = gNew $| "";
+call check(not g0ReissueOk(gOld, t), "negative: an extra trailing line is rejected");
+t = gNew; t[849] = "         The estimates below are fine;";
+call check(not g0ReissueOk(gOld, t), "negative: changed warning text is rejected");
+t = gNew[1:347] $| gNew[352:rows(gNew)];
+call check(not g0ReissueOk(gOld, t), "negative: a missing block is rejected");
+t = gNew; t[848] = "WARNING: this fit did not converge (qOut.converged = 0, 199 iterations, last change 190.8).";
+call check(not g0ReissueOk(gOld, t), "negative: a changed warning count is rejected");
 
 print;
 print "-----------------------------------------------------------";

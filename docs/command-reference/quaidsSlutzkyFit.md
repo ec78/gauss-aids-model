@@ -84,12 +84,12 @@ Negative semidefiniteness depends only on the symmetric part, which is
 why the eigenvalues are those of `(s + s')/2`. The NSD flag is a
 numerical check with a relative tolerance, not a statistical test.
 
-**Relation to [quaidsSlutzky](quaidsSlutzky.md).** `quaidsSlutzky`
-prints eigenvalue summaries of a closed-form matrix that equals `s'`
-only when gamma is symmetric. With symmetry imposed successfully the two
-agree to rounding. On an unconstrained fit they differ (on the test data
-by up to 0.09, on entries up to 13); use `s` here for unconstrained
-curvature.
+**Relation to [quaidsSlutzky](quaidsSlutzky.md).** From 0.8.0
+`quaidsSlutzky` prints summaries of the eigenvalues of this same
+symmetric part, observation by observation. Before 0.8.0 it used a
+closed form that equals `s'` only when gamma is symmetric, so on an
+unconstrained fit its eigenvalues were wrong (on the test data by up to
+0.09). With symmetry imposed the two always agreed to rounding.
 
 The standard errors use the one-sided numerical Jacobian of
 `quaidsElasFit`. The whole covariance `J v J'`, off-diagonal elements

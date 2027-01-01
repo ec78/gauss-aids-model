@@ -345,6 +345,10 @@ X              -0.322486    0.114345   -2.820286     0.009   -0.776569
               Residuals of instrumental regressions
 U1              0.600752    0.124636    4.820034     0.000    0.213361
 
+WARNING: this fit did not converge (qOut.converged = 0, 200 iterations, last change 7.987).
+         The estimates, standard errors and tests below are not valid results;
+         raise aCtl.maxiter, change the start, or see TROUBLESHOOTING_GUIDE.md.
+
 INSTRUMENTAL REGRESSION(S)
     X = log(TOTEXP)
 
@@ -840,6 +844,10 @@ X               0.300628    0.066219    4.539876     0.000
 
               Residuals of instrumental regressions
 U1             -3.426925   11.458017   -0.651428     0.515
+
+WARNING: this fit did not converge (qOut.converged = 0, 200 iterations, last change 190.8).
+         The estimates, standard errors and tests below are not valid results;
+         raise aCtl.maxiter, change the start, or see TROUBLESHOOTING_GUIDE.md.
 
 INSTRUMENTAL REGRESSION(S)
     X = log(TOTEXP)

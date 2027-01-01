@@ -38,14 +38,10 @@
 ** of the symmetric part (s + s')/2 reported here; it is one when the rows
 ** sum to zero as well (homogeneity imposed).
 **
-** Relation to quaidsSlutzky(). quaidsSlutzky() builds
-** -diag(w) + w'w + gamma + (beta'beta + ...) * ln(x/a), which is this
-** matrix (transposed) only when gamma is symmetric: it replaces the
-** price-index derivative alpha_j + sum_k (gamma_jk + gamma_kj)/2 ln p_k by
-** the share equation's alpha_j + sum_k gamma_kj ln p_k. With symmetry
-** imposed successfully the two agree to rounding; on an unconstrained fit
-** they differ, and this file's matrix is the structural derivative
-** described above. (quaidsSlutzky() itself is unchanged; stage D.)
+** Relation to quaidsSlutzky(). From 0.8.0 quaidsSlutzky() evaluates this
+** same matrix per observation and reports the eigenvalues of its symmetric
+** part. Before 0.8.0 it built -diag(w) + w'w + gamma + (beta'beta + ...) *
+** ln(x/a), which is this matrix (transposed) only when gamma is symmetric.
 **
 ** Layout. b is in the layout of the fit's bestB: the 1 + nint intercept
 ** rows (constant first), n gamma rows, beta, lambda (QUAIDS), and, for an

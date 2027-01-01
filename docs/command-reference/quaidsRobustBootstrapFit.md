@@ -58,6 +58,14 @@ rbOut = quaidsRobustBootstrapFit(w, intcpt, prices, totexp, instr, aCtl, B, clus
   on reaching `B` completed replications.
 - `nClusters` - number of unique clusters resampled from; equals `nobs`
   when `clusterId = 0`.
+- `bestB`, `bestV`, `bestSE` (0.8.0) - the base fit's `qOut.bestB`, the
+  bootstrap covariance of `vec(bestB)` in that full basis (exactly what
+  [quaidsRobustBootstrapCovariance](quaidsRobustBootstrapCovariance.md)
+  returns for the same draws), and `sqrt(diag(bestV))` in `bestB`'s shape.
+  `bestV` and `bestSE` are missing if fewer than two replications
+  completed. Pass `bestB`/`bestV` straight to
+  [quaidsSharesFit](quaidsSharesFit.md), [quaidsElasFit](quaidsElasFit.md)
+  or [quaidsWelfareFit](quaidsWelfareFit.md).
 
 ## Remarks
 
@@ -84,7 +92,8 @@ not affected.
 
 **Post-estimation propagation**: `rbOut.bBoot` and `rbOut.seBoot` are in
 the same reduced basis as [quaidsRobustFit](quaidsRobustFit.md)'s output.
-Use [quaidsRobustBootstrapCovariance](quaidsRobustBootstrapCovariance.md)
+From 0.8.0 `rbOut.bestB`/`rbOut.bestV` hold the full-basis result; before
+0.8.0, use [quaidsRobustBootstrapCovariance](quaidsRobustBootstrapCovariance.md)
 to expand the empirical bootstrap covariance into `qOut.bestB`'s full
 basis before passing it to [quaidsSharesFit](quaidsSharesFit.md),
 [quaidsElasFit](quaidsElasFit.md), or [quaidsWelfareFit](quaidsWelfareFit.md).

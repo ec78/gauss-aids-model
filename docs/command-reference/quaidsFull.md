@@ -38,6 +38,11 @@ qOut = quaidsFull(data, shareVars, priceVars, totexpVar, instrVars, extraVars, a
 
 ## Remarks
 
+`shareVars` and `priceVars` of different lengths stop with `quaidsFull:
+shareVars and priceVars must be the same length (one price column per
+share column, in matching order).` (0.8.0: an `errorlog` message; before,
+a printed `ERROR -` line).
+
 Not a `"y ~ x1 + x2"` formula string, deliberately: AIDS/QUAIDS is a
 multi-equation system (N budget shares against N parallel log prices),
 which doesn't fit GAUSS's single-equation formula grammar. Column-name

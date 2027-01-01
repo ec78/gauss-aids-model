@@ -70,9 +70,8 @@ proc (3) = quaidsHomogeneityTest(struct quaidsOut qOut);
     local n, nint, ng, priceRows, df, L, i, idx, rvec, Vsub, stat, pval;
 
     if qOut.homogenous /= 0;
-        "ERROR - quaidsHomogeneityTest requires an unconstrained fit";
-        "        (call quaidsFit with aCtl.homogenous = 0).";
-        stop;
+        errorlog "quaidsHomogeneityTest: requires an unconstrained fit; set aCtl = quaidsSetHomogeneity(aCtl, 0) before quaidsFit().";
+        end;
     endif;
 
     n = qOut.n;
@@ -125,9 +124,8 @@ proc (3) = quaidsJointTest(struct quaidsOut qOut);
     local n, nint, ng, priceRows, df, L, i, j, col, idx, idxIJ, idxJI, rvec, Vsub, stat, pval;
 
     if qOut.homogenous /= 0;
-        "ERROR - quaidsJointTest requires an unconstrained fit";
-        "        (call quaidsFit with aCtl.homogenous = 0).";
-        stop;
+        errorlog "quaidsJointTest: requires an unconstrained fit; set aCtl = quaidsSetHomogeneity(aCtl, 0) before quaidsFit().";
+        end;
     endif;
 
     n = qOut.n;
@@ -204,16 +202,13 @@ proc (3) = quaidsQuadraticTest(struct quaidsOut qOut);
     local n, nint, ng, lambdaRow, df, L, i, idx, rvec, Vsub, stat, pval;
 
     if qOut.homogenous /= 0;
-        "ERROR - quaidsQuadraticTest requires an unconstrained fit";
-        "        (call quaidsFit with aCtl.homogenous = 0).";
-        stop;
+        errorlog "quaidsQuadraticTest: requires an unconstrained fit; set aCtl = quaidsSetHomogeneity(aCtl, 0) before quaidsFit().";
+        end;
     endif;
 
     if qOut.linear /= 0;
-        "ERROR - quaidsQuadraticTest requires a QUAIDS fit";
-        "        (call quaidsFit with aCtl.linear = 0) -- an AIDS fit";
-        "        never estimates a quadratic (lambda) term to test.";
-        stop;
+        errorlog "quaidsQuadraticTest: requires a QUAIDS fit (aCtl.linear = 0); an AIDS fit never estimates a quadratic (lambda) term to test.";
+        end;
     endif;
 
     n = qOut.n;

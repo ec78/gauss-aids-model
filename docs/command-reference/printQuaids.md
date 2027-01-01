@@ -24,6 +24,12 @@ Nothing (prints to the console).
 
 ## Remarks
 
+**A fit that did not converge (0.8.0).** When `qOut.converged /= 1` the
+report starts with a warning, before any table: the iteration count, the
+last change, and that the estimates, SEs and tests below are not valid
+results. A converged fit prints exactly as before. Check
+[quaidsTier](quaidsTier.md) for the support tier.
+
 Does **not** print elasticities, descriptive statistics, or the Slutzky
 diagnostic -- those remain separate, explicitly-callable reports
 ([quaidsElas](quaidsElas.md)/[printQuaidsElas](printQuaidsElas.md),

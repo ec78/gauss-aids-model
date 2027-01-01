@@ -54,6 +54,17 @@ rOut = quaidsRobustFit(qOut, w, prices, totexp, aCtl, clusterId=householdId, wei
 
 ## Remarks
 
+**Sample and weight must be the fit's (0.8.0).** `w`, `prices` and
+`totexp` must have `qOut.nobs` rows, and `weight` must be the vector the
+fit used: it is an error to omit it for a weighted `qOut`
+(`quaidsRobustFit: qOut was fitted with a sampling weight; pass the same
+vector as weight=.`), to pass one for an unweighted `qOut`, or to pass a
+vector whose raw sum differs from `qOut.weightSum`. Before 0.8.0 a
+weighted fit followed by `quaidsRobustFit(qOut, w, prices, totexp, aCtl)`
+returned an unweighted sandwich around the weighted coefficients with no
+message. The sum check catches a rescaled or different vector, not every
+permutation of the same weights.
+
 **The math**: every existing covariance in this library
 (`qOut.homogV`/`symcV`, the IV first stage, `quaidsCurvatureFit`'s
 `cOut.v`, `quaidsZeroFit`'s `zOut.v`) rests on a single pooled,

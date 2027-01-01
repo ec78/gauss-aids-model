@@ -1,0 +1,1643 @@
+INSTRUMENTAL REGRESSION(S)
+    X = log(TOTEXP)
+
+Observations:                   32      Dependent variable:                   X
+Total SS:                    3.543      Degrees of freedom:                  26
+R-squared:                   0.998      Rbar-squared:                     0.998
+Residual SS:                 0.007      Std error of est:                 0.017
+F(5, 26):                 2489.327      Probability of F:                 0.000
+
+                            Standard                 Prob     Cor with
+  Variable      Estimate      Error      t-value     >|t|     Dep Var
+-----------------------------------------------------------------------------
+                     Intercept variables
+CONSTANT        0.533666    0.140767    3.791129     0.001           .                      Relative prices
+                   Reference =               W4 
+W1              0.342235    0.042295    8.091669     0.000   -0.465049
+W2              0.296635    0.102126    2.904599     0.007    0.070118
+W3             -0.037508    0.069616   -0.538776     0.595    0.127061
+                 Reference price (absolute)
+W4              0.834840    0.046548   17.934970     0.000    0.986672
+                   Identifying instruments 
+Z1              0.148269    0.025677    5.774408     0.000    0.974484
+
+LINEARIZED AIDS WITH STONE PRICE INDEX
+
+HOMOGENEITY CONSTRAINED PRICE EFFECTS
+
+Log Det Sigma:           32.95572951
+
+
+Observations:                   32      Dependent variable:                  W1
+Total SS:                    0.007      Degrees of freedom:                  26
+R-squared:                   0.808      Rbar-squared:                     0.771
+Residual SS:                 0.001      Std error of est:                 0.007
+F(5, 26):                   21.876      Probability of F:                 0.000
+
+                            Standard                 Prob     Cor with
+  Variable      Estimate      Error      t-value     >|t|     Dep Var
+-----------------------------------------------------------------------------
+                     Intercept variables
+CONSTANT       -0.423341    0.095926   -4.413193     0.000           .                      Relative prices
+                    reference =               W4 
+W1              0.122815    0.024791    4.953969     0.000    0.097264
+W2             -0.197166    0.054507   -3.617289     0.001   -0.014232
+W3              0.005942    0.042864    0.138624     0.891   -0.099817
+                     Total expenditure 
+                   X = log(TOTEXP) - a(P) 
+X               0.425497    0.055454    7.672951     0.000    0.545708
+
+              Residuals of instrumental regressions
+U1             -0.452445    0.091434   -4.948331     0.000   -0.028716
+
+
+Observations:                   32      Dependent variable:                  W2
+Total SS:                    0.008      Degrees of freedom:                  26
+R-squared:                   0.934      Rbar-squared:                     0.921
+Residual SS:                 0.001      Std error of est:                 0.005
+F(5, 26):                   73.447      Probability of F:                 0.000
+
+                            Standard                 Prob     Cor with
+  Variable      Estimate      Error      t-value     >|t|     Dep Var
+-----------------------------------------------------------------------------
+                     Intercept variables
+CONSTANT       -0.030683    0.070908   -0.432715     0.669           .                      Relative prices
+                    reference =               W4 
+W1             -0.115429    0.018325   -6.298800     0.000   -0.630912
+W2              0.070447    0.040291    1.748462     0.092    0.449017
+W3              0.065713    0.031685    2.073949     0.048    0.517135
+                     Total expenditure 
+                   X = log(TOTEXP) - a(P) 
+X               0.135346    0.040991    3.301832     0.003    0.642801
+
+              Residuals of instrumental regressions
+U1             -0.358681    0.063584   -5.641016     0.000   -0.208851
+
+
+Observations:                   32      Dependent variable:                  W3
+Total SS:                    0.001      Degrees of freedom:                  26
+R-squared:                   0.467      Rbar-squared:                     0.365
+Residual SS:                 0.000      Std error of est:                 0.004
+F(5, 26):                    4.561      Probability of F:                 0.004
+
+                            Standard                 Prob     Cor with
+  Variable      Estimate      Error      t-value     >|t|     Dep Var
+-----------------------------------------------------------------------------
+                     Intercept variables
+CONSTANT        0.271317    0.036518    7.429617     0.000           .                      Relative prices
+                    reference =               W4 
+W1             -0.007382    0.009438   -0.782159     0.441    0.088841
+W2             -0.014211    0.020750   -0.684855     0.499   -0.294138
+W3              0.025379    0.016318    1.555257     0.132   -0.068800
+                     Total expenditure 
+                   X = log(TOTEXP) - a(P) 
+X              -0.080908    0.021111   -3.832504     0.001   -0.614427
+
+              Residuals of instrumental regressions
+U1              0.057317    0.045123    1.270261     0.215   -0.076326
+
+
+Observations:                   32      Dependent variable:                  W4
+Total SS:                    0.013      Degrees of freedom:                  26
+R-squared:                   0.936      Rbar-squared:                     0.924
+Residual SS:                 0.001      Std error of est:                 0.006
+F(5, 26):                   76.279      Probability of F:                 0.000
+
+                            Standard                 Prob     Cor with
+  Variable      Estimate      Error      t-value     >|t|     Dep Var
+-----------------------------------------------------------------------------
+                     Intercept variables
+CONSTANT        1.192745    0.129559    9.206205     0.000           .                      Relative prices
+                    reference =               W4 
+W1             -0.000830    0.033483   -0.024785     0.980    0.431054
+W2              0.146799    0.073617    1.994080     0.057   -0.280987
+W3             -0.098588    0.057893   -1.702942     0.101   -0.331737
+                     Total expenditure 
+                   X = log(TOTEXP) - a(P) 
+X              -0.485596    0.074897   -6.483525     0.000   -0.776569
+
+              Residuals of instrumental regressions
+U1              0.763862    0.095719    7.980216     0.000    0.213361
+
+TEST OF SYMMETRY GIVEN HOMOGENEITY
+
+chi2(3)         7.90334038                    p-value:                 0.048
+
+SYMMETRY CONSTRAINED PARAMETERS
+Log Det Sigma:           32.18699542
+
+
+Observations:                   32      Dependent variable:                  W1
+Total SS:                    0.007      Degrees of freedom:                  26
+R-squared:                   0.789      Rbar-squared:                     0.748
+Residual SS:                 0.001      Std error of est:                 0.007
+
+                            Standard                 Prob   
+  Variable      Estimate      Error      t-value     >|t|   
+------------------------------------------------------------
+                     Intercept variables                     
+CONSTANT       -0.345392    0.074769   -4.619428     0.000                      Relative prices                     
+                    reference =               W4 
+W1              0.103745    0.019759    5.250531     0.000
+W2             -0.138413    0.014958   -9.253528     0.000
+W3             -0.012243    0.008539   -1.433768     0.152
+                     Total expenditure 
+                   X = log(TOTEXP) - a(P) 
+X               0.381349    0.043762    8.714223     0.000
+
+              Residuals of instrumental regressions
+U1             -0.452445    0.084853   -4.811798     0.000
+
+
+Observations:                   32      Dependent variable:                  W2
+Total SS:                    0.008      Degrees of freedom:                  26
+R-squared:                   0.907      Rbar-squared:                     0.889
+Residual SS:                 0.001      Std error of est:                 0.005
+
+                            Standard                 Prob   
+  Variable      Estimate      Error      t-value     >|t|   
+------------------------------------------------------------
+                     Intercept variables                     
+CONSTANT        0.032611    0.063820    0.510982     0.609                      Relative prices                     
+                    reference =               W4 
+W1             -0.138413    0.014958   -9.253528     0.000
+W2              0.147962    0.028063    5.272411     0.000
+W3              0.001573    0.015949    0.098621     0.921
+                     Total expenditure 
+                   X = log(TOTEXP) - a(P) 
+X               0.100483    0.037036    2.713121     0.007
+
+              Residuals of instrumental regressions
+U1             -0.358681    0.061109   -5.298982     0.000
+
+
+Observations:                   32      Dependent variable:                  W3
+Total SS:                    0.001      Degrees of freedom:                  26
+R-squared:                   0.457      Rbar-squared:                     0.352
+Residual SS:                 0.000      Std error of est:                 0.004
+
+                            Standard                 Prob   
+  Variable      Estimate      Error      t-value     >|t|   
+------------------------------------------------------------
+                     Intercept variables                     
+CONSTANT        0.287498    0.033616    8.552510     0.000                      Relative prices                     
+                    reference =               W4 
+W1             -0.012243    0.008539   -1.433768     0.152
+W2              0.001573    0.015949    0.098621     0.921
+W3              0.015662    0.014038    1.115692     0.265
+                     Total expenditure 
+                   X = log(TOTEXP) - a(P) 
+X              -0.089954    0.019535   -4.604686     0.000
+
+              Residuals of instrumental regressions
+U1              0.057317    0.044407    1.494430     0.135
+
+
+Observations:                   32      Dependent variable:                  W4
+Total SS:                    0.013      Degrees of freedom:                  26
+R-squared:                   0.877      Rbar-squared:                     0.853
+Residual SS:                 0.002      Std error of est:                 0.008
+
+                            Standard                 Prob   
+  Variable      Estimate      Error      t-value     >|t|   
+------------------------------------------------------------
+                     Intercept variables                     
+CONSTANT        1.025283    0.099024   10.353899     0.000                      Relative prices                     
+                    reference =               W4 
+W1              0.046911    0.023658    1.982899     0.047
+W2             -0.011122    0.023025   -0.483039     0.629
+W3             -0.004991    0.011670   -0.427688     0.669
+                     Total expenditure 
+                   X = log(TOTEXP) - a(P) 
+X              -0.391878    0.057901   -6.768079     0.000
+
+              Residuals of instrumental regressions
+U1              0.763862    0.083097    8.011692     0.000
+
+INSTRUMENTAL REGRESSION(S)
+    X = log(TOTEXP)
+
+Observations:                   32      Dependent variable:                   X
+Total SS:                    3.543      Degrees of freedom:                  26
+R-squared:                   0.998      Rbar-squared:                     0.998
+Residual SS:                 0.007      Std error of est:                 0.017
+F(5, 26):                 2489.327      Probability of F:                 0.000
+
+                            Standard                 Prob     Cor with
+  Variable      Estimate      Error      t-value     >|t|     Dep Var
+-----------------------------------------------------------------------------
+                     Intercept variables
+CONSTANT        0.533666    0.140767    3.791129     0.001           .                      Relative prices
+                   Reference =               W4 
+W1              0.342235    0.042295    8.091669     0.000   -0.465049
+W2              0.296635    0.102126    2.904599     0.007    0.070118
+W3             -0.037508    0.069616   -0.538776     0.595    0.127061
+                 Reference price (absolute)
+W4              0.834840    0.046548   17.934970     0.000    0.986672
+                   Identifying instruments 
+Z1              0.148269    0.025677    5.774408     0.000    0.974484
+
+LINEARIZED AIDS WITH STONE PRICE INDEX
+
+Log Det Sigma:           33.39372940
+
+
+Observations:                   32      Dependent variable:                  W1
+Total SS:                    0.007      Degrees of freedom:                  25
+R-squared:                   0.852      Rbar-squared:                     0.817
+Residual SS:                 0.001      Std error of est:                 0.006
+F(6, 25):                   24.031      Probability of F:                 0.000
+
+                            Standard                 Prob     Cor with
+  Variable      Estimate      Error      t-value     >|t|     Dep Var
+-----------------------------------------------------------------------------
+                     Intercept variables
+CONSTANT       -0.235232    0.106184   -2.215331     0.036           .                      Relative prices
+                    reference =               W4 
+W1              0.126342    0.018764    6.733271     0.000    0.097264
+W2             -0.117691    0.052622   -2.236559     0.034   -0.014232
+W3             -0.016671    0.033666   -0.495185     0.625   -0.099817
+                     Reference price (absolute)
+              (if zero effect,  then homogeneity accepted)
+W4              0.021996    0.009084    2.421326     0.023    0.659679
+                     Total expenditure 
+                   X = log(TOTEXP) - a(P) 
+X               0.260692    0.079898    3.262807     0.003    0.545708
+
+              Residuals of instrumental regressions
+U1             -0.287640    0.102225   -2.813783     0.009   -0.028716
+
+
+Observations:                   32      Dependent variable:                  W2
+Total SS:                    0.008      Degrees of freedom:                  25
+R-squared:                   0.935      Rbar-squared:                     0.919
+Residual SS:                 0.001      Std error of est:                 0.005
+F(6, 25):                   59.886      Probability of F:                 0.000
+
+                            Standard                 Prob     Cor with
+  Variable      Estimate      Error      t-value     >|t|     Dep Var
+-----------------------------------------------------------------------------
+                     Intercept variables
+CONSTANT       -0.063967    0.109124   -0.586191     0.563           .                      Relative prices
+                    reference =               W4 
+W1             -0.116053    0.019283   -6.018277     0.000   -0.630912
+W2              0.056384    0.054078    1.042638     0.307    0.449017
+W3              0.069714    0.034598    2.014955     0.055    0.517135
+                     Reference price (absolute)
+              (if zero effect,  then homogeneity accepted)
+W4             -0.003892    0.009336   -0.416895     0.680    0.561707
+                     Total expenditure 
+                   X = log(TOTEXP) - a(P) 
+X               0.164507    0.082110    2.003490     0.056    0.642801
+
+              Residuals of instrumental regressions
+U1             -0.387842    0.095219   -4.073161     0.000   -0.208851
+
+
+Observations:                   32      Dependent variable:                  W3
+Total SS:                    0.001      Degrees of freedom:                  25
+R-squared:                   0.474      Rbar-squared:                     0.347
+Residual SS:                 0.000      Std error of est:                 0.004
+F(6, 25):                    3.748      Probability of F:                 0.008
+
+                            Standard                 Prob     Cor with
+  Variable      Estimate      Error      t-value     >|t|     Dep Var
+-----------------------------------------------------------------------------
+                     Intercept variables
+CONSTANT        0.294658    0.054628    5.393850     0.000           .                      Relative prices
+                    reference =               W4 
+W1             -0.006944    0.009653   -0.719361     0.479    0.088841
+W2             -0.004350    0.027072   -0.160669     0.874   -0.294138
+W3              0.022573    0.017320    1.303273     0.204   -0.068800
+                     Reference price (absolute)
+              (if zero effect,  then homogeneity accepted)
+W4              0.002729    0.004674    0.583974     0.564   -0.398529
+                     Total expenditure 
+                   X = log(TOTEXP) - a(P) 
+X              -0.101357    0.041105   -2.465789     0.021   -0.614427
+
+              Residuals of instrumental regressions
+U1              0.077766    0.057107    1.361757     0.185   -0.076326
+
+
+Observations:                   32      Dependent variable:                  W4
+Total SS:                    0.013      Degrees of freedom:                  25
+R-squared:                   0.959      Rbar-squared:                     0.949
+Residual SS:                 0.001      Std error of est:                 0.005
+F(6, 25):                   96.571      Probability of F:                 0.000
+
+                            Standard                 Prob     Cor with
+  Variable      Estimate      Error      t-value     >|t|     Dep Var
+-----------------------------------------------------------------------------
+                     Intercept variables
+CONSTANT        1.006571    0.151964    6.623764     0.000           .                      Relative prices
+                    reference =               W4 
+W1             -0.004320    0.026854   -0.160882     0.873    0.431054
+W2              0.068141    0.075309    0.904822     0.374   -0.280987
+W3             -0.076208    0.048181   -1.581702     0.126   -0.331737
+                     Reference price (absolute)
+              (if zero effect,  then homogeneity accepted)
+W4             -0.021769    0.013001   -1.674488     0.107   -0.851720
+                     Total expenditure 
+                   X = log(TOTEXP) - a(P) 
+X              -0.322486    0.114345   -2.820286     0.009   -0.776569
+
+              Residuals of instrumental regressions
+U1              0.600752    0.124636    4.820034     0.000    0.213361
+
+INSTRUMENTAL REGRESSION(S)
+    X = log(TOTEXP)
+
+Observations:                  500      Dependent variable:                   X
+Total SS:                 8800.350      Degrees of freedom:                 492
+R-squared:                   0.999      Rbar-squared:                     0.999
+Residual SS:                 5.132      Std error of est:                 0.102
+F(7, 492):              120453.475      Probability of F:                 0.000
+
+                            Standard                 Prob     Cor with
+  Variable      Estimate      Error      t-value     >|t|     Dep Var
+-----------------------------------------------------------------------------
+                     Intercept variables
+CONSTANT        0.006937    0.013463    0.515270     0.607           .
+X1              0.000973    0.002236    0.435262     0.664   -0.000169
+                      Relative prices
+                   Reference =               W5 
+W1             -0.002355    0.004443   -0.530079     0.596   -0.003384
+W2             -0.005087    0.004233   -1.201639     0.230    0.001661
+W3             -0.004235    0.004649   -0.910961     0.363    0.045995
+W4              0.001494    0.004426    0.337526     0.736    0.039045
+                 Reference price (absolute)
+W5             -0.011008    0.010954   -1.004918     0.315   -0.018446
+                   Identifying instruments 
+Z1              0.849800    0.000920  923.553212     0.000    0.999707
+
+PROPER AIDS ESTIMATION WITH FIXED ALPHA0
+
+  Iteration number          Convergence criterion
+---------------------------------------------------------
+         1                        2.07971939
+         2                        36.41769853
+         3                        1152.71007299
+         4                        13.31294499
+         5                        61.02517134
+         6                        11.90360959
+         7                        69.56227385
+         8                        6.80457460
+         9                        77.97742792
+        10                        7.57402393
+        11                        262.74524327
+        12                        7.85174025
+        13                        1445.75679359
+        14                        7.94297131
+        15                        2961.17877244
+        16                        7.97252444
+        17                        1486.35019075
+        18                        7.98207339
+        19                        1279.93025505
+        20                        7.98515796
+        21                        1224.93899566
+        22                        7.98615424
+        23                        1208.16886540
+        24                        7.98647604
+        25                        1202.84954207
+        26                        7.98657997
+        27                        1201.14141586
+        28                        7.98661354
+        29                        1200.59074448
+        30                        7.98662438
+        31                        1200.41299218
+        32                        7.98662788
+        33                        1200.35559171
+        34                        7.98662901
+        35                        1200.33705329
+        36                        7.98662938
+        37                        1200.33106574
+        38                        7.98662950
+        39                        1200.32913185
+        40                        7.98662954
+        41                        1200.32850723
+        42                        7.98662955
+        43                        1200.32830548
+        44                        7.98662955
+        45                        1200.32824033
+        46                        7.98662955
+        47                        1200.32821929
+        48                        7.98662955
+        49                        1200.32821248
+        50                        7.98662955
+        51                        1200.32821029
+        52                        7.98662955
+        53                        1200.32820958
+        54                        7.98662955
+        55                        1200.32820935
+        56                        7.98662955
+        57                        1200.32820928
+        58                        7.98662955
+        59                        1200.32820926
+        60                        7.98662955
+        61                        1200.32820924
+        62                        7.98662955
+        63                        1200.32820924
+        64                        7.98662955
+        65                        1200.32820924
+        66                        7.98662955
+        67                        1200.32820924
+        68                        7.98662955
+        69                        1200.32820924
+        70                        7.98662955
+        71                        1200.32820924
+        72                        7.98662955
+        73                        1200.32820924
+        74                        7.98662955
+        75                        1200.32820924
+        76                        7.98662955
+        77                        1200.32820924
+        78                        7.98662955
+        79                        1200.32820924
+        80                        7.98662955
+        81                        1200.32820924
+        82                        7.98662955
+        83                        1200.32820924
+        84                        7.98662955
+        85                        1200.32820924
+        86                        7.98662955
+        87                        1200.32820924
+        88                        7.98662955
+        89                        1200.32820924
+        90                        7.98662955
+        91                        1200.32820924
+        92                        7.98662955
+        93                        1200.32820924
+        94                        7.98662955
+        95                        1200.32820924
+        96                        7.98662955
+        97                        1200.32820924
+        98                        7.98662955
+        99                        1200.32820924
+       100                        7.98662955
+       101                        1200.32820923
+       102                        7.98662955
+       103                        1200.32820924
+       104                        7.98662955
+       105                        1200.32820924
+       106                        7.98662955
+       107                        1200.32820924
+       108                        7.98662955
+       109                        1200.32820924
+       110                        7.98662955
+       111                        1200.32820924
+       112                        7.98662955
+       113                        1200.32820924
+       114                        7.98662955
+       115                        1200.32820924
+       116                        7.98662955
+       117                        1200.32820924
+       118                        7.98662955
+       119                        1200.32820924
+       120                        7.98662955
+       121                        1200.32820924
+       122                        7.98662955
+       123                        1200.32820924
+       124                        7.98662955
+       125                        1200.32820924
+       126                        7.98662955
+       127                        1200.32820924
+       128                        7.98662955
+       129                        1200.32820924
+       130                        7.98662955
+       131                        1200.32820924
+       132                        7.98662955
+       133                        1200.32820924
+       134                        7.98662955
+       135                        1200.32820924
+       136                        7.98662955
+       137                        1200.32820924
+       138                        7.98662955
+       139                        1200.32820924
+       140                        7.98662955
+       141                        1200.32820924
+       142                        7.98662955
+       143                        1200.32820924
+       144                        7.98662955
+       145                        1200.32820924
+       146                        7.98662955
+       147                        1200.32820924
+       148                        7.98662955
+       149                        1200.32820924
+       150                        7.98662955
+       151                        1200.32820924
+       152                        7.98662955
+       153                        1200.32820924
+       154                        7.98662955
+       155                        1200.32820924
+       156                        7.98662955
+       157                        1200.32820924
+       158                        7.98662955
+       159                        1200.32820924
+       160                        7.98662955
+       161                        1200.32820924
+       162                        7.98662955
+       163                        1200.32820924
+       164                        7.98662955
+       165                        1200.32820924
+       166                        7.98662955
+       167                        1200.32820924
+       168                        7.98662955
+       169                        1200.32820924
+       170                        7.98662955
+       171                        1200.32820924
+       172                        7.98662955
+       173                        1200.32820924
+       174                        7.98662955
+       175                        1200.32820924
+       176                        7.98662955
+       177                        1200.32820924
+       178                        7.98662955
+       179                        1200.32820924
+       180                        7.98662955
+       181                        1200.32820924
+       182                        7.98662955
+       183                        1200.32820924
+       184                        7.98662955
+       185                        1200.32820924
+       186                        7.98662955
+       187                        1200.32820924
+       188                        7.98662955
+       189                        1200.32820924
+       190                        7.98662955
+       191                        1200.32820924
+       192                        7.98662955
+       193                        1200.32820924
+       194                        7.98662955
+       195                        1200.32820924
+       196                        7.98662955
+       197                        1200.32820923
+       198                        7.98662955
+       199                        1200.32820924
+
+HOMOGENEITY CONSTRAINED PRICE EFFECTS
+
+Log Det Sigma:          -11.83573685
+
+
+Observations:                  500      Dependent variable:                  W1
+Total SS:                 9252.288      Degrees of freedom:                 492
+R-squared:                   0.653      Rbar-squared:                     0.648
+Residual SS:              3208.825      Std error of est:                 2.554
+F(7, 492):                 132.375      Probability of F:                 0.000
+
+                            Standard                 Prob     Cor with
+  Variable      Estimate      Error      t-value     >|t|     Dep Var
+-----------------------------------------------------------------------------
+                     Intercept variables
+CONSTANT       -1.352646    3.798384   -0.356111     0.722           .
+X1             -0.683250    0.357135   -1.913143     0.056   -0.261277
+                      Relative prices
+                    reference =               W5 
+W1             -0.074575    3.106850   -0.024003     0.981   -0.330962
+W2             -1.069364    0.246211   -4.343285     0.000   -0.488449
+W3             -2.203423    1.489137   -1.479664     0.140   -0.596425
+W4              1.360610    0.788108    1.726424     0.085   -0.080277
+                     Total expenditure 
+                   X = log(TOTEXP) - a(P) 
+X               0.020044    0.128978    0.155405     0.877   -0.255349
+
+              Residuals of instrumental regressions
+U1              0.106179    1.178168    0.090122     0.928    0.001194
+
+
+Observations:                  500      Dependent variable:                  W2
+Total SS:                51597.848      Degrees of freedom:                 492
+R-squared:                   0.083      Rbar-squared:                     0.070
+Residual SS:             47330.147      Std error of est:                 9.808
+F(7, 492):                   6.338      Probability of F:                 0.000
+
+                            Standard                 Prob     Cor with
+  Variable      Estimate      Error      t-value     >|t|     Dep Var
+-----------------------------------------------------------------------------
+                     Intercept variables
+CONSTANT       -3.154445    3.694033   -0.853930     0.394           .
+X1              0.522338    0.258449    2.021053     0.044    0.078824
+                      Relative prices
+                    reference =               W5 
+W1             -0.720974    0.637105   -1.131639     0.258    0.046243
+W2              0.718232    3.085883    0.232748     0.816    0.129448
+W3              0.000911    1.382319    0.000659     0.999    0.120644
+W4             -1.529303    1.136399   -1.345744     0.179    0.043865
+                     Total expenditure 
+                   X = log(TOTEXP) - a(P) 
+X               0.152549    0.148910    1.024442     0.306    0.205088
+
+              Residuals of instrumental regressions
+U1             -0.983692    4.321661   -0.227619     0.820   -0.014022
+
+
+Observations:                  500      Dependent variable:                  W3
+Total SS:               371570.505      Degrees of freedom:                 492
+R-squared:                   0.393      Rbar-squared:                     0.384
+Residual SS:            225522.556      Std error of est:                21.410
+F(7, 492):                  45.517      Probability of F:                 0.000
+
+                            Standard                 Prob     Cor with
+  Variable      Estimate      Error      t-value     >|t|     Dep Var
+-----------------------------------------------------------------------------
+                     Intercept variables
+CONSTANT        4.512286    5.270784    0.856094     0.392           .
+X1             -0.835869    0.541216   -1.544430     0.123   -0.050842
+                      Relative prices
+                    reference =               W5 
+W1             -4.591470    1.073331   -4.277776     0.000   -0.425397
+W2             -4.188615    0.823733   -5.084917     0.000   -0.390826
+W3              3.069871    2.984461    1.028618     0.304   -0.288660
+W4              7.919350    1.027369    7.708379     0.000   -0.185463
+                     Total expenditure 
+                   X = log(TOTEXP) - a(P) 
+X              -0.731222    0.112577   -6.495321     0.000   -0.491430
+
+              Residuals of instrumental regressions
+U1              2.982231    9.377207    0.318030     0.751    0.018606
+
+
+Observations:                  500      Dependent variable:                  W4
+Total SS:               163143.560      Degrees of freedom:                 492
+R-squared:                   0.317      Rbar-squared:                     0.307
+Residual SS:            111475.105      Std error of est:                15.052
+F(7, 492):                  32.577      Probability of F:                 0.000
+
+                            Standard                 Prob     Cor with
+  Variable      Estimate      Error      t-value     >|t|     Dep Var
+-----------------------------------------------------------------------------
+                     Intercept variables
+CONSTANT        1.307827    5.189245    0.252026     0.801           .
+X1             -0.162915    0.375918   -0.433380     0.665    0.006419
+                      Relative prices
+                    reference =               W5 
+W1             -0.661764    0.732299   -0.903680     0.367   -0.207285
+W2             -2.161064    0.640830   -3.372291     0.001   -0.236888
+W3              3.229124    1.087574    2.969107     0.003   -0.139238
+W4              5.963203    3.043921    1.959053     0.051   -0.056868
+                     Total expenditure 
+                   X = log(TOTEXP) - a(P) 
+X              -0.595866    0.101516   -5.869698     0.000   -0.407131
+
+              Residuals of instrumental regressions
+U1              1.322207    6.590985    0.200608     0.841    0.016668
+
+
+Observations:                  500      Dependent variable:                  W5
+Total SS:               674385.532      Degrees of freedom:                 492
+R-squared:                   0.498      Rbar-squared:                     0.491
+Residual SS:            338378.042      Std error of est:                26.225
+F(7, 492):                  69.793      Probability of F:                 0.000
+
+                            Standard                 Prob     Cor with
+  Variable      Estimate      Error      t-value     >|t|     Dep Var
+-----------------------------------------------------------------------------
+                     Intercept variables
+CONSTANT       -0.313022   15.967220   -0.019604     0.984           .
+X1              1.159697    1.085292    1.068557     0.286    0.043382
+                      Relative prices
+                    reference =               W5 
+W1              6.048782    3.650265    1.657080     0.098    0.443690
+W2              6.700811    3.523766    1.901605     0.058    0.428020
+W3             -4.096484    6.170259   -0.663908     0.507    0.319239
+W4            -13.713860    4.772332   -2.873618     0.004    0.162905
+                     Total expenditure 
+                   X = log(TOTEXP) - a(P) 
+X               1.154495    0.399820    2.887539     0.004    0.538205
+
+              Residuals of instrumental regressions
+U1             -3.426925   11.511946   -0.297684     0.766   -0.018270
+
+TEST OF SYMMETRY GIVEN HOMOGENEITY
+
+chi2(6)        27.48805068                    p-value:                 0.000
+
+SYMMETRY CONSTRAINED PARAMETERS
+Log Det Sigma:          -20.04247981
+
+
+Observations:                  500      Dependent variable:                  W1
+Total SS:                 9252.288      Degrees of freedom:                 492
+R-squared:                  -6.500      Rbar-squared:                    -6.607
+Residual SS:             69396.320      Std error of est:                11.876
+
+                            Standard                 Prob   
+  Variable      Estimate      Error      t-value     >|t|   
+------------------------------------------------------------
+                     Intercept variables                     
+CONSTANT        2.688027    2.124056    1.265516     0.206
+X1             -1.172125    0.118596   -9.883381     0.000
+                      Relative prices                     
+                    reference =               W5 
+W1             -5.881775    1.298616   -4.529263     0.000
+W2             -1.599963    0.110023  -14.542068     0.000
+W3             -5.371547    0.283663  -18.936401     0.000
+W4              0.032972    0.151150    0.218143     0.827
+                     Total expenditure 
+                   X = log(TOTEXP) - a(P) 
+X               0.295007    0.017578   16.783203     0.000
+
+              Residuals of instrumental regressions
+U1              0.106179    1.122649    0.695062     0.487
+
+
+Observations:                  500      Dependent variable:                  W2
+Total SS:                51597.848      Degrees of freedom:                 492
+R-squared:                  -1.400      Rbar-squared:                    -1.434
+Residual SS:            123828.603      Std error of est:                15.865
+
+                            Standard                 Prob   
+  Variable      Estimate      Error      t-value     >|t|   
+------------------------------------------------------------
+                     Intercept variables                     
+CONSTANT       -0.284632    2.084150   -0.136570     0.891
+X1              0.342940    0.225953    1.517747     0.129
+                      Relative prices                     
+                    reference =               W5 
+W1             -1.599963    0.110023  -14.542068     0.000
+W2             -5.243273    1.253223   -4.183831     0.000
+W3             -4.133200    0.346406  -11.931660     0.000
+W4             -2.317390    0.266084   -8.709242     0.000
+                     Total expenditure 
+                   X = log(TOTEXP) - a(P) 
+X               0.468964    0.024950   18.796274     0.000
+
+              Residuals of instrumental regressions
+U1             -0.983692    4.297929   -0.165156     0.869
+
+
+Observations:                  500      Dependent variable:                  W3
+Total SS:               371570.505      Degrees of freedom:                 492
+R-squared:                   0.247      Rbar-squared:                     0.236
+Residual SS:            279770.021      Std error of est:                23.846
+
+                            Standard                 Prob   
+  Variable      Estimate      Error      t-value     >|t|   
+------------------------------------------------------------
+                     Intercept variables                     
+CONSTANT        8.597315    2.495861    3.444630     0.001
+X1             -0.756316    0.447407   -1.690444     0.091
+                      Relative prices                     
+                    reference =               W5 
+W1             -5.371547    0.283663  -18.936401     0.000
+W2             -4.133200    0.346406  -11.931660     0.000
+W3             -1.847249    1.108180   -1.666922     0.096
+W4              4.070835    0.212170   19.186666     0.000
+                     Total expenditure 
+                   X = log(TOTEXP) - a(P) 
+X              -0.482496    0.029650  -16.272797     0.000
+
+              Residuals of instrumental regressions
+U1              2.982231    9.366094    0.540425     0.589
+
+
+Observations:                  500      Dependent variable:                  W4
+Total SS:               163143.560      Degrees of freedom:                 492
+R-squared:                  -0.245      Rbar-squared:                    -0.263
+Residual SS:            203179.888      Std error of est:                20.322
+
+                            Standard                 Prob   
+  Variable      Estimate      Error      t-value     >|t|   
+------------------------------------------------------------
+                     Intercept variables                     
+CONSTANT       12.865329    2.514638    5.116175     0.000
+X1             -0.464148    0.319610   -1.452231     0.146
+                      Relative prices                     
+                    reference =               W5 
+W1              0.032972    0.151150    0.218143     0.827
+W2             -2.317390    0.266084   -8.709242     0.000
+W3              4.070835    0.212170   19.186666     0.000
+W4             -0.460003    1.217215   -0.377914     0.705
+                     Total expenditure 
+                   X = log(TOTEXP) - a(P) 
+X              -0.582104    0.020318  -28.649955     0.000
+
+              Residuals of instrumental regressions
+U1              1.322207    6.582354    0.354269     0.723
+
+
+Observations:                  500      Dependent variable:                  W5
+Total SS:               674385.532      Degrees of freedom:                 492
+R-squared:                  -0.826      Rbar-squared:                    -0.852
+Residual SS:           1231246.074      Std error of est:                50.025
+
+                            Standard                 Prob   
+  Variable      Estimate      Error      t-value     >|t|   
+------------------------------------------------------------
+                     Intercept variables                     
+CONSTANT      -22.866040    8.863509   -2.579795     0.010
+X1              2.049649    0.586344    3.495641     0.000
+                      Relative prices                     
+                    reference =               W5 
+W1             12.820313    1.486482    8.624599     0.000
+W2             13.293826    1.535063    8.660116     0.000
+W3              7.281161    1.450034    5.021371     0.000
+W4             -1.326415    1.371957   -0.966805     0.334
+                     Total expenditure 
+                   X = log(TOTEXP) - a(P) 
+X               0.300628    0.066219    4.539876     0.000
+
+              Residuals of instrumental regressions
+U1             -3.426925   11.458017   -0.651428     0.515
+
+INSTRUMENTAL REGRESSION(S)
+    X = log(TOTEXP)
+
+Observations:                  500      Dependent variable:                   X
+Total SS:                 8800.350      Degrees of freedom:                 492
+R-squared:                   0.999      Rbar-squared:                     0.999
+Residual SS:                 5.132      Std error of est:                 0.102
+F(7, 492):              120453.475      Probability of F:                 0.000
+
+                            Standard                 Prob     Cor with
+  Variable      Estimate      Error      t-value     >|t|     Dep Var
+-----------------------------------------------------------------------------
+                     Intercept variables
+CONSTANT        0.006937    0.013463    0.515270     0.607           .
+X1              0.000973    0.002236    0.435262     0.664   -0.000169
+                      Relative prices
+                   Reference =               W5 
+W1             -0.002355    0.004443   -0.530079     0.596   -0.003384
+W2             -0.005087    0.004233   -1.201639     0.230    0.001661
+W3             -0.004235    0.004649   -0.910961     0.363    0.045995
+W4              0.001494    0.004426    0.337526     0.736    0.039045
+                 Reference price (absolute)
+W5             -0.011008    0.010954   -1.004918     0.315   -0.018446
+                   Identifying instruments 
+Z1              0.849800    0.000920  923.553212     0.000    0.999707
+
+PROPER AIDS ESTIMATION WITH FIXED ALPHA0
+
+  Iteration number          Convergence criterion
+---------------------------------------------------------
+         1                        10.18288792
+         2                        9.13624976
+         3                        11.46182598
+         4                        580.99769475
+         5                        16.27238311
+         6                        63.82828769
+         7                        26.51195031
+         8                        177.25690589
+         9                        29.53093746
+        10                        176.83355685
+        11                        30.17347926
+        12                        194.48781979
+        13                        30.27148993
+        14                        187.76075653
+        15                        30.30815705
+        16                        192.37716548
+        17                        30.30486155
+        18                        189.81685705
+        19                        30.31027245
+        20                        191.32959625
+        21                        30.30779720
+        22                        190.45251043
+        23                        30.30936847
+        24                        190.96336680
+        25                        30.30847931
+        26                        190.66599590
+        27                        30.30900180
+        28                        190.83903578
+        29                        30.30869868
+        30                        190.73830057
+        31                        30.30887530
+        32                        190.79692443
+        33                        30.30877254
+        34                        190.76280034
+        35                        30.30883236
+        36                        190.78266082
+        37                        30.30879755
+        38                        190.77110094
+        39                        30.30881781
+        40                        190.77782910
+        41                        30.30880602
+        42                        190.77391302
+        43                        30.30881288
+        44                        190.77619231
+        45                        30.30880888
+        46                        190.77486568
+        47                        30.30881121
+        48                        190.77563782
+        49                        30.30880986
+        50                        190.77518840
+        51                        30.30881064
+        52                        190.77544998
+        53                        30.30881019
+        54                        190.77529773
+        55                        30.30881045
+        56                        190.77538635
+        57                        30.30881030
+        58                        190.77533477
+        59                        30.30881039
+        60                        190.77536479
+        61                        30.30881034
+        62                        190.77534732
+        63                        30.30881037
+        64                        190.77535749
+        65                        30.30881035
+        66                        190.77535157
+        67                        30.30881036
+        68                        190.77535502
+        69                        30.30881035
+        70                        190.77535301
+        71                        30.30881036
+        72                        190.77535418
+        73                        30.30881035
+        74                        190.77535350
+        75                        30.30881036
+        76                        190.77535389
+        77                        30.30881035
+        78                        190.77535366
+        79                        30.30881036
+        80                        190.77535380
+        81                        30.30881035
+        82                        190.77535372
+        83                        30.30881036
+        84                        190.77535376
+        85                        30.30881035
+        86                        190.77535374
+        87                        30.30881035
+        88                        190.77535375
+        89                        30.30881035
+        90                        190.77535374
+        91                        30.30881035
+        92                        190.77535375
+        93                        30.30881035
+        94                        190.77535375
+        95                        30.30881035
+        96                        190.77535375
+        97                        30.30881035
+        98                        190.77535375
+        99                        30.30881035
+       100                        190.77535375
+       101                        30.30881035
+       102                        190.77535375
+       103                        30.30881035
+       104                        190.77535375
+       105                        30.30881035
+       106                        190.77535375
+       107                        30.30881035
+       108                        190.77535375
+       109                        30.30881035
+       110                        190.77535375
+       111                        30.30881035
+       112                        190.77535375
+       113                        30.30881035
+       114                        190.77535375
+       115                        30.30881035
+       116                        190.77535375
+       117                        30.30881035
+       118                        190.77535375
+       119                        30.30881035
+       120                        190.77535375
+       121                        30.30881035
+       122                        190.77535375
+       123                        30.30881035
+       124                        190.77535375
+       125                        30.30881035
+       126                        190.77535375
+       127                        30.30881035
+       128                        190.77535375
+       129                        30.30881035
+       130                        190.77535375
+       131                        30.30881035
+       132                        190.77535375
+       133                        30.30881035
+       134                        190.77535375
+       135                        30.30881035
+       136                        190.77535375
+       137                        30.30881035
+       138                        190.77535375
+       139                        30.30881035
+       140                        190.77535375
+       141                        30.30881035
+       142                        190.77535375
+       143                        30.30881035
+       144                        190.77535375
+       145                        30.30881035
+       146                        190.77535375
+       147                        30.30881035
+       148                        190.77535375
+       149                        30.30881035
+       150                        190.77535375
+       151                        30.30881035
+       152                        190.77535375
+       153                        30.30881035
+       154                        190.77535375
+       155                        30.30881035
+       156                        190.77535375
+       157                        30.30881035
+       158                        190.77535375
+       159                        30.30881035
+       160                        190.77535375
+       161                        30.30881035
+       162                        190.77535375
+       163                        30.30881035
+       164                        190.77535375
+       165                        30.30881035
+       166                        190.77535375
+       167                        30.30881035
+       168                        190.77535375
+       169                        30.30881035
+       170                        190.77535375
+       171                        30.30881035
+       172                        190.77535375
+       173                        30.30881035
+       174                        190.77535375
+       175                        30.30881035
+       176                        190.77535375
+       177                        30.30881035
+       178                        190.77535375
+       179                        30.30881035
+       180                        190.77535375
+       181                        30.30881035
+       182                        190.77535375
+       183                        30.30881035
+       184                        190.77535375
+       185                        30.30881035
+       186                        190.77535375
+       187                        30.30881035
+       188                        190.77535375
+       189                        30.30881035
+       190                        190.77535375
+       191                        30.30881035
+       192                        190.77535375
+       193                        30.30881035
+       194                        190.77535375
+       195                        30.30881035
+       196                        190.77535375
+       197                        30.30881035
+       198                        190.77535375
+       199                        30.30881035
+
+HOMOGENEITY CONSTRAINED PRICE EFFECTS
+
+Log Det Sigma:          -11.57109749
+
+
+Observations:                  500      Dependent variable:                  W1
+Total SS:                 9252.288      Degrees of freedom:                 491
+R-squared:                   0.669      Rbar-squared:                     0.664
+Residual SS:              3057.972      Std error of est:                 2.496
+F(8, 491):                 124.323      Probability of F:                 0.000
+
+                            Standard                 Prob     Cor with
+  Variable      Estimate      Error      t-value     >|t|     Dep Var
+-----------------------------------------------------------------------------
+                     Intercept variables
+CONSTANT       -1.297107    3.825042   -0.339109     0.735           .
+X1             -0.703665    0.598256   -1.176194     0.240   -0.261277
+                      Relative prices
+                    reference =               W5 
+W1             -0.083050    2.966427   -0.027997     0.978   -0.330962
+W2             -1.067613    0.753546   -1.416785     0.157   -0.488449
+W3             -2.244744    2.739025   -0.819541     0.413   -0.596425
+W4              1.455152    1.076640    1.351568     0.177   -0.080277
+                     Total expenditure 
+                   X = log(TOTEXP) - a(P) 
+X              -0.004371    0.290556   -0.015045     0.988   -0.272359
+                 Squared total expenditure 
+X^2/b(p)        0.000116    0.000262    0.441051     0.659   -0.155536
+              Residuals of instrumental regressions
+U1             -0.096119    1.756417   -0.054724     0.956    0.001194
+
+
+Observations:                  500      Dependent variable:                  W2
+Total SS:                51597.848      Degrees of freedom:                 491
+R-squared:                   0.153      Rbar-squared:                     0.139
+Residual SS:             43695.156      Std error of est:                 9.434
+F(8, 491):                  11.100      Probability of F:                 0.000
+
+                            Standard                 Prob     Cor with
+  Variable      Estimate      Error      t-value     >|t|     Dep Var
+-----------------------------------------------------------------------------
+                     Intercept variables
+CONSTANT       -2.928490    3.324344   -0.880923     0.379           .
+X1              0.431498    0.300455    1.436150     0.152    0.078824
+                      Relative prices
+                    reference =               W5 
+W1             -0.801707    1.174240   -0.682745     0.495    0.046243
+W2              0.711623    2.734283    0.260259     0.795    0.129448
+W3             -0.302916    2.158471   -0.140338     0.888    0.120644
+W4             -1.216081    1.614992   -0.752996     0.452    0.043865
+                     Total expenditure 
+                   X = log(TOTEXP) - a(P) 
+X               0.055631    0.287578    0.193448     0.847    0.208220
+                 Squared total expenditure 
+X^2/b(p)        0.000538    0.000230    2.337989     0.020    0.346331
+              Residuals of instrumental regressions
+U1             -1.801563    4.368541   -0.412395     0.680   -0.014022
+
+
+Observations:                  500      Dependent variable:                  W3
+Total SS:               371570.505      Degrees of freedom:                 491
+R-squared:                   0.442      Rbar-squared:                     0.433
+Residual SS:            207156.230      Std error of est:                20.540
+F(8, 491):                  48.712      Probability of F:                 0.000
+
+                            Standard                 Prob     Cor with
+  Variable      Estimate      Error      t-value     >|t|     Dep Var
+-----------------------------------------------------------------------------
+                     Intercept variables
+CONSTANT        3.874981    3.658973    1.059035     0.290           .
+X1             -0.691518    0.600831   -1.150935     0.250   -0.050842
+                      Relative prices
+                    reference =               W5 
+W1             -4.246773    1.671611   -2.540526     0.011   -0.425397
+W2             -4.101044    1.052589   -3.896148     0.000   -0.390826
+W3              4.141670    3.670341    1.128416     0.260   -0.288660
+W4              7.987636    1.097814    7.275947     0.000   -0.185463
+                     Total expenditure 
+                   X = log(TOTEXP) - a(P) 
+X              -0.641575    0.316646   -2.026158     0.043   -0.502189
+                 Squared total expenditure 
+X^2/b(p)       -0.000924    0.000489   -1.891667     0.059   -0.497503
+              Residuals of instrumental regressions
+U1              3.620730    9.115242    0.397217     0.691    0.018606
+
+
+Observations:                  500      Dependent variable:                  W4
+Total SS:               163143.560      Degrees of freedom:                 491
+R-squared:                   0.372      Rbar-squared:                     0.362
+Residual SS:            102480.851      Std error of est:                14.447
+F(8, 491):                  36.330      Probability of F:                 0.000
+
+                            Standard                 Prob     Cor with
+  Variable      Estimate      Error      t-value     >|t|     Dep Var
+-----------------------------------------------------------------------------
+                     Intercept variables
+CONSTANT        0.848585    2.648127    0.320447     0.749           .
+X1             -0.084483    0.429013   -0.196924     0.844    0.006419
+                      Relative prices
+                    reference =               W5 
+W1             -0.386552    0.852411   -0.453481     0.650   -0.207285
+W2             -2.082172    1.020090   -2.041166     0.042   -0.236888
+W3              4.050784    1.273687    3.180361     0.002   -0.139238
+W4              6.230267    2.412961    2.582001     0.010   -0.056868
+                     Total expenditure 
+                   X = log(TOTEXP) - a(P) 
+X              -0.573306    0.270218   -2.121640     0.034   -0.412178
+                 Squared total expenditure 
+X^2/b(p)       -0.000530    0.000446   -1.189243     0.235   -0.425363
+              Residuals of instrumental regressions
+U1              1.400562    6.462885    0.216709     0.829    0.016668
+
+
+Observations:                  500      Dependent variable:                  W5
+Total SS:               674385.532      Degrees of freedom:                 491
+R-squared:                   0.542      Rbar-squared:                     0.535
+Residual SS:            308873.681      Std error of est:                25.081
+F(8, 491):                  72.629      Probability of F:                 0.000
+
+                            Standard                 Prob     Cor with
+  Variable      Estimate      Error      t-value     >|t|     Dep Var
+-----------------------------------------------------------------------------
+                     Intercept variables
+CONSTANT        0.502031   12.036592    0.041709     0.967           .
+X1              1.048168    1.543674    0.679009     0.497    0.043382
+                      Relative prices
+                    reference =               W5 
+W1              5.518083    6.132885    0.899753     0.369    0.443690
+W2              6.539207    5.124666    1.276026     0.203    0.428020
+W3             -5.644794    9.592004   -0.588490     0.556    0.319239
+W4            -14.456974    5.688544   -2.541419     0.011    0.162905
+                     Total expenditure 
+                   X = log(TOTEXP) - a(P) 
+X               1.163622    1.145901    1.015464     0.310    0.549799
+                 Squared total expenditure 
+X^2/b(p)        0.000801    0.001394    0.574625     0.566    0.500920
+              Residuals of instrumental regressions
+U1             -3.123611   12.294723   -0.254061     0.800   -0.018270
+
+TEST OF SYMMETRY GIVEN HOMOGENEITY
+
+chi2(6)        26.93009141                    p-value:                 0.000
+
+SYMMETRY CONSTRAINED PARAMETERS
+Log Det Sigma:          -17.94919112
+
+
+Observations:                  500      Dependent variable:                  W1
+Total SS:                 9252.288      Degrees of freedom:                 491
+R-squared:                  -2.476      Rbar-squared:                    -2.533
+Residual SS:             32160.703      Std error of est:                 8.093
+
+                            Standard                 Prob   
+  Variable      Estimate      Error      t-value     >|t|   
+------------------------------------------------------------
+                     Intercept variables                     
+CONSTANT        0.086492    1.694746    0.051035     0.959
+X1             -0.905747    0.181629   -4.986792     0.000
+                      Relative prices                     
+                    reference =               W5 
+W1             -4.244184    0.889691   -4.770403     0.000
+W2             -1.805512    0.301111   -5.996169     0.000
+W3             -4.632783    0.700804   -6.610663     0.000
+W4              0.321460    0.320068    1.004349     0.315
+                     Total expenditure 
+                   X = log(TOTEXP) - a(P) 
+X               0.294598    0.124424    2.367689     0.018
+                 Squared total expenditure 
+X^2/b(p)       -0.000013    0.000191   -0.067321     0.946
+              Residuals of instrumental regressions
+U1             -0.096119    1.294774    0.777786     0.437
+
+
+Observations:                  500      Dependent variable:                  W2
+Total SS:                51597.848      Degrees of freedom:                 491
+R-squared:                  -0.605      Rbar-squared:                    -0.632
+Residual SS:             82837.002      Std error of est:                12.989
+
+                            Standard                 Prob   
+  Variable      Estimate      Error      t-value     >|t|   
+------------------------------------------------------------
+                     Intercept variables                     
+CONSTANT       -3.043603    1.752224   -1.736994     0.082
+X1              0.459442    0.269680    1.703661     0.088
+                      Relative prices                     
+                    reference =               W5 
+W1             -1.805512    0.301111   -5.996169     0.000
+W2             -3.984575    0.816082   -4.882570     0.000
+W3             -3.654350    0.499716   -7.312859     0.000
+W4             -1.951069    0.489708   -3.984143     0.000
+                     Total expenditure 
+                   X = log(TOTEXP) - a(P) 
+X               0.429962    0.116666    3.685395     0.000
+                 Squared total expenditure 
+X^2/b(p)        0.000373    0.000154    2.424881     0.015
+              Residuals of instrumental regressions
+U1             -1.801563    4.180942   -0.338208     0.735
+
+
+Observations:                  500      Dependent variable:                  W3
+Total SS:               371570.505      Degrees of freedom:                 491
+R-squared:                   0.385      Rbar-squared:                     0.375
+Residual SS:            228476.828      Std error of est:                21.571
+
+                            Standard                 Prob   
+  Variable      Estimate      Error      t-value     >|t|   
+------------------------------------------------------------
+                     Intercept variables                     
+CONSTANT        6.876263    1.376848    4.994205     0.000
+X1             -0.578305    0.389707   -1.483947     0.138
+                      Relative prices                     
+                    reference =               W5 
+W1             -4.632783    0.700804   -6.610663     0.000
+W2             -3.654350    0.499716   -7.312859     0.000
+W3              1.285654    1.049153    1.225421     0.220
+W4              5.083081    0.274850   18.494030     0.000
+                     Total expenditure 
+                   X = log(TOTEXP) - a(P) 
+X              -0.488437    0.155028   -3.150644     0.002
+                 Squared total expenditure 
+X^2/b(p)       -0.000956    0.000359   -2.666771     0.008
+              Residuals of instrumental regressions
+U1              3.620730    8.999340    0.779548     0.436
+
+
+Observations:                  500      Dependent variable:                  W4
+Total SS:               163143.560      Degrees of freedom:                 491
+R-squared:                   0.102      Rbar-squared:                     0.087
+Residual SS:            146526.175      Std error of est:                17.275
+
+                            Standard                 Prob   
+  Variable      Estimate      Error      t-value     >|t|   
+------------------------------------------------------------
+                     Intercept variables                     
+CONSTANT        8.984370    1.177061    7.632883     0.000
+X1             -0.235419    0.262777   -0.895889     0.370
+                      Relative prices                     
+                    reference =               W5 
+W1              0.321460    0.320068    1.004349     0.315
+W2             -1.951069    0.489708   -3.984143     0.000
+W3              5.083081    0.274850   18.494030     0.000
+W4              1.526895    0.656468    2.325925     0.020
+                     Total expenditure 
+                   X = log(TOTEXP) - a(P) 
+X              -0.503417    0.126181   -3.989638     0.000
+                 Squared total expenditure 
+X^2/b(p)       -0.000821    0.000291   -2.818389     0.005
+              Residuals of instrumental regressions
+U1              1.400562    6.334362    0.620907     0.535
+
+
+Observations:                  500      Dependent variable:                  W5
+Total SS:               674385.532      Degrees of freedom:                 491
+R-squared:                   0.012      Rbar-squared:                    -0.004
+Residual SS:            666398.540      Std error of est:                36.841
+
+                            Standard                 Prob   
+  Variable      Estimate      Error      t-value     >|t|   
+------------------------------------------------------------
+                     Intercept variables                     
+CONSTANT      -11.903522    5.455130   -2.182078     0.029
+X1              1.260029    0.482748    2.610116     0.009
+                      Relative prices                     
+                    reference =               W5 
+W1             10.361019    2.091701    4.953393     0.000
+W2             11.395506    1.942417    5.866662     0.000
+W3              1.918397    2.333966    0.821947     0.411
+W4             -4.980368    1.535708   -3.243044     0.001
+                     Total expenditure 
+                   X = log(TOTEXP) - a(P) 
+X               0.267294    0.518299    0.515714     0.606
+                 Squared total expenditure 
+X^2/b(p)        0.001416    0.000973    1.455893     0.145
+              Residuals of instrumental regressions
+U1             -3.123611   11.292924   -0.933460     0.351
+
+INSTRUMENTAL REGRESSION(S)
+    X = log(TOTEXP)
+
+Observations:                  500      Dependent variable:                   X
+Total SS:                 8574.434      Degrees of freedom:                 492
+R-squared:                   0.999      Rbar-squared:                     0.999
+Residual SS:                 5.344      Std error of est:                 0.104
+F(7, 492):              112713.227      Probability of F:                 0.000
+
+                            Standard                 Prob     Cor with
+  Variable      Estimate      Error      t-value     >|t|     Dep Var
+-----------------------------------------------------------------------------
+                     Intercept variables
+CONSTANT        0.004125                    0.013912                    0.296542                     0.767                         .                
+X1              0.000522                    0.002315                    0.225455                     0.822                 -0.006753                
+                      Relative prices
+                   Reference =               W5 
+W1              0.000041                    0.004525                    0.009038                     0.993                 -0.014659                
+W2             -0.004810                    0.004356                   -1.104216                     0.270                  0.012427                
+W3             -0.004020                    0.004786                   -0.839956                     0.401                  0.048019                
+W4              0.001531                    0.004526                    0.338188                     0.735                  0.034333                
+                 Reference price (absolute)
+W5             -0.007563                    0.011298                   -0.669429                     0.504                 -0.013744                
+                   Identifying instruments 
+Z1              0.849710                    0.000952                  892.959651                     0.000                  0.999687                
+
+LINEARIZED AIDS WITH STONE PRICE INDEX
+
+HOMOGENEITY CONSTRAINED PRICE EFFECTS
+
+Log Det Sigma:          -12.29579740
+
+
+Observations:                  500      Dependent variable:                  W1
+Total SS:                 9438.390      Degrees of freedom:                 492
+R-squared:                   0.635      Rbar-squared:                     0.630
+Residual SS:              3446.052      Std error of est:                 2.647
+F(7, 492):                 122.220      Probability of F:                 0.000
+
+                            Standard                 Prob     Cor with
+  Variable      Estimate      Error      t-value     >|t|     Dep Var
+-----------------------------------------------------------------------------
+                     Intercept variables
+CONSTANT       -0.903384    0.188776   -4.785481     0.000           .
+X1             -0.667663    0.058622  -11.389347     0.000   -0.226065
+                      Relative prices
+                    reference =               W5 
+W1              0.263971    0.124891    2.113619     0.035   -0.326460
+W2             -0.996822    0.100321   -9.936291     0.000   -0.490641
+W3             -1.597330    0.177710   -8.988393     0.000   -0.591550
+W4              2.045173    0.184651   11.075865     0.000   -0.084318
+                     Total expenditure 
+                   X = log(TOTEXP) - a(P) 
+X              -0.100262    0.028357   -3.535745     0.000   -0.417055
+
+              Residuals of instrumental regressions
+U1              0.446459    1.136051    0.392992     0.694    0.008237
+
+
+Observations:                  500      Dependent variable:                  W2
+Total SS:                58348.033      Degrees of freedom:                 492
+R-squared:                   0.052      Rbar-squared:                     0.038
+Residual SS:             55341.488      Std error of est:                10.606
+F(7, 492):                   3.818      Probability of F:                 0.000
+
+                            Standard                 Prob     Cor with
+  Variable      Estimate      Error      t-value     >|t|     Dep Var
+-----------------------------------------------------------------------------
+                     Intercept variables
+CONSTANT       -0.596889    0.756443   -0.789073     0.430           .
+X1              0.547454    0.234902    2.330558     0.020    0.085492
+                      Relative prices
+                    reference =               W5 
+W1              0.530314    0.500448    1.059678     0.290    0.072873
+W2              1.051841    0.401997    2.616542     0.009    0.141355
+W3              2.508687    0.712101    3.522936     0.000    0.133966
+W4              1.125682    0.739915    1.521368     0.129    0.054972
+                     Total expenditure 
+                   X = log(TOTEXP) - a(P) 
+X              -0.305045    0.113628   -2.684606     0.008    0.078683
+
+              Residuals of instrumental regressions
+U1             -1.232330    4.552629   -0.270685     0.787   -0.014712
+
+
+Observations:                  500      Dependent variable:                  W3
+Total SS:               419665.008      Degrees of freedom:                 492
+R-squared:                   0.234      Rbar-squared:                     0.223
+Residual SS:            321623.584      Std error of est:                25.568
+F(7, 492):                  21.425      Probability of F:                 0.000
+
+                            Standard                 Prob     Cor with
+  Variable      Estimate      Error      t-value     >|t|     Dep Var
+-----------------------------------------------------------------------------
+                     Intercept variables
+CONSTANT       -2.400561    1.823905   -1.316165     0.189           .
+X1             -0.590922    0.566387   -1.043318     0.297   -0.046866
+                      Relative prices
+                    reference =               W5 
+W1             -5.498793    1.206661   -4.557030     0.000   -0.421958
+W2             -4.512687    0.969278   -4.655718     0.000   -0.381307
+W3              0.595139    1.716991    0.346617     0.729   -0.290917
+W4              5.200603    1.784053    2.915050     0.004   -0.177757
+                     Total expenditure 
+                   X = log(TOTEXP) - a(P) 
+X              -0.408306    0.273974   -1.490307     0.137   -0.335809
+
+              Residuals of instrumental regressions
+U1              5.509471   10.975160    0.501995     0.616    0.018203
+
+
+Observations:                  500      Dependent variable:                  W4
+Total SS:               185610.436      Degrees of freedom:                 492
+R-squared:                   0.095      Rbar-squared:                     0.082
+Residual SS:            167988.766      Std error of est:                18.478
+F(7, 492):                   7.373      Probability of F:                 0.000
+
+                            Standard                 Prob     Cor with
+  Variable      Estimate      Error      t-value     >|t|     Dep Var
+-----------------------------------------------------------------------------
+                     Intercept variables
+CONSTANT       -3.664450    1.318093   -2.780116     0.006           .
+X1              0.045387    0.409315    0.110886     0.912    0.004507
+                      Relative prices
+                    reference =               W5 
+W1             -0.766437    0.872025   -0.878916     0.380   -0.213309
+W2             -2.276822    0.700474   -3.250401     0.001   -0.234126
+W3              2.299760    1.240828    1.853407     0.064   -0.148197
+W4              4.966639    1.289292    3.852221     0.000   -0.053385
+                     Total expenditure 
+                   X = log(TOTEXP) - a(P) 
+X              -0.554177    0.197995   -2.798945     0.005   -0.177554
+
+              Residuals of instrumental regressions
+U1              3.549077    7.931896    0.447444     0.655    0.016069
+
+
+Observations:                  500      Dependent variable:                  W5
+Total SS:               751705.187      Degrees of freedom:                 492
+R-squared:                   0.295      Rbar-squared:                     0.285
+Residual SS:            529990.492      Std error of est:                32.821
+F(7, 492):                  29.403      Probability of F:                 0.000
+
+                            Standard                 Prob     Cor with
+  Variable      Estimate      Error      t-value     >|t|     Dep Var
+-----------------------------------------------------------------------------
+                     Intercept variables
+CONSTANT        8.565283    2.341546    3.657961     0.000           .
+X1              0.665744    0.727133    0.915573     0.360    0.034291
+                      Relative prices
+                    reference =               W5 
+W1              5.470945    1.549123    3.531641     0.000    0.437554
+W2              6.734490    1.244368    5.411975     0.000    0.416842
+W3             -3.806256    2.204288   -1.726751     0.085    0.319971
+W4            -13.338098    2.290383   -5.823522     0.000    0.153477
+                     Total expenditure 
+                   X = log(TOTEXP) - a(P) 
+X               1.367790    0.351731    3.888740     0.000    0.363950
+
+              Residuals of instrumental regressions
+U1             -8.272677   14.088701   -0.587185     0.557   -0.018410
+
+TEST OF SYMMETRY GIVEN HOMOGENEITY
+
+chi2(6)        55.53759751                    p-value:                 0.000
+
+SYMMETRY CONSTRAINED PARAMETERS
+Log Det Sigma:          -12.40240389
+
+
+Observations:                  500      Dependent variable:                  W1
+Total SS:                 9438.390      Degrees of freedom:                 492
+R-squared:                   0.628      Rbar-squared:                     0.623
+Residual SS:              3508.530      Std error of est:                 2.670
+
+                            Standard                 Prob   
+  Variable      Estimate      Error      t-value     >|t|   
+------------------------------------------------------------
+                     Intercept variables                     
+CONSTANT       -1.107928    0.180283   -6.145491     0.000
+X1             -0.674046    0.058201  -11.581406     0.000
+                      Relative prices                     
+                    reference =               W5 
+W1              0.017915    0.100179    0.178834     0.858
+W2             -1.129058    0.078542  -14.375179     0.000
+W3             -1.987682    0.152105  -13.067789     0.000
+W4              1.816381    0.139235   13.045453     0.000
+                     Total expenditure 
+                   X = log(TOTEXP) - a(P) 
+X              -0.032925    0.022939   -1.435320     0.151
+
+              Residuals of instrumental regressions
+U1              0.446459    1.135929    0.333755     0.739
+
+
+Observations:                  500      Dependent variable:                  W2
+Total SS:                58348.033      Degrees of freedom:                 492
+R-squared:                  -0.037      Rbar-squared:                    -0.052
+Residual SS:             60532.548      Std error of est:                11.092
+
+                            Standard                 Prob   
+  Variable      Estimate      Error      t-value     >|t|   
+------------------------------------------------------------
+                     Intercept variables                     
+CONSTANT       -1.957659    0.679816   -2.879688     0.004
+X1              0.435002    0.232317    1.872451     0.061
+                      Relative prices                     
+                    reference =               W5 
+W1             -1.129058    0.078542  -14.375179     0.000
+W2             -0.366243    0.238994   -1.532435     0.125
+W3             -0.870678    0.519453   -1.676143     0.094
+W4              0.226324    0.379788    0.595921     0.551
+                     Total expenditure 
+                   X = log(TOTEXP) - a(P) 
+X               0.186286    0.059575    3.126899     0.002
+
+              Residuals of instrumental regressions
+U1             -1.232330    4.551601   -0.378694     0.705
+
+
+Observations:                  500      Dependent variable:                  W3
+Total SS:               419665.008      Degrees of freedom:                 492
+R-squared:                   0.170      Rbar-squared:                     0.158
+Residual SS:            348368.945      Std error of est:                26.610
+
+                            Standard                 Prob   
+  Variable      Estimate      Error      t-value     >|t|   
+------------------------------------------------------------
+                     Intercept variables                     
+CONSTANT        0.715183    1.639550    0.436207     0.663
+X1             -0.353715    0.560156   -0.631458     0.528
+                      Relative prices                     
+                    reference =               W5 
+W1             -1.987682    0.152105  -13.067789     0.000
+W2             -0.870678    0.519453   -1.676143     0.094
+W3              8.017574    1.281042    6.258635     0.000
+W4              7.497117    0.931289    8.050259     0.000
+                     Total expenditure 
+                   X = log(TOTEXP) - a(P) 
+X              -1.533127    0.146286  -10.480316     0.000
+
+              Residuals of instrumental regressions
+U1              5.509471   10.972715    0.604617     0.545
+
+
+Observations:                  500      Dependent variable:                  W4
+Total SS:               185610.436      Degrees of freedom:                 492
+R-squared:                   0.024      Rbar-squared:                     0.010
+Residual SS:            181104.245      Std error of est:                19.186
+
+                            Standard                 Prob   
+  Variable      Estimate      Error      t-value     >|t|   
+------------------------------------------------------------
+                     Intercept variables                     
+CONSTANT       -1.431136    1.188765   -1.203885     0.229
+X1              0.204495    0.404811    0.505162     0.613
+                      Relative prices                     
+                    reference =               W5 
+W1              1.816381    0.139235   13.045453     0.000
+W2              0.226324    0.379788    0.595921     0.551
+W3              7.497117    0.931289    8.050259     0.000
+W4              6.640394    0.710524    9.345773     0.000
+                     Total expenditure 
+                   X = log(TOTEXP) - a(P) 
+X              -1.351403    0.109899  -12.296809     0.000
+
+              Residuals of instrumental regressions
+U1              3.549077    7.930186    0.548071     0.584
+
+
+Observations:                  500      Dependent variable:                  W5
+Total SS:               751705.187      Degrees of freedom:                 492
+R-squared:                   0.242      Rbar-squared:                     0.232
+Residual SS:            569501.963      Std error of est:                34.022
+
+                            Standard                 Prob   
+  Variable      Estimate      Error      t-value     >|t|   
+------------------------------------------------------------
+                     Intercept variables                     
+CONSTANT        4.781540    2.119998    2.255445     0.024
+X1              0.388263    0.719216    0.539842     0.589
+                      Relative prices                     
+                    reference =               W5 
+W1              1.282443    0.310581    4.129174     0.000
+W2              2.139655    0.688266    3.108762     0.002
+W3            -12.656332    1.692713   -7.476951     0.000
+W4            -16.180216    1.297091  -12.474229     0.000
+                     Total expenditure 
+                   X = log(TOTEXP) - a(P) 
+X               2.731168    0.205067   13.318438     0.000
+
+              Residuals of instrumental regressions
+U1             -8.272677   14.085803   -0.684097     0.494
+
