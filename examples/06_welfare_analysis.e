@@ -36,9 +36,8 @@ if not qOut.converged;
 endif;
 
 n = qOut.n;
-intcptPt = meanc(qOut.intcptFull);
-pricesPt0 = meanc(prices);
-totexpPt0 = meanc(totexp);
+/* the sample-mean evaluation point (intercept block with the constant) */
+{ intcptPt, pricesPt0, totexpPt0 } = quaidsEvalPoint(qOut, prices, totexp);
 
 /* ---------------------------------------------------------------------
 ** Scenario: a 10% price increase on Housing, all else unchanged

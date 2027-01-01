@@ -21,6 +21,7 @@ new;
 library pubtable, quaids;
 #include quaids.sdf
 #include pubtable_quaids.src
+#include pubtable_quaidsext.src
 #include example_data.src
 
 { w, intcpt, prices, totexp, instr } = quaidsExampleData(3000, 204);
@@ -31,6 +32,8 @@ aCtl.maxiter = 1;        // needed -- see 01_basic_estimation.e, section 2
 aCtl = quaidsSetHomogeneity(aCtl, 1);
 
 qOut = quaidsFit(w, intcpt, prices, totexp, instr, aCtl);
+qOut = quaidsSetNames(qOut, quaidsExampleGoodNames());   // row/column labels
+print "Support tier: " $+ quaidsTier(qOut);
 
 /* ---------------------------------------------------------------------
 ** 1. A coefficient table straight from a fitted quaidsOut
@@ -45,14 +48,10 @@ call ptExport(coefTbl, "quaids_coefficients.csv");
 ** 2. Elasticity tables at the sample mean
 ** --------------------------------------------------------------------- */
 
-n = qOut.n;
-nint = qOut.nint;
-m_ = meanc(qOut.intcptFull~prices~totexp);
-intcptMean = m_[1:1+nint];
-pricesMean = m_[1+nint+1:1+nint+n];
-totexpMean = m_[1+nint+n+1];
+{ intcptMean, pricesMean, totexpMean } = quaidsEvalPoint(qOut, prices, totexp);
 
 elasOut = quaidsElasFit(qOut.bestB, qOut.bestV, intcptMean, pricesMean, totexpMean, aCtl);
+elasOut.wnam = qOut.wnam;
 elasTbls = ptTablesFromQuaidsElas(elasOut);   // 3x1: income, uncompensated, compensated
 
 call ptExport(elasTbls[1], "quaids_income_elasticities.md");
@@ -67,7 +66,22 @@ wfOut = quaidsWorkflowFit(w, intcpt, prices, totexp, instr, aCtl);
 workflowTbls = ptTablesFromQuaidsWorkflow(wfOut);
 call ptExportAll(workflowTbls, "quaids_workflow");
 
+/* ---------------------------------------------------------------------
+** 4. Robust (HC) standard errors in the tables (extension module)
+** ---------------------------------------------------------------------
+** pubtable_quaidsext.src takes a covariance matrix or an SE type, so the
+** tables can show robust SEs. It also refuses a fit that did not
+** converge and notes the support tier under each table. */
+
+rfOut = quaidsRobustFullFit(qOut, w, prices, totexp, aCtl);
+robustTbl = ptFromQuaidsV(qOut, rfOut.bestV, "robust (HC)");
+call ptExport(robustTbl, "quaids_workflow_robust_coef.md");
+
+robustTbls = ptTablesFromQuaidsWorkflowV(wfOut, "robust");
+call ptExportAll(robustTbls, "quaids_workflow_robust");
+
 print "Exported quaids_coefficients.{tex,md,csv},";
 print "quaids_income_elasticities.md, quaids_uncompensated_elasticities.tex,";
 print "quaids_compensated_elasticities.csv, and quaids_workflow* table files";
+print "(including the robust-SE quaids_workflow_robust* files)";
 print "to the current working directory.";

@@ -140,6 +140,11 @@ if not qOut.converged;
     end;
 endif;
 
+/* Name the goods in the printed and exported output (W1..Wn otherwise).
+   Names longer than 8 characters are cut to 8. */
+qOut = quaidsSetNames(qOut, goodNames);
+print "Support tier of this model: " $+ quaidsTier(qOut);
+
 call printQuaids(qOut);
 
 /* ---------------------------------------------------------------------
@@ -212,12 +217,12 @@ endif;
 ** 6. Elasticities at the sample mean
 ** --------------------------------------------------------------------- */
 
-m_ = meanc(qOut.intcptFull~prices~totexp);
-intcptPt = m_[1:1+nint];
-pricesPt = m_[1+nint+1:1+nint+n];
-totexpPt = m_[1+nint+n+1];
+/* quaidsEvalPoint() returns the mean point the point procedures take:
+   the intercept block WITH the constant, the log prices, log expenditure. */
+{ intcptPt, pricesPt, totexpPt } = quaidsEvalPoint(qOut, prices, totexp);
 
 elasOut = quaidsElasFit(qOut.bestB, qOut.bestV, intcptPt, pricesPt, totexpPt, aCtl);
+elasOut.wnam = qOut.wnam;              // the good names set above
 call printQuaidsElas(elasOut);
 
 /* ---------------------------------------------------------------------

@@ -232,7 +232,9 @@ $generatedFiles = @(
     "quaids_income_elasticities.md",
     "quaids_uncompensated_elasticities.tex",
     "quaids_compensated_elasticities.csv",
-    "quaids_workflow"
+    "quaids_workflow",
+    "quaids_workflow_robust",
+    "quaids_workflow_robust_coef.md"
 )
 
 function Remove-GeneratedExampleFiles {
@@ -244,6 +246,27 @@ function Remove-GeneratedExampleFiles {
     }
 }
 
+# Stage C (audit STAGE_B_RUN.md leftover): a run with no GAUSS error line
+# is not enough -- an `errorlog` guard followed by `end`, or any early
+# `end`, exits quietly. Each example therefore runs as a temporary copy
+# (outside the repo) with one last line appended that prints
+# $completionMarker; a run whose output lacks the marker FAILs. The copy
+# keeps examples/ as the working directory, so bare #include and loadd()
+# paths resolve exactly as for the original file.
+$completionMarker = "QUAIDS-EXAMPLE-SMOKE-COMPLETE"
+$smokeCopyDir = Join-Path ([System.IO.Path]::GetTempPath()) ("quaids_examples_smoke_" + $PID)
+New-Item -ItemType Directory -Force -Path $smokeCopyDir | Out-Null
+
+function New-SmokeCopy {
+    param([string]$Example)
+    $src = Join-Path $examplesDir $Example
+    $dst = Join-Path $smokeCopyDir $Example
+    $text = [System.IO.File]::ReadAllText($src)
+    $text = $text + [Environment]::NewLine + "print """ + $completionMarker + """;" + [Environment]::NewLine
+    [System.IO.File]::WriteAllText($dst, $text)
+    return $dst
+}
+
 $failed = @()
 
 foreach ($example in $examples) {
@@ -251,16 +274,21 @@ foreach ($example in $examples) {
     Write-Host "==> $example"
     $cfgForThis = $null
     if ($example -eq "14_tvp_aids_estimation.e") { $cfgForThis = $gaussCfgOverride }
-    $result = Invoke-GaussBatch -Exe $GaussExe -Arguments @("-b", "-x", $example) -WorkingDirectory $examplesDir -Gauss26Cfg $cfgForThis
+    $smokeCopy = New-SmokeCopy -Example $example
+    $result = Invoke-GaussBatch -Exe $GaussExe -Arguments @("-b", "-x", $smokeCopy) -WorkingDirectory $examplesDir -Gauss26Cfg $cfgForThis
     $output = $result.Output
     $output
 
     $hasGaussError = $output -match "Program execute failed|error G[0-9]+|Program compile failed"
+    $completed = $output -match [regex]::Escape($completionMarker)
     if ($result.TimedOut) {
         Write-Host "FAIL  $example (timed out after $TestTimeoutSeconds s)"
         $failed += $example
     } elseif ($hasGaussError) {
         Write-Host "FAIL  $example"
+        $failed += $example
+    } elseif (-not $completed) {
+        Write-Host "FAIL  $example (stopped before its last line: no $completionMarker; an errorlog guard or early end?)"
         $failed += $example
     } else {
         Write-Host "PASS  $example"
@@ -268,6 +296,8 @@ foreach ($example in $examples) {
 
     Remove-GeneratedExampleFiles
 }
+
+Remove-Item -LiteralPath $smokeCopyDir -Recurse -Force -ErrorAction SilentlyContinue
 
 if ($failed.Count -gt 0) {
     Write-Host ""

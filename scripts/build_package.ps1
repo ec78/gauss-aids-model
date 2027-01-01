@@ -89,6 +89,9 @@ try {
         "tests\pubtable_test_coef.tex",
         "tests\pubtable_test_coef.md",
         "tests\pubtable_test_coef.csv",
+        "tests\pubtable_ext_test_coef.md",
+        "tests\pubtable_ext_test_inc.csv",
+        "tests\post_test_capture.txt",
         "tests\schema_test_quaids_wrapper_out",
         "tests\print_format_probe_elas.txt",
         "tests\print_format_probe_shares.txt",
@@ -100,6 +103,8 @@ try {
         "examples\quaids_uncompensated_elasticities.tex",
         "examples\quaids_compensated_elasticities.csv",
         "examples\quaids_workflow",
+        "examples\quaids_workflow_robust",
+        "examples\quaids_workflow_robust_coef.md",
         "examples\blanciforti_results.csv",
         "examples\blanciforti_results.txt"
     )

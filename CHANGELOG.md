@@ -6,17 +6,137 @@ as internal milestone history and were never public compatibility promises.
 
 ## Unreleased
 
-**For users.** No new procedure and no signature change. One changed
-output: `linear = 0, maxiter = 1` now reports `qOut.model = "Stone QUAIDS"`
+**For users.** 18 new procedures (see "Added"), all additive: no existing
+signature or output changes because of them. One changed output from stage
+A: `linear = 0, maxiter = 1` now reports `qOut.model = "Stone QUAIDS"`
 and tier Experimental instead of `"LA-AIDS"`/Stable. Upgrade: for LA-AIDS
 set both `aCtl.linear = 1` and `aCtl.maxiter = 1`; set homogeneity with
 `aCtl = quaidsSetHomogeneity(aCtl, v)`. The examples and the getting-started
-path now start from LA-AIDS.
+path now start from LA-AIDS. New shortcuts: `quaidsEvalPoint()` replaces
+hand-slicing `meanc(qOut.intcptFull~prices~totexp)`; `quaidsSetNames()`
+labels the printed and exported output; `printQuaidsWorkflow()` prints a
+whole workflow; `quaidsSlutzkyFit()` gives the Slutzky matrix with SEs;
+`quaidsFullFit()` is the dataframe entry point with `weight=` and names.
 
 Documentation fixes from the fresh-user readiness audit (stage A, docs
-correctness; stage B, onboarding and examples), and one shipped-output
+correctness; stage B, onboarding and examples), one shipped-output
 change: the model label and tier of the `aCtl.linear = 0`,
-`aCtl.maxiter = 1` combination (see "Changed"). No signature change.
+`aCtl.maxiter = 1` combination (see "Changed"), and stage C's additive API
+(see "Added"). No existing signature changes. The version stays 0.7.0 in
+`package.json` until the release; the new public API means the release is
+0.8.0.
+
+### Added
+
+Stage C of the fresh-user audit (`dev/reviews/user_readiness_audit/REPORT.md`;
+run record `STAGE_C_RUN.md`). All new code is in new files; no existing
+source file changed (D-C2.2 freeze manifest: fourth re-issue, additions
+only, owner decision O17).
+
+- **`src/quaidspost.src`** (core, in the package's `src` array):
+  - `{ intcpt, prices, totexp } = quaidsEvalPoint(qOut, prices, totexp, weight=0)`
+    -- the sample-mean (or weighted-mean) evaluation point that
+    `quaidsElasFit()`, `quaidsSharesFit()` and `quaidsWelfareFit()` take
+    (audit U9).
+  - `nm = quaidsNameVector(names)` and
+    `qOut = quaidsSetNames(qOut, goodNames, shifterNames=0, instrNames=0)`
+    -- label goods, shifters and instruments in `printQuaids`, the
+    elasticity printers and the `pubtable` tables (U3). Names must be
+    distinct in their first 8 characters (the legacy name cell).
+  - `tier = quaidsTier(qOut)` and `tier = quaidsWorkflowTier(wfOut)` --
+    the support tier (`"Stable"` / `"Experimental"`) of a fit (U10).
+  - `qOut = quaidsAddEndogTest(qOut, v=0)` -- fills the `endogTest*`
+    fields (the joint Wald test on the control-function residual) on an IV
+    fit; `quaidsFit()` itself still leaves them empty (U14). A robust `v`
+    is accepted but that test is not validated.
+  - `rfOut = quaidsRobustFullFit(qOut, w, prices, totexp, aCtl, clusterId=0, weight=0)`
+    -- robust (HC or cluster) covariance in the full equation basis,
+    `rfOut.bestV`/`bestSE`, in one call instead of `quaidsRobustFit()` plus
+    `quaidsRobustCovariance()` (U11). New struct `quaidsRobustFullOut`.
+  - `printQuaidsWorkflow(wfOut, seType="classical")` -- prints the tier,
+    preflight, convergence and stability, tests, evaluation point, shares
+    and elasticities (classical or robust SEs) and welfare of a
+    `quaidsWorkflowFit()` result (U2).
+- **`src/quaidsslutzkyfit.src`** (core):
+  - `sOut = quaidsSlutzkyFit(b, v, intcptPt, pricesPt, totexpPt, aCtl, tol=1e-8)`
+    -- the share-form Slutzky matrix `s[i,j] = w_i * e^c_ij` at one point
+    with delta-method SEs, its eigenvalues and a negative-semidefinite
+    flag (U6). New struct `quaidsSlutzkyOut`.
+  - `ssOut = quaidsSlutzkySampleFit(b, intcpt, prices, totexp, aCtl, tol=1e-8)`
+    -- the largest Slutzky eigenvalue at every observation and the share
+    of observations that violate curvature. New struct
+    `quaidsSlutzkySampleOut`.
+  - `printQuaidsSlutzky(sOut)`.
+  - Note: the existing `quaidsSlutzky()` closed form equals this matrix
+    only when gamma is symmetric; on an unconstrained fit they differ.
+    `quaidsSlutzky()` is unchanged (recorded for stage D).
+- **`src/quaidsdata.src`** (core):
+  - `d = quaidsFullData(data, shareVars, priceVars, totexpVar, instrVars, extraVars)`
+    -- the same column selection as `quaidsFull()`, returned as a
+    `quaidsData` struct with the column names (new struct `quaidsData`).
+  - `qOut = quaidsFullFit(data, shareVars, priceVars, totexpVar, instrVars, extraVars, aCtl, weight=0)`
+    -- the dataframe entry point with sampling weights and the names set
+    from the dataframe's columns (U12, U3). `quaidsFull()` is unchanged.
+- **`src/pubtable_quaidsext.src`** (optional, like `pubtable_quaids.src`:
+  `#include pubtable_quaidsext.src` after `pubtable_quaids.src`) (U4):
+  `ptModelFromQuaidsV(name, qOut, eqIdx, v)`,
+  `ptFromQuaidsV(qOut, v, seLabel)`,
+  `ptTablesFromQuaidsWorkflowV(wfOut, seType)`,
+  `ptFromQuaidsWelfare(wOut)` and
+  `ptFromQuaidsIncidence(inc, seType)`. They take a covariance matrix or an
+  SE type (robust tables), refuse a fit that did not converge, and note
+  the support tier under each table. `ptFromQuaids()` and the other
+  existing adapters are unchanged.
+- Stage C review fixes (Codex review, before merge):
+  - `printQuaidsWorkflow` prints symmetry, overidentification,
+    quadratic-term and endogeneity results only for a converged fit. The
+    first-stage F is reported separately. The report tells a failed
+    symmetry inversion from homogeneity being off, and exogenous mode
+    from exact identification. The overidentification statistic prints
+    as `chi2(ninst - nu)` (it is a chi-square Wald statistic, not F).
+  - `quaidsSlutzkyFit`/`quaidsSlutzkySampleFit` require the leading
+    constant in the point (and in every sample row), and take the
+    expected row count of `b` from the expenditure mode of `aCtl`. On an
+    exogenous fit, a point with the constant left out used to shift the
+    coefficient layout silently; it is now an error. A hand-built `b` for
+    an IV control needs a `u` row.
+  - The Slutzky matrix is computed directly, without dividing by the
+    shares, so a zero fitted share gives a finite matrix, SEs and sample
+    eigenvalues.
+  - `quaidsSlutzkyFit` rejects a nonfinite `v` or a materially negative
+    variance (in `v` or in `J v J'`). It clamps only rounding-sized
+    negatives, in `v` and `se` alike. Before, `sqrt(abs(.))` hid them.
+  - The pubtable extension builds `GAMMA_` row names as native strings,
+    so Food and Footwear no longer both become `GAMMA_Fo`, and it rejects
+    repeated row names. Incidence group labels keep enough digits for
+    non-integer codes (1.1 and 1.2 used to both print as `G1`).
+  - Explicit finiteness checks: the `quaidsEvalPoint` weights and their
+    sum, the Slutzky tolerance and inputs (inf and NaN rejected).
+  - The `quaidsSlutzkyFit` page and source now describe the matrix as the
+    structural system evaluated at the supplied coefficients, which for
+    LA-AIDS and Stone QUAIDS is not the derivative of the one-step
+    regression. They also say symmetry holds only when imposed
+    successfully, and that the zero eigenvalue from adding-up belongs to
+    `s`, not necessarily to its symmetric part.
+- Tests: `tests/quaids_post_test.e` (53 checks, including captured
+  printer output for each test-reporting case and a chi2(2)
+  overidentification tail), `tests/quaids_slutzkyfit_test.e` (73,
+  including a hand-computed 3-good answer, the full `J v J'` against
+  central differences, zero and near-zero shares, and exogenous fits),
+  `tests/quaids_data_test.e` (11) and `tests/quaids_pubtable_ext_test.e`
+  (22, pubtable-gated). There are 30 new guard scripts under
+  `tests/guard_error_cases/`; a stage C block in
+  `tests/package_public_api.e` and `package_public_api_core_only.e`.
+  18 command-reference pages; `docs/public-api.json` lists the 18
+  procedures, the 4 structs and the `pubtable_extension` optional module.
+- Examples: `00`, `05`, `06`, `08` and `13` use `quaidsEvalPoint()`
+  instead of slicing the mean by hand; `00` and `13` name the goods with
+  `quaidsSetNames()`; `05` adds `quaidsSlutzkyFit()`; `08` adds
+  `quaidsRobustFullFit()`; `13` adds robust-SE tables through the
+  extension module.
+- `tests/run_examples_smoke.ps1` now fails an example that stops before its
+  last line (an `errorlog` guard followed by `end`, or an early `end`): each
+  example runs as a temporary copy with a completion marker appended.
 
 ### Changed
 

@@ -1,0 +1,621 @@
+#include quaids.sdf
+
+/*
+** quaidspost.src
+**
+** Stage C of the fresh-user readiness audit (additive API). Post-estimation
+** helpers that remove manual workarounds, without changing any existing
+** procedure or struct:
+**
+**   quaidsEvalPoint()      evaluation point (with the constant) from a fit
+**   quaidsNameVector()     names -> the legacy name vector the printers use
+**   quaidsSetNames()       name the goods, shifters and instruments of a fit
+**   quaidsTier()           support tier of a quaidsFit() result
+**   quaidsWorkflowTier()   support tier of a quaidsWorkflowFit() result
+**   quaidsAddEndogTest()   fill qOut.endogTest* for an IV fit
+**   quaidsRobustFullFit()  quaidsRobustFit() plus the full-basis covariance
+**   printQuaidsWorkflow()  printed report of a quaidsWorkflowOut
+**
+** src/quaids.sdf and the other shipped files are hashed by freeze manifests
+** (see dev/ROADMAP.md), so the one new struct, quaidsRobustFullOut, is
+** defined here (the quaidsstability.src precedent) and nothing in the
+** existing files is edited.
+*/
+
+struct quaidsRobustFullOut {
+    matrix n;          // number of goods
+    matrix nint;       // number of extra intercept-shifter variables
+    matrix n1;         // number of independently estimated equations
+    matrix nobs;
+    matrix nClusters;  // unique clusters; == nobs for the robust (no cluster) case
+    matrix wnam;       // legacy character matrix of good names
+    matrix b;          // quaidsRobustOut.b: reduced k x n1 basis
+    matrix v;          // quaidsRobustOut.v: covariance of vec(b)
+    matrix se;         // quaidsRobustOut.se
+    matrix bestB;      // full basis, the layout of qOut.bestB
+    matrix bestV;      // robust covariance of vec(bestB), the basis of qOut.bestV
+    matrix bestSE;     // sqrt(diag(bestV)) reshaped to the shape of bestB
+};
+
+
+/*******************************************************************************
+**
+** QUAIDSEVALPOINT
+**
+** Purpose:  the evaluation point the point procedures (quaidsElasFit,
+**           quaidsSharesFit, quaidsWelfareFit, quaidsSlutzkyFit) take,
+**           built from a fit: the mean of the intercept block WITH the
+**           leading constant, the mean log prices and the mean log total
+**           expenditure. Unweighted by default; a Tx1 weight gives the
+**           weighted mean.
+**
+** Format:   { intcptPt, pricesPt, totexpPt } = quaidsEvalPoint(qOut, prices, totexp, weight=0);
+**
+** Input:    qOut   -- struct quaidsOut from quaidsFit() on the same sample.
+**           prices -- Txn log prices, as passed to quaidsFit().
+**           totexp -- Tx1 log total expenditure, as passed to quaidsFit().
+**           weight -- scalar 0 (default, unweighted mean), or a Tx1 vector
+**                     of nonnegative weights with a positive sum.
+**
+** Output:   intcptPt -- (1+nint)x1, constant first.
+**           pricesPt -- nx1.
+**           totexpPt -- scalar.
+**
+** The unweighted point is exactly what quaidsWorkflowFit() stores in
+** wfOut.evalIntcpt/evalPrices/evalTotexp, and the weighted one what
+** quaidsSurveyWorkflowFit() stores.
+**
+*******************************************************************************/
+
+/* 1 only for a nonempty numeric matrix of finite, non-missing values */
+proc (1) = _quaidsPostFinite(x);
+    if type(x) /= 6 or rows(x) == 0 or cols(x) == 0;
+        retp(0);
+    endif;
+    if ismiss(x);
+        retp(0);
+    endif;
+    if sumc(vec(x .== x)) /= rows(x)*cols(x);
+        retp(0);
+    endif;
+    if maxc(abs(vec(x))) >= __INFp;
+        retp(0);
+    endif;
+    retp(1);
+endp;
+
+proc (3) = quaidsEvalPoint(struct quaidsOut qOut, prices, totexp, weight=0);
+    local nobs, n, nint, m_, wsum, wgt;
+
+    nobs = rows(qOut.intcptFull);
+    n = qOut.n;
+    nint = qOut.nint;
+    if rows(prices) /= nobs or cols(prices) /= n;
+        errorlog "quaidsEvalPoint: prices must be T x n, the matrix passed to quaidsFit() (T = "
+            $+ ftos(nobs, "%*.*lf", 1, 0) $+ ", n = " $+ ftos(n, "%*.*lf", 1, 0) $+ ").";
+        end;
+    endif;
+    if rows(totexp) /= nobs or cols(totexp) /= 1;
+        errorlog "quaidsEvalPoint: totexp must be a T x 1 vector, the one passed to quaidsFit() (T = "
+            $+ ftos(nobs, "%*.*lf", 1, 0) $+ ").";
+        end;
+    endif;
+
+    if rows(weight)*cols(weight) == 1;
+        if scalmiss(weight) or weight /= 0;
+            errorlog "quaidsEvalPoint: weight must be scalar 0 (unweighted) or a T x 1 vector of nonnegative weights.";
+            end;
+        endif;
+        m_ = meanc(qOut.intcptFull~prices~totexp);
+    else;
+        if rows(weight) /= nobs or cols(weight) /= 1;
+            errorlog "quaidsEvalPoint: weight must be scalar 0 (unweighted) or a T x 1 vector of nonnegative weights.";
+            end;
+        endif;
+        if not _quaidsPostFinite(weight);
+            errorlog "quaidsEvalPoint: weight must contain only finite, non-missing values (no NaN or infinity).";
+            end;
+        endif;
+        if minc(weight) < 0;
+            errorlog "quaidsEvalPoint: weight must be nonnegative.";
+            end;
+        endif;
+        wsum = sumc(weight);
+        if not _quaidsPostFinite(wsum);
+            errorlog "quaidsEvalPoint: the total weight is not finite (it overflows); rescale the weights.";
+            end;
+        endif;
+        if wsum <= 0;
+            errorlog "quaidsEvalPoint: weight must have positive total weight.";
+            end;
+        endif;
+        wgt = weight/wsum;
+        m_ = (wgt'(qOut.intcptFull~prices~totexp))';
+    endif;
+
+    retp(m_[1:1+nint], m_[1+nint+1:1+nint+n], m_[1+nint+n+1]);
+endp;
+
+
+/*******************************************************************************
+**
+** QUAIDSNAMEVECTOR
+**
+** Purpose:  convert names (a string array such as "Food" $| "Housing", a
+**           single string, or a legacy character matrix) to the legacy
+**           character-matrix column vector the printers and the pubtable
+**           adapters read (qOut.wnam, wfOut.wnam, elasOut.wnam, ...).
+**
+** Format:   nm = quaidsNameVector(names);
+**           elasOut.wnam = quaidsNameVector("Food" $| "Housing" $| "Other");
+**
+** Names longer than 8 characters are cut to 8 (a legacy character-matrix
+** cell holds 8). Names that become identical after the cut are an error.
+**
+*******************************************************************************/
+
+proc (1) = quaidsNameVector(names);
+    local sa, t;
+    sa = _quaidsNamesToSA(names, "quaidsNameVector");
+    t = strsect(sa, 1, 8);
+    if rows(unique(t)) /= rows(t);
+        errorlog "quaidsNameVector: names must be distinct in their first 8 characters (a legacy name cell holds 8 characters).";
+        end;
+    endif;
+    retp(0 $+ t);
+endp;
+
+/* names as a native string-array column; type 6 (legacy), 13 (string) or
+   15 (string array) */
+proc (1) = _quaidsNamesToSA(names, caller);
+    local sa, ty;
+    ty = type(names);
+    if ty == 13;
+        sa = names $| "";
+        sa = sa[1];
+    elseif ty == 15;
+        sa = vec(names);
+    elseif ty == 6;
+        sa = vec(names) $| "";
+        sa = sa[1:rows(sa)-1];
+    else;
+        errorlog caller $+ ": names must be a string, a string array (e.g. \"Food\" $| \"Housing\") or a character matrix.";
+        end;
+    endif;
+    retp(sa);
+endp;
+
+
+/*******************************************************************************
+**
+** QUAIDSSETNAMES
+**
+** Purpose:  name the goods (and optionally the intercept shifters and the
+**           instruments) of a fit, so printQuaids(), ptFromQuaids() and the
+**           other reports print them instead of W1..Wn, X1.., Z1...
+**
+** Format:   qOut = quaidsSetNames(qOut, goodNames, shifterNames=0, instrNames=0);
+**
+** Input:    qOut         -- struct quaidsOut from quaidsFit().
+**           goodNames    -- n names, in the order of the share columns.
+**           shifterNames -- scalar 0 (default: unchanged) or nint names,
+**                           one per intercept-shifter column (the constant
+**                           keeps the name CONSTANT).
+**           instrNames   -- scalar 0 (default: unchanged) or one name per
+**                           instrument column.
+**
+**           Each may be a string array, a single string or a character
+**           matrix; see quaidsNameVector() for the 8-character limit.
+**
+** Output:   qOut with wnam (and xnam, znam) replaced; nothing else changes.
+**
+** Post-estimation procedures that build their own names from the control
+** struct (quaidsElasFit, quaidsSharesFit, ...) still print W1..Wn; set their
+** wnam field with quaidsNameVector(), or pass qOut.wnam:
+** elasOut.wnam = qOut.wnam;
+**
+*******************************************************************************/
+
+proc (struct quaidsOut) = quaidsSetNames(struct quaidsOut qOut, goodNames, shifterNames=0, instrNames=0);
+    local nm;
+
+    nm = _quaidsSetNamesPart(goodNames, qOut.n, "goodNames", "qOut.n", 0);
+    qOut.wnam = nm;
+
+    if not _quaidsIsZeroArg(shifterNames);
+        nm = _quaidsSetNamesPart(shifterNames, qOut.nint, "shifterNames", "qOut.nint", 1);
+        qOut.xnam = (0 $+ "CONSTANT") | nm;
+    endif;
+
+    if not _quaidsIsZeroArg(instrNames);
+        nm = _quaidsSetNamesPart(instrNames, qOut.ninst, "instrNames", "qOut.ninst", 1);
+        qOut.znam = nm;
+    endif;
+
+    retp(qOut);
+endp;
+
+/* 1 if x is the numeric scalar 0 (the "leave unchanged" default) */
+proc (1) = _quaidsIsZeroArg(x);
+    if type(x) /= 6;
+        retp(0);
+    endif;
+    if rows(x)*cols(x) /= 1;
+        retp(0);
+    endif;
+    if scalmiss(x);
+        retp(0);
+    endif;
+    retp(x == 0);
+endp;
+
+proc (1) = _quaidsSetNamesPart(names, want, argName, field, allowNone);
+    local sa;
+    if want == 0 and allowNone;
+        errorlog "quaidsSetNames: " $+ argName $+ " was given, but the fit has none (" $+ field $+ " = 0); pass 0.";
+        end;
+    endif;
+    sa = _quaidsNamesToSA(names, "quaidsSetNames");
+    if rows(sa) /= want;
+        errorlog "quaidsSetNames: " $+ argName $+ " must hold " $+ ftos(want, "%*.*lf", 1, 0)
+            $+ " names (" $+ field $+ " = " $+ ftos(want, "%*.*lf", 1, 0) $+ "); it holds " $+ ftos(rows(sa), "%*.*lf", 1, 0) $+ ".";
+        end;
+    endif;
+    retp(quaidsNameVector(sa));
+endp;
+
+
+/*******************************************************************************
+**
+** QUAIDSTIER / QUAIDSWORKFLOWTIER
+**
+** Purpose:  the support tier of a fit, as in the README tier table:
+**           "Stable" for LA-AIDS (aCtl.linear = 1, aCtl.maxiter = 1) in the
+**           default IV mode, "Experimental" for everything else (Stone
+**           QUAIDS, iterated AIDS, QUAIDS, and the exogenous mode).
+**
+** Format:   tier = quaidsTier(qOut);
+**           tier = quaidsWorkflowTier(wfOut);
+**
+** The tier describes the estimator, not this fit: an Experimental fit still
+** needs qOut.converged == 1 and the stability diagnostic before use.
+**
+*******************************************************************************/
+
+proc (1) = quaidsTier(struct quaidsOut qOut);
+    local exog;
+    exog = 0;
+    if rows(qOut.exogenous) == 1;
+        exog = qOut.exogenous == 1;
+    endif;
+    retp(_quaidsTierOf(qOut.model, exog));
+endp;
+
+proc (1) = quaidsWorkflowTier(struct quaidsWorkflowOut wfOut);
+    retp(_quaidsTierOf(wfOut.model, wfOut.expenditureMode $== "exogenous"));
+endp;
+
+proc (1) = _quaidsTierOf(model, exog);
+    if model $== "LA-AIDS" and not exog;
+        retp("Stable");
+    endif;
+    retp("Experimental");
+endp;
+
+
+/*******************************************************************************
+**
+** QUAIDSADDENDOGTEST
+**
+** Purpose:  fill qOut.endogTestValid/Stat/Pval/Df/Reason for a fit in the
+**           default IV mode, where quaidsFit() leaves them missing. The test
+**           is the Wald test that the n-1 control-function (u) coefficients
+**           are zero, the one quaidsExogeneityTest() and quaidsWorkflowFit()
+**           report; an exogenous-mode fit already carries its own test and
+**           is returned unchanged.
+**
+** Format:   qOut = quaidsAddEndogTest(qOut, v=0);
+**
+** Input:    v -- scalar 0 (default, qOut.bestV) or another covariance of
+**                vec(qOut.bestB), as for quaidsExogeneityTest() (e.g. a
+**                replicate-weight or bootstrap covariance). The robust
+**                (sandwich) version of the test is not validated in this
+**                release; see quaidsExogeneityTest's Remarks.
+**
+** A fit that did not converge gets endogTestValid = 0 and the reason
+** "IV fit did not converge", as in quaidsWorkflowFit().
+**
+*******************************************************************************/
+
+proc (struct quaidsOut) = quaidsAddEndogTest(struct quaidsOut qOut, v=0);
+    local d, valid, stat, pval, df, reason, uc, ucse;
+
+    if qOut.nu /= 1;
+        retp(qOut);
+    endif;
+    d = rows(qOut.bestB)*qOut.n;
+    if rows(v)*cols(v) == 1;
+        if scalmiss(v) or v /= 0;
+            errorlog "quaidsAddEndogTest: v must be scalar 0 (use qOut.bestV) or a covariance of vec(qOut.bestB).";
+            end;
+        endif;
+        v = qOut.bestV;
+    elseif rows(v) /= d or cols(v) /= d;
+        errorlog "quaidsAddEndogTest: v must be a " $+ ftos(d, "%*.*lf", 1, 0) $+ " x " $+ ftos(d, "%*.*lf", 1, 0)
+            $+ " covariance of vec(qOut.bestB), the basis of qOut.bestV.";
+        end;
+    endif;
+
+    if qOut.converged /= 1;
+        qOut.endogTestValid = 0;
+        qOut.endogTestStat = miss(0, 0);
+        qOut.endogTestPval = miss(0, 0);
+        qOut.endogTestDf = qOut.n - 1;
+        qOut.endogTestReason = "IV fit did not converge";
+        retp(qOut);
+    endif;
+
+    { valid, stat, pval, df, reason, uc, ucse } = _quaidsUWald(qOut.bestB, v, qOut.n);
+    qOut.endogTestValid = valid;
+    qOut.endogTestStat = stat;
+    qOut.endogTestPval = pval;
+    qOut.endogTestDf = df;
+    qOut.endogTestReason = reason;
+    retp(qOut);
+endp;
+
+
+/*******************************************************************************
+**
+** QUAIDSROBUSTFULLFIT
+**
+** Purpose:  quaidsRobustFit() and quaidsRobustCovariance() in one call: the
+**           robust or cluster-robust covariance in both the reduced basis
+**           (b, v, se: exactly quaidsRobustFit()'s) and the full basis of
+**           qOut.bestB (bestB, bestV, bestSE), which the point procedures
+**           take directly.
+**
+** Format:   rfOut = quaidsRobustFullFit(qOut, w, prices, totexp, aCtl, clusterId=0, weight=0);
+**
+** Input:    as quaidsRobustFit(). Pass the same weight as the fit.
+**
+** Output:   struct quaidsRobustFullOut (defined in quaidspost.src).
+**
+*******************************************************************************/
+
+proc (struct quaidsRobustFullOut) = quaidsRobustFullFit(struct quaidsOut qOut, w, prices, totexp, struct quaidsControl aCtl, clusterId=0, weight=0);
+    local bF, vF;
+    struct quaidsRobustOut rOut;
+    struct quaidsRobustFullOut out;
+
+    rOut = quaidsRobustFit(qOut, w, prices, totexp, aCtl, clusterId, weight);
+    { bF, vF } = quaidsRobustCovariance(qOut, rOut, aCtl);
+
+    out.n = rOut.n;
+    out.nint = rOut.nint;
+    out.n1 = rOut.n1;
+    out.nobs = rOut.nobs;
+    out.nClusters = rOut.nClusters;
+    out.wnam = rOut.wnam;
+    out.b = rOut.b;
+    out.v = rOut.v;
+    out.se = rOut.se;
+    out.bestB = bF;
+    out.bestV = vF;
+    out.bestSE = reshape(sqrt(diag(vF)), cols(bF), rows(bF))';
+    retp(out);
+endp;
+
+
+/*******************************************************************************
+**
+** PRINTQUAIDSWORKFLOW
+**
+** Purpose:  print a quaidsWorkflowFit() / quaidsSurveyWorkflowFit() /
+**           quaidsWorkflowScenarioFit() result: model and support tier,
+**           preflight summary, convergence, stability label, tests,
+**           evaluation point, shares and income elasticities with
+**           classical and robust SEs, the price-elasticity matrices, and
+**           the welfare scenario when there is one.
+**
+** Format:   printQuaidsWorkflow(wfOut, seType="classical");
+**
+** Input:    seType -- "classical" (default) or "robust": the SE printed
+**                     under the price-elasticity matrices. Shares, income
+**                     elasticities and welfare always show both.
+**
+** Prints nothing about coefficients; for a coefficient table, refit with
+** quaidsFit() and call printQuaids() (the workflow keeps bestB/bestV only).
+**
+*******************************************************************************/
+
+proc (0) = printQuaidsWorkflow(struct quaidsWorkflowOut wfOut, seType="classical");
+    local n, wnam, i, rob, txt;
+    struct quaidsElasOut eo;
+
+    if not (seType $== "classical" or seType $== "robust");
+        errorlog "printQuaidsWorkflow: seType must be \"classical\" or \"robust\".";
+        end;
+    endif;
+
+    n = wfOut.n;
+    wnam = wfOut.wnam;
+    rob = wfOut.postRobustValid == 1;
+
+    print;
+    print "" $+ "QUAIDS WORKFLOW REPORT";
+    print "" $+ "Model: " $+ wfOut.model $+ "   support tier: " $+ quaidsWorkflowTier(wfOut)
+        $+ "   expenditure: " $+ wfOut.expenditureMode;
+    print "" $+ "Observations: " $+ _quaidsFmtWf(wfOut.nobs, 0) $+ "   goods: " $+ _quaidsFmtWf(n, 0)
+        $+ "   shifters: " $+ _quaidsFmtWf(wfOut.nint, 0) $+ "   homogeneity imposed: " $+ _quaidsFmtWf(wfOut.homogeneous, 0);
+    if wfOut.weighted == 1;
+        print "" $+ "Estimator weights: yes   sum " $+ _quaidsFmtWf(wfOut.weightSum, 2) $+ "   effective N " $+ _quaidsFmtWf(wfOut.effN, 1);
+    endif;
+    if wfOut.surveyWeighted == 1;
+        print "" $+ "Evaluation point: survey-weighted mean";
+    else;
+        print "" $+ "Evaluation point: unweighted sample mean";
+    endif;
+    print;
+
+    print "" $+ "Preflight: ok " $+ _quaidsFmtWf(wfOut.preflightOk, 0) $+ "   errors " $+ _quaidsFmtWf(wfOut.preflightErrors, 0)
+        $+ "   warnings " $+ _quaidsFmtWf(wfOut.preflightWarnings, 0) $+ "   negative share cells "
+        $+ _quaidsFmtWf(wfOut.preflightNegativeShareCount, 0) $+ "   zero share cells " $+ _quaidsFmtWf(wfOut.preflightZeroShareCount, 0);
+    if wfOut.preflightOk /= 1;
+        print "" $+ "  Preflight reported a hard problem; run printQuaidsPreflight(quaidsPreflight(...)) for details.";
+    endif;
+    print "" $+ "Converged: " $+ _quaidsFmtWf(wfOut.converged, 0) $+ "   iterations " $+ _quaidsFmtWf(wfOut.iterations, 0)
+        $+ "   stability: " $+ wfOut.stabilityLabel;
+    if wfOut.converged /= 1;
+        print "" $+ "  The fit did not converge: no shares, elasticities or robust SEs were computed.";
+    endif;
+    print;
+
+    /* Demand-system tests read the estimated coefficients, so they are
+       reported only for a converged fit (the workflow can fill some of
+       them before it checks convergence). The first-stage statistics come
+       from the first-stage regression alone and are reported either way,
+       in their own block. */
+    print "" $+ "DEMAND-SYSTEM TESTS";
+    if wfOut.converged /= 1;
+        print "" $+ "  Not reported: the fit did not converge, so symmetry, overidentification, quadratic-term";
+        print "" $+ "  and expenditure-endogeneity results would describe a failed iterate.";
+    else;
+        if wfOut.symValid == 1;
+            print "" $+ "  Symmetry (given homogeneity): chi2(" $+ _quaidsFmtWf(wfOut.symDf, 0) $+ ") = "
+                $+ _quaidsFmtWf(wfOut.symStat, 3) $+ ", p = " $+ _quaidsFmtWf(wfOut.symPval, 4);
+        elseif wfOut.homogeneous == 1;
+            print "" $+ "  Symmetry: not available (the symmetry-constrained step failed to invert; the homogeneity-only estimate is reported)";
+        else;
+            print "" $+ "  Symmetry: not computed (homogeneity not imposed)";
+        endif;
+        if wfOut.overidValid == 1;
+            i = 1;
+            do while i <= rows(wfOut.overidFstat);
+                print "" $+ "  Overidentification, eq. " $+ _quaidsFmtWf(i, 0) $+ ": chi2(" $+ _quaidsFmtWf(wfOut.overidDf, 0) $+ ") = "
+                    $+ _quaidsFmtWf(wfOut.overidFstat[i], 3) $+ ", p = " $+ _quaidsFmtWf(wfOut.overidPvf[i], 4);
+                i = i + 1;
+            endo;
+        elseif wfOut.expenditureMode $== "exogenous";
+            print "" $+ "  Overidentification: not defined in exogenous mode (no control function)";
+        else;
+            print "" $+ "  Overidentification: not computed (exactly identified: as many instruments as endogenous regressors)";
+        endif;
+        if wfOut.quadraticValid == 1;
+            print "" $+ "  Quadratic term: chi2(" $+ _quaidsFmtWf(wfOut.quadraticDf, 0) $+ ") = "
+                $+ _quaidsFmtWf(wfOut.quadraticStat, 3) $+ ", p = " $+ _quaidsFmtWf(wfOut.quadraticPval, 4);
+        elseif wfOut.linear == 1;
+            print "" $+ "  Quadratic term: not applicable (linear model)";
+        else;
+            print "" $+ "  Quadratic term: not computed (homogeneity imposed)";
+        endif;
+        if wfOut.endogTestValid == 1;
+            print "" $+ "  Expenditure endogeneity (u coefficients = 0): chi2(" $+ _quaidsFmtWf(wfOut.endogTestDf, 0) $+ ") = "
+                $+ _quaidsFmtWf(wfOut.endogTestStat, 3) $+ ", p = " $+ _quaidsFmtWf(wfOut.endogTestPval, 4);
+        else;
+            print "" $+ "  Expenditure endogeneity: not computed";
+        endif;
+    endif;
+    print;
+    if not scalmiss(wfOut.ivPartialF);
+        print "" $+ "FIRST STAGE (the expenditure regression alone; valid whether or not the demand system converged)";
+        txt = "  Excluded-instrument F = " $+ _quaidsFmtWf(wfOut.ivPartialF, 2)
+            $+ ", partial R2 = " $+ _quaidsFmtWf(wfOut.ivPartialRsq, 4);
+        if not scalmiss(wfOut.ivWeak10Size);
+            if wfOut.ivWeak10Size == 1;
+                txt = txt $+ " (below the Stock-Yogo 10% size value)";
+            endif;
+        endif;
+        print "" $+ txt;
+        print;
+    endif;
+
+    if wfOut.postValid /= 1;
+        retp;
+    endif;
+
+    print "" $+ "EVALUATION POINT";
+    print "" $+ "  log total expenditure: " $+ _quaidsFmtWf(wfOut.evalTotexp, 4);
+    i = 1;
+    do while i <= n;
+        print "" $+ "  log price " $+ _quaidsNameCell(wnam, i) $+ ": " $+ _quaidsFmtWf(wfOut.evalPrices[i], 4);
+        i = i + 1;
+    endo;
+    print;
+
+    print "" $+ "PREDICTED BUDGET SHARES AND INCOME ELASTICITIES";
+    if rob;
+        print "" $+ sprintf("%-8s %10s %10s %10s %12s %10s %10s", "Good", "Share", "SE", "robust SE", "Income el.", "SE", "robust SE");
+    else;
+        print "" $+ sprintf("%-8s %10s %10s %12s %10s", "Good", "Share", "SE", "Income el.", "SE");
+    endif;
+    i = 1;
+    do while i <= n;
+        if rob;
+            print "" $+ sprintf("%-8s %10.4f %10.4f %10.4f %12.4f %10.4f %10.4f", _quaidsNameCell(wnam, i),
+                wfOut.shares[i], wfOut.sharesSE[i], wfOut.sharesRobustSE[i],
+                wfOut.incomeElas[i], wfOut.incomeElasSE[i], wfOut.incomeElasRobustSE[i]);
+        else;
+            print "" $+ sprintf("%-8s %10.4f %10.4f %12.4f %10.4f", _quaidsNameCell(wnam, i),
+                wfOut.shares[i], wfOut.sharesSE[i], wfOut.incomeElas[i], wfOut.incomeElasSE[i]);
+        endif;
+        i = i + 1;
+    endo;
+    if rob;
+        print "" $+ "Robust SEs: " $+ _quaidsFmtWf(wfOut.robustNClusters, 0) $+ " clusters (equal to N when no cluster id was given).";
+    endif;
+    print;
+
+    eo.n = n;
+    eo.wnam = wnam;
+    eo.er = wfOut.incomeElas;
+    eo.ep = wfOut.priceElas;
+    eo.epc = wfOut.compPriceElas;
+    if seType $== "robust" and rob;
+        print "" $+ "Price elasticities with robust SEs in parentheses.";
+        eo.ser = wfOut.incomeElasRobustSE;
+        eo.sep = wfOut.priceElasRobustSE;
+        eo.sepc = wfOut.compPriceElasRobustSE;
+    else;
+        if seType $== "robust";
+            print "" $+ "Robust SEs are not available; classical SEs in parentheses.";
+        else;
+            print "" $+ "Price elasticities with classical SEs in parentheses.";
+        endif;
+        eo.ser = wfOut.incomeElasSE;
+        eo.sep = wfOut.priceElasSE;
+        eo.sepc = wfOut.compPriceElasSE;
+    endif;
+    call printQuaidsElas(eo);
+
+    if wfOut.welfareValid == 1;
+        print "" $+ "WELFARE SCENARIO (money at the base point; positive = loss)";
+        if wfOut.welfareRobustValid == 1;
+            print "" $+ sprintf("%-8s %12s %10s %10s", "", "Estimate", "SE", "robust SE");
+            print "" $+ sprintf("%-8s %12.4f %10.4f %10.4f", "CV", wfOut.cv, wfOut.seCV, wfOut.seCVRobust);
+            print "" $+ sprintf("%-8s %12.4f %10.4f %10.4f", "EV", wfOut.ev, wfOut.seEV, wfOut.seEVRobust);
+        else;
+            print "" $+ sprintf("%-8s %12s %10s", "", "Estimate", "SE");
+            print "" $+ sprintf("%-8s %12.4f %10.4f", "CV", wfOut.cv, wfOut.seCV);
+            print "" $+ sprintf("%-8s %12.4f %10.4f", "EV", wfOut.ev, wfOut.seEV);
+        endif;
+        print;
+    endif;
+endp;
+
+proc (1) = _quaidsFmtWf(x, d);
+    if rows(x)*cols(x) /= 1;
+        retp("n/a");
+    endif;
+    if scalmiss(x);
+        retp(".");
+    endif;
+    retp(ftos(x, "%*.*lf", 1, d));
+endp;
+
+/* cell i of a legacy name vector as a native string */
+proc (1) = _quaidsNameCell(nm, i);
+    local sa;
+    sa = nm[i] $| "";
+    retp(sa[1]);
+endp;

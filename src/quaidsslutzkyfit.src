@@ -1,0 +1,434 @@
+#include quaids.sdf
+
+/*
+** quaidsslutzkyfit.src
+**
+** Stage C of the fresh-user readiness audit (finding U6): the Slutzky
+** matrix as returned values. quaidsSlutzky() (quaidsslutzky.src, frozen)
+** only prints eigenvalue summaries; these procedures return the matrix at a
+** point with delta-method standard errors, and, over a sample, which
+** observations violate negative semidefiniteness. The two structs are
+** defined here (src/quaids.sdf is hashed by freeze manifests; the
+** quaidsstability.src precedent).
+**
+** Convention. s[i, j] = w_i * e*_ij, the compensated (Hicksian) price
+** elasticity of good i with respect to price j times the share of good i:
+** the share form of the Slutzky matrix, rows = goods, columns = prices,
+** the layout of quaidsElasFit()'s epc (s = diag(w) * epc algebraically).
+** It is computed directly, without dividing by w, so a zero fitted share
+** gives a finite matrix:
+**   s = M - diag(w) + (w + dw/dln x) * w',
+**   M[i, j] = gamma[j, i] - (dw_i/dln x) * (alpha_j + sum_k (gamma_jk + gamma_kj)/2 ln p_k)
+**             - lambda_i * (ln x - ln a)^2 / b(p) * beta_j      (QUAIDS only),
+** the log-price derivative of the shares at fixed ln x, with the translog
+** price index ln a(p) and b(p) = prod p_k^beta_k.
+**
+** What it is. This is the structural AIDS/QUAIDS demand system evaluated
+** at the supplied coefficients -- the post-estimation convention of
+** quaidsElasFit() (_quaidsElas), for every model including the one-step
+** ones. It is NOT the derivative of the one-step regression itself:
+** LA-AIDS and Stone QUAIDS estimate with a fixed Stone price index built
+** from mean shares (and, for Stone QUAIDS, the plain square of the
+** deflated expenditure), whose log-price derivatives differ. Homogeneity
+** and symmetry hold in s only when they were imposed successfully in the
+** fit (qOut.homogeneous = 1 and qOut.symValid = 1).
+**
+** Adding-up makes the columns of s sum to zero, so s itself has a zero
+** eigenvalue (left eigenvector of ones). That need not be an eigenvalue
+** of the symmetric part (s + s')/2 reported here; it is one when the rows
+** sum to zero as well (homogeneity imposed).
+**
+** Relation to quaidsSlutzky(). quaidsSlutzky() builds
+** -diag(w) + w'w + gamma + (beta'beta + ...) * ln(x/a), which is this
+** matrix (transposed) only when gamma is symmetric: it replaces the
+** price-index derivative alpha_j + sum_k (gamma_jk + gamma_kj)/2 ln p_k by
+** the share equation's alpha_j + sum_k gamma_kj ln p_k. With symmetry
+** imposed successfully the two agree to rounding; on an unconstrained fit
+** they differ, and this file's matrix is the structural derivative
+** described above. (quaidsSlutzky() itself is unchanged; stage D.)
+**
+** Layout. b is in the layout of the fit's bestB: the 1 + nint intercept
+** rows (constant first), n gamma rows, beta, lambda (QUAIDS), and, for an
+** IV fit only, the u row (ignored here). The expenditure mode of aCtl
+** fixes the expected row count (IV: k + 1; exogenous: k, with
+** k = 1 + nint + n + 1 + (QUAIDS)), and the intercept point must start with
+** the constant 1, so a point with the constant left out is an error
+** rather than a shifted layout. A hand-built b for an IV control needs a
+** u row (zeros will do).
+**
+** Negativity. A matrix is negative semidefinite when x's x <= 0 for every
+** x, which depends only on its symmetric part (s + s')/2. The eigenvalues
+** reported are those of the symmetric part, in ascending order; nsd = 1
+** when the largest is at most tol * max(1, max |eigenvalue|).
+*/
+
+struct quaidsSlutzkyOut {
+    matrix n;        // number of goods
+    matrix wnam;     // legacy character matrix of good names
+    matrix s;        // n x n, s[i, j] = w_i * e*_ij
+    matrix se;       // n x n, delta-method standard errors of s
+    matrix v;        // n^2 x n^2, delta-method covariance of vec(s)
+    matrix shares;   // n x 1, fitted shares at the point
+    matrix eigval;   // n x 1, eigenvalues of (s + s')/2, ascending
+    matrix maxEig;   // largest eigenvalue
+    matrix nsd;      // 1 if negative semidefinite within tol, else 0
+    matrix tol;      // relative tolerance used for nsd
+};
+
+struct quaidsSlutzkySampleOut {
+    matrix n;            // number of goods
+    matrix nobs;         // observations evaluated
+    matrix eigval;       // nobs x n, eigenvalues of the symmetric part, ascending per row
+    matrix maxEig;       // nobs x 1, largest eigenvalue per observation
+    matrix violates;     // nobs x 1, 1 if the observation is not NSD within tol
+    matrix nViolate;     // number of violating observations
+    matrix shareViolate; // nViolate / nobs
+    matrix tol;          // relative tolerance used
+};
+
+
+/*
+** _quaidsSlutzkyPt -- Slutzky matrix (share form, rows = goods) and fitted
+** shares at one point. intcpt is (1+nint)x1 WITH the constant, prices nx1
+** log prices, totexp scalar log total expenditure; b in bestB's layout
+** (trailing u rows are ignored). s = diag(w) * epc, with epc from
+** _quaidsElas() (the quaidsElasFit() point formula) and w the fitted shares
+** (the quaidsSharesFit() formula).
+*/
+proc (2) = _quaidsSlutzkyPt(b, intcpt, prices, totexp, struct quaidsControl aCtl);
+    local nint, n, alpha, gama, _beta, lambda, a_p, lx, w, b_p, lx2, dw_dx, m;
+
+    nint = rows(intcpt);
+    n = rows(prices);
+    alpha = intcpt'b[1:nint, .];
+    gama = b[nint+1:nint+n, .];
+    _beta = b[nint+n+1, .];
+
+    a_p = aCtl.alpha0 + alpha*prices + .5*prices'gama*prices;
+    lx = totexp - a_p;
+    w = alpha' + gama'prices + _beta'lx;
+    dw_dx = _beta';
+    if not aCtl.linear;
+        lambda = b[nint+n+2, .];
+        b_p = exp(_beta*prices);
+        lx2 = (lx^2)./b_p;
+        w = w + lambda'lx2;
+        dw_dx = dw_dx + 2*lambda'lx/b_p;
+    endif;
+
+    /* the same terms as _quaidsElas(), before its division by w */
+    m = gama' - dw_dx*(alpha + .5*prices'(gama+gama'));
+    if not aCtl.linear;
+        m = m - lambda'lx2*_beta;
+    endif;
+    retp(m - diagrv(eye(n), w) + (w + dw_dx)*w', w);
+endp;
+
+/* 1 only for a nonempty numeric matrix of finite, non-missing values */
+proc (1) = _quaidsSlutzkyFinite(x);
+    if type(x) /= 6 or rows(x) == 0 or cols(x) == 0;
+        retp(0);
+    endif;
+    if ismiss(x);
+        retp(0);
+    endif;
+    if sumc(vec(x .== x)) /= rows(x)*cols(x);
+        retp(0);
+    endif;
+    if maxc(abs(vec(x))) >= __INFp;
+        retp(0);
+    endif;
+    retp(1);
+endp;
+
+/* expected rows of b: 1 + nint + n + 1 (+1 QUAIDS) (+1 u row, IV only) */
+proc (1) = _quaidsSlutzkyRowsB(nint1, n, struct quaidsControl aCtl, caller);
+    retp(nint1 + n + 1 + (not aCtl.linear) + (1 - _quaidsExogMode(aCtl, caller)));
+endp;
+
+/* ascending eigenvalues of the symmetric part, and the NSD flag */
+proc (3) = _quaidsSlutzkyEig(s, tol);
+    local e, mx, sc;
+    e = eigh((s + s')/2);
+    e = sortc(e, 1);
+    mx = e[rows(e)];
+    sc = maxc(1|maxc(abs(e)));
+    retp(e, mx, mx <= tol*sc);
+endp;
+
+proc (1) = _quaidsSlutzkyCheckTol(tol, caller);
+    if rows(tol)*cols(tol) /= 1;
+        errorlog caller $+ ": tol must be a nonnegative scalar.";
+        end;
+    endif;
+    if not _quaidsSlutzkyFinite(tol);
+        errorlog caller $+ ": tol must be a finite nonnegative scalar.";
+        end;
+    endif;
+    if tol < 0;
+        errorlog caller $+ ": tol must be a nonnegative scalar.";
+        end;
+    endif;
+    retp(1);
+endp;
+
+
+/*******************************************************************************
+**
+** QUAIDSSLUTZKYFIT
+**
+** Purpose:  the Slutzky matrix at one point, its delta-method standard
+**           errors, and its eigenvalues -- silent (see printQuaidsSlutzky).
+**
+** Format:   sOut = quaidsSlutzkyFit(b, v, intcptPt, pricesPt, totexpPt, aCtl, tol=1e-8);
+**
+** Input:    b, v      -- qOut.bestB and qOut.bestV (or a robust full-basis
+**                        pair, e.g. quaidsRobustFullFit()'s bestB/bestV),
+**                        in the layout of a fit with this aCtl (see
+**                        "Layout" above). v must be finite with no
+**                        materially negative variance; a singular v is fine.
+**           intcptPt  -- (1+nint)x1 intercept point WITH the constant
+**                        (first element 1, checked).
+**           pricesPt  -- nx1 log prices.
+**           totexpPt  -- log total expenditure.
+**                        quaidsEvalPoint() gives all three at the mean.
+**           aCtl      -- the control struct of the fit (linear, alpha0).
+**           tol       -- relative tolerance for the NSD flag.
+**
+** Output:   struct quaidsSlutzkyOut (defined in quaidsslutzkyfit.src).
+**
+** The standard errors come from the same one-sided numerical Jacobian as
+** quaidsElasFit().
+**
+*******************************************************************************/
+
+proc (struct quaidsSlutzkyOut) = quaidsSlutzkyFit(b, v, intcptPt, pricesPt, totexpPt, struct quaidsControl aCtl, tol=1e-8);
+    local n, nint, s, w, t, b0, ab0, dab0, e, be, k, i, j, se_, te, jac, vs, ev, mx, nsd, wn, ok, vsc, dv, rnd;
+    struct quaidsSlutzkyOut out;
+
+    ok = _quaidsSlutzkyCheckTol(tol, "quaidsSlutzkyFit");
+    nint = rows(intcptPt);
+    n = rows(pricesPt);
+    if cols(intcptPt) /= 1 or cols(pricesPt) /= 1 or rows(totexpPt)*cols(totexpPt) /= 1;
+        errorlog "quaidsSlutzkyFit: intcptPt and pricesPt must be column vectors and totexpPt a scalar (see quaidsEvalPoint()).";
+        end;
+    endif;
+    if not (_quaidsSlutzkyFinite(intcptPt) and _quaidsSlutzkyFinite(pricesPt) and _quaidsSlutzkyFinite(totexpPt));
+        errorlog "quaidsSlutzkyFit: intcptPt, pricesPt and totexpPt must be finite (no missing, NaN or infinite values).";
+        end;
+    endif;
+    if abs(intcptPt[1] - 1) > 1e-10;
+        errorlog "quaidsSlutzkyFit: intcptPt must start with the constant 1 (1 + nint rows, as quaidsEvalPoint() returns it).";
+        end;
+    endif;
+    k = _quaidsSlutzkyRowsB(nint, n, aCtl, "quaidsSlutzkyFit");
+    if cols(b) /= n or rows(b) /= k;
+        errorlog "quaidsSlutzkyFit: b must be qOut.bestB of a fit with this aCtl: one column per good and "
+            $+ ftos(k, "%*.*lf", 1, 0) $+ " rows (1 + nint + n + 1, +1 for QUAIDS, +1 for the u row of an IV fit); see quaidsEvalPoint().";
+        end;
+    endif;
+    if not _quaidsSlutzkyFinite(b);
+        errorlog "quaidsSlutzkyFit: b must be finite (no missing, NaN or infinite values).";
+        end;
+    endif;
+    if rows(v) /= rows(b)*cols(b) or cols(v) /= rows(b)*cols(b);
+        errorlog "quaidsSlutzkyFit: v must be the covariance of vec(b) (rows(b)*cols(b) square), e.g. qOut.bestV.";
+        end;
+    endif;
+    if not _quaidsSlutzkyFinite(v);
+        errorlog "quaidsSlutzkyFit: v must be finite (no missing, NaN or infinite values).";
+        end;
+    endif;
+    vsc = maxc(1e-300|maxc(abs(diag(v))));
+    if minc(diag(v)) < -1e-10*vsc;
+        errorlog "quaidsSlutzkyFit: v has a materially negative variance on its diagonal; it is not a covariance matrix.";
+        end;
+    endif;
+
+    { s, w } = _quaidsSlutzkyPt(b, intcptPt, pricesPt, totexpPt, aCtl);
+    t = vec(s);
+
+    /* step sizes: the rule quaidsElasFit() uses */
+    b0 = vec(b);
+    ab0 = abs(b0);
+    dab0 = b0./(ab0 + (ab0 .== 0)) + (ab0 .== 0);
+    e = (1e-8)*maxc((ab0~(1e-2)*ones(rows(b0), 1))').*dab0;
+    be = b0 + e;
+    e = be - b0;
+
+    jac = zeros(rows(t), rows(b0));
+    k = 1;
+    i = 1;
+    do while i <= cols(b);
+        j = 1;
+        do while j <= rows(b);
+            be = b;
+            be[j, i] = b[j, i] - e[k];
+            { se_, wn } = _quaidsSlutzkyPt(be, intcptPt, pricesPt, totexpPt, aCtl);
+            te = vec(se_);
+            jac[., k] = (te - t)/(-e[k]);
+            j = j + 1;
+            k = k + 1;
+        endo;
+        i = i + 1;
+    endo;
+    vs = jac*v*jac';
+    vs = (vs + vs')/2;
+    /* a singular v (restrictions) is fine; a materially negative variance
+       is not. Only rounding-sized negative diagonal entries, relative to
+       the scale of the diagonal, are clamped to zero -- in v and, through
+       it, in se. */
+    dv = diag(vs);
+    rnd = 1e-10*maxc(1e-300|maxc(abs(dv)));
+    if minc(dv) < -rnd;
+        errorlog "quaidsSlutzkyFit: the delta-method covariance J*v*J' has a materially negative variance; v is not a valid covariance of vec(b).";
+        end;
+    endif;
+    if minc(dv) < 0;
+        vs = diagrv(vs, dv .* (dv .>= 0));
+    endif;
+
+    { ev, mx, nsd } = _quaidsSlutzkyEig(s, tol);
+
+    out.n = n;
+    out.wnam = 0$+"W"$+ftocv(seqa(1, 1, n), __vpad*(floor(log(n)+1), 0));
+    out.s = s;
+    out.v = vs;
+    out.se = reshape(sqrt(diag(vs)), n, n)';
+    out.shares = w;
+    out.eigval = ev;
+    out.maxEig = mx;
+    out.nsd = nsd;
+    out.tol = tol;
+    retp(out);
+endp;
+
+
+/*******************************************************************************
+**
+** QUAIDSSLUTZKYSAMPLEFIT
+**
+** Purpose:  the Slutzky matrix at every observation of a sample, and which
+**           observations violate negative semidefiniteness -- the returned
+**           counterpart of quaidsSlutzky()'s printed summary.
+**
+** Format:   ssOut = quaidsSlutzkySampleFit(b, intcpt, prices, totexp, aCtl, tol=1e-8);
+**
+** Input:    b      -- qOut.bestB.
+**           intcpt -- Tx(1+nint) intercept block WITH the constant column:
+**                     qOut.intcptFull (the same argument quaidsSlutzky()
+**                     takes).
+**           prices -- Txn log prices; totexp -- Tx1 log total expenditure.
+**           aCtl   -- the control struct of the fit.
+**           tol    -- relative tolerance for the NSD flag.
+**
+** Output:   struct quaidsSlutzkySampleOut (defined in quaidsslutzkyfit.src).
+**
+*******************************************************************************/
+
+proc (struct quaidsSlutzkySampleOut) = quaidsSlutzkySampleFit(b, intcpt, prices, totexp, struct quaidsControl aCtl, tol=1e-8);
+    local nobs, n, ev, mx, vio, i, s, w, e, m, f, ok, k;
+    struct quaidsSlutzkySampleOut out;
+
+    ok = _quaidsSlutzkyCheckTol(tol, "quaidsSlutzkySampleFit");
+    nobs = rows(prices);
+    n = cols(prices);
+    if rows(intcpt) /= nobs or rows(totexp) /= nobs or cols(totexp) /= 1;
+        errorlog "quaidsSlutzkySampleFit: intcpt, prices and totexp must have the same number of rows; intcpt is qOut.intcptFull (with the constant column).";
+        end;
+    endif;
+    if not (_quaidsSlutzkyFinite(intcpt) and _quaidsSlutzkyFinite(prices) and _quaidsSlutzkyFinite(totexp));
+        errorlog "quaidsSlutzkySampleFit: intcpt, prices and totexp must be finite (no missing, NaN or infinite values).";
+        end;
+    endif;
+    if maxc(abs(intcpt[., 1] - 1)) > 1e-10;
+        errorlog "quaidsSlutzkySampleFit: the first column of intcpt must be the constant 1 in every row (qOut.intcptFull).";
+        end;
+    endif;
+    k = _quaidsSlutzkyRowsB(cols(intcpt), n, aCtl, "quaidsSlutzkySampleFit");
+    if cols(b) /= n or rows(b) /= k;
+        errorlog "quaidsSlutzkySampleFit: b must be qOut.bestB of a fit with this aCtl: one column per good and "
+            $+ ftos(k, "%*.*lf", 1, 0) $+ " rows (1 + nint + n + 1, +1 for QUAIDS, +1 for the u row of an IV fit).";
+        end;
+    endif;
+    if not _quaidsSlutzkyFinite(b);
+        errorlog "quaidsSlutzkySampleFit: b must be finite (no missing, NaN or infinite values).";
+        end;
+    endif;
+
+    ev = zeros(nobs, n);
+    mx = zeros(nobs, 1);
+    vio = zeros(nobs, 1);
+    i = 1;
+    do while i <= nobs;
+        { s, w } = _quaidsSlutzkyPt(b, intcpt[i, .]', prices[i, .]', totexp[i], aCtl);
+        { e, m, f } = _quaidsSlutzkyEig(s, tol);
+        ev[i, .] = e';
+        mx[i] = m;
+        vio[i] = not f;
+        i = i + 1;
+    endo;
+
+    out.n = n;
+    out.nobs = nobs;
+    out.eigval = ev;
+    out.maxEig = mx;
+    out.violates = vio;
+    out.nViolate = sumc(vio);
+    out.shareViolate = sumc(vio)/nobs;
+    out.tol = tol;
+    retp(out);
+endp;
+
+
+/*******************************************************************************
+**
+** PRINTQUAIDSSLUTZKY
+**
+** Purpose:  print a quaidsSlutzkyFit() result: the matrix with standard
+**           errors in parentheses, the eigenvalues and the NSD verdict.
+**
+** Format:   printQuaidsSlutzky(sOut);
+**
+*******************************************************************************/
+
+proc 0 = printQuaidsSlutzky(struct quaidsSlutzkyOut sOut);
+    local n, wnam, i, omat, vs, mask, fmt;
+
+    n = sOut.n;
+    wnam = sOut.wnam;
+    vs = 0$+"("$+ftocv(sOut.se, 0, 4)$+")";
+
+    print;
+    print "" $+ "SLUTZKY MATRIX (share form, s[i,j] = w_i * compensated elasticity; rows = goods, columns = prices)";
+    print;
+    format /rd 7, 0;
+    print$ ""~wnam';
+    print "---------------------------------------------------------------"\
+        "---------------";
+    omat = wnam[1]~ftocv(sOut.s[1, .], 0, 4)|""~vs[1, .];
+    i = 2;
+    do while i <= n;
+        omat = omat|wnam[i]~ftocv(sOut.s[i, .], 0, 4)|""~vs[i, .];
+        i = i + 1;
+    endo;
+    mask = zeros(1, n+1);
+    let fmt[1, 3] = "*.*s" 8 8;
+    fmt = ones(n+1, 1).*fmt;
+    call printfm(omat, mask, fmt);
+    format /rd 16, 8;
+    print;
+    print "" $+ "Eigenvalues of the symmetric part (ascending):";
+    i = 1;
+    do while i <= n;
+        print "" $+ "  " $+ ftos(sOut.eigval[i], "%*.*lf", 1, 6);
+        i = i + 1;
+    endo;
+    if sOut.nsd == 1;
+        print "" $+ "Negative semidefinite within tol (" $+ ftos(sOut.tol, "%*.*lg", 1, 3) $+ "): yes";
+    else;
+        print "" $+ "Negative semidefinite within tol (" $+ ftos(sOut.tol, "%*.*lg", 1, 3) $+ "): NO (largest eigenvalue "
+            $+ ftos(sOut.maxEig, "%*.*lf", 1, 6) $+ ")";
+    endif;
+    print;
+endp;

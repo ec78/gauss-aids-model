@@ -5,13 +5,25 @@ status`) at the start of a new session instead of relying on prior chat
 history. See `CLAUDE.md` for durable project knowledge and
 `dev/GOLD_STANDARD_TODO.md` for the full historical decision log.
 
-_Last updated: 2026-12-31 (fresh-user audit stage B on `ec78/stage-b-examples`; A3 merged as `fcfb912`, stage A as `efbf870`; QUAIDS 0.7.0 released: PR #47 merged as `9ab6b83`, tag `v0.7.0`, GitHub release published, CI-runner install done, master CI green; earlier: 0.7.0 release step O12 with release gate GO on `c554ad8`, roadmap adopted 2026-12-25, D-C2.5, D-C4.5, D-C4.4, O13 and F8 merged)_
+_Last updated: 2027-01-01 (fresh-user audit stage C on `ec78/stage-c-api`; stage B merged as `dc14119`, PR #53; A3 merged as `fcfb912`, stage A as `efbf870`; QUAIDS 0.7.0 released: PR #47 merged as `9ab6b83`, tag `v0.7.0`, GitHub release published, CI-runner install done, master CI green; earlier: 0.7.0 release step O12 with release gate GO on `c554ad8`, roadmap adopted 2026-12-25, D-C2.5, D-C4.5, D-C4.4, O13 and F8 merged)_
 
 ## Current Objective
 
-**In progress (2026-12-31): fresh-user audit stage B, onboarding and
-examples** (branch `ec78/stage-b-examples`, rebased on `master` `fcfb912` with A3 merged; not
-pushed). All stage B findings of
+**In progress (2027-01-01): fresh-user audit stage C, additive API**
+(branch `ec78/stage-c-api` from `master` `dc14119`; committed, not pushed,
+no PR). Findings U2, U3, U4, U6, U9, U10, U11, U12, U14 plus the stage B
+leftovers that fit C (U9, U3, U4, the smoke-script completion marker).
+18 new public procedures and 4 structs in four new files
+(`src/quaidspost.src`, `src/quaidsslutzkyfit.src`, `src/quaidsdata.src`,
+optional `src/pubtable_quaidsext.src`); no existing source file changed.
+D-C2.2 freeze manifest re-issued as four pinned additions (owner decision
+O17, `dev/ROADMAP.md`); no other manifest affected. Version stays 0.7.0
+until the release (the new API makes it 0.8.0). Record, test results and
+the items left for stages D and E:
+`dev/reviews/user_readiness_audit/STAGE_C_RUN.md`.
+
+**Done (merged as `dc14119`, PR #53): fresh-user audit stage B, onboarding and
+examples** (branch `ec78/stage-b-examples`). All stage B findings of
 `dev/reviews/user_readiness_audit/REPORT.md` except P8 (it needs a
 `src/quaids.sdf` comment edit; `src/` is out of scope and the file is
 freeze-hashed): D2, D7, U5 (docs half), D6, D13, D14, D15, E2, E3, E4,

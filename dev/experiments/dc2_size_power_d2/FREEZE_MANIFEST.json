@@ -136,19 +136,23 @@
   "dev/EXOGENOUS_EXPENDITURE_MODE_DESIGN.md": "e7df5b1da45f2dd68f1e6026a0cb4c5eb1a6da71206adb6787bb96f0347bc41a",
   "dev/experiments/dc2_size_power_d2/make_freeze_manifest.py": "6f4a1212c6182f4ccd91dc09b06968b275c211ee917e9f251ceaf39e00292c59",
   "src/pubtable_quaids.src": "47a5c1ab5b119c30d46b4ad9df9958ffd8b3ee09c855aac564a7c456117096d3",
+  "src/pubtable_quaidsext.src": "46fc0247453447cd745434a454a81c2d3afa25601e47fea73bfd21134a844850",
   "src/quaids.sdf": "1bd60ba2dcc56c5bf2eb8bc5472a2a7d3591367dbc6ec506d6c6551dfa1a6972",
   "src/quaids.src": "0a8c72e9057a00dec120cded370a52dd72a7cefc922fc64f19de8562458f1bc4",
   "src/quaidscurvature.src": "46e6678d6fac0da88a9ed289868e08767db36fbd65f97e61bd56b6e102d78c93",
+  "src/quaidsdata.src": "e1ed6c722f194f17dfa1ea4ca74f153fe66d79f6f2a9a039b1cfe80cf14bd4a8",
   "src/quaidsdiagnostics.src": "99a29c635929afa2bf8440a4750b47c4410d0142012f4867d6c0de2f8e98edcd",
   "src/quaidselas.src": "f957c56103653800f6bdc347fb24aa5854bd2e62cd4ca3b4cec505dc69493862",
   "src/quaidsendog.src": "bc5a8d52d915847bc457a82251e4bdadceb2edd546f85a0df006509e2241cbeb",
   "src/quaidsformula.src": "de5334ac8487e05d06fb2159b72e5c6e686d3b5d43c021c2241bcf51c401db73",
   "src/quaidsiv.src": "a2116024212210e54232ab7771b2861fbd18044a348442b987670261f074d735",
+  "src/quaidspost.src": "a990c28571cab212a52bb63a9d5a5ede67467f01033d786065d016262419fb1f",
   "src/quaidsreplicate.src": "1cd9b3c94998dd49d8120825642e440a8ea3f565c9e6823c77aa7c7a1ce81323",
   "src/quaidsrobust.src": "b8e44db344b67a5ee09ee1f88bfbe4cdbb5022c1f9e34b98442e8c73ed4cb2c0",
   "src/quaidsscenario.src": "cfc5f9643803918dd1d37bb0e21600132b6ae409b58b7b5a0c727cc7e8636fa0",
   "src/quaidsshares.src": "276dd0f9a1e5c12e6f8e987e63e72d79a613dc3c707c1c1dcf67a7b6bcfa4980",
   "src/quaidsslutzky.src": "8a0599390f7baddd69c75b13acf08cf15640f2a25ce4a1dcdd55f298ff1f15b6",
+  "src/quaidsslutzkyfit.src": "45005d4fbc2940649a5676bce0c47c47344783b5aed133c4a368d301a7bae45a",
   "src/quaidsstability.src": "3253c3e56b4825ddec3236856a4ed0b9f4644d043b97d54775c454aad96ab787",
   "src/quaidssurvey.src": "80acd51a6f4d7ace9dd7455b9b5776ff838e2ecc7c6ca6a18ad9287200dd2729",
   "src/quaidstests.src": "88d9f606ce03ed598b4d0a0b5c85aec4f2dd245603175430a1707bbbb20321ae",
@@ -263,6 +267,64 @@
     }
    },
    "reachEvidence": "dc2_includes.inc #includes src/quaids.sdf, src/quaidsutil.src, src/quaidsiv.src, src/quaidselas.src, src/quaidsslutzky.src, src/quaids.src, src/quaidsrobust.src, src/quaidsendog.src (not quaidsscenario.src); dc2_lib.src cells set linear = 1/maxiter = 1, linear = 1/maxiter = 100 and linear = 0/maxiter = 100 only; .model appears in the harness only as a print label (dc2_prereq.e) on linear = 1 cells; the analyzers key models by integer codes; both changes are additions only with unchanged defined names (checked by dc2_reissue_manifest.py check)",
+   "gCompatNote": "protocol section 8.2 G-COMPAT is unchanged: the run commit is still a branch from the freeze commit, where the v1 manifest verifies",
+   "hashForm": "sha256 of committed blob bytes after CRLF -> LF (the make_freeze_manifest.py rule)",
+   "tool": "dev/experiments/dc2_size_power_d2/dc2_reissue_manifest.py"
+  },
+  {
+   "date": "2027-01-01",
+   "decision": "owner decision O17 (2027-01-01): stage C additive API, four new src files added, pinned by content; pins refreshed after the stage C review fixes (2027-01-01); dev/ROADMAP.md O17",
+   "reason": "four pinned additions: new files under src/ (stage C additive API) that make_freeze_manifest.py --verify would report as not in the manifest; no earlier entry, digest, seed, gate or design changes, and any other change under src/ still fails",
+   "previousManifestSha256": "aede2818314a1d110098eb5a8d9caf18617e8768dd047ea62f7612c63f0f5565",
+   "previousManifestCopy": "dev/experiments/dc2_size_power_d2/FREEZE_MANIFEST.r3.json",
+   "checkedRevision": "a1729cc7e2d840b2cf311e7e31e2833a83178d56",
+   "added": {
+    "src/pubtable_quaidsext.src": {
+     "group": "src_tree",
+     "sha256": "46fc0247453447cd745434a454a81c2d3afa25601e47fea73bfd21134a844850",
+     "blob": "aaa9e957a9da981961a54da2ddc3e3906d13fa96",
+     "provenance": {
+      "change": "stage C (additive API) of the fresh-user audit: new public procedures in new files only (CHANGELOG Unreleased, Added); no recorded file is edited",
+      "branch": "ec78/stage-c-api",
+      "decision": "owner decision O17 (2027-01-01), dev/ROADMAP.md"
+     },
+     "kind": "new file, additions only, pinned by content"
+    },
+    "src/quaidsdata.src": {
+     "group": "src_tree",
+     "sha256": "e1ed6c722f194f17dfa1ea4ca74f153fe66d79f6f2a9a039b1cfe80cf14bd4a8",
+     "blob": "699c220f2a43ca5910382641b74fba9945ecb0ea",
+     "provenance": {
+      "change": "stage C (additive API) of the fresh-user audit: new public procedures in new files only (CHANGELOG Unreleased, Added); no recorded file is edited",
+      "branch": "ec78/stage-c-api",
+      "decision": "owner decision O17 (2027-01-01), dev/ROADMAP.md"
+     },
+     "kind": "new file, additions only, pinned by content"
+    },
+    "src/quaidspost.src": {
+     "group": "src_tree",
+     "sha256": "a990c28571cab212a52bb63a9d5a5ede67467f01033d786065d016262419fb1f",
+     "blob": "c5020c805600f6b8a83bdc9d30e7849da322534f",
+     "provenance": {
+      "change": "stage C (additive API) of the fresh-user audit: new public procedures in new files only (CHANGELOG Unreleased, Added); no recorded file is edited",
+      "branch": "ec78/stage-c-api",
+      "decision": "owner decision O17 (2027-01-01), dev/ROADMAP.md"
+     },
+     "kind": "new file, additions only, pinned by content"
+    },
+    "src/quaidsslutzkyfit.src": {
+     "group": "src_tree",
+     "sha256": "45005d4fbc2940649a5676bce0c47c47344783b5aed133c4a368d301a7bae45a",
+     "blob": "e1cc10ac8982daa51e2c5ae8ce23e87745507a84",
+     "provenance": {
+      "change": "stage C (additive API) of the fresh-user audit: new public procedures in new files only (CHANGELOG Unreleased, Added); no recorded file is edited",
+      "branch": "ec78/stage-c-api",
+      "decision": "owner decision O17 (2027-01-01), dev/ROADMAP.md"
+     },
+     "kind": "new file, additions only, pinned by content"
+    }
+   },
+   "reachEvidence": "dc2_includes.inc #includes src/quaids.sdf, src/quaidsutil.src, src/quaidsiv.src, src/quaidselas.src, src/quaidsslutzky.src, src/quaids.src, src/quaidsrobust.src, src/quaidsendog.src (none of the four); no harness driver and no frozen src/ file names any of the four files or any name they define (checked by dc2_reissue_manifest.py check)",
    "gCompatNote": "protocol section 8.2 G-COMPAT is unchanged: the run commit is still a branch from the freeze commit, where the v1 manifest verifies",
    "hashForm": "sha256 of committed blob bytes after CRLF -> LF (the make_freeze_manifest.py rule)",
    "tool": "dev/experiments/dc2_size_power_d2/dc2_reissue_manifest.py"

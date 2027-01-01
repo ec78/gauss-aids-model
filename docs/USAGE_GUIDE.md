@@ -480,14 +480,8 @@ evaluation point includes the constant: `intcpt` here is `1` followed by
 the shifter values, as in `qOut.intcptFull`.
 
 ```gauss
-n = qOut.n;
-nint = qOut.nint;
-
-// At the sample mean:
-m_ = meanc(qOut.intcptFull~prices~totexp~w~instr);
-intcptMean = m_[1:1+nint];
-pricesMean = m_[1+nint+1:1+nint+n];
-totexpMean = m_[1+nint+n+1];
+// At the sample mean (quaidsEvalPoint; pass weight= for a weighted mean):
+{ intcptMean, pricesMean, totexpMean } = quaidsEvalPoint(qOut, prices, totexp);
 
 elasOut = quaidsElasFit(qOut.bestB, qOut.bestV, intcptMean, pricesMean, totexpMean, aCtl);
 call printQuaidsElas(elasOut);
@@ -535,11 +529,7 @@ CV/EV for a hypothetical price change, holding nominal expenditure fixed
 package required:
 
 ```gauss
-n = qOut.n;
-nint = qOut.nint;
-intcptPt = meanc(qOut.intcptFull);
-pricesPt0 = meanc(prices);
-totexpPt0 = meanc(totexp);
+{ intcptPt, pricesPt0, totexpPt0 } = quaidsEvalPoint(qOut, prices, totexp);
 
 // A hypothetical 5% price increase on good 1, all else unchanged:
 pricesPt1 = pricesPt0;

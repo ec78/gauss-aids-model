@@ -1,0 +1,144 @@
+#include quaids.sdf
+
+/*
+** quaidsdata.src
+**
+** Stage C of the fresh-user readiness audit (findings U12 and U3): the
+** dataframe entry point without the dead ends of quaidsFull() (frozen,
+** quaidsformula.src, unchanged). quaidsFullData() returns the matrices and
+** the column names, for the matrix API and post-estimation;
+** quaidsFullFit() is quaidsFull() plus a sampling weight and the column
+** names passed through to the fit. The quaidsData struct is defined here
+** (src/quaids.sdf is hashed by freeze manifests).
+*/
+
+struct quaidsData {
+    matrix w;             // T x n budget shares
+    matrix intcpt;        // T x nint shifters, or scalar 0 for none (quaidsFit()'s convention)
+    matrix prices;        // T x n log prices
+    matrix totexp;        // T x 1 log total expenditure
+    matrix instr;         // T x L instruments, or scalar 0 for none
+    string array goodNames;     // share column names (n x 1)
+    string array priceNames;    // price column names (n x 1)
+    string array shifterNames;  // shifter column names (nint x 1), or "" when none
+    string array instrNames;    // instrument column names, or "" when none or selected by index
+    string totexpName;
+    matrix nobs;
+};
+
+
+/*******************************************************************************
+**
+** QUAIDSFULLDATA
+**
+** Purpose:  select the quaidsFit() inputs from a dataframe by column name,
+**           as quaidsFull() does, and return them with their names instead
+**           of fitting.
+**
+** Format:   fd = quaidsFullData(data, shareVars, priceVars, totexpVar, instrVars, extraVars);
+**
+** Input:    the first six arguments of quaidsFull(), with the same meaning.
+**
+** Output:   struct quaidsData (defined in quaidsdata.src): fd.w, fd.intcpt,
+**           fd.prices, fd.totexp, fd.instr go straight into quaidsFit(),
+**           quaidsWorkflowFit() and the other matrix procedures, and
+**           fd.goodNames etc. into quaidsSetNames().
+**
+*******************************************************************************/
+
+proc (struct quaidsData) = quaidsFullData(data, shareVars, priceVars, totexpVar, instrVars, extraVars);
+    local instrByName;
+    struct quaidsData fd;
+
+    if rows(shareVars) /= rows(priceVars);
+        errorlog "quaidsFullData: shareVars and priceVars must be the same length (one price column per share column, in matching order).";
+        end;
+    endif;
+
+    fd.w = data[., shareVars];
+    fd.prices = data[., priceVars];
+    fd.totexp = data[., totexpVar];
+
+    /* instrument selection exactly as quaidsFull(): scalar 0 = none */
+    instrByName = 0;
+    if (type(instrVars) == 6 or type(instrVars) == 13) and rows(instrVars)*cols(instrVars) == 1;
+        if type(instrVars) == 6;
+            if instrVars == 0;
+                fd.instr = 0;
+            else;
+                fd.instr = data[., instrVars];
+            endif;
+        else;
+            fd.instr = data[., instrVars];
+            instrByName = 1;
+        endif;
+    else;
+        fd.instr = data[., instrVars];
+        instrByName = type(instrVars) == 15;
+    endif;
+
+    if type(extraVars) == 15 or type(extraVars) == 13;
+        fd.intcpt = data[., extraVars];
+        fd.shifterNames = _quaidsNamesToSA(extraVars, "quaidsFullData");
+    else;
+        fd.intcpt = 0;
+        fd.shifterNames = "";
+    endif;
+
+    fd.goodNames = _quaidsNamesToSA(shareVars, "quaidsFullData");
+    fd.priceNames = _quaidsNamesToSA(priceVars, "quaidsFullData");
+    if instrByName;
+        fd.instrNames = _quaidsNamesToSA(instrVars, "quaidsFullData");
+    else;
+        fd.instrNames = "";
+    endif;
+    if type(totexpVar) == 13;
+        fd.totexpName = totexpVar;
+    else;
+        fd.totexpName = "";
+    endif;
+    fd.nobs = rows(fd.w);
+    retp(fd);
+endp;
+
+
+/*******************************************************************************
+**
+** QUAIDSFULLFIT
+**
+** Purpose:  quaidsFull() with an optional sampling weight, and with the
+**           share, shifter and instrument column names as the names of the
+**           goods, shifters and instruments in the returned fit.
+**
+** Format:   qOut = quaidsFullFit(data, shareVars, priceVars, totexpVar, instrVars, extraVars, aCtl, weight=0);
+**
+** Input:    the seven arguments of quaidsFull(), and weight -- scalar 0
+**           (default, unweighted) or a T x 1 sampling-weight vector, as in
+**           quaidsFit().
+**
+** Output:   struct quaidsOut. The estimates equal quaidsFull()'s (and
+**           quaidsFit()'s on the selected matrices); only wnam, xnam and
+**           znam differ. Names longer than 8 characters are cut to 8 (see
+**           quaidsNameVector()).
+**
+*******************************************************************************/
+
+proc (struct quaidsOut) = quaidsFullFit(data, shareVars, priceVars, totexpVar, instrVars, extraVars, struct quaidsControl aCtl, weight=0);
+    local sn, zn;
+    struct quaidsData fd;
+    struct quaidsOut qOut;
+
+    fd = quaidsFullData(data, shareVars, priceVars, totexpVar, instrVars, extraVars);
+    qOut = quaidsFit(fd.w, fd.intcpt, fd.prices, fd.totexp, fd.instr, aCtl, weight);
+
+    sn = 0;
+    if qOut.nint > 0;
+        sn = fd.shifterNames;
+    endif;
+    zn = 0;
+    if qOut.ninst > 0 and not (fd.instrNames[1] $== "");
+        zn = fd.instrNames;
+    endif;
+    qOut = quaidsSetNames(qOut, fd.goodNames, sn, zn);
+    retp(qOut);
+endp;

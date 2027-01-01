@@ -23,19 +23,27 @@
     "printQuaidsRobustBootstrap",
     "printQuaidsScenarioWorkflow",
     "printQuaidsShares",
+    "printQuaidsSlutzky",
     "printQuaidsTrend",
     "printQuaidsTVP",
     "printQuaidsWeakIV",
     "printQuaidsWelfare",
+    "printQuaidsWorkflow",
     "printQuaidsZero",
     "ptFromQuaids",
     "ptFromQuaidsElas",
     "ptFromQuaidsFamily",
+    "ptFromQuaidsIncidence",
+    "ptFromQuaidsV",
+    "ptFromQuaidsWelfare",
     "ptModelFromQuaids",
     "ptModelFromQuaidsElas",
+    "ptModelFromQuaidsV",
     "ptTablesFromQuaidsElas",
     "ptTablesFromQuaidsWorkflow",
+    "ptTablesFromQuaidsWorkflowV",
     "quaids",
+    "quaidsAddEndogTest",
     "quaidsControlCreate",
     "quaidsCurvatureBootstrapCI",
     "quaidsCurvatureBootstrapFit",
@@ -43,14 +51,18 @@
     "quaidsElas",
     "quaidsElasFit",
     "quaidsEndogeneityFit",
+    "quaidsEvalPoint",
     "quaidsExogeneityTest",
     "quaidsFit",
     "quaidsFull",
+    "quaidsFullData",
+    "quaidsFullFit",
     "quaidsGetExpenditureMode",
     "quaidsGetHomogeneity",
     "quaidsHomogeneityTest",
     "quaidsHouseholdWelfareFit",
     "quaidsJointTest",
+    "quaidsNameVector",
     "quaidsPreflight",
     "quaidsQuadraticTest",
     "quaidsReplicateWeightFit",
@@ -58,6 +70,7 @@
     "quaidsRobustBootstrapFit",
     "quaidsRobustCovariance",
     "quaidsRobustFit",
+    "quaidsRobustFullFit",
     "quaidsScenarioAdValorem",
     "quaidsScenarioApply",
     "quaidsScenarioNewPrices",
@@ -66,12 +79,16 @@
     "quaidsScenarioWorkflowFit",
     "quaidsSetExpenditureMode",
     "quaidsSetHomogeneity",
+    "quaidsSetNames",
     "quaidsSharesFit",
     "quaidsSlutzky",
+    "quaidsSlutzkyFit",
+    "quaidsSlutzkySampleFit",
     "quaidsStabilityDiagnostics",
     "quaidsStabilityMultiStart",
     "quaidsSurveyDesignCreate",
     "quaidsSurveyWorkflowFit",
+    "quaidsTier",
     "quaidsTrendFit",
     "quaidsTVPControlCreate",
     "quaidsTVPDiagnostics",
@@ -86,6 +103,7 @@
     "quaidsWelfareIncidenceFit",
     "quaidsWorkflowFit",
     "quaidsWorkflowScenarioFit",
+    "quaidsWorkflowTier",
     "quaidsZeroFit"
   ],
   "optional_modules": [
@@ -102,6 +120,19 @@
         "ptModelFromQuaidsElas",
         "ptTablesFromQuaidsElas",
         "ptTablesFromQuaidsWorkflow"
+      ]
+    },
+    {
+      "name": "pubtable_extension",
+      "requires_package": "pubtable",
+      "source": "src/pubtable_quaidsext.src",
+      "setup": "library pubtable, quaids; #include quaids.sdf #include pubtable_quaids.src #include pubtable_quaidsext.src",
+      "procedures": [
+        "ptFromQuaidsIncidence",
+        "ptFromQuaidsV",
+        "ptFromQuaidsWelfare",
+        "ptModelFromQuaidsV",
+        "ptTablesFromQuaidsWorkflowV"
       ]
     },
     {
@@ -185,7 +216,11 @@
       "quaidsIncidenceOut",
       "quaidsScenarioWorkflowOut",
       "quaidsWeakIVOut",
-      "quaidsEndogOut"
+      "quaidsEndogOut",
+      "quaidsRobustFullOut",
+      "quaidsSlutzkyOut",
+      "quaidsSlutzkySampleOut",
+      "quaidsData"
     ],
     "additional_sources": [
       {
@@ -213,6 +248,28 @@
         "names": [
           "quaidsWeakIVOut",
           "quaidsEndogOut"
+        ]
+      },
+      {
+        "source": "src/quaidspost.src",
+        "reason": "stage C of the fresh-user audit is additive and leaves the freeze-manifested src/quaids.sdf unchanged; this struct is defined at the top of quaidspost.src (in package.json src array), the quaidsstability.src precedent",
+        "names": [
+          "quaidsRobustFullOut"
+        ]
+      },
+      {
+        "source": "src/quaidsslutzkyfit.src",
+        "reason": "stage C of the fresh-user audit (U6); src/quaids.sdf is freeze-manifested, so these structs are defined at the top of quaidsslutzkyfit.src (in package.json src array)",
+        "names": [
+          "quaidsSlutzkyOut",
+          "quaidsSlutzkySampleOut"
+        ]
+      },
+      {
+        "source": "src/quaidsdata.src",
+        "reason": "stage C of the fresh-user audit (U12); src/quaids.sdf is freeze-manifested, so this struct is defined at the top of quaidsdata.src (in package.json src array)",
+        "names": [
+          "quaidsData"
         ]
       }
     ],
