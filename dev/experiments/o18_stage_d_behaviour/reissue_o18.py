@@ -2,7 +2,7 @@
 stage D of the fresh-user audit (owner decision O18, 2027-01-01), plus the
 additions-only re-issue of the D-C2.3 G0 print golden.
 
-EXPERIMENT ONLY. Stage D edits twelve src/ files and the changes are not
+EXPERIMENT ONLY. Stage D edits thirteen src/ files and the changes are not
 additions only (message text, comments, a rewritten quaidsSlutzky body).
 The O16 pattern is kept: each changed file is pinned by content on both
 sides (git blob id and LF SHA-256, before at BASE and after at REV), every
@@ -18,12 +18,12 @@ Two manifest families:
     fields and sidecars), through the frozen D-C2.3 tool
     dev/experiments/dc2_exogenous/reissue_frozen_manifests.py, imported
     unchanged. The pinned files they hash: src/quaids.sdf, src/quaids.src,
-    src/quaidsslutzky.src (all nine that hash sources) and
-    src/quaidsrobust.src (A1). Kept copies: <stem>.pre-o18.json next to the
+    src/quaidsslutzky.src and src/quaidsutil.src (all nine that hash
+    sources) and src/quaidsrobust.src (A1). Kept copies: <stem>.pre-o18.json next to the
     manifest; symmetry SYM_FREEZE_MANIFEST.v4.json; the T2 pair in kept/
     here (its pre-run manifest covers every tracked file in its directory);
   * D-C2.2 (dev/experiments/dc2_size_power_d2/FREEZE_MANIFEST.json, which
-    hashes the whole src/ tree): a fifth issue with all twelve pins,
+    hashes the whole src/ tree): a fifth issue with all thirteen pins,
     through dc2_reissue_manifest.py, imported unchanged. The fourth issue is
     kept as FREEZE_MANIFEST.r4.json.
 
@@ -87,9 +87,9 @@ PINNED = {
     "src/pubtable_quaidsext.src": dict(old_blob="aaa9e957a9da981961a54da2ddc3e3906d13fa96", old_sha256="46fc0247453447cd745434a454a81c2d3afa25601e47fea73bfd21134a844850",
         blob="f9cdbfce2514cc70e9391f53912e57ddd1988fd0", sha256="2e4b905f876415b5712d0a9e1f2b2fd29ea2d609a5e59eec5282f88e4e8b02a6"),
     "src/quaids.sdf": dict(old_blob="b3b790a3c6b184fb3e04fef35d5c5d6537df1b94", old_sha256="1bd60ba2dcc56c5bf2eb8bc5472a2a7d3591367dbc6ec506d6c6551dfa1a6972",
-        blob="b7f05c8459a4fd2fa07470a1f576fd39b0c32e6e", sha256="d1090f9f40e8a6e5a9b8801e1edb5f4057cabac399effba788a2e4b6e833e829"),
+        blob="f812d8f3465d74233dff3a6f614489ca74ad5b59", sha256="600c28dcf7382f89b6341ab813c966b3511270d30266ef1afaf3757ce2bc5a6c"),
     "src/quaids.src": dict(old_blob="e0615c6963681f51b6fb4a3d0e18626495d6f993", old_sha256="0a8c72e9057a00dec120cded370a52dd72a7cefc922fc64f19de8562458f1bc4",
-        blob="ee7ed906ab109367382b4b99209b7d4a9092232b", sha256="d49b4d3a90c15f5fe6e4001ac22f2f54831d58517196ef085fbdb6b6f00eb9e7"),
+        blob="d37d19cc5da1b5232aad184082d25d5283eca8be", sha256="5df1615954ad43018a57865a73da6a04d2d09ff55864603e3a1daca2e9106085"),
     "src/quaidscurvature.src": dict(old_blob="a179d2e41c5feb7a7e1e320b163e7aa00d2df988", old_sha256="46e6678d6fac0da88a9ed289868e08767db36fbd65f97e61bd56b6e102d78c93",
         blob="595b92b4e96933106beba98262ffdbecacf74fd8", sha256="9dc6c3aea3c15929786f01fcf594f0cc0d92e9c985ea94a0929905e9cc67bc06"),
     "src/quaidsformula.src": dict(old_blob="e51e14eb12ebc325aa9af67658a013a87db66dff", old_sha256="de5334ac8487e05d06fb2159b72e5c6e686d3b5d43c021c2241bcf51c401db73",
@@ -97,7 +97,7 @@ PINNED = {
     "src/quaidspost.src": dict(old_blob="c5020c805600f6b8a83bdc9d30e7849da322534f", old_sha256="a990c28571cab212a52bb63a9d5a5ede67467f01033d786065d016262419fb1f",
         blob="f73896caa23657bf92425aa2c05a6078ceede9bb", sha256="386edeaa2b0ea9dbc30e7d1fc49e891484410ed6fe34522d20cfb1f1f7001ef5"),
     "src/quaidsrobust.src": dict(old_blob="a2be0230c78c9b3a5cc995750545ca5acdfb4c5e", old_sha256="b8e44db344b67a5ee09ee1f88bfbe4cdbb5022c1f9e34b98442e8c73ed4cb2c0",
-        blob="4dca38cf9b073d2078d703145216853f71c5bc36", sha256="73d2ed8be5204c5abeba605665475feecf3deed9db984ceeef9512428e2183bf"),
+        blob="ed37c795b538376a681d1ccfd5f91d85c6c331ad", sha256="11bb0c3b9f323ac9174d65275db15cdf12dd6fbe7ce20c8aba5a5cfd4f93f4fc"),
     "src/quaidsslutzky.src": dict(old_blob="d2d04f2ece6320884480c07f45dceda98953fe47", old_sha256="8a0599390f7baddd69c75b13acf08cf15640f2a25ce4a1dcdd55f298ff1f15b6",
         blob="7db606cb9aefbc6ee68bed7a640d2efe93f701f1", sha256="7cc9d508be92c2540c956f6927e643d9c2df55c2273c6352888886f6d825f714"),
     "src/quaidsslutzkyfit.src": dict(old_blob="e1cc10ac8982daa51e2c5ae8ce23e87745507a84", old_sha256="45005d4fbc2940649a5676bce0c47c47344783b5aed133c4a368d301a7bae45a",
@@ -106,12 +106,15 @@ PINNED = {
         blob="14bb003fa03db5b03e421b4ba15447cdcda9aaeb", sha256="24d4b33212b47c13b8f5cc6a618c374f4443c0da51882c83f4c4d0c985416467"),
     "src/quaidstrend.src": dict(old_blob="eff17fc6d16e23f06f52a3efdd35d4e1009daadc", old_sha256="27ae56341fab829955140e2a38be32612ba10e044b974a12599f0c282e1db6aa",
         blob="4557b2b17d8af960d77786cc417e1f5c51fda641", sha256="7dc7641452b456a2843070b2b2f9bd19151f1dfdc3f95681d0cdaeab684bb6f4"),
+    "src/quaidsutil.src": dict(old_blob="2cb174a9600cbd1ae5a2f57207555c20978c154a", old_sha256="8c35a998784e443753988d0ab5f461392e7ee9b23a0bb3ec895f76294c0030af",
+        blob="cee65369fcf1bb729467b24dd650a4d587fc9d2a", sha256="cc2192d5c182d3b8130d50b5c7b88607fedb89c9fc59aa62571a5829b402c845"),
 }
 GOLDEN_NEW_SHA256 = "e4934f88972f7478ce5d02ab243958a4a65376a4a3f55476cc0fd54160df5b76"
 GOLDEN_NEW_BLOB = "0c097e4808602ece5a4dc8787c4849f0f647f6cd"
 # END PINS
 
-CHAIN_PINNED = ("src/quaids.sdf", "src/quaids.src", "src/quaidsslutzky.src", "src/quaidsrobust.src")
+CHAIN_PINNED = ("src/quaids.sdf", "src/quaids.src", "src/quaidsslutzky.src", "src/quaidsrobust.src",
+                "src/quaidsutil.src")
 
 MANIFESTS = [
     (n, path, side, sections,
