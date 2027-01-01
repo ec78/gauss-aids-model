@@ -6,12 +6,16 @@ as internal milestone history and were never public compatibility promises.
 
 ## Unreleased
 
-**For users.** 18 new procedures (see "Added"), all additive: no existing
-signature or output changes because of them. One changed output from stage
+**For users.** 18 new procedures from stage C (see "Added"), all
+additive. One changed output from stage
 A: `linear = 0, maxiter = 1` now reports `qOut.model = "Stone QUAIDS"`
 and tier Experimental instead of `"LA-AIDS"`/Stable. Upgrade: for LA-AIDS
-set both `aCtl.linear = 1` and `aCtl.maxiter = 1`; set homogeneity with
-`aCtl = quaidsSetHomogeneity(aCtl, v)`. The examples and the getting-started
+use `aCtl = quaidsSetModel(quaidsControlCreate(), "la-aids")` (stage E; the same as
+setting both `aCtl.linear = 1` and `aCtl.maxiter = 1`); set the
+restrictions with `aCtl = quaidsSetRestrictions(aCtl, "homogeneity+symmetry")`
+or `"none"`. Stage E renames several procedures and fields; every old
+name keeps working until 1.0.0 and prints a one-time notice naming its
+replacement (see "Deprecated" and its migration table). The examples and the getting-started
 path now start from LA-AIDS. New shortcuts: `quaidsEvalPoint()` replaces
 hand-slicing `meanc(qOut.intcptFull~prices~totexp)`; `quaidsSetNames()`
 labels the printed and exported output; `printQuaidsWorkflow()` prints a
@@ -25,7 +29,9 @@ change: the model label and tier of the `aCtl.linear = 0`,
 (see "Added"), and stage D's behaviour changes (see "Changed": the
 `quaidsSlutzky()` fix, the `quaidsRobustFit()` weight guard, `errorlog`
 messages and row-count checks, the `printQuaids` convergence warning and
-the `ptFromQuaids` guard). No existing signature changes. The version stays 0.7.0 in
+the `ptFromQuaids` guard), and stage E's renames (see "Changed" and
+"Deprecated": every old name and signature keeps working until 1.0.0).
+The version stays 0.7.0 in
 `package.json` until the release; the new public API means the release is
 0.8.0.
 
@@ -74,12 +80,14 @@ only, owner decision O17).
     only when gamma is symmetric; on an unconstrained fit they differ.
     `quaidsSlutzky()` is unchanged (recorded for stage D).
 - **`src/quaidsdata.src`** (core):
-  - `d = quaidsFullData(data, shareVars, priceVars, totexpVar, instrVars, extraVars)`
+  - `d = quaidsFullData(data, shareVars, extraVars, priceVars, totexpVar, instrVars)`
+    (argument order as changed in stage E; see "Changed")
     -- the same column selection as `quaidsFull()`, returned as a
     `quaidsData` struct with the column names (new struct `quaidsData`).
-  - `qOut = quaidsFullFit(data, shareVars, priceVars, totexpVar, instrVars, extraVars, aCtl, weight=0)`
+  - `qOut = quaidsFullFit(data, shareVars, extraVars, priceVars, totexpVar, instrVars, aCtl, weight=0)`
     -- the dataframe entry point with sampling weights and the names set
-    from the dataframe's columns (U12, U3). `quaidsFull()` is unchanged.
+    from the dataframe's columns (U12, U3). `quaidsFull()` is deprecated
+    in stage E.
 - **`src/pubtable_quaidsext.src`** (optional, like `pubtable_quaids.src`:
   `#include pubtable_quaidsext.src` after `pubtable_quaids.src`) (U4):
   `ptModelFromQuaidsV(name, qOut, eqIdx, v)`,
@@ -230,6 +238,109 @@ run record `dev/reviews/user_readiness_audit/STAGE_D_RUN.md`):
   the fit's normalized weight, read by `quaidsRobustFit()`.
 - `src/quaids.sdf` comments: internal history references replaced by
   one-line field meanings (P8). No code change.
+
+Stage E of the fresh-user audit (renames and signature changes, owner
+decision O19; run record `dev/reviews/user_readiness_audit/STAGE_E_RUN.md`).
+Every old spelling keeps working until 1.0.0; see "Deprecated". No
+estimate changes, and the old spellings give the same results.
+
+- **`aCtl = quaidsSetModel(aCtl, model)` (U5).** `model = "la-aids"`,
+  `"aids"`, `"stone-quaids"` or `"quaids"` (case-insensitive) sets
+  `linear` and `maxiter` in one step; any other value is an error.
+  `quaidsControlCreate()` itself is unchanged: it takes no arguments (a
+  `model=` keyword on it was tried and dropped, because GAUSS then
+  rejects the old spelling `aCtl = quaidsControlCreate;` without
+  parentheses, which frozen tests use, with `G0159`), keeps iterated
+  QUAIDS as its default and prints nothing; the default model becomes
+  `"la-aids"` in 1.0.0. The docs and examples now start from
+  `aCtl = quaidsSetModel(quaidsControlCreate(), "la-aids")`.
+- **`quaidsSetRestrictions(aCtl, restrictions)` / `quaidsGetRestrictions(aCtl)`
+  (U15).** Take and return `"homogeneity+symmetry"` or `"none"`, the two
+  settings `aCtl.homogenous` has ever had (the 1 setting always imposed
+  symmetry too). The error messages of `quaidsHomogeneityTest`,
+  `quaidsJointTest`, `quaidsQuadraticTest`, `quaidsTrendFit` and the
+  curvature procedures name it.
+- **Names on the control (U3, the `othnam` type).** New `quaidsControl`
+  fields `goodNames`, `shifterNames` and `instrNames` (at the end of the
+  struct) and `aCtl = quaidsSetControlNames(aCtl, goodNames, shifterNames=0, instrNames=0)`.
+  `quaidsFit`, `quaidsElasFit`, `quaidsSharesFit` and `quaidsTrendFit`
+  read them; a count that does not match the fit is an error. `othnam`
+  stays a string field (so `aCtl.othnam = ""` still compiles), but a
+  non-empty `othnam` is now refused with a message naming
+  `quaidsSetControlNames()`; before, it stopped with a raw GAUSS indexing
+  error, because a string cannot hold the name vector.
+- **`quaidsFullFit()`/`quaidsFullData()` argument order.** The column
+  selections now come in `quaidsFit()`'s order: `(data, shareVars,
+  extraVars, priceVars, totexpVar, instrVars, ...)`. Both were added in
+  stage C and never released, so the order changed in place, with no
+  alias. `quaidsFullFit()` is the documented dataframe entry point.
+- **`quaidsWorkflowWelfareFit()` (U1).** The new name of
+  `quaidsWorkflowScenarioFit()` (same arguments and result), so it is not
+  confused with the scenario engine's `quaidsScenarioWorkflowFit()`. The
+  pages of both carry a "Which workflow?" table.
+- **`quaidsSurveyWorkflowFit(..., aCtl, weight=0, clusterId=0)` (U7).**
+  `weight` is now a keyword; a positional weight still binds as before.
+  A missing weight (the scalar default) on more than one row is an error:
+  a survey workflow without a sampling weight is not a survey workflow.
+- **`quaidsScenarioWorkflowFit()` clusterId default (U7).** Omitting
+  `clusterId=` when `des.psu` is set still gives HC1 SEs, as before, but
+  prints a one-time note: from 1.0.0 the default clusters on `des.psu`.
+  Pass `clusterId=des.psu` (CR1) or `clusterId=0` (HC1) to choose now and
+  silence the note. A string `clusterId` is an error.
+- **`quaidsEndogOut` field names (U16).** New fields `endogTestValid`,
+  `endogTestReason`, `endogTestStat`, `endogTestPval`, `endogTestDf`,
+  `endogRobustValid`, `endogRobustType`, `endogRobustStat`,
+  `endogRobustPval` and `endogRobustReason` (at the end of the struct),
+  the names `quaidsOut` and `quaidsWorkflowOut` already use, with the same
+  values as the short names.
+- **Internal scenario helpers (P2).** `quaidsScenarioCompare`,
+  `quaidsScenarioReplicateFit`, `quaidsScenarioBootstrapFit` and
+  `printQuaidsScenarioCompare` were internal but installed without an
+  underscore; they are now `_quaidsScenarioCompare` and so on. The old
+  names are deprecated aliases that print a notice.
+- **Deprecation notices.** Each deprecated procedure prints
+  `NOTE: <old>() is deprecated and will be removed in 1.0.0; use <new> instead (shown once per session).`
+  the first time it is called in a GAUSS session (`src/quaidsutil.src`,
+  `_quaidsDeprecated`). Field reads and positional arguments cannot print
+  a notice; they are listed in "Deprecated" and in `docs/public-api.json`.
+- Tests: new `tests/quaids_stage_e_test.e` (45 checks: every old and new
+  spelling gives identical results, each notice prints exactly once, the
+  new names print none) and six guard scripts
+  (`setmodel_bad_model`, `setrestrictions_bad_value`,
+  `othnam_nonempty_refused`, `controlnames_count_mismatch`,
+  `survey_workflow_requires_weight`,
+  `scenario_workflow_bad_cluster_string`). Five new command-reference pages
+  (`quaidsWorkflowWelfareFit`, `quaidsSetModel`, `quaidsSetRestrictions`,
+  `quaidsGetRestrictions`, `quaidsSetControlNames`); the deprecated pages
+  are short stubs pointing at their replacements.
+
+### Deprecated
+
+All deprecated in 0.8.0 and planned for removal in **1.0.0** (the audit
+report's "deprecate in 0.8 and remove at 1.0"). Each old procedure still
+works and gives the same results and output, plus a one-time notice.
+`docs/public-api.json` lists them under `compatibility_procedures`,
+`deprecated_internal_aliases`, `deprecated_fields` and
+`deprecated_signatures`; `docs/COMMAND_REFERENCE.md` has the full
+migration table.
+
+| Old | New | Notice |
+| --- | --- | --- |
+| `getDefaultQuaidsControl()` | `quaidsControlCreate()` | yes |
+| `quaidsControlCreate()` relied on for iterated QUAIDS | `quaidsSetModel(quaidsControlCreate(), "quaids")`, or the model you mean (`"la-aids"` is the Stable one) | no (default changes in 1.0.0) |
+| `quaidsSetHomogeneity(aCtl, 1)` / `(aCtl, 0)` | `quaidsSetRestrictions(aCtl, "homogeneity+symmetry")` / `(aCtl, "none")` | yes |
+| `quaidsGetHomogeneity(aCtl)` | `quaidsGetRestrictions(aCtl)` | yes |
+| `aCtl.othnam` | `quaidsSetControlNames(aCtl, goodNames, shifterNames, instrNames)` | error if non-empty |
+| `quaidsFull(data, s, p, x, z, e, aCtl)` | `quaidsFullFit(data, s, e, p, x, z, aCtl)` | yes |
+| `quaidsWorkflowScenarioFit(...)` | `quaidsWorkflowWelfareFit(...)` | yes |
+| `quaidsSurveyWorkflowFit(..., aCtl, wt)` | `quaidsSurveyWorkflowFit(..., aCtl, weight=wt)` | no |
+| `quaidsScenarioWorkflowFit(...)` without `clusterId=` | `clusterId=des.psu` or `clusterId=0` | yes, when `des.psu` is set |
+| `eOut.testValid`, `stat`, `pval`, `df`, `robustValid`, ... | `eOut.endogTestValid`, `endogTestStat`, ... | no |
+| `quaidsElas_()` | `quaidsElasFit()` | yes (new in stage E) |
+| `quaidsScenarioCompare`, `quaidsScenarioReplicateFit`, `quaidsScenarioBootstrapFit`, `printQuaidsScenarioCompare` | the same names with a leading `_` (internal) | yes |
+
+`quaidsElas()` (the printing convenience) and `aCtl.homogenous` (already
+deprecated) are kept.
 
 ### Documentation
 

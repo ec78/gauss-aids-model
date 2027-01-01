@@ -41,7 +41,7 @@ library optmt, quaids;
 ** 1. QUAIDS, on the standard example dataset
 **
 ** quaidsCurvatureFit() needs an already-converged, homogeneity+symmetry-
-** constrained starting fit (aCtl = quaidsSetHomogeneity(aCtl, 1)). QUAIDS's curvature
+** constrained starting fit (aCtl = quaidsSetRestrictions(aCtl, "homogeneity+symmetry")). QUAIDS's curvature
 ** outer loop is measurably less stable than AIDS's own -- aCtl.relax =
 ** .25 is effectively required here (undamped runs on this dataset
 ** diverge) -- and it takes noticeably longer to converge (dozens to
@@ -53,7 +53,7 @@ library optmt, quaids;
 aCtlQ = quaidsControlCreate();
 aCtlQ.linear = 0;
 aCtlQ.maxiter = 100;
-aCtlQ = quaidsSetHomogeneity(aCtlQ, 1);
+aCtlQ = quaidsSetRestrictions(aCtlQ, "homogeneity+symmetry");
 aCtlQ.err = .0001;
 
 qOutQ = quaidsFit(wQ, intcptQ, pricesQ, totexpQ, instrQ, aCtlQ);
@@ -88,7 +88,7 @@ print "Curvature-constrained eigenvalues at the mean (all should be <= 0):" cOut
 aCtl = quaidsControlCreate();
 aCtl.linear = 1;
 aCtl.maxiter = 100;
-aCtl = quaidsSetHomogeneity(aCtl, 1);
+aCtl = quaidsSetRestrictions(aCtl, "homogeneity+symmetry");
 aCtl.err = .0001;
 
 qOut = quaidsFit(w, intcpt, prices, totexp, instr, aCtl);

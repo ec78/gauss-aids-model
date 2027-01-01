@@ -15,18 +15,18 @@ Guide](DATA_PREPARATION_GUIDE.md) instead.
 | `error G0025: Undefined symbol: 'X'` for a proc you expect to exist (e.g. `quaidsCurvatureFit`, `ptFromQuaids`) | An optional-adapter module (curvature or `pubtable` reporting) was not `#include`d after its `library` statement -- these are deliberately not part of `library quaids;`'s own lazy-load catalog | Add the module's own `#include` line: `#include quaidscurvature.src` (after `library optmt, quaids;`) or `#include pubtable_quaids.src` (after `library pubtable, quaids;` and `#include quaids.sdf`). See [Curvature Imposition](../README.md#curvature-imposition-optional-optmt) or [Reporting](../README.md#reporting-optional-pubtable) in the README. |
 | `error G0025` for a core proc (`quaidsFit`, `quaidsElasFit`, ...) that should always be available under `library quaids;` | A stale or corrupted `.lcg` catalog on the installed package -- confirmed to happen in practice (a real, previously-encountered finding, not hypothetical) | Reinstall the package fresh (see the first row above); this regenerates the catalog. |
 | `Undefined symbol` for a TSMT procedure (`cusum`, `constrain_stationary`, ...) in a TVP script that loads `sslib` | Another installed package's `tsmt.lcg` catalog hides the real TSMT catalog | See [`library sslib` gives Undefined symbol in a tsmt procedure](#library-sslib-gives-undefined-symbol-in-a-tsmt-procedure) below. |
-| A dataframe column selection throws `error G0472: Invalid name` (or similar) inside `quaidsFull()` | A name in `shareVars`/`priceVars`/`totexpVar`/`instrVars`/`extraVars` does not match an actual column in your loaded dataframe -- often a typo, or a transformed column (e.g. a log price) that was never added via `dfaddcol()` | Double-check every column name against `data`'s actual columns, and confirm required transforms were applied first -- see [Data Preparation Guide, Section 2](DATA_PREPARATION_GUIDE.md#2-price-and-expenditure-transformations-and-unit-consistency). |
+| A dataframe column selection throws `error G0472: Invalid name` (or similar) inside `quaidsFullFit()` | A name in `shareVars`/`priceVars`/`totexpVar`/`instrVars`/`extraVars` does not match an actual column in your loaded dataframe -- often a typo, or a transformed column (e.g. a log price) that was never added via `dfaddcol()` | Double-check every column name against `data`'s actual columns, and confirm required transforms were applied first -- see [Data Preparation Guide, Section 2](DATA_PREPARATION_GUIDE.md#2-price-and-expenditure-transformations-and-unit-consistency). |
 | `quaidsFit: prices and totexp must have one row per row of w`, `quaidsFit: intcpt must be scalar 0 or have one row per row of w`, `quaidsFit: instr must have one row per row of w`, or `quaidsFit: prices and w must have the same number of columns` (before 0.8.0: a raw GAUSS shape error such as `Rows don't match`) | `w`/`intcpt`/`prices`/`totexp`/`instr` have inconsistent row counts, or `w`/`prices` have a different number of goods (columns) | Fix the input shapes. [quaidsPreflight](command-reference/quaidsPreflight.md)'s `dimensionsOk` check reports the same problems, with the rest of its data checks, before fitting. |
 | `quaidsRobustFit: qOut was fitted with a sampling weight; pass the same vector as weight=.` (or `... fitted without a sampling weight ...`, `weight is not the vector used in the fit`, `w has a different number of rows from the fitted sample`) | From 0.8.0 the robust sandwich must use the fit's own sample and weight; before, a mismatch gave an unweighted sandwich around weighted coefficients without a message | Pass the fit's `w`, `prices`, `totexp` and the same `weight=` vector, or a rescaled copy (none, or a constant weight, for an unweighted fit). |
 | A specific, named "must be..." error at the top of the call (`aCtl.b0 must be scalar 0 or an ng x n reduced raw coefficient matrix...`, `replicateWeights must have one row per observation`, `scaleFactor must be positive`, `weight must be scalar 0 or a Tx1 vector...`, `clusterId must be scalar 0 or a Tx1 vector...`) | An explicit, deliberate input-validation guard rejected a malformed argument -- these are not bugs, they are fail-fast checks | The error message itself states the exact required shape/value; fix the argument accordingly. Each guard has a dedicated test in `tests/guard_error_cases/` if you want to see a minimal reproduction. |
 | `quaidsRobustFit`/`quaidsCurvatureFit` errors with `"... must come from a converged quaidsFit() result"` | You passed a `qOut` where `qOut.converged == 0` into a post-estimation proc that requires a converged base fit | Check `qOut.converged` immediately after `quaidsFit()` and stop before calling any post-estimation proc if it is `0` -- see [What Establishes a Result's Validity](#what-establishes-a-results-validity) below. |
-| `quaidsCurvatureFit` errors with `"... qOut.symValid=1"` | Curvature imposition requires a homogeneity+symmetry-constrained starting fit, but the supplied `qOut` was fit unconstrained (`quaidsSetHomogeneity(aCtl, 0)`) or its symmetry stage itself failed | Fit with `aCtl = quaidsSetHomogeneity(aCtl, 1);` and confirm `qOut.symValid == 1` before calling `quaidsCurvatureFit`. |
+| `quaidsCurvatureFit` errors with `"... qOut.symValid=1"` | Curvature imposition requires a homogeneity+symmetry-constrained starting fit, but the supplied `qOut` was fit unconstrained (`quaidsSetRestrictions(aCtl, "none")`) or its symmetry stage itself failed | Fit with `aCtl = quaidsSetRestrictions(aCtl, "homogeneity+symmetry");` and confirm `qOut.symValid == 1` before calling `quaidsCurvatureFit`. |
 | `weakIV == 1` from `quaidsPreflight`, or a very large first-stage standard error | Your instrument(s) are not strongly correlated with log total expenditure | See [Data Preparation Guide, Section 5](DATA_PREPARATION_GUIDE.md#5-instrument-selection-and-weak-instrument-diagnostics) -- choose a stronger instrument if possible; treat estimates with caution otherwise. |
 | `weakIV == 1` appears on a dataset where it used to be `0` (or the reverse) | Since 0.7.0 `weakIV` compares the excluded-instrument partial F (`ivPartialF`) with the Stock-Yogo 10% maximal-size value (`ivWeakThreshold`), not the overall first-stage F (`ivFstat`) with 10 | Read `ivPartialF` and `ivWeakThreshold`; `ivFstat` can be large from price effects alone. Use [quaidsWeakIVFit](command-reference/quaidsWeakIVFit.md) for the robust F; Stock-Yogo values are guidance only. |
 | `WARNING: log total expenditure treated as EXOGENOUS ...` is printed | The fit runs in exogenous mode (`quaidsSetExpenditureMode(aCtl, "exogenous")`); the warning cannot be switched off | Intended only for like-for-like comparisons or after a non-rejected endogeneity test with adequate instruments. Read the test in the warning (or `qOut.endogTestPval`); if it rejects, use the default IV mode. See the [usage guide](USAGE_GUIDE.md#instrumental-variables-default-and-exogenous-mode). |
 | `... exogeneity is UNTESTED (no instruments supplied)` | Exogenous mode with `instr = 0` | Supply instruments to get the endogeneity test, or accept that exogeneity is an untested assumption. |
 | `qOut.endogTestValid == 0` with `endogTestReason` `"auxiliary IV fit did not converge"` or `"u-block covariance not positive definite"` | The IV fit the test needs failed (iterated AIDS/QUAIDS convergence), or its `u` block is singular | The test is unavailable, not passed. Check the IV fit itself (`quaidsFit` in IV mode, `qOut.converged`); try LA-AIDS for the test. `"not computed for an internal refit"` means the private `aCtl._exogInner` field was set: never set it by hand. |
-| `endogRobustStat`/`robustStat` is always missing | The robust (HC1/CR1) endogeneity Wald is not reported in this release; `endogRobustReason`/`robustReason` says why | Use the classical test (`endogTestStat`, `quaidsExogeneityTest`). |
+| `endogRobustStat` is always missing | The robust (HC1/CR1) endogeneity Wald is not reported in this release; `endogRobustReason` says why (in `quaidsOut`, `quaidsWorkflowOut` and, since 0.8.0, `quaidsEndogOut`, whose short `robustStat`/`robustReason` names are deprecated) | Use the classical test (`endogTestStat`, `quaidsExogeneityTest`). |
 | `quaidsZeroFit`/`quaidsTrendFit`/`quaidsStabilityDiagnostics`/`quaidsStabilityMultiStart`/`quaidsCurvatureFit`/`quaidsCurvatureBootstrapFit` stops with an exogenous-mode error | These procedures do not support exogenous mode | Use the default IV mode (`quaidsSetExpenditureMode(aCtl, "iv")`). |
 | `quaidsPreflight` hard-fails on `shareAddOk` or `negativeShareCount` | Real, rounded data rarely sums to floating-point-exact `1`; negative shares usually indicate a genuine data error | See [Data Preparation Guide, Section 1](DATA_PREPARATION_GUIDE.md#1-budget-shares-and-total-expenditure) (row-normalize) and [Section 4](DATA_PREPARATION_GUIDE.md#4-missing-values-invalid-observations-zeros-and-corner-solutions) (negative shares/corner solutions). |
 | `qOut.converged == 0` after fitting with `aCtl.maxiter > 1` | The iterated estimator has no global-convergence guarantee -- a real, measured, and documented failure rate (58% for iterated AIDS, 76% for QUAIDS at default settings) | Try `aCtl.relax = .75` (a modest, evidence-backed mitigation), or fall back to the stable LA-AIDS baseline (`aCtl.linear = 1` and `aCtl.maxiter = 1`). See [Model & Feature Support Tiers](../README.md#model--feature-support-tiers). |
@@ -48,7 +48,7 @@ curvature results, not after:
 - **[quaidsFit](command-reference/quaidsFit.md)** (`qOut`): check
   `qOut.converged` first (see the non-convergence rows above -- and note
   it proves tolerance convergence only, not correctness). If
-  `quaidsSetHomogeneity(aCtl, 1)`, also check `qOut.symValid` before trusting
+  `quaidsSetRestrictions(aCtl, "homogeneity+symmetry")`, also check `qOut.symValid` before trusting
   `qOut.bS`/`qOut.vS`/`qOut.symStat`/`qOut.symPval` -- a failed symmetry
   restriction (e.g. a non-positive-definite intermediate matrix) leaves
   `symValid = 0` and falls back to the homogeneity-constrained estimate.
@@ -59,12 +59,12 @@ curvature results, not after:
   data/design problem (see the table above); a `1` with warnings is safe
   to proceed on but worth reading.
 - **[quaidsWorkflowFit](command-reference/quaidsWorkflowFit.md)** /
-  **[quaidsWorkflowScenarioFit](command-reference/quaidsWorkflowScenarioFit.md)**
+  **[quaidsWorkflowWelfareFit](command-reference/quaidsWorkflowWelfareFit.md)**
   (`wfOut`): `wfOut.converged` gates everything else. `wfOut.postValid`
   must be `1` before reading `shares`/`incomeElas`/`priceElas`/
   `compPriceElas`; `wfOut.robustValid`/`postRobustValid` must be `1`
   before reading any `*RobustSE`/`*RobustV` field; `wfOut.welfareValid`/
-  `welfareRobustValid` (only set by `quaidsWorkflowScenarioFit`) gate
+  `welfareRobustValid` (only set by `quaidsWorkflowWelfareFit`) gate
   `cv`/`ev`/`seCV`/`seEV` and their robust counterparts respectively.
 - **[quaidsCurvatureFit](command-reference/quaidsCurvatureFit.md)**
   (`cOut`): check `cOut.converged` -- the proc itself already refuses to
@@ -75,7 +75,7 @@ curvature results, not after:
   `zOut.converged` first, then `zOut.probitConverged` (one flag per good
   -- a failed first-stage probit for any good undermines that good's
   correction specifically), then `zOut.symValid` if
-  `quaidsSetHomogeneity(aCtl, 1)`, mirroring `qOut`'s own three-tier check above.
+  `quaidsSetRestrictions(aCtl, "homogeneity+symmetry")`, mirroring `qOut`'s own three-tier check above.
 - **Bootstrap/replicate-weight structs**
   ([quaidsCurvatureBootstrapFit](command-reference/quaidsCurvatureBootstrapFit.md),
   [quaidsRobustBootstrapFit](command-reference/quaidsRobustBootstrapFit.md),
@@ -104,7 +104,7 @@ cluster-robust standard errors -- but with a real, measured tradeoff:
   (`inv(gg)`-based, not `quaidsFit()`'s own nonlinear-price-index-feedback-
   corrected Jacobian, no restriction stage, no first-stage variance).
   It is the exact per-equation HC1/CR1 sandwich for LA-AIDS/QUAIDS with
-  `aCtl.maxiter = 1` and `quaidsSetHomogeneity(aCtl, 0)`. **If your robust SE are
+  `aCtl.maxiter = 1` and `quaidsSetRestrictions(aCtl, "none")`. **If your robust SE are
   10-100x larger than `qOut`'s classical SE, you are on 0.6.0 or
   earlier**: those versions reported robust SE about `sqrt(nobs)` too
   large. Upgrade to 0.6.1 and rerun.
@@ -122,7 +122,7 @@ models, the homogeneity/symmetry restriction stage, and the first-stage
 variance of the IV control function), and those terms do not have a
 known sign, so the sandwich can be too small as well as too large. Use
 `quaidsRobustFit()` alone when it is close to exact: one-step fits
-(`aCtl.maxiter = 1`) without restrictions (`quaidsSetHomogeneity(aCtl, 0)`), where
+(`aCtl.maxiter = 1`) without restrictions (`quaidsSetRestrictions(aCtl, "none")`), where
 it is the per-equation HC1/CR1 sandwich and leaves out only the
 first-stage variance, or a quick look at heteroskedasticity/clustering
 before a final run. Run `quaidsRobustBootstrapFit()` and prefer `seBoot`

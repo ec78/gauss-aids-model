@@ -101,10 +101,9 @@ proc (struct quaidsSharesOut) = quaidsSharesFit(b, v, intcpt, prices, totexp, st
     nint = rows(intcpt);
     n = rows(prices);
 
-    if aCtl.othnam $== 0;
+    wnam = _quaidsCtlNames(aCtl, 2, n, "quaidsSharesFit");
+    if wnam $== 0;
         wnam = 0$+"W"$+ftocv(seqa(1, 1, n), __vpad*(floor(log(n)+1), 0));
-    else;
-        wnam = aCtl.othnam[nint:nint-1+n];
     endif;
 
     w = _quaidsSharesAt(b, intcpt, prices, totexp, aCtl);

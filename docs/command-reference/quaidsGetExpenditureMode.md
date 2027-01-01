@@ -29,9 +29,7 @@ other than `0`, `1` or unset is an error; set the field with
 ## Examples
 
 ```gauss
-aCtl = quaidsControlCreate();
-aCtl.linear = 1;
-aCtl.maxiter = 1;   // LA-AIDS (Stable); set both switches
+aCtl = quaidsSetModel(quaidsControlCreate(), "la-aids");   // LA-AIDS (Stable)
 print quaidsGetExpenditureMode(aCtl);      // iv
 
 aCtl = quaidsSetExpenditureMode(aCtl, "exogenous");

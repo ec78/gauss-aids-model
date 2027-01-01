@@ -71,9 +71,7 @@ warning and the endogeneity test; with instruments it reports
 ## Examples
 
 ```gauss
-aCtl = quaidsControlCreate();
-aCtl.linear = 1;
-aCtl.maxiter = 1;   // LA-AIDS (Stable); set both switches
+aCtl = quaidsSetModel(quaidsControlCreate(), "la-aids");   // LA-AIDS (Stable)
 aCtl = quaidsSetExpenditureMode(aCtl, "exogenous");
 
 // With instruments: warning plus the endogeneity test from an auxiliary IV fit

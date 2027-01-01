@@ -106,6 +106,20 @@ struct quaidsEndogOut {
     matrix weakSyCritBias;
     matrix weakWeak10Size;
     string weakPrimaryStat;
+    // Stage E (U16, 0.8.0): the same values under the names quaidsOut and
+    // quaidsWorkflowOut use. The short names above (testValid, stat, pval,
+    // df, testReason, robust*) are deprecated read aliases (removal 1.0.0)
+    // and hold the same values.
+    matrix endogTestValid;
+    string endogTestReason;
+    matrix endogTestStat;
+    matrix endogTestPval;
+    matrix endogTestDf;
+    matrix endogRobustValid;
+    string endogRobustType;
+    matrix endogRobustStat;
+    matrix endogRobustPval;
+    string endogRobustReason;
 };
 
 
@@ -363,6 +377,16 @@ proc (struct quaidsEndogOut) = _quaidsEndogCore(ok, reason, struct quaidsOut qa,
     e.weakSyCritBias = wk.syCritBias;
     e.weakWeak10Size = wk.weak10Size;
     e.weakPrimaryStat = wk.primaryStat;
+    e.endogTestValid = e.testValid;
+    e.endogTestReason = e.testReason;
+    e.endogTestStat = e.stat;
+    e.endogTestPval = e.pval;
+    e.endogTestDf = e.df;
+    e.endogRobustValid = e.robustValid;
+    e.endogRobustType = e.robustType;
+    e.endogRobustStat = e.robustStat;
+    e.endogRobustPval = e.robustPval;
+    e.endogRobustReason = e.robustReason;
     retp(e);
 endp;
 

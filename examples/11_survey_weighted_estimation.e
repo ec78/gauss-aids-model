@@ -27,10 +27,8 @@ print "Sampling weight range:" minc(sampwt) "to" maxc(sampwt);
 print "(a weight of, say, 4 means that row represents about 4 population";
 print "households -- rows from the under-sampled stratum get bigger weights.)";
 
-aCtl = quaidsControlCreate();
-aCtl.linear = 1;         // LA-AIDS (Stable tier): both switches are
-aCtl.maxiter = 1;        // needed -- see 01_basic_estimation.e, section 2
-aCtl = quaidsSetHomogeneity(aCtl, 1);
+aCtl = quaidsSetModel(quaidsControlCreate(), "la-aids");   // LA-AIDS (Stable)
+aCtl = quaidsSetRestrictions(aCtl, "homogeneity+symmetry");
 
 /* ---------------------------------------------------------------------
 ** 1. quaidsFit()'s own weight= argument -- the estimator-level primitive
@@ -61,7 +59,7 @@ print "for how and why.)";
 ** elasticities to the weighted mean, with SE recomputed there too.
 ** --------------------------------------------------------------------- */
 
-wfSurvey = quaidsSurveyWorkflowFit(w, intcpt, prices, totexp, instr, aCtl, sampwt);
+wfSurvey = quaidsSurveyWorkflowFit(w, intcpt, prices, totexp, instr, aCtl, weight=sampwt);
 
 print "";
 print "=== quaidsSurveyWorkflowFit() ===";

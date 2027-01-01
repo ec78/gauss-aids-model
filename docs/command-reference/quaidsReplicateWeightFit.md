@@ -144,7 +144,7 @@ can reuse the same `quantile()`-based approach directly against
 aCtl = quaidsControlCreate();
 aCtl.linear = 1;
 aCtl.maxiter = 100;
-aCtl = quaidsSetHomogeneity(aCtl, 1);
+aCtl = quaidsSetRestrictions(aCtl, "homogeneity+symmetry");
 
 // replicateWeights: TxR matrix of survey-provided jackknife replicate
 // weights; scaleFactorJK1 = (R-1)/R for a standard JK1 design.

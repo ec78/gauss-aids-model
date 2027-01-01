@@ -82,15 +82,16 @@ print "Mean w (can be outside [0,1] -- see the comment above):" meanc(w)';
 ** one model whose fit cannot fail to converge. Section 5 below fits
 ** QUAIDS and shows the checks an iterated model needs.
 **
-** Homogeneity (and, with it, symmetry) is set with the setter
-** quaidsSetHomogeneity(); the struct field it writes has a historical
-** misspelling and is kept only for compatibility.
+** Homogeneity and symmetry are imposed (the default) or dropped together
+** with quaidsSetRestrictions(aCtl, "homogeneity+symmetry" or "none"); the
+** struct field it writes has a historical misspelling and is kept only for
+** compatibility.
 ** --------------------------------------------------------------------- */
 
 aCtl = quaidsControlCreate();
 aCtl.linear = 1;         // no quadratic term
 aCtl.maxiter = 1;        // one-step Stone price index: LA-AIDS (Stable)
-aCtl = quaidsSetHomogeneity(aCtl, 1); // impose homogeneity and symmetry
+aCtl = quaidsSetRestrictions(aCtl, "homogeneity+symmetry"); // impose homogeneity and symmetry
 
 /* ---------------------------------------------------------------------
 ** 3. Fit and read the report
@@ -156,7 +157,7 @@ print "=== The one-call quaids() wrapper (same fit, fuller printed report) ===";
 aCtlQ = quaidsControlCreate();
 aCtlQ.linear = 0;        // quadratic term
 aCtlQ.maxiter = 100;     // iterate the translog price index
-aCtlQ = quaidsSetHomogeneity(aCtlQ, 1);
+aCtlQ = quaidsSetRestrictions(aCtlQ, "homogeneity+symmetry");
 aCtlQ.err = .0001;       // relative parameter-change convergence tolerance
 
 qOutQ = quaidsFit(w, intcpt, prices, totexp, instr, aCtlQ);

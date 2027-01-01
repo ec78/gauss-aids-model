@@ -35,12 +35,14 @@ src/                    # Installed package source (see package.json's
   quaidsshares.src        quaidsSharesFit()/printQuaidsShares()
   quaidsslutzky.src       quaidsSlutzky()
   quaids.src              quaidsFit()/printQuaids()/quaids() -- estimation core
-  quaidsformula.src       quaidsFull() -- dataframe entry point
+  quaidsformula.src       quaidsFull() -- DEPRECATED dataframe entry point
+                         #   (use quaidsFullFit() in quaidsdata.src)
   quaidstests.src         quaidsHomogeneityTest/quaidsJointTest/quaidsQuadraticTest
   quaidswelfare.src       quaidsWelfareFit() -- CV/EV
   quaidsrobust.src        quaidsRobustFit()/quaidsRobustBootstrapFit()
   quaidsdiagnostics.src   quaidsPreflight()
-  quaidsworkflow.src      quaidsWorkflowFit()/quaidsWorkflowScenarioFit()
+  quaidsworkflow.src      quaidsWorkflowFit()/quaidsWorkflowWelfareFit()
+                         #   (quaidsWorkflowScenarioFit() = deprecated alias)
   quaidssurvey.src        quaidsSurveyWorkflowFit()
   quaidsreplicate.src     quaidsReplicateWeightFit()
   quaidstrend.src         quaidsTrendFit() -- TVP screening diagnostic
@@ -273,6 +275,18 @@ A single test file directly: `tgauss -b -x <file>.e` from `tests/` (or
   and cascades into a second spurious error on the next line. Bisected by
   varying only the assignment target name (confirmed directly, not
   guessed) before assuming the expression itself was at fault.
+- `key` and `new` are also unusable as names: a proc parameter named `new`
+  is a syntax error, and one named `key` (a builtin) compiles but arrives
+  **silently empty** inside the proc -- confirmed in stage E's
+  `_quaidsNoticeOnce()` (renamed `noteKey`). Also: `rndus(r, c, seed)`
+  needs the seed in a variable, not a literal (`error G0287`).
+- Adding a keyword-defaulted parameter to an existing **zero-argument**
+  proc breaks every caller that names it without parentheses
+  (`aCtl = quaidsControlCreate;`): `error G0159 : Wrong number of
+  parameters ... expected 1 argument, received 0`, at compile time, even
+  though `quaidsControlCreate()` with parentheses works. Older tests and
+  frozen studies use the no-parentheses spelling, so keep such procs
+  zero-argument and add a setter instead (stage E: `quaidsSetModel()`).
 - `sign()` is not a GAUSS builtin — use `.>` comparisons.
 - Legacy `$+` character-matrix concatenation truncates each cell to 8
   characters — use `printQuaidsElas.src`'s pattern (value and `(SE)` on

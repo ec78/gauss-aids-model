@@ -1,5 +1,43 @@
 #include quaids.sdf
 
+/*
+** _quaidsDeprecSeen -- PRIVATE: the deprecated names that have already
+** printed their notice in this GAUSS session ("|name|" entries). Read and
+** written only by _quaidsNoticeOnce() below, in this same file, so the
+** global is always loaded with the procedure that uses it.
+*/
+declare string _quaidsDeprecSeen ?= "";
+
+/*
+** _quaidsNoticeOnce -- PRIVATE (stage E, 0.8.0): prints text the first
+** time noteKey is seen in this GAUSS session, and nothing after that.
+*/
+proc 0 = _quaidsNoticeOnce(noteKey, text);
+    if strindx(_quaidsDeprecSeen, "|" $+ noteKey $+ "|", 1) > 0;
+        retp;
+    endif;
+    _quaidsDeprecSeen = _quaidsDeprecSeen $+ "|" $+ noteKey $+ "|";
+    print "" $+ text;
+endp;
+
+/*
+** _quaidsDeprecated -- PRIVATE (stage E, 0.8.0): the one-time notice for a
+** deprecated name, naming its replacement. Every deprecated procedure calls
+** it before doing exactly what it did before, so results are unchanged.
+*/
+proc 0 = _quaidsDeprecated(oldName, repl);
+    _quaidsNoticeOnce(oldName, "NOTE: " $+ oldName $+ " is deprecated and will be removed in 1.0.0; use " $+ repl $+ " instead (shown once per session).");
+endp;
+
+/*
+** quaidsControlCreate -- default control struct: linear = 0, maxiter = 50
+** (iterated QUAIDS, the 0.x default), homogeneity and symmetry imposed, IV
+** control function. Choose the model with quaidsSetModel() below:
+**   aCtl = quaidsSetModel(quaidsControlCreate(), "la-aids");
+** The default model becomes "la-aids" in 1.0.0. The call takes no
+** arguments (so the old spelling quaidsControlCreate; without parentheses
+** still works) and prints nothing, because frozen gates capture its output.
+*/
 proc (struct quaidsControl) = quaidsControlCreate();
     struct quaidsControl aCtl;
 
@@ -13,25 +51,114 @@ proc (struct quaidsControl) = quaidsControlCreate();
     aCtl.relax = 1;
     aCtl.exogenous = 0;     /* D-C2.3: IV control function is the default */
     aCtl._exogInner = 0;    /* D-C2.3: private, see quaids.sdf */
+    aCtl.goodNames = 0;     /* stage E: names, see quaidsSetControlNames() */
+    aCtl.shifterNames = 0;
+    aCtl.instrNames = 0;
 
     retp(aCtl);
 endp;
 
 /*
-** getDefaultQuaidsControl -- alias for quaidsControlCreate(), named to match
-** the getDefault...Control convention used in gauss-qardl.
+** quaidsSetModel -- stage E (U5): sets linear and maxiter for one model
+** (case-insensitive):
+**   "la-aids"      linear = 1, maxiter = 1   (LA-AIDS, Stone index; Stable)
+**   "aids"         linear = 1, maxiter = 50  (iterated AIDS)
+**   "stone-quaids" linear = 0, maxiter = 1   (Stone QUAIDS)
+**   "quaids"       linear = 0, maxiter = 50  (iterated QUAIDS)
+** Every other field of aCtl is left as it is.
+*/
+proc (struct quaidsControl) = quaidsSetModel(struct quaidsControl aCtl, model);
+    local m;
+    if type(model) /= 13;
+        errorlog "quaidsSetModel: model must be the string \"la-aids\", \"aids\", \"stone-quaids\" or \"quaids\".";
+        end;
+    endif;
+    m = lower(model);
+    if m $== "la-aids";
+        aCtl.linear = 1;
+        aCtl.maxiter = 1;
+    elseif m $== "aids";
+        aCtl.linear = 1;
+        aCtl.maxiter = 50;
+    elseif m $== "stone-quaids";
+        aCtl.linear = 0;
+        aCtl.maxiter = 1;
+    elseif m $== "quaids";
+        aCtl.linear = 0;
+        aCtl.maxiter = 50;
+    else;
+        errorlog "quaidsSetModel: model must be \"la-aids\", \"aids\", \"stone-quaids\" or \"quaids\", got \"" $+ model $+ "\".";
+        end;
+    endif;
+    retp(aCtl);
+endp;
+
+/*
+** getDefaultQuaidsControl -- DEPRECATED (0.8.0, removal 1.0.0) alias for
+** quaidsControlCreate(), named to match gauss-qardl.
 */
 proc (struct quaidsControl) = getDefaultQuaidsControl();
+    _quaidsDeprecated("getDefaultQuaidsControl()", "quaidsControlCreate()");
     retp(quaidsControlCreate());
 endp;
 
 /*
-** quaidsSetHomogeneity -- correctly spelled public setter for the historical
-** quaidsControl.homogenous field. The field spelling is retained for source
-** compatibility through the 0.x series; new application code should use this
-** procedure so it does not depend on the misspelling.
+** quaidsSetRestrictions -- stage E (U15): the cross-equation restrictions
+** of the fit. restrictions is the string
+**   "homogeneity+symmetry"  impose homogeneity and symmetry (the default;
+**                           the symmetry test and tests that need an
+**                           unrestricted fit are reported against it)
+**   "none"                  unrestricted fit (needed by
+**                           quaidsHomogeneityTest, quaidsJointTest and
+**                           quaidsQuadraticTest)
+** It sets the historical aCtl.homogenous field (1 or 0).
+*/
+proc (struct quaidsControl) = quaidsSetRestrictions(struct quaidsControl aCtl, restrictions);
+    local r;
+    if type(restrictions) /= 13;
+        errorlog "quaidsSetRestrictions: restrictions must be the string \"homogeneity+symmetry\" or \"none\".";
+        end;
+    endif;
+    r = lower(restrictions);
+    if r $== "homogeneity+symmetry";
+        aCtl.homogenous = 1;
+    elseif r $== "none";
+        aCtl.homogenous = 0;
+    else;
+        errorlog "quaidsSetRestrictions: restrictions must be \"homogeneity+symmetry\" or \"none\", got \"" $+ restrictions $+ "\".";
+        end;
+    endif;
+    retp(aCtl);
+endp;
+
+/*
+** quaidsGetRestrictions -- "homogeneity+symmetry" or "none", matching
+** quaidsSetRestrictions().
+*/
+proc (1) = quaidsGetRestrictions(struct quaidsControl aCtl);
+    local h;
+    h = aCtl.homogenous;
+    if rows(h)*cols(h) /= 1;
+        errorlog "quaidsGetRestrictions: aCtl.homogenous is not set; use quaidsSetRestrictions().";
+        end;
+    endif;
+    if h == 0;
+        retp("none");
+    elseif h == 1;
+        retp("homogeneity+symmetry");
+    endif;
+    errorlog "quaidsGetRestrictions: aCtl.homogenous must be 0 or 1; use quaidsSetRestrictions().";
+    end;
+endp;
+
+/*
+** quaidsSetHomogeneity -- DEPRECATED (0.8.0, removal 1.0.0): it imposes
+** symmetry as well as homogeneity, which its name does not say. Use
+** quaidsSetRestrictions(aCtl, "homogeneity+symmetry") for 1 and
+** quaidsSetRestrictions(aCtl, "none") for 0. Unchanged behaviour.
 */
 proc (struct quaidsControl) = quaidsSetHomogeneity(struct quaidsControl aCtl, homogeneous);
+    _quaidsDeprecated("quaidsSetHomogeneity()", "quaidsSetRestrictions()");
     if rows(homogeneous)*cols(homogeneous) /= 1 or scalmiss(homogeneous) or
         (homogeneous /= 0 and homogeneous /= 1);
         errorlog "quaidsSetHomogeneity: homogeneous must be scalar 0 or 1.";
@@ -43,13 +170,54 @@ proc (struct quaidsControl) = quaidsSetHomogeneity(struct quaidsControl aCtl, ho
 endp;
 
 /*
-** quaidsGetHomogeneity -- correctly spelled public getter matching
-** quaidsSetHomogeneity(), so application code can read the control
-** setting back without referencing the misspelled aCtl.homogenous field
-** directly either.
+** quaidsGetHomogeneity -- DEPRECATED (0.8.0, removal 1.0.0), see
+** quaidsSetHomogeneity(); use quaidsGetRestrictions(). Unchanged
+** behaviour: returns aCtl.homogenous.
 */
 proc (1) = quaidsGetHomogeneity(struct quaidsControl aCtl);
+    _quaidsDeprecated("quaidsGetHomogeneity()", "quaidsGetRestrictions()");
     retp(aCtl.homogenous);
+endp;
+
+/*
+** _quaidsCtlNames -- PRIVATE (stage E, U3): the names of one block of the
+** fit from the control struct: block 1 shifters (aCtl.shifterNames),
+** 2 goods (aCtl.goodNames), 3 instruments (aCtl.instrNames). Returns
+** scalar 0 when the field is unset or 0 (the caller then uses its default
+** X1.., W1.., Z1.. names), else the k x 1 legacy character vector.
+** aCtl.othnam (deprecated) is a string field and can never hold a name
+** vector: "" (the default) is accepted as before; any other value, which
+** failed with a GAUSS index error before 0.8.0, is refused here.
+*/
+proc (1) = _quaidsCtlNames(struct quaidsControl aCtl, block, k, caller);
+    local nm, fld;
+    if not (aCtl.othnam $== "");
+        errorlog caller $+ ": aCtl.othnam is deprecated and cannot hold names (it is a string field); use aCtl = quaidsSetControlNames(aCtl, goodNames, shifterNames, instrNames), or qOut = quaidsSetNames(qOut, ...) after the fit.";
+        end;
+    endif;
+    if block == 1;
+        nm = aCtl.shifterNames;
+        fld = "shifterNames";
+    elseif block == 2;
+        nm = aCtl.goodNames;
+        fld = "goodNames";
+    else;
+        nm = aCtl.instrNames;
+        fld = "instrNames";
+    endif;
+    if rows(nm)*cols(nm) == 0;
+        retp(0);
+    endif;
+    if rows(nm)*cols(nm) == 1;
+        if nm $== 0;
+            retp(0);
+        endif;
+    endif;
+    if rows(nm) /= k or cols(nm) /= 1;
+        errorlog caller $+ ": aCtl." $+ fld $+ " has " $+ ftos(rows(nm)*cols(nm), "%*.*lf", 1, 0) $+ " name(s), but the fit has " $+ ftos(k, "%*.*lf", 1, 0) $+ "; see quaidsSetControlNames().";
+        end;
+    endif;
+    retp(nm);
 endp;
 
 /*

@@ -82,7 +82,7 @@
 ** Input:      as quaidsFit() -- w (TxN shares), intcpt (TxK or scalar 0),
 **             prices (TxN absolute log prices), totexp (Tx1 log total
 **             expenditure), instr (TxH instruments), aCtl (quaidsControl;
-**             only aCtl.homogenous/aCtl.othnam are read).
+**             only aCtl.homogenous and the name fields are read).
 **
 ** Output:     struct quaidsTrendOut -- see quaids.sdf.
 **
@@ -101,7 +101,7 @@ proc (struct quaidsTrendOut) = quaidsTrendFit(w, intcpt, prices, totexp, instr, 
     _quaidsRejectExogenous(_quaidsExogMode(aCtl, "quaidsTrendFit"), "quaidsTrendFit");
 
     if aCtl.homogenous /= 1;
-        errorlog "quaidsTrendFit: requires homogeneity imposed, aCtl = quaidsSetHomogeneity(aCtl, 1) -- see the proc header's Remarks for why the exact adding-up/homogeneity guarantee this diagnostic relies on needs the reference good's price dropped from the shared design.";
+        errorlog "quaidsTrendFit: requires homogeneity imposed, aCtl = quaidsSetRestrictions(aCtl, \"homogeneity+symmetry\") -- see the proc header's Remarks for why the exact adding-up/homogeneity guarantee this diagnostic relies on needs the reference good's price dropped from the shared design.";
         end;
     endif;
 
@@ -117,18 +117,16 @@ proc (struct quaidsTrendOut) = quaidsTrendFit(w, intcpt, prices, totexp, instr, 
     else;
         nint = cols(intcpt);
         intcpt = ones(nobs, 1)~intcpt;
-        if aCtl.othnam $== 0;
+        xnam = _quaidsCtlNames(aCtl, 1, nint, "quaidsTrendFit");
+        if xnam $== 0;
             xnam=0$+"X"$+ftocv(seqa(1, 1, nint), __vpad*(floor(log(nint)+1), 0));
-        else;
-            xnam = aCtl.othnam[1:nint];
         endif;
         xnam = "CONSTANT"|xnam;
     endif;
 
-    if aCtl.othnam $== 0;
+    wnam = _quaidsCtlNames(aCtl, 2, n, "quaidsTrendFit");
+    if wnam $== 0;
         wnam = 0$+"W"$+ftocv(seqa(1, 1, n), __vpad*(floor(log(n)+1), 0));
-    else;
-        wnam = aCtl.othnam[nint+1:nint+n];
     endif;
 
     { prices, u, zzi, m1, nz, nu, enam,

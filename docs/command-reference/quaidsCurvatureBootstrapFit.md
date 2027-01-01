@@ -28,7 +28,7 @@ Not loaded by `library quaids;` alone -- see
 ## Parameters
 
 - `w`, `intcpt`, `prices`, `totexp`, `instr` - same sample and shapes as
-  [quaidsFit](quaidsFit.md). Must be fit with `quaidsSetHomogeneity(aCtl, 1)` (checked
+  [quaidsFit](quaidsFit.md). Must be fit with `quaidsSetRestrictions(aCtl, "homogeneity+symmetry")` (checked
   up front, before any resampling).
 - `aCtl` (*`quaidsControl` structure*) - passed through unchanged to every
   `quaidsFit()`/`quaidsCurvatureFit()` call, including `aCtl.relax` for
@@ -107,7 +107,7 @@ library optmt, quaids;
 aCtl = quaidsControlCreate();
 aCtl.linear = 1;
 aCtl.maxiter = 100;
-aCtl = quaidsSetHomogeneity(aCtl, 1);
+aCtl = quaidsSetRestrictions(aCtl, "homogeneity+symmetry");
 
 bootOut = quaidsCurvatureBootstrapFit(w, intcpt, prices, totexp, instr, aCtl, 200, seed=42);
 

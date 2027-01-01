@@ -59,7 +59,7 @@ wfOut = quaidsWorkflowFit(w, intcpt, prices, totexp, instr, aCtl, clusterId=hous
   `overidPvf`, `overidDf`, `overidReject05`, `quadraticValid`,
   `quadraticStat`, `quadraticPval`, `quadraticDf`, `quadraticReject05`.
   The quadratic summary is filled only for unconstrained QUAIDS fits
-  (`aCtl.linear=0`, `quaidsSetHomogeneity(aCtl, 0)`), matching
+  (`aCtl.linear=0`, `quaidsSetRestrictions(aCtl, "none")`), matching
   [quaidsQuadraticTest](quaidsQuadraticTest.md)'s own contract.
 - Evaluation point fields: `evalIntcpt`, `evalPrices`, `evalTotexp`, all set
   to the sample mean used for post-estimation.
@@ -85,7 +85,7 @@ wfOut = quaidsWorkflowFit(w, intcpt, prices, totexp, instr, aCtl, clusterId=hous
   `u0`, `u1`, `scenarioIntcpt`, `scenarioPrices0`, `scenarioPrices1`,
   `scenarioTotexp0`, `welfareRobustValid`, `seCVRobust`, and
   `seEVRobust`. Use
-  [quaidsWorkflowScenarioFit](quaidsWorkflowScenarioFit.md) to fill them.
+  [quaidsWorkflowWelfareFit](quaidsWorkflowWelfareFit.md) to fill them.
 - Flags: `postValid`, `robustValid`, and `postRobustValid`, equal to `1`
   only when the base `quaidsFit()` converged and the corresponding
   products were computed.
@@ -135,7 +135,7 @@ The echo is additive: `postValid` and every other field behave exactly as
 in 0.5.0.
 
 For a one-call workflow that also computes CV/EV for a price-change scenario,
-use [quaidsWorkflowScenarioFit](quaidsWorkflowScenarioFit.md).
+use [quaidsWorkflowWelfareFit](quaidsWorkflowWelfareFit.md).
 
 For a one-call workflow that both fits a genuinely sampling-weighted
 estimator and evaluates shares/elasticities at a sampling-weighted
@@ -168,7 +168,7 @@ one call.
 aCtl = quaidsControlCreate();
 aCtl.linear = 0;
 aCtl.maxiter = 100;
-aCtl = quaidsSetHomogeneity(aCtl, 1);
+aCtl = quaidsSetRestrictions(aCtl, "homogeneity+symmetry");
 
 wfOut = quaidsWorkflowFit(w, intcpt, prices, totexp, instr, aCtl);
 
@@ -201,7 +201,7 @@ print wfWeighted.weighted wfWeighted.weightSum wfWeighted.effN;
 
 ## See Also
 
-[quaidsWorkflowScenarioFit](quaidsWorkflowScenarioFit.md),
+[quaidsWorkflowWelfareFit](quaidsWorkflowWelfareFit.md),
 [quaidsSurveyWorkflowFit](quaidsSurveyWorkflowFit.md),
 [quaidsStabilityDiagnostics](quaidsStabilityDiagnostics.md),
 [quaidsStabilityMultiStart](quaidsStabilityMultiStart.md),

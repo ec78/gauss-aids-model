@@ -373,9 +373,17 @@ svS = (0 $+ "s" $+ ftocv(seqa(1, 1, cols(w)), 1, 0)) $| "";
 svS = svS[1:cols(w)];
 pvS = (0 $+ "p" $+ ftocv(seqa(1, 1, cols(prices)), 1, 0)) $| "";
 pvS = pvS[1:cols(prices)];
-fdS = quaidsFullData(dfS, svS, pvS, "lnx", "z1", 0);
-qFS = quaidsFullFit(dfS, svS, pvS, "lnx", "z1", 0, aCtlLA);
+fdS = quaidsFullData(dfS, svS, 0, pvS, "lnx", "z1");
+qFS = quaidsFullFit(dfS, svS, 0, pvS, "lnx", "z1", aCtlLA);
 call assert_true(fdS.nobs == rows(w) and qFS.wnam[1] $== "s1", "quaidsFullData/quaidsFullFit invalid");
+
+/* Stage E (0.8.0): the new names under library quaids */
+aCtlE = quaidsSetModel(quaidsControlCreate(), "la-aids");
+call assert_true(aCtlE.linear == 1 and aCtlE.maxiter == 1, "quaidsSetModel(la-aids) invalid");
+aCtlE0 = quaidsSetRestrictions(aCtlE, "none");
+call assert_true(aCtlE0.homogenous == 0 and quaidsGetRestrictions(aCtlE0) $== "none", "quaidsSetRestrictions/quaidsGetRestrictions invalid");
+wfE = quaidsWorkflowWelfareFit(w, intcpt, prices, totexp, instr, aCtl, wfOut.evalIntcpt, wfOut.evalPrices, pricesPt1, wfOut.evalTotexp);
+call assert_true(wfE.cv == wfScenario.cv, "quaidsWorkflowWelfareFit does not equal quaidsWorkflowScenarioFit");
 
 
 print "";

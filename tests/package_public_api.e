@@ -777,9 +777,22 @@ svS = (0 $+ "s" $+ ftocv(seqa(1, 1, cols(wC)), 1, 0)) $| "";
 svS = svS[1:cols(wC)];
 pvS = (0 $+ "p" $+ ftocv(seqa(1, 1, cols(pricesC)), 1, 0)) $| "";
 pvS = pvS[1:cols(pricesC)];
-fdS = quaidsFullData(dfS, svS, pvS, "lnx", "z1", 0);
-qFS = quaidsFullFit(dfS, svS, pvS, "lnx", "z1", 0, aCtlLAd);
+fdS = quaidsFullData(dfS, svS, 0, pvS, "lnx", "z1");
+qFS = quaidsFullFit(dfS, svS, 0, pvS, "lnx", "z1", aCtlLAd);
 call assert_true(fdS.nobs == rows(wC) and qFS.wnam[1] $== "s1", "quaidsFullData/quaidsFullFit invalid");
+
+/* Stage E (0.8.0): the new names under library quaids; the deprecated
+   spellings above (quaidsSetHomogeneity, quaidsWorkflowScenarioFit, ...)
+   keep working. */
+aCtlE = quaidsSetModel(quaidsControlCreate(), "la-aids");
+call assert_true(aCtlE.linear == 1 and aCtlE.maxiter == 1, "quaidsSetModel(la-aids) invalid");
+aCtlE0 = quaidsSetRestrictions(aCtlE, "none");
+call assert_true(aCtlE0.homogenous == 0 and quaidsGetRestrictions(aCtlE0) $== "none", "quaidsSetRestrictions/quaidsGetRestrictions invalid");
+aCtlEN = quaidsSetControlNames(aCtlE, svS);
+qEN = quaidsFit(wC, 0, pricesC, totexpC, instrC, aCtlEN);
+call assert_true(qEN.wnam[1] $== "s1", "quaidsSetControlNames invalid");
+wfE = quaidsWorkflowWelfareFit(wC, 0, pricesC, totexpC, instrC, aCtlC, intcptWF, pricesWF0, pricesWF1, totexpWF0);
+call assert_true(wfE.cv == wfScenario.cv and wfE.seCV == wfScenario.seCV, "quaidsWorkflowWelfareFit does not equal quaidsWorkflowScenarioFit");
 
 
 print "package_public_api.e: PASS";

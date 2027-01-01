@@ -103,12 +103,10 @@ library quaids;
 // w: TxN budget shares. prices: TxN log prices (absolute). totexp: Tx1 log
 // total expenditure (treated as endogenous). instr: TxH instruments.
 // intcpt: TxK demographic shifters (not the constant), or 0 for none.
-aCtl = quaidsControlCreate();
-aCtl.linear = 1;   // quadratic term: 1 = without it, 0 = with it (QUAIDS)
-aCtl.maxiter = 1;  // price index: 1 = one-step Stone index, >1 = iterated
-                   // translog index. Only linear = 1 WITH maxiter = 1
-                   // (LA-AIDS) is Stable; see the support tiers below
-aCtl = quaidsSetHomogeneity(aCtl, 1);
+aCtl = quaidsSetModel(quaidsControlCreate(), "la-aids");   // LA-AIDS: sets linear = 1 (no
+                   // quadratic term) and maxiter = 1 (one-step Stone index).
+                   // Only LA-AIDS is Stable; see the support tiers below
+aCtl = quaidsSetRestrictions(aCtl, "homogeneity+symmetry");
 
 wfOut = quaidsWorkflowFit(w, intcpt, prices, totexp, instr, aCtl);
 
@@ -141,7 +139,7 @@ This one call ([quaidsWorkflowFit](docs/command-reference/quaidsWorkflowFit.md))
 bundles a compact preflight summary, `quaidsFit`, mean-point predicted
 shares, elasticities, and heteroskedasticity- or cluster-robust standard
 errors (pass `clusterId=` for the latter). Add
-[quaidsWorkflowScenarioFit](docs/command-reference/quaidsWorkflowScenarioFit.md)
+[quaidsWorkflowWelfareFit](docs/command-reference/quaidsWorkflowWelfareFit.md)
 for exact welfare (CV/EV) measures under a price-change scenario. For a
 full walkthrough against real published data, including loading a CSV
 with `loadd()` and interpreting every diagnostic, see
@@ -219,7 +217,7 @@ section 5.
   (`quaidsWeakIVFit`) are reported by the workflow helpers by default.
 - Homogeneity and Slutzky symmetry imposed via iterated FGLS with
   cross-equation restrictions (minimum-distance reparametrization), or left
-  unconstrained (`aCtl = quaidsSetHomogeneity(aCtl, 0)`) for hypothesis testing.
+  unconstrained (`aCtl = quaidsSetRestrictions(aCtl, "none")`) for hypothesis testing.
 - Standalone Wald tests for homogeneity (`quaidsHomogeneityTest`) and joint
   homogeneity+symmetry (`quaidsJointTest`) against an unconstrained fit,
   plus a built-in symmetry-given-homogeneity test and overidentification
@@ -232,12 +230,12 @@ section 5.
 - Preflight data/design diagnostics (`quaidsPreflight`) for dimensions,
   non-finite values, share adding-up, zero/negative shares, weak
   instruments, low variation, and cluster counts.
-- Dataframe/column-name entry point (`quaidsFull`) alongside the matrix API.
+- Dataframe/column-name entry point (`quaidsFullFit`) alongside the matrix API.
 - Applied workflow entry point (`quaidsWorkflowFit`) that bundles
   `quaidsFit`, compact preflight diagnostics, mean-point predicted shares,
   elasticities, and robust or cluster-robust standard errors, including
   robust covariance propagation into shares/elasticities;
-  `quaidsWorkflowScenarioFit` adds exact CV/EV and robust welfare SE for
+  `quaidsWorkflowWelfareFit` adds exact CV/EV and robust welfare SE for
   one explicit price-change scenario.
 - Sampling-weighted estimation: `quaidsFit` accepts an optional `weight`
   argument for a genuine weighted point estimate, with a matching
@@ -300,10 +298,17 @@ change will be called out in the changelog. The supported API is defined in
 
 The historical control field `aCtl.homogenous` remains callable through the
 entire `0.x` series, but new code should use
-`quaidsSetHomogeneity(aCtl, value)`. Returned fit/workflow structs expose the
+`quaidsSetRestrictions(aCtl, "homogeneity+symmetry")` or
+`quaidsSetRestrictions(aCtl, "none")`. Returned fit/workflow structs expose the
 correctly spelled `homogeneous` field and retain `homogenous` as a deprecated
 read alias. The compatibility-only `quaidsElas_()` procedure is also retained
 through `0.x`; use `quaidsElasFit()` for supported application code.
+
+Names deprecated in 0.8.0 (stage E of the fresh-user audit) keep working,
+with the same results, until their removal in 1.0.0; each prints a one-time
+notice naming its replacement. The
+[migration table](docs/COMMAND_REFERENCE.md#migrating-from-deprecated-names)
+lists them.
 
 ## Advanced and Compatibility Usage
 
@@ -316,10 +321,8 @@ rather than just the mean:
 ```gauss
 library quaids;
 
-aCtl = quaidsControlCreate();
-aCtl.linear = 1;
-aCtl.maxiter = 1;
-aCtl = quaidsSetHomogeneity(aCtl, 1);
+aCtl = quaidsSetModel(quaidsControlCreate(), "la-aids");   // LA-AIDS (Stable)
+aCtl = quaidsSetRestrictions(aCtl, "homogeneity+symmetry");
 
 pOut = quaidsPreflight(w, intcpt, prices, totexp, instr, aCtl);
 if not pOut.ok;
@@ -353,13 +356,11 @@ backward-compatible wrapper instead:
 Named GAUSS dataframes can be used instead of assembling matrices by hand:
 
 ```gauss
-aCtl = quaidsControlCreate();
-aCtl.linear = 1;
-aCtl.maxiter = 1;   // LA-AIDS
-aCtl = quaidsSetHomogeneity(aCtl, 1);
+aCtl = quaidsSetModel(quaidsControlCreate(), "la-aids");   // LA-AIDS (Stable)
+aCtl = quaidsSetRestrictions(aCtl, "homogeneity+symmetry");
 
 data = loadd("mydata.csv");
-qOut = quaidsFull(data, shareVars, priceVars, "totexp", "instr", extraVars, aCtl);
+qOut = quaidsFullFit(data, shareVars, extraVars, priceVars, "totexp", "instr", aCtl);
 ```
 
 ## Curvature Imposition (optional, `optmt`)
@@ -373,7 +374,7 @@ library optmt, quaids;
 aCtl = quaidsControlCreate();
 aCtl.linear = 1;
 aCtl.maxiter = 100;
-aCtl = quaidsSetHomogeneity(aCtl, 1); // required -- quaidsCurvatureFit needs a
+aCtl = quaidsSetRestrictions(aCtl, "homogeneity+symmetry"); // required -- quaidsCurvatureFit needs a
                         // homogeneity+symmetry-constrained starting fit
 qOut = quaidsFit(w, intcpt, prices, totexp, instr, aCtl);
 
@@ -433,10 +434,8 @@ k_states = 2*n1 + n1*(n1+1)/2;
 // H (observation covariance) stays fixed, not estimated -- a simple
 // starting choice is a static fit's own residual variances. Use a static
 // LA-AIDS fit (both switches): the TVP state has no quadratic term.
-aCtl = quaidsControlCreate();
-aCtl.linear = 1;
-aCtl.maxiter = 1;
-aCtl = quaidsSetHomogeneity(aCtl, 1);
+aCtl = quaidsSetModel(quaidsControlCreate(), "la-aids");   // LA-AIDS (Stable)
+aCtl = quaidsSetRestrictions(aCtl, "homogeneity+symmetry");
 qOut = quaidsFit(w, 0, prices, totexp, instr, aCtl);
 H = diagrv(eye(n1), qOut.homogSse[1:n1]/qOut.nobs);
 q0 = 0.1*meanc(diag(H))*ones(k_states, 1);   // scaled relative to H, not a flat tiny constant

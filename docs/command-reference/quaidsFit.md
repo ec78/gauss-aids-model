@@ -128,7 +128,7 @@ reports the expenditure-endogeneity test from an auxiliary IV fit; with
 their Experimental tier and convergence caveats in this mode. See
 [Instrumental Variables (default) and Exogenous Mode](../USAGE_GUIDE.md#instrumental-variables-default-and-exogenous-mode).
 
-Call `aCtl = quaidsSetHomogeneity(aCtl, 0)` before fitting for
+Call `aCtl = quaidsSetRestrictions(aCtl, "none")` before fitting for
 [quaidsHomogeneityTest](quaidsHomogeneityTest.md) or
 [quaidsJointTest](quaidsJointTest.md), which both require an unconstrained
 fit and error clearly otherwise.
@@ -160,7 +160,7 @@ argument through the applied workflow layer.
 aCtl = quaidsControlCreate();
 aCtl.linear = 0;
 aCtl.maxiter = 100;
-aCtl = quaidsSetHomogeneity(aCtl, 1);
+aCtl = quaidsSetRestrictions(aCtl, "homogeneity+symmetry");
 
 qOut = quaidsFit(w, intcpt, prices, totexp, instr, aCtl);
 
@@ -178,7 +178,7 @@ Dataframe/column-name entry point instead of assembling matrices by hand:
 
 ```gauss
 data = loadd("mydata.csv");
-qOut = quaidsFull(data, shareVars, priceVars, "totexp", "instr", extraVars, aCtl);
+qOut = quaidsFullFit(data, shareVars, extraVars, priceVars, "totexp", "instr", aCtl);
 ```
 
 ## Source
@@ -188,7 +188,7 @@ qOut = quaidsFull(data, shareVars, priceVars, "totexp", "instr", extraVars, aCtl
 ## See Also
 
 [printQuaids](printQuaids.md), [quaids](quaids.md),
-[quaidsFull](quaidsFull.md), [quaidsControlCreate](quaidsControlCreate.md),
+[quaidsFullFit](quaidsFullFit.md), [quaidsControlCreate](quaidsControlCreate.md),
 [quaidsHomogeneityTest](quaidsHomogeneityTest.md),
 [quaidsJointTest](quaidsJointTest.md),
 [quaidsElasFit](quaidsElasFit.md), [quaidsSlutzky](quaidsSlutzky.md)

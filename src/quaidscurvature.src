@@ -226,7 +226,7 @@ proc (struct quaidsCurvOut) = quaidsCurvatureFit(struct quaidsOut qOut, w, price
     _quaidsRejectExogenous(_quaidsIsExogFit(qOut) or _quaidsExogMode(aCtl, "quaidsCurvatureFit"), "quaidsCurvatureFit");
 
     if qOut.homogenous /= 1;
-        errorlog "quaidsCurvatureFit: qOut must come from a homogeneity+symmetry-constrained fit (aCtl = quaidsSetHomogeneity(aCtl, 1)).";
+        errorlog "quaidsCurvatureFit: qOut must come from a homogeneity+symmetry-constrained fit (aCtl = quaidsSetRestrictions(aCtl, \"homogeneity+symmetry\")).";
         end;
     endif;
     if qOut.converged /= 1;
@@ -770,7 +770,7 @@ proc (struct quaidsCurvBootOut) = quaidsCurvatureBootstrapFit(w, intcpt, prices,
     _quaidsRejectExogenous(_quaidsExogMode(aCtl, "quaidsCurvatureBootstrapFit"), "quaidsCurvatureBootstrapFit");
 
     if aCtl.homogenous /= 1;
-        errorlog "quaidsCurvatureBootstrapFit: requires homogeneity imposed, aCtl = quaidsSetHomogeneity(aCtl, 1) (curvature imposition requires a homogeneity+symmetry-constrained fit).";
+        errorlog "quaidsCurvatureBootstrapFit: requires homogeneity imposed, aCtl = quaidsSetRestrictions(aCtl, \"homogeneity+symmetry\") (curvature imposition requires a homogeneity+symmetry-constrained fit).";
         end;
     endif;
 

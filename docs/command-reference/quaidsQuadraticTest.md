@@ -16,7 +16,7 @@ term, not that plain AIDS fits equally well.
 ## Parameters
 
 - `qOut` (*`quaidsOut` structure*) - from [quaidsFit](quaidsFit.md) called
-  with `quaidsSetHomogeneity(aCtl, 0)` **and** `aCtl.linear = 0`. **Errors clearly
+  with `quaidsSetRestrictions(aCtl, "none")` **and** `aCtl.linear = 0`. **Errors clearly
   if `qOut.homogeneous /= 0` (needs an unconstrained fit, same as
   [quaidsHomogeneityTest](quaidsHomogeneityTest.md)/
   [quaidsJointTest](quaidsJointTest.md)) or if `qOut.linear /= 0`** -- an
@@ -35,7 +35,7 @@ term, not that plain AIDS fits equally well.
 ## Remarks
 
 On a fit with homogeneity imposed it stops with `quaidsQuadraticTest:
-requires an unconstrained fit; set aCtl = quaidsSetHomogeneity(aCtl, 0)
+requires an unconstrained fit; set aCtl = quaidsSetRestrictions(aCtl, "none")
 before quaidsFit().`, and on an AIDS fit with `quaidsQuadraticTest:
 requires a QUAIDS fit (aCtl.linear = 0); ...` (0.8.0: `errorlog`
 messages; before, printed `ERROR -` lines).
@@ -65,7 +65,7 @@ Validated for both size and power in
 aCtl = quaidsControlCreate();
 aCtl.linear = 0;
 aCtl.maxiter = 100;   // iterated QUAIDS (Experimental): check qOut.converged
-aCtl = quaidsSetHomogeneity(aCtl, 0);
+aCtl = quaidsSetRestrictions(aCtl, "none");
 
 qOut = quaidsFit(w, intcpt, prices, totexp, instr, aCtl);
 if not qOut.converged;

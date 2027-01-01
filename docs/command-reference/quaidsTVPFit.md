@@ -238,10 +238,8 @@ k_states = 2*n1 + n1*(n1+1)/2;
 // A simple starting H from a static fit's own residual variances,
 // and a small positive starting Q.
 struct quaidsControl aCtl;
-aCtl = quaidsControlCreate();
-aCtl.linear = 1;
-aCtl.maxiter = 1;   // static LA-AIDS: both switches
-aCtl = quaidsSetHomogeneity(aCtl, 1);
+aCtl = quaidsSetModel(quaidsControlCreate(), "la-aids");   // LA-AIDS (Stable)
+aCtl = quaidsSetRestrictions(aCtl, "homogeneity+symmetry");
 qOut = quaidsFit(w, 0, prices, totexp, instr, aCtl);
 H = diagrv(eye(n1), qOut.homogSse[1:n1]/qOut.nobs);
 q0 = 0.1*meanc(diag(H))*ones(k_states, 1);   // scaled relative to H, not a flat tiny constant -- see Remarks

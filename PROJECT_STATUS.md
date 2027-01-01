@@ -5,20 +5,31 @@ status`) at the start of a new session instead of relying on prior chat
 history. See `CLAUDE.md` for durable project knowledge and
 `dev/GOLD_STANDARD_TODO.md` for the full historical decision log.
 
-_Last updated: 2027-01-01 (fresh-user audit stage D on `ec78/stage-d-behaviour`; stage C merged as `177816f`, PR #54; stage B merged as `dc14119`, PR #53; A3 merged as `fcfb912`, stage A as `efbf870`; QUAIDS 0.7.0 released: PR #47 merged as `9ab6b83`, tag `v0.7.0`, GitHub release published, CI-runner install done, master CI green; earlier: 0.7.0 release step O12 with release gate GO on `c554ad8`, roadmap adopted 2026-12-25, D-C2.5, D-C4.5, D-C4.4, O13 and F8 merged)_
+_Last updated: 2027-01-01 (fresh-user audit stage E on `ec78/stage-e-renames`; stage D merged as `4e447ab`, PR #55; stage C merged as `177816f`, PR #54; stage B merged as `dc14119`, PR #53; A3 merged as `fcfb912`, stage A as `efbf870`; QUAIDS 0.7.0 released: PR #47 merged as `9ab6b83`, tag `v0.7.0`, GitHub release published, CI-runner install done, master CI green; earlier: 0.7.0 release step O12 with release gate GO on `c554ad8`, roadmap adopted 2026-12-25, D-C2.5, D-C4.5, D-C4.4, O13 and F8 merged)_
 
 ## Current Objective
 
-**Stage D post-merge fix (2027-01-01, branch `ec78/o18-postmerge-fix` from
-`4e447ab`, not pushed):** the O18 verifier depended on the branch commit
+**In progress (2027-01-01): fresh-user audit stage E, renames and signature
+changes** (branch `ec78/stage-e-renames` from `master` `4e447ab`; committed,
+not pushed, no PR). `quaidsSetModel()` (U5); `quaidsSetRestrictions`/
+`quaidsGetRestrictions` (U15); `quaidsSetControlNames` and the control name
+fields, non-empty `othnam` refused (U3); `quaidsFullFit`/`quaidsFullData`
+reordered; `quaidsWorkflowWelfareFit` (U1); survey `weight=` and the scenario
+`clusterId` note (U7); aligned `quaidsEndogOut` fields (U16); P1/P2. Every old
+name works until 1.0.0 with a one-time notice. Fifteen freeze-hashed `src/`
+files: pinned re-issues (owner decision O19, `dev/ROADMAP.md`,
+`dev/experiments/o19_stage_e_renames/`); G0 print golden unchanged. Record:
+`dev/reviews/user_readiness_audit/STAGE_E_RUN.md`. Next: owner review, then
+push/PR. Owner decision points: the 1.0.0 defaults (control model, `clusterId`).
+
+**Done (merged as `67f4808`, PR #56): stage D post-merge fix.** The O18 verifier depended on the branch commit
 `2cac67c`, which the squash merge dropped. It now rebuilds from BASE plus
 the pinned blobs. The stock D-C2.2 tool defers the fifth issue to it, and
 the O18 tests run in about 20 s. Verified on a simulated squash clone; see
 `STAGE_D_RUN.md` "Post-merge fix".
 
-**In progress (2027-01-01): fresh-user audit stage D, behaviour changes**
-(branch `ec78/stage-d-behaviour` from `master` `177816f`; committed, not
-pushed, no PR). `quaidsSlutzky()` fixed for asymmetric gamma; U8
+**Done (merged as `4e447ab`, PR #55): fresh-user audit stage D, behaviour changes**
+(branch `ec78/stage-d-behaviour` from `master` `177816f`). `quaidsSlutzky()` fixed for asymmetric gamma; U8
 `quaidsRobustFit()` weight/sample guard (elementwise against the new
 `qOut.weightNorm`); U13 `errorlog` messages and a
 `quaidsFit()` row-count guard; `printQuaids` warning for a fit that did
@@ -34,8 +45,7 @@ independent review (FIX FIRST, 7 findings) is fixed: the first re-issue
 was withdrawn and the manifests re-issued through the fixed verifier
 (`4c16c0c`); the recheck's two partial findings (per-row weight tolerance
 with matching zeros; reach allow-list compared to BASE with arguments) are
-fixed and the manifests re-issued again (`a41991f`). Next: owner review,
-then push/PR.
+fixed and the manifests re-issued again (`a41991f`).
 
 **Done (merged as `177816f`, PR #54): fresh-user audit stage C, additive API**
 (branch `ec78/stage-c-api` from `master` `dc14119`). Findings U2, U3, U4, U6, U9, U10, U11, U12, U14 plus the stage B

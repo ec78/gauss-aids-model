@@ -9,8 +9,11 @@
 ** preflight diagnostics, fit the demand system, evaluate predicted shares
 ** and elasticities at the sample mean, and compute robust/cluster-robust
 ** standard errors when the base fit converged. A second proc,
-** quaidsWorkflowScenarioFit(), adds exact welfare measures for one explicit
+** quaidsWorkflowWelfareFit(), adds exact welfare measures for one explicit
 ** price-change scenario without changing quaidsWorkflowFit()'s signature.
+** Stage E (U1, 0.8.0): it was called quaidsWorkflowScenarioFit(), a name
+** one word-swap from the household-level quaidsScenarioWorkflowFit(); the
+** old name is a deprecated alias (removal 1.0.0).
 */
 
 /*******************************************************************************
@@ -350,14 +353,19 @@ endp;
 
 /*******************************************************************************
 **
-** QUAIDSWORKFLOWSCENARIOFIT
+** QUAIDSWORKFLOWWELFAREFIT
 **
 ** Purpose:   fit the default workflow and add exact CV/EV welfare measures
-**            for one explicit price-change scenario.
+**            at one point for one explicit price-change scenario (for
+**            household-level incidence over a survey design, see
+**            quaidsScenarioWorkflowFit() in quaidsscenario.src).
 **
 ** Format:    struct quaidsWorkflowOut wfOut =
-**                quaidsWorkflowScenarioFit(w, intcpt, prices, totexp, instr,
+**                quaidsWorkflowWelfareFit(w, intcpt, prices, totexp, instr,
 **                    aCtl, intcptPt, pricesPt0, pricesPt1, totexpPt0, clusterId=0, weight=0);
+**
+** Stage E (0.8.0): renamed from quaidsWorkflowScenarioFit(), which stays as
+** a deprecated alias (below) with the same arguments and results.
 **
 ** Milestone 26: gained the same OPTIONAL `weight` argument as
 ** quaidsWorkflowFit(), forwarded to it unchanged. Milestone 28 converted
@@ -368,7 +376,7 @@ endp;
 **
 *******************************************************************************/
 
-proc (struct quaidsWorkflowOut) = quaidsWorkflowScenarioFit(w, intcpt, prices, totexp, instr, struct quaidsControl aCtl, intcptPt, pricesPt0, pricesPt1, totexpPt0, clusterId=0, weight=0);
+proc (struct quaidsWorkflowOut) = quaidsWorkflowWelfareFit(w, intcpt, prices, totexp, instr, struct quaidsControl aCtl, intcptPt, pricesPt0, pricesPt1, totexpPt0, clusterId=0, weight=0);
 
     struct quaidsWorkflowOut wfOut;
     struct quaidsWelfareOut wOut;
@@ -401,4 +409,15 @@ proc (struct quaidsWorkflowOut) = quaidsWorkflowScenarioFit(w, intcpt, prices, t
     endif;
 
     retp(wfOut);
+endp;
+
+
+/*
+** quaidsWorkflowScenarioFit -- DEPRECATED (0.8.0, removal 1.0.0) alias of
+** quaidsWorkflowWelfareFit(): same arguments, same result, plus a one-time
+** notice.
+*/
+proc (struct quaidsWorkflowOut) = quaidsWorkflowScenarioFit(w, intcpt, prices, totexp, instr, struct quaidsControl aCtl, intcptPt, pricesPt0, pricesPt1, totexpPt0, clusterId=0, weight=0);
+    _quaidsDeprecated("quaidsWorkflowScenarioFit()", "quaidsWorkflowWelfareFit()");
+    retp(quaidsWorkflowWelfareFit(w, intcpt, prices, totexp, instr, aCtl, intcptPt, pricesPt0, pricesPt1, totexpPt0, clusterId, weight));
 endp;

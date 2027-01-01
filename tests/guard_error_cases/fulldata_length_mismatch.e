@@ -26,5 +26,5 @@ data = asDF(w[., 1], "W1");
 data = dfaddcol(data, "P1", prices[., 1]);
 data = dfaddcol(data, "P2", prices[., 2]);
 data = dfaddcol(data, "X", totexp);
-fd = quaidsFullData(data, "W1", "P1" $| "P2", "X", 0, 0);
+fd = quaidsFullData(data, "W1", 0, "P1" $| "P2", "X", 0);
 print "guard did not fire";

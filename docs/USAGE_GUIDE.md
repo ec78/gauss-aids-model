@@ -32,9 +32,7 @@ struct-returning call with no console output -- the right choice for
 scripts, simulations, and anywhere you only need the returned structure:
 
 ```gauss
-aCtl = quaidsControlCreate();
-aCtl.linear = 1;
-aCtl.maxiter = 1;   // LA-AIDS (Stable); set both switches
+aCtl = quaidsSetModel(quaidsControlCreate(), "la-aids");   // LA-AIDS (Stable)
 
 qOut = quaidsFit(w, intcpt, prices, totexp, instr, aCtl);
 ```
@@ -48,14 +46,14 @@ Slutzky diagnostic -- printed automatically:
 { b1, v1, b2, v2 } = quaids(w, intcpt, prices, totexp, instr, aCtl);
 ```
 
-Use [quaidsFull](command-reference/quaidsFull.md) instead of
+Use [quaidsFullFit](command-reference/quaidsFullFit.md) instead of
 [quaidsFit](command-reference/quaidsFit.md) when your data is already a
 GAUSS dataframe and you'd rather select columns by name than assemble
 matrices by hand:
 
 ```gauss
 data = loadd("mydata.csv");
-qOut = quaidsFull(data, shareVars, priceVars, "totexp", "instr", extraVars, aCtl);
+qOut = quaidsFullFit(data, shareVars, extraVars, priceVars, "totexp", "instr", aCtl);
 ```
 
 Use [quaidsWorkflowFit](command-reference/quaidsWorkflowFit.md) when you
@@ -85,7 +83,7 @@ such as `preflightOk`, `preflightWarnings`, `preflightIVFstat`, and
 `preflightNClusters` are diagnostic only; call `quaidsPreflight()` first
 and stop on `pOut.ok == 0` when you want a hard pre-estimation guard.
 
-Use [quaidsWorkflowScenarioFit](command-reference/quaidsWorkflowScenarioFit.md)
+Use [quaidsWorkflowWelfareFit](command-reference/quaidsWorkflowWelfareFit.md)
 when the same workflow should also return exact CV/EV for a price-change
 scenario:
 
@@ -93,7 +91,7 @@ scenario:
 pricesPt1 = wfOut.evalPrices;
 pricesPt1[1] = pricesPt1[1] + ln(1.05);
 
-wfScenario = quaidsWorkflowScenarioFit(w, intcpt, prices, totexp, instr, aCtl,
+wfScenario = quaidsWorkflowWelfareFit(w, intcpt, prices, totexp, instr, aCtl,
     wfOut.evalIntcpt, wfOut.evalPrices, pricesPt1, wfOut.evalTotexp);
 
 if wfScenario.welfareValid;
@@ -114,7 +112,7 @@ post-estimation summaries:
 
 ```gauss
 wfSurvey = quaidsSurveyWorkflowFit(w, intcpt, prices, totexp, instr, aCtl,
-    sampwt, clusterId=householdId);
+    weight=sampwt, clusterId=householdId);
 
 print wfSurvey.weighted wfSurvey.weightSum wfSurvey.effN;
 print wfSurvey.surveyWeightSum;
@@ -283,7 +281,7 @@ call.
 | `startStable == 1` | no instability observed on the fixed 8-restart grid plus probe | correctness, uniqueness, global optimality, valid standard errors |
 | `outsideEvidence == 0` | the call used the evidence configuration (homogeneity imposed, unweighted; for multi-start only, also the default `b0`) | that your data are inside the evidence envelope |
 
-**Workflow helpers.** `quaidsWorkflowFit()`, `quaidsWorkflowScenarioFit()`
+**Workflow helpers.** `quaidsWorkflowFit()`, `quaidsWorkflowWelfareFit()`
 and `quaidsSurveyWorkflowFit()` always run the cheap tier and echo it in
 `wfOut.stabilityStatus` and `wfOut.stabilityLabel`. `wfOut.stabilityEstablished`
 is always `0`, because these helpers never run the multi-start tier. This is
@@ -323,7 +321,7 @@ are outside the evidence envelope.
 
 ## Instrumental Variables (default) and Exogenous Mode
 
-By default `quaidsFit()`, `quaids()`, and `quaidsFull()` treat log total
+By default `quaidsFit()`, `quaids()`, and `quaidsFullFit()` treat log total
 expenditure as endogenous and instrument it via a control-function
 approach: the first-stage residual `u` enters every share equation.
 Provide at least one instrument column; provide more than one
@@ -348,16 +346,14 @@ In the default IV mode `instr = 0` is an error.
   weak instruments.
 
 [quaidsEndogeneityFit](command-reference/quaidsEndogeneityFit.md) returns
-both in one call, and `quaidsWorkflowFit()`, `quaidsWorkflowScenarioFit()`
+both in one call, and `quaidsWorkflowFit()`, `quaidsWorkflowWelfareFit()`
 and `quaidsSurveyWorkflowFit()` report them by default (`endogTest*`,
 `ivPartialF`, `ivRobustF`, `ivPartialRsq`, `ivWeak10Size`). The robust
 (HC1/CR1) version of the endogeneity test is not reported in this release
 (the fields are missing and a reason field says why).
 
 ```gauss
-aCtl = quaidsControlCreate();
-aCtl.linear = 1;
-aCtl.maxiter = 1;   // LA-AIDS (Stable); set both switches
+aCtl = quaidsSetModel(quaidsControlCreate(), "la-aids");   // LA-AIDS (Stable)
 qOut = quaidsFit(w, intcpt, prices, totexp, instr, aCtl);
 { stat, pval, df } = quaidsExogeneityTest(qOut);
 
@@ -397,7 +393,7 @@ QUAIDS stay Experimental with the same convergence caveats.
 Supported in exogenous mode: LA-AIDS, iterated AIDS, QUAIDS, the Wald
 tests, elasticities, shares, Slutzky, welfare, robust/cluster SE, the
 robust bootstrap, replicate weights, sampling weights, the workflow
-helpers and `quaidsFull()` (`instrVars = 0` means no instruments). Not
+helpers and `quaidsFullFit()` (`instrVars = 0` means no instruments). Not
 supported (stop with a clear error): `quaidsZeroFit`, `quaidsTrendFit`,
 `quaidsStabilityDiagnostics`/`quaidsStabilityMultiStart` and
 `quaidsCurvatureFit`/`quaidsCurvatureBootstrapFit`. `quaidsTVPFit()`
@@ -408,18 +404,16 @@ Full example: `examples/15_exogenous_and_endogeneity.e`; method:
 
 ## Homogeneity, Symmetry, and Overidentification
 
-Use `aCtl = quaidsSetHomogeneity(aCtl, 1)` (the default) to impose homogeneity via
+Use `aCtl = quaidsSetRestrictions(aCtl, "homogeneity+symmetry")` (the default) to impose homogeneity via
 minimum-distance FGLS and additionally test/report symmetry given
 homogeneity (`qOut.symStat`/`qOut.symPval`) and fit a
 symmetry-constrained system (`qOut.symcB`/`qOut.symcV`). Use
-`aCtl = quaidsSetHomogeneity(aCtl, 0)` to fit unconstrained instead -- required before
+`aCtl = quaidsSetRestrictions(aCtl, "none")` to fit unconstrained instead -- required before
 calling the standalone Wald tests:
 
 ```gauss
-aCtl = quaidsControlCreate();
-aCtl.linear = 1;
-aCtl.maxiter = 1;   // LA-AIDS (Stable); set both switches
-aCtl = quaidsSetHomogeneity(aCtl, 0);
+aCtl = quaidsSetModel(quaidsControlCreate(), "la-aids");   // LA-AIDS (Stable)
+aCtl = quaidsSetRestrictions(aCtl, "none");
 
 qOut = quaidsFit(w, intcpt, prices, totexp, instr, aCtl);
 
@@ -445,7 +439,7 @@ Experimental, so check convergence first (as in
 aCtlQ = quaidsControlCreate();
 aCtlQ.linear = 0;      // with the quadratic term ...
 aCtlQ.maxiter = 100;   // ... and the iterated translog index: QUAIDS
-aCtlQ = quaidsSetHomogeneity(aCtlQ, 0);
+aCtlQ = quaidsSetRestrictions(aCtlQ, "none");
 
 qOutQ = quaidsFit(w, intcpt, prices, totexp, instr, aCtlQ);
 if not qOutQ.converged;
@@ -554,9 +548,7 @@ table: who loses how much, by expenditure decile or by region, as money
 and as a share of expenditure. A VAT-on-food walkthrough with LA-AIDS:
 
 ```gauss
-aCtl = quaidsControlCreate();
-aCtl.linear = 1;                        // LA-AIDS needs linear = 1 ...
-aCtl.maxiter = 1;                       // ... and maxiter = 1; keep aCtl.alpha0 = 0
+aCtl = quaidsSetModel(quaidsControlCreate(), "la-aids");   // LA-AIDS (Stable)
 qOut = quaidsFit(w, intcpt, prices, totexp, instr, aCtl, weight);
 
 // 1. The scenario: VAT on good 1 from 0% to 20%, full pass-through
@@ -619,7 +611,7 @@ library optmt, quaids;
 aCtl = quaidsControlCreate();
 aCtl.linear = 1;         // or 0 for QUAIDS
 aCtl.maxiter = 100;
-aCtl = quaidsSetHomogeneity(aCtl, 1); // required -- quaidsCurvatureFit needs a
+aCtl = quaidsSetRestrictions(aCtl, "homogeneity+symmetry"); // required -- quaidsCurvatureFit needs a
                         // homogeneity+symmetry-constrained starting fit
 
 qOut = quaidsFit(w, intcpt, prices, totexp, instr, aCtl);
@@ -655,7 +647,7 @@ second-stage GLS fit:
 aCtl = quaidsControlCreate();
 aCtl.linear = 0;          // 1 for AIDS, 0 for QUAIDS
 aCtl.maxiter = 100;
-aCtl = quaidsSetHomogeneity(aCtl, 1); // 1 to impose homogeneity/symmetry; 0 unconstrained
+aCtl = quaidsSetRestrictions(aCtl, "homogeneity+symmetry"); // 1 to impose homogeneity/symmetry; 0 unconstrained
 
 zOut = quaidsZeroFit(w, intcpt, prices, totexp, instr, aCtl);
 call printQuaidsZero(zOut);
@@ -666,9 +658,9 @@ print "fraction of zero shares per good:" zOut.shareZeroFrac';
 `zOut.b`'s trailing `n x n` block (`delta`) is the estimated own-good
 hazard coefficient, restricted to be diagonal (each good's correction only
 depends on its own censoring probability) by construction.
-`aCtl = quaidsSetHomogeneity(aCtl, 1)` (shown above, and `quaidsControlCreate()`'s own
+`aCtl = quaidsSetRestrictions(aCtl, "homogeneity+symmetry")` (shown above, and `quaidsControlCreate()`'s own
 default) additionally imposes homogeneity and symmetry on top of the
-correction; `aCtl = quaidsSetHomogeneity(aCtl, 0)` leaves every good directly,
+correction; `aCtl = quaidsSetRestrictions(aCtl, "none")` leaves every good directly,
 independently estimated. See
 [Methodology Notes](METHODOLOGY_NOTES.md#zero-budget-share-correction-shonkwiler-yen)
 for the full derivation and the [Limitations section](#limitations) below
@@ -731,7 +723,7 @@ sandwich uses a *simplified* bread (per-equation `inv(X'X)`, not the
 nonlinear-price-index-feedback Jacobian correction
 [quaidsFit](command-reference/quaidsFit.md) itself uses, and without the
 restriction stage or first-stage variance). For LA-AIDS/QUAIDS with
-`aCtl.maxiter = 1` and `quaidsSetHomogeneity(aCtl, 0)` it is exactly the HC1/CR1
+`aCtl.maxiter = 1` and `quaidsSetRestrictions(aCtl, "none")` it is exactly the HC1/CR1
 OLS sandwich, checked against R's `sandwich` package.
 **In 0.6.0 and earlier, robust and cluster-robust SE were about
 `sqrt(nobs)` too large** (robust tests far too conservative); the "often
@@ -924,7 +916,7 @@ a symptom-to-action table covering errors this section doesn't.
   [Methodology Notes](METHODOLOGY_NOTES.md#replicate-weight-jackknifebrr-variance-estimation).
 - [quaidsZeroFit](command-reference/quaidsZeroFit.md)
   supports unconstrained estimation and homogeneity/symmetry imposition via
-  `quaidsSetHomogeneity`, but reports a simplified standard error that does not
+  `quaidsSetRestrictions`, but reports a simplified standard error that does not
   account for the nonlinear
   translog-price-index feedback or first-stage probit/IV generated-
   regressor uncertainty. Adding-up does not hold exactly for its corrected

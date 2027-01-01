@@ -26,7 +26,7 @@ print "Budget categories:" goodNames';
 print "Fraction of zero shares per good:" (meanc(w .== 0))';
 
 /* ---------------------------------------------------------------------
-** 1. Unconstrained (aCtl = quaidsSetHomogeneity(aCtl, 0))
+** 1. Unconstrained (aCtl = quaidsSetRestrictions(aCtl, "none"))
 **
 ** The zero-share correction itself is Experimental, whatever the base
 ** model: its standard errors are simplified (not a full sandwich) and
@@ -37,10 +37,8 @@ print "Fraction of zero shares per good:" (meanc(w .== 0))';
 ** checks as any iterated fit.
 ** --------------------------------------------------------------------- */
 
-aCtl = quaidsControlCreate();
-aCtl.linear = 1;          // LA-AIDS (Stable tier): both switches are
-aCtl.maxiter = 1;         // needed -- see 01_basic_estimation.e, section 2
-aCtl = quaidsSetHomogeneity(aCtl, 0);
+aCtl = quaidsSetModel(quaidsControlCreate(), "la-aids");   // LA-AIDS (Stable)
+aCtl = quaidsSetRestrictions(aCtl, "none");
 
 print "";
 print "=== Unconstrained Shonkwiler-Yen correction ===";
@@ -59,7 +57,7 @@ print "Observed shareZeroFrac matches the raw fraction printed above:" zOut.shar
 ** see src/quaidszerocorrect.src's own header for the derivation.
 ** --------------------------------------------------------------------- */
 
-aCtl = quaidsSetHomogeneity(aCtl, 1);
+aCtl = quaidsSetRestrictions(aCtl, "homogeneity+symmetry");
 
 print "";
 print "=== Homogeneity+symmetry-constrained Shonkwiler-Yen correction ===";

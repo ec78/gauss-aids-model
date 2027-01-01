@@ -2,15 +2,12 @@
 
 ## Purpose
 
-Correctly spelled public getter for the historical `aCtl.homogenous`
-control field, matching [quaidsSetHomogeneity](quaidsSetHomogeneity.md).
-Lets application code read the current homogeneity setting back without
-referencing the misspelled field name directly.
+**Deprecated (0.8.0, removal 1.0.0).** Reads the setting of the deprecated [quaidsSetHomogeneity](quaidsSetHomogeneity.md). Use [quaidsGetRestrictions](quaidsGetRestrictions.md).
 
 ## Format
 
 ```gauss
-homogeneous = quaidsGetHomogeneity(aCtl);
+h = quaidsGetHomogeneity(aCtl);
 ```
 
 ## Parameters
@@ -19,28 +16,22 @@ homogeneous = quaidsGetHomogeneity(aCtl);
 
 ## Returns
 
-`homogeneous` (*scalar*) - the current value of `aCtl.homogenous` (`1` =
-homogeneity imposed, `0` = unconstrained).
+`h` - `aCtl.homogenous` (`1` or `0`), unchanged.
 
 ## Remarks
 
-A thin, read-only accessor -- `retp(aCtl.homogenous)` -- kept as its own
-procedure (rather than expecting callers to read the field directly) for
-symmetry with `quaidsSetHomogeneity()` and so application code has no
-remaining reason to spell out the misspelled field name at all.
+`quaidsGetHomogeneity(aCtl) == 1` is `quaidsGetRestrictions(aCtl) $== "homogeneity+symmetry"`. The first call in a GAUSS session prints one line,
+`NOTE: quaidsGetHomogeneity() is deprecated and will be removed in 1.0.0; use ... instead
+(shown once per session).`; later calls print nothing. See the
+[migration table](../COMMAND_REFERENCE.md#migrating-from-deprecated-names).
 
 ## Examples
 
 ```gauss
-aCtl = quaidsControlCreate();
-aCtl.linear = 1;
-aCtl.maxiter = 1;   // LA-AIDS (Stable); set both switches
-aCtl = quaidsSetHomogeneity(aCtl, 0);
-
-if quaidsGetHomogeneity(aCtl) == 0;
-    qOut = quaidsFit(w, intcpt, prices, totexp, instr, aCtl);
-    { statH, pvalH, dfH } = quaidsHomogeneityTest(qOut);
-endif;
+// old
+if quaidsGetHomogeneity(aCtl) == 1; print "restricted"; endif;
+// new
+if quaidsGetRestrictions(aCtl) $== "homogeneity+symmetry"; print "restricted"; endif;
 ```
 
 ## Source
@@ -49,4 +40,4 @@ endif;
 
 ## See Also
 
-[quaidsSetHomogeneity](quaidsSetHomogeneity.md), [quaidsControlCreate](quaidsControlCreate.md)
+[quaidsGetRestrictions](quaidsGetRestrictions.md), [quaidsSetRestrictions](quaidsSetRestrictions.md)

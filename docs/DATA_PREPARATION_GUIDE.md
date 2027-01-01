@@ -1,7 +1,7 @@
 # Data Preparation Guide
 
 Everything this library needs from your raw data, in one place, before you
-call [quaidsFit](command-reference/quaidsFit.md)/[quaidsFull](command-reference/quaidsFull.md).
+call [quaidsFit](command-reference/quaidsFit.md)/[quaidsFullFit](command-reference/quaidsFullFit.md).
 [examples/00_real_data_quickstart.e](../examples/00_real_data_quickstart.e)
 is the worked, runnable counterpart to this guide -- it links back to the
 relevant section here at each preparation decision it makes. Read this
@@ -49,12 +49,12 @@ has price indices or levels rather than logs.
 `totexp` must likewise be **logged**, not a raw expenditure level (see
 above).
 
-**A common trap when using [quaidsFull](command-reference/quaidsFull.md)
-with a dataframe**: `quaidsFull()` selects columns by name only -- it does
+**A common trap when using [quaidsFullFit](command-reference/quaidsFullFit.md)
+with a dataframe**: `quaidsFullFit()` selects columns by name only -- it does
 **not** transform them. If your loaded CSV has raw price/expenditure
 levels, you must add already-logged columns to the dataframe yourself
 (`data = dfaddcol(data, "lnP1", ln(data[.,"P1"]));`) before calling
-`quaidsFull()`, and pass the logged column names as `priceVars`/
+`quaidsFullFit()`, and pass the logged column names as `priceVars`/
 `totexpVar`. The matrix API (`quaidsFit()`) has the identical requirement,
 just applied to a plain matrix instead of a named column.
 
@@ -70,7 +70,7 @@ check for this; it is a data-construction responsibility.
 `shareVars[i]` and `priceVars[i]` (or matrix columns `w[.,i]`/
 `prices[.,i]`) must refer to the **same good**. Matching is strictly by
 position, never by name -- there is no name-matching magic in
-`quaidsFull()`, and the matrix API has no names to match at all. Getting
+`quaidsFullFit()`, and the matrix API has no names to match at all. Getting
 this wrong does not error; it silently fits a demand system where good 1's
 share is regressed against good 3's price, for example, with plausible-
 looking but meaningless output. Double-check column order explicitly when
@@ -276,7 +276,7 @@ one row per household, all in the same row order:
 ## Final Input-Contract Checklist
 
 Work through this list on your own data before your first
-`quaidsFit()`/`quaidsFull()` call:
+`quaidsFit()`/`quaidsFullFit()` call:
 
 - [ ] `w` is `TxN`, every row sums to exactly `1` (row-normalize real/
       rounded data first -- see [Section 1](#1-budget-shares-and-total-expenditure)).
@@ -284,8 +284,8 @@ Work through this list on your own data before your first
       across every column and row (see [Section 2](#2-price-and-expenditure-transformations-and-unit-consistency)).
 - [ ] `totexp` is `Tx1` **log** total expenditure, computed as the log of
       the exact same total `w`'s shares were divided by.
-- [ ] If using `quaidsFull()`, the dataframe's price/total-expenditure
-      columns are already logged -- `quaidsFull()` does not transform
+- [ ] If using `quaidsFullFit()`, the dataframe's price/total-expenditure
+      columns are already logged -- `quaidsFullFit()` does not transform
       them for you.
 - [ ] `shareVars`/`priceVars` (or matrix columns) are ordered so good `i`
       matches good `i` in both -- double-checked explicitly, not assumed

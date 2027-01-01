@@ -26,7 +26,7 @@ types and core estimation needs no external package at all. See
 ## Parameters
 
 - `qOut` (*`quaidsOut` structure*) - from [quaidsFit](quaidsFit.md), called
-  with `quaidsSetHomogeneity(aCtl, 1)` (either `aCtl.linear = 1` for AIDS or
+  with `quaidsSetRestrictions(aCtl, "homogeneity+symmetry")` (either `aCtl.linear = 1` for AIDS or
   `aCtl.linear = 0` for QUAIDS -- both supported).
   **Errors clearly if homogeneity was not imposed.**
 - `w` (*TxN matrix*) - budget shares, the same sample used to fit `qOut`.
@@ -118,7 +118,7 @@ library optmt, quaids;
 aCtl = quaidsControlCreate();
 aCtl.linear = 0;         // 0 for QUAIDS, 1 for AIDS
 aCtl.maxiter = 100;
-aCtl = quaidsSetHomogeneity(aCtl, 1);
+aCtl = quaidsSetRestrictions(aCtl, "homogeneity+symmetry");
 
 qOut = quaidsFit(w, intcpt, prices, totexp, instr, aCtl);
 

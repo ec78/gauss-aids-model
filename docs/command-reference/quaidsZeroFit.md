@@ -5,7 +5,7 @@
 Estimates AIDS/QUAIDS budget-share equations corrected for zero budget
 shares (corner solutions) via the Shonkwiler & Yen (1999) two-step
 procedure. Supports both unconstrained estimation and homogeneity/symmetry
-imposition on top of the correction (`quaidsSetHomogeneity`). Silent, no
+imposition on top of the correction (`quaidsSetRestrictions`). Silent, no
 printing -- see [printQuaidsZero](printQuaidsZero.md).
 
 ## Format
@@ -26,8 +26,8 @@ zOut = quaidsZeroFit(w, intcpt, prices, totexp, instr, aCtl);
 - `instr` (*TxH matrix*) - instruments for log total expenditure.
 - `aCtl` (*`quaidsControl` structure*) - same fields as
   [quaidsFit](quaidsFit.md) (`linear`, `maxiter`, `err`, `alpha0`,
-  `relax`, `b0`). `aCtl = quaidsSetHomogeneity(aCtl, 0)` leaves every good directly,
-  independently estimated; `aCtl = quaidsSetHomogeneity(aCtl, 1)` (`quaidsControlCreate()`'s
+  `relax`, `b0`). `aCtl = quaidsSetRestrictions(aCtl, "none")` leaves every good directly,
+  independently estimated; `aCtl = quaidsSetRestrictions(aCtl, "homogeneity+symmetry")` (`quaidsControlCreate()`'s
   default) additionally imposes homogeneity and symmetry on the corrected
   model -- see Remarks.
   If supplied, `aCtl.b0` must match `zOut.bRaw`'s shape/basis, not
@@ -37,10 +37,10 @@ zOut = quaidsZeroFit(w, intcpt, prices, totexp, instr, aCtl);
 
 `zOut` is a `quaidsZeroOut` structure:
 
-- `n`, `n1` - number of goods, and `n - quaidsGetHomogeneity(aCtl)` (the number of
+- `n`, `n1` - number of goods, and `n - h`, with `h = 1` under `quaidsSetRestrictions(aCtl, "homogeneity+symmetry")` and `0` under `"none"` (the number of
   independently-estimated price/gamma rows; equation columns are always
   all `n`).
-- `homogeneous` - echoes `quaidsGetHomogeneity(aCtl)`; `homogenous` is a deprecated read alias
+- `homogeneous` - `1` when `quaidsGetRestrictions(aCtl)` is `"homogeneity+symmetry"`, `0` for `"none"`; `homogenous` is a deprecated read alias
   with the same value.
 - `probitB`, `probitSE` - first-stage probit coefficients/standard errors,
   one column per good, regressed on `intcpt~prices~totexp`.
@@ -56,13 +56,13 @@ zOut = quaidsZeroFit(w, intcpt, prices, totexp, instr, aCtl);
   | `u` | a trailing `n x n` hazard/`delta` block, see Remarks), its
   covariance, and standard errors. Shape is `1+nint+nendog+nu+2n` rows,
   independent of the homogeneity setting -- only the values differ.
-- `symValid` - `== quaidsGetHomogeneity(aCtl)`.
+- `symValid` - `1` under `"homogeneity+symmetry"`, `0` under `"none"`.
 - `symStat`, `symPval`, `symDf` - the symmetry-given-homogeneity Wald
   test (`symDf = n1*(n1+1)/2` -- see Remarks for why this is *not*
   `n1*(n1-1)/2`).
 - `bS`, `vS`, `seS` - the homogeneity+symmetry+diagonal-delta-constrained
   coefficient matrix (same shape/layout as `b`), covariance, and standard
-  errors. `0` for an unconstrained fit (`quaidsSetHomogeneity(aCtl, 0)`).
+  errors. `0` for an unconstrained fit (`quaidsSetRestrictions(aCtl, "none")`).
 - `bestB`, `bestV` - `= bS`/`vS` if homogeneity is imposed, else `= b`/`v` --
   what downstream post-estimation should be evaluated against.
 - `converged`, `iterations`, `finalErr` - outer-iteration diagnostics.
@@ -96,7 +96,7 @@ probit) plus one new shared regressor column per equation
 shared-design-matrix machinery, and everything built on it, survives
 unchanged.
 
-**Homogeneity** (`quaidsSetHomogeneity(aCtl, 1)`) is imposed the same way
+**Homogeneity** (`quaidsSetRestrictions(aCtl, "homogeneity+symmetry")`) is imposed the same way
 [quaidsFit](quaidsFit.md) imposes it: only `n1 = n-1` (relative) price
 columns are used as regressors, instead of `n`. Unlike `quaidsFit()`,
 no equation *column* needs recovering via adding-up -- `quaidsZeroFit()`'s
@@ -106,7 +106,7 @@ share residuals are (each equation is independently rescaled by its own
 estimated throughout; only gamma's *rows* (which prices are used as
 regressors) shrink from `n` to `n1`.
 
-**Symmetry** (also `quaidsSetHomogeneity(aCtl, 1)`) is imposed simultaneously with
+**Symmetry** (also `quaidsSetRestrictions(aCtl, "homogeneity+symmetry")`) is imposed simultaneously with
 the diagonal-delta restriction in one combined minimum-distance GLS
 projection. This is *not* simply "symmetrize the `n1 x n1` gamma
 sub-block, leave the redundant price row's column free" -- that was an
@@ -191,7 +191,7 @@ runtime) for the first-stage probits -- no new package dependency.
 aCtl = quaidsControlCreate();
 aCtl.linear = 0;          // 1 for AIDS, 0 for QUAIDS
 aCtl.maxiter = 100;
-aCtl = quaidsSetHomogeneity(aCtl, 0); // override the default (1) to leave unconstrained
+aCtl = quaidsSetRestrictions(aCtl, "none"); // override the default (1) to leave unconstrained
 
 zOut = quaidsZeroFit(w, intcpt, prices, totexp, instr, aCtl);
 call printQuaidsZero(zOut);
@@ -201,7 +201,7 @@ print "fraction of zero shares per good:" zOut.shareZeroFrac';
 With homogeneity/symmetry imposed:
 
 ```gauss
-aCtl = quaidsSetHomogeneity(aCtl, 1);
+aCtl = quaidsSetRestrictions(aCtl, "homogeneity+symmetry");
 zOutH = quaidsZeroFit(w, intcpt, prices, totexp, instr, aCtl);
 print "symmetry test p-value:" zOutH.symPval;
 print zOutH.bestB;   // == zOutH.bS

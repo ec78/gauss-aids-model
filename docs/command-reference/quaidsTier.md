@@ -14,7 +14,7 @@ tier = quaidsTier(qOut);
 ## Parameters
 
 - `qOut` (*`quaidsOut` structure*) - from `quaidsFit` (or
-  [quaidsFullFit](quaidsFullFit.md), [quaidsFull](quaidsFull.md)).
+  [quaidsFullFit](quaidsFullFit.md)).
 
 ## Returns
 

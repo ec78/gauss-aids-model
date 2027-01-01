@@ -33,13 +33,14 @@ Each may be a string, a string array or a character matrix.
 
 ## Remarks
 
-`aCtl.othnam` does not work for this (it is a `string` field; see
-[quaidsControlCreate](quaidsControlCreate.md)), so name the output
-instead. Names are cut to 8 characters, as in
+To name the goods before the fit, for every report that takes `aCtl`,
+use [quaidsSetControlNames](quaidsSetControlNames.md) (0.8.0); the old
+`aCtl.othnam` never worked for this (it is a `string` field) and is
+deprecated. Names are cut to 8 characters, as in
 [quaidsNameVector](quaidsNameVector.md).
 
-Post-estimation procedures build their own names (`W1..Wn`), so copy the
-fit's names into their results: `elasOut.wnam = qOut.wnam;`,
+Post-estimation procedures build their own names from `aCtl` (`W1..Wn`
+unless it carries names), so copy the fit's names into their results: `elasOut.wnam = qOut.wnam;`,
 `wfOut.wnam = qOut.wnam;`.
 
 [quaidsFullFit](quaidsFullFit.md) sets the names from the dataframe column

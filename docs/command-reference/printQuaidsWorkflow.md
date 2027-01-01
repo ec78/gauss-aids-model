@@ -19,7 +19,7 @@ printQuaidsWorkflow(wfOut, seType="robust");
 
 - `wfOut` (*`quaidsWorkflowOut` structure*) - from `quaidsWorkflowFit`,
   [quaidsSurveyWorkflowFit](quaidsSurveyWorkflowFit.md) or
-  [quaidsWorkflowScenarioFit](quaidsWorkflowScenarioFit.md).
+  [quaidsWorkflowWelfareFit](quaidsWorkflowWelfareFit.md).
 - `seType` (*OPTIONAL keyword, default `"classical"`*) - `"classical"` or
   `"robust"`: the SEs under the price-elasticity matrices. Shares, income
   elasticities and welfare always show both when robust SEs exist. If
@@ -79,9 +79,7 @@ The robust SEs are the closed-form sandwich of
 ## Examples
 
 ```gauss
-aCtl = quaidsControlCreate();
-aCtl.linear = 1;
-aCtl.maxiter = 1;                         // LA-AIDS (Stable)
+aCtl = quaidsSetModel(quaidsControlCreate(), "la-aids");   // LA-AIDS (Stable)
 wfOut = quaidsWorkflowFit(w, intcpt, prices, totexp, instr, aCtl);
 wfOut.wnam = quaidsNameVector("Food" $| "Housing" $| "Transport" $| "Other");
 printQuaidsWorkflow(wfOut, seType="robust");

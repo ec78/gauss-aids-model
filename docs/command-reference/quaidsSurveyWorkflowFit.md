@@ -9,21 +9,25 @@ evaluation point.
 ## Format
 
 ```gauss
-wfOut = quaidsSurveyWorkflowFit(w, intcpt, prices, totexp, instr, aCtl, weight);
-wfOut = quaidsSurveyWorkflowFit(w, intcpt, prices, totexp, instr, aCtl, weight, clusterId=householdId);
+wfOut = quaidsSurveyWorkflowFit(w, intcpt, prices, totexp, instr, aCtl, weight=sampwt);
+wfOut = quaidsSurveyWorkflowFit(w, intcpt, prices, totexp, instr, aCtl, weight=sampwt, clusterId=householdId);
 ```
 
 ## Parameters
 
 - `w`, `intcpt`, `prices`, `totexp`, `instr`, `aCtl` - same as
   [quaidsWorkflowFit](quaidsWorkflowFit.md).
-- `weight` (*Tx1 vector, required*) - nonnegative sampling-weight vector.
-  The total weight must be positive. Zero weights are allowed. Required
-  with no default -- this is the entire purpose of this proc, so it is
-  not keyword-callable, matching this project's "never silently guess an
-  inference-affecting parameter" precedent (`B` in the bootstrap procs,
-  `replicateWeights`/`scaleFactor` in
-  [quaidsReplicateWeightFit](quaidsReplicateWeightFit.md)). This weight
+- `weight` (*keyword, Tx1 vector, required*) - nonnegative sampling-weight
+  vector, passed as `weight=`, like every other weighted procedure. The
+  total weight must be positive. Zero weights are allowed. Required: this
+  is the entire purpose of this proc, so a call without `weight=` stops
+  with `quaidsSurveyWorkflowFit: weight= is required ...` (the project's
+  "never silently guess an inference-affecting parameter" precedent). The
+  0.7.0 positional form, the weight seventh
+  (`quaidsSurveyWorkflowFit(w, intcpt, prices, totexp, instr, aCtl, sampwt)`),
+  still works with the same result through `0.x`; it cannot print a
+  notice (GAUSS does not tell a procedure how an argument was passed), so
+  move to `weight=`. This weight
   does double duty: it is forwarded into
   [quaidsWorkflowFit](quaidsWorkflowFit.md)'s own optional `weight`
   argument (so the estimator itself, not just the evaluation point, is
@@ -102,7 +106,7 @@ one call.
 ## Examples
 
 ```gauss
-wfSurvey = quaidsSurveyWorkflowFit(w, intcpt, prices, totexp, instr, aCtl, sampwt);
+wfSurvey = quaidsSurveyWorkflowFit(w, intcpt, prices, totexp, instr, aCtl, weight=sampwt);
 
 if wfSurvey.postValid;
     print wfSurvey.evalTotexp;
@@ -118,7 +122,7 @@ endif;
 ## See Also
 
 [quaidsWorkflowFit](quaidsWorkflowFit.md),
-[quaidsWorkflowScenarioFit](quaidsWorkflowScenarioFit.md),
+[quaidsWorkflowWelfareFit](quaidsWorkflowWelfareFit.md),
 [quaidsStabilityDiagnostics](quaidsStabilityDiagnostics.md),
 [quaidsSharesFit](quaidsSharesFit.md), [quaidsElasFit](quaidsElasFit.md),
 [quaidsRobustCovariance](quaidsRobustCovariance.md)

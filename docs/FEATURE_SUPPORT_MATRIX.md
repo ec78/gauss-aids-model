@@ -1,7 +1,7 @@
 # Feature Support Matrix
 
 This matrix summarizes the current public support surface across the three
-model choices `quaidsFit()` (and its wrappers `quaids()`/`quaidsFull()`)
+model choices `quaidsFit()` (and its wrappers `quaids()`/`quaidsFullFit()`)
 selects via `aCtl.linear`/`aCtl.maxiter` -- see the
 [usage guide](USAGE_GUIDE.md#choosing-a-model-la-aids-vs-iterated-aids-vs-quaids)
 for the exact switch values.
@@ -79,7 +79,7 @@ every AIDS structurally wrong fit, 27/27).
 
 | Feature | LA-AIDS | Iterated AIDS | QUAIDS |
 | --- | --- | --- | --- |
-| Estimator | `quaidsFit`/`quaids`/`quaidsFull` | `quaidsFit`/`quaids`/`quaidsFull` | `quaidsFit`/`quaids`/`quaidsFull` |
+| Estimator | `quaidsFit`/`quaids`/`quaidsFullFit` | `quaidsFit`/`quaids`/`quaidsFullFit` | `quaidsFit`/`quaids`/`quaidsFullFit` |
 | Price index | Stone (one-step) | Nonlinear translog, iterated | Nonlinear translog, iterated |
 | Quadratic log-expenditure term | No | No | Yes |
 | IV treatment of total expenditure | IV by default (control-function) | IV by default (control-function) | IV by default (control-function) |
@@ -87,10 +87,10 @@ every AIDS structurally wrong fit, 27/27).
 | Expenditure-endogeneity test (Experimental) | Yes (`quaidsExogeneityTest`, `quaidsEndogeneityFit`; classical only, robust version not reported) | Yes (same) | Yes (same) |
 | First-stage weak-instrument statistics (Experimental) | Yes (`quaidsWeakIVFit`: partial F, HC1/CR1 F, partial R-squared, Stock-Yogo guidance) | Yes (same) | Yes (same) |
 | Overidentification test | Yes, if `ninst > nu` | Yes, if `ninst > nu` | Yes, if `ninst > nu` |
-| Homogeneity imposition | Yes (`quaidsSetHomogeneity(aCtl, 1)`) | Yes (`quaidsSetHomogeneity(aCtl, 1)`) | Yes (`quaidsSetHomogeneity(aCtl, 1)`) |
+| Homogeneity imposition | Yes (`quaidsSetRestrictions(aCtl, "homogeneity+symmetry")`) | Yes (`quaidsSetRestrictions(aCtl, "homogeneity+symmetry")`) | Yes (`quaidsSetRestrictions(aCtl, "homogeneity+symmetry")`) |
 | Symmetry imposition (given homogeneity) | Yes | Yes | Yes |
 | Symmetry-given-homogeneity test | Yes (built into `quaidsFit`) | Yes (built into `quaidsFit`) | Yes (built into `quaidsFit`) |
-| Standalone homogeneity test | Yes (`quaidsHomogeneityTest`, needs an unconstrained fit, `quaidsSetHomogeneity(aCtl, 0)`) | Yes | Yes |
+| Standalone homogeneity test | Yes (`quaidsHomogeneityTest`, needs an unconstrained fit, `quaidsSetRestrictions(aCtl, "none")`) | Yes | Yes |
 | Standalone joint homogeneity+symmetry test | Yes (`quaidsJointTest`) | Yes | Yes |
 | Quadratic-term (AIDS-vs-QUAIDS) specification test | Not applicable (no quadratic term to test) | Not applicable | Yes (`quaidsQuadraticTest`) |
 | Elasticities at arbitrary points | Yes (`quaidsElasFit`) | Yes | Yes |
@@ -103,7 +103,7 @@ every AIDS structurally wrong fit, 27/27).
 | Curvature imposition | Yes (`quaidsCurvatureFit`, sample mean, requires `optmt` -- see Notes) | Yes (same) | Yes, requires `aCtl.relax` -- see Notes |
 | Curvature bootstrap standard errors | Yes (`quaidsCurvatureBootstrapFit` -- see Notes) | Yes (same) | Yes (same) |
 | Curvature bootstrap percentile CIs | Yes (`quaidsCurvatureBootstrapCI`) | Yes (same) | Yes (same) |
-| Dataframe/column-name entry point | Yes (`quaidsFull`) | Yes | Yes |
+| Dataframe/column-name entry point | Yes (`quaidsFullFit`) | Yes | Yes |
 | Formula-string (`"y ~ x"`) API | Not applicable (multi-equation system) | Not applicable | Not applicable |
 | `pubtable` export (LaTeX/Markdown/CSV/...) | Yes (`src/pubtable_quaids.src`, optional) | Yes | Yes |
 | Synthetic deterministic validation | Yes (`tests/quaids_synthetic_validation_test.e`) | Yes | Yes |
@@ -113,7 +113,7 @@ every AIDS structurally wrong fit, 27/27).
 | Robust / cluster-robust standard errors | Yes (`quaidsRobustFit`, simplified bread -- see Notes) | Yes (same) | Yes (same) |
 | Robust / cluster bootstrap | Yes (`quaidsRobustBootstrapFit`) | Yes (same) | Yes (same) |
 | Robust covariance propagation to shares/elasticities/welfare | Yes (`quaidsRobustCovariance`/`quaidsRobustBootstrapCovariance`) | Yes (same) | Yes (same) |
-| Applied workflow bundle | Yes (`quaidsWorkflowFit` with compact preflight summary; `quaidsWorkflowScenarioFit` for CV/EV scenarios) | Yes (same) | Yes (same) |
+| Applied workflow bundle | Yes (`quaidsWorkflowFit` with compact preflight summary; `quaidsWorkflowWelfareFit` for CV/EV scenarios) | Yes (same) | Yes (same) |
 | Sampling-weighted point estimate + weighted/clustered SE | Yes (`quaidsFit`'s optional `weight` argument -- see Notes) | Yes (same) | Yes (same) |
 | Sampling-weighted workflow (estimator + evaluation point) | Yes (`quaidsSurveyWorkflowFit` -- see Notes) | Yes (same) | Yes (same) |
 | Replicate-weight (jackknife/BRR-style) standard errors | Yes (`quaidsReplicateWeightFit`, caller-supplied design only -- see Notes) | Yes (same) | Yes (same) |
@@ -258,7 +258,7 @@ every AIDS structurally wrong fit, 27/27).
   equation (`w_i/F_i = ...`), which avoids breaking the shared-design-
   matrix Kronecker-product identity every stage of `quaidsFit()` relies on
   -- a literal textbook implementation (rescaling every regressor by
-  `F_i`) would not. `quaidsSetHomogeneity(aCtl, 1)` also imposes homogeneity/symmetry
+  `F_i`) would not. `quaidsSetRestrictions(aCtl, "homogeneity+symmetry")` also imposes homogeneity/symmetry
   on the corrected model, in the same minimum-distance projection as the
   method's own diagonal-delta restriction. Standard errors are a
   simplified `S .*. inv(gg)` formula that does not correct for the
@@ -287,7 +287,7 @@ every AIDS structurally wrong fit, 27/27).
   `quaidsFit()`'s price-index Jacobian for iterated models, the
   restriction stage, and first-stage variance). It is the exact OLS
   HC1/CR1 sandwich for LA-AIDS/QUAIDS with `aCtl.maxiter = 1` and
-  `quaidsSetHomogeneity(aCtl, 0)`, checked against R `sandwich` on published data.
+  `quaidsSetRestrictions(aCtl, "none")`, checked against R `sandwich` on published data.
   **In 0.6.0 and earlier every robust/cluster SE was about `sqrt(nobs)`
   too large** (fixed in 0.6.1; see `CHANGELOG.md`).
   `quaidsRobustBootstrapFit` offers a cluster-aware nonparametric

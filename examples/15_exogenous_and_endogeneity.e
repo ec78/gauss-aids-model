@@ -43,10 +43,8 @@ library quaids;
    below are not typical of real data. */
 { w, intcpt, prices, totexp, instr } = quaidsExampleData(3000, 204);
 
-aCtl = quaidsControlCreate();
-aCtl.linear = 1;
-aCtl.maxiter = 1;          // LA-AIDS: one step, no iteration
-aCtl = quaidsSetHomogeneity(aCtl, 1);
+aCtl = quaidsSetModel(quaidsControlCreate(), "la-aids");   // LA-AIDS (Stable)
+aCtl = quaidsSetRestrictions(aCtl, "homogeneity+symmetry");
 
 /* ---------------------------------------------------------------------
 ** 1. Weak-instrument statistics, from the data alone (no share fit).
@@ -74,7 +72,7 @@ print "";
 /* The same test plus the weak-IV block in one call. clusterId (here not
    given) would switch the robust partial F from HC1 to CR1. The robust
    Wald version of the endogeneity test is not reported in this release;
-   eOut.robustReason says why. */
+   eOut.endogRobustReason says why. */
 eOut = quaidsEndogeneityFit(w, intcpt, prices, totexp, instr, aCtl);
 call printQuaidsEndogeneity(eOut);
 
