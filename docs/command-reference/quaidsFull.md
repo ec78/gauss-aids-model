@@ -61,6 +61,8 @@ shareVars = "W1"$|"W2"$|"W3"$|"W4"$|"W5";
 priceVars = "P1"$|"P2"$|"P3"$|"P4"$|"P5";
 
 aCtl = quaidsControlCreate();
+aCtl.linear = 1;
+aCtl.maxiter = 1;   // LA-AIDS (Stable); set both switches
 
 qOut = quaidsFull(data, shareVars, priceVars, "TOTEXP", "Z1", "X1", aCtl);
 

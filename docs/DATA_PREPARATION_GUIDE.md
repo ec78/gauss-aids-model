@@ -149,8 +149,9 @@ for reliable IV estimates.
 
 ## 6. Demographic Intercept Shifters
 
-`intcpt` (`TxK`, or scalar `0` for none) holds extra variables that shift
-each good's intercept -- household size, region indicators, a time trend,
+The shifters argument, `intcpt` (`TxK`, or scalar `0` for none), holds
+extra variables that shift each good's intercept (despite its name, not
+the constant itself, which is added internally) -- household size, region indicators, a time trend,
 or similar demographic/control variables. These are distinct from, and
 should not be confused with, `clusterId` (a grouping label used only for
 cluster-robust standard errors) or `weight` (a sampling weight used only

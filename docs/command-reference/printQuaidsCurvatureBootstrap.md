@@ -27,6 +27,10 @@ bootstrap diagnostics.
 
 ## Remarks
 
+Optional module (`optmt`): load it with the block in
+[Loading Optional Modules](../COMMAND_REFERENCE.md#loading-optional-modules)
+before this call; `library quaids;` alone does not load it.
+
 Separated from [quaidsCurvatureBootstrapFit](quaidsCurvatureBootstrapFit.md)
 so the bootstrap can run silently and be printed only when wanted --
 mirrors every other `...Fit()`/`print...()` split in this codebase. Both

@@ -14,7 +14,7 @@ hold, against an unconstrained fit.
 ## Parameters
 
 - `qOut` (*`quaidsOut` structure*) - from [quaidsFit](quaidsFit.md) called
-  with `aCtl.homogenous = 0`. **Errors clearly if `qOut.homogenous /= 0`.**
+  with `quaidsSetHomogeneity(aCtl, 0)`. **Errors clearly if `qOut.homogeneous /= 0`.**
 
 ## Returns
 
@@ -31,7 +31,7 @@ satisfies homogeneity too (row `i` sum = column `i` sum by symmetry = `0`
 by adding-up), so there is no separate "symmetry only, given adding-up"
 test on a fully unconstrained fit -- use this joint test, or the existing
 symmetry-given-homogeneity test (built into [quaidsFit](quaidsFit.md)'s
-own `qOut.symStat`/`qOut.symPval`, valid when `aCtl.homogenous == 1`) if
+own `qOut.symStat`/`qOut.symPval`, valid when `qOut.homogeneous == 1`) if
 homogeneity itself isn't in question.
 
 Validated for both size and power in
@@ -41,7 +41,9 @@ Validated for both size and power in
 
 ```gauss
 aCtl = quaidsControlCreate();
-aCtl.homogenous = 0;
+aCtl.linear = 1;
+aCtl.maxiter = 1;   // LA-AIDS (Stable); set both switches
+aCtl = quaidsSetHomogeneity(aCtl, 0);
 
 qOut = quaidsFit(w, intcpt, prices, totexp, instr, aCtl);
 

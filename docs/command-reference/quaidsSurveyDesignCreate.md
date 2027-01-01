@@ -38,8 +38,8 @@ The design enters only the aggregation-stage variance `seDesign` of
 [quaidsWelfareIncidenceFit](quaidsWelfareIncidenceFit.md), and the
 estimator weight of [quaidsScenarioWorkflowFit](quaidsScenarioWorkflowFit.md).
 It does **not** add strata or FPC to the parameter covariance
-(`quaidsRobustFit()`); that is a separate, unplanned inference stage
-(owner decision Q2).
+(`quaidsRobustFit()`); that is a separate inference stage and is not
+planned.
 
 Whether `fpc` is a fraction or a count is decided from its values: all
 values `<= 1` mean fractions. Guards stop on: a fraction outside `[0, 1]`,

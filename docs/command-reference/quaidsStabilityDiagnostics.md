@@ -4,7 +4,7 @@
 
 Checks one completed [quaidsFit](quaidsFit.md) result for visible signs that
 an iterated AIDS or QUAIDS fit should not be trusted. It reads the returned
-structure only: no data, no refit. It is the cheap tier of the PR-202
+structure only: no data, no refit. It is the cheap tier of the
 solution-stability diagnostic; the opt-in multi-start tier is
 [quaidsStabilityMultiStart](quaidsStabilityMultiStart.md).
 
@@ -40,7 +40,7 @@ sdOut = quaidsStabilityDiagnostics(qOut);
   belong to the shared vocabulary but are only produced by
   [quaidsStabilityMultiStart](quaidsStabilityMultiStart.md).
 - `applicable` - `0` for any one-step fit (`maxiter == 1`), `1` otherwise.
-- `outsideEvidence` - `1` when `qOut.homogenous != 1` or the fit was
+- `outsideEvidence` - `1` when `qOut.homogeneous != 1` or the fit was
   weighted; otherwise `0`. A user `aCtl.b0` is not recorded in `quaidsOut`,
   so this tier cannot see it. `0` does **not** mean the data are inside the
   evidence envelope (see Remarks).
@@ -88,12 +88,12 @@ establishes stability. The echo is additive: `wfOut.postValid` still means
 only that the core fit converged.
 
 **Evidence status.** The checks and thresholds were calibrated on
-development seeds 1-30 only (`dev/experiments/pr202_stability_d1/`). The
-held-out evaluation (stage D5 of `dev/PR202_STABILITY_D2_PROTOCOL.md`;
+development seeds 1-30 only ([`dev/experiments/pr202_stability_d1/`](https://github.com/ec78/gauss-aids-model/tree/master/dev/experiments/pr202_stability_d1)). The
+held-out evaluation (under [`dev/PR202_STABILITY_D2_PROTOCOL.md`](https://github.com/ec78/gauss-aids-model/blob/master/dev/PR202_STABILITY_D2_PROTOCOL.md);
 [results](https://github.com/ec78/gauss-aids-model/blob/master/dev/experiments/pr202_stability_d5/RESULTS.md)) confirmed that this tier alone does not detect wrong fits:
 it returned `NO-CAUTION` for all 27 structurally wrong AIDS fits and 46 of
 51 structurally wrong QUAIDS fits. The same evaluation failed the binding
-false-alarm gate G2 for the multi-start tier on QUAIDS (13/95 = 13.7%,
+false-alarm gate (at most 10% of correct fits flagged) for the multi-start tier on QUAIDS (13/95 = 13.7%,
 above the 10% ceiling), so iterated AIDS and QUAIDS stay Experimental and
 neither tier carries a production claim. The evidence envelope is one synthetic DGP family (N = 5 goods, T = 3000).
 Every other dataset, including all real data, is outside it.
@@ -105,7 +105,9 @@ Every other dataset, including all real data, is outside it.
 ## Examples
 
 ```gauss
-aCtl = quaidsControlCreate();      // QUAIDS, iterated
+aCtl = quaidsControlCreate();
+aCtl.linear = 0;      // QUAIDS ...
+aCtl.maxiter = 50;    // ... iterated (the defaults, set explicitly)
 qOut = quaidsFit(w, intcpt, prices, totexp, instr, aCtl);
 sdOut = quaidsStabilityDiagnostics(qOut);
 

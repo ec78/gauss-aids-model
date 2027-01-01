@@ -108,7 +108,7 @@ try {
     # incomplete.
     $badTempEntries = $entryNames | Where-Object {
         $_ -match "^tests/(pubtable_test_coef\.(tex|md|csv)|schema_test_quaids_wrapper_out|print_format_probe_(elas|shares|noint)\.txt|.*\.log)$" -or
-        $_ -match "^examples/(quaids_coefficients\.(tex|md|csv)|quaids_income_elasticities\.md|quaids_uncompensated_elasticities\.tex|quaids_compensated_elasticities\.csv|quaids_workflow.*|blanciforti_results\.txt)$"
+        $_ -match "^examples/(quaids_coefficients\.(tex|md|csv)|quaids_income_elasticities\.md|quaids_uncompensated_elasticities\.tex|quaids_compensated_elasticities\.csv|quaids_workflow.*|blanciforti_results\.(csv|txt))$"
     }
     if ($badTempEntries.Count -gt 0) {
         throw "release artifact includes generated test-run artifacts: $($badTempEntries -join ', ')"

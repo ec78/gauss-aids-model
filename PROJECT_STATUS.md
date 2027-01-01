@@ -5,12 +5,23 @@ status`) at the start of a new session instead of relying on prior chat
 history. See `CLAUDE.md` for durable project knowledge and
 `dev/GOLD_STANDARD_TODO.md` for the full historical decision log.
 
-_Last updated: 2026-12-31 (QUAIDS 0.7.0 released: PR #47 merged as `9ab6b83`, tag `v0.7.0`, GitHub release published, CI-runner install done, master CI green; earlier: 0.7.0 release step O12 with release gate GO on `c554ad8`, roadmap adopted 2026-12-25, D-C2.5, D-C4.5, D-C4.4, O13 and F8 merged)_
+_Last updated: 2026-12-31 (fresh-user audit stage B on `ec78/stage-b-examples`; A3 merged as `fcfb912`, stage A as `efbf870`; QUAIDS 0.7.0 released: PR #47 merged as `9ab6b83`, tag `v0.7.0`, GitHub release published, CI-runner install done, master CI green; earlier: 0.7.0 release step O12 with release gate GO on `c554ad8`, roadmap adopted 2026-12-25, D-C2.5, D-C4.5, D-C4.4, O13 and F8 merged)_
 
 ## Current Objective
 
-**In progress (2026-12-31): fresh-user audit stage A, docs correctness**
-(branch `ec78/stage-a-docs-correctness`, not pushed). Docs fixes for
+**In progress (2026-12-31): fresh-user audit stage B, onboarding and
+examples** (branch `ec78/stage-b-examples`, rebased on `master` `fcfb912` with A3 merged; not
+pushed). All stage B findings of
+`dev/reviews/user_readiness_audit/REPORT.md` except P8 (it needs a
+`src/quaids.sdf` comment edit; `src/` is out of scope and the file is
+freeze-hashed): D2, D7, U5 (docs half), D6, D13, D14, D15, E2, E3, E4,
+D12, D18, D19, P3, P6, P7. Examples start from LA-AIDS and use
+`quaidsSetHomogeneity`; example 00 now writes `blanciforti_results.csv`.
+Record: `dev/reviews/user_readiness_audit/STAGE_B_RUN.md`. Stages C-E
+(API, behaviour, renames) are next.
+
+**Done (merged as `efbf870`, PR #51): fresh-user audit stage A, docs correctness**
+(branch `ec78/stage-a-docs-correctness`). Docs fixes for
 audit findings D1 (docs half), D3, D4, D5, D8, D9, D10, D11, D16, D17,
 E1, P4, P5 (`dev/reviews/user_readiness_audit/REPORT.md`); CHANGELOG
 "Unreleased". D1 code half done as owner decision O16
@@ -19,8 +30,7 @@ E1, P4, P5 (`dev/reviews/user_readiness_audit/REPORT.md`); CHANGELOG
 owner accepted 2026-12-31, no A2 re-issue). GAUSS runs done 2026-12-31
 (label test 19/19, full source suite PASS, examples 14/03/06/12 PASS,
 S1-S10 checked with docs fixes; `dev/reviews/user_readiness_audit/
-STAGE_A_GAUSS_RUN.md`). Open: the merge question.
-Stage B (examples) comes later.
+STAGE_A_GAUSS_RUN.md`).
 
 **QUAIDS 0.7.0 released.** Merged as PR #47 (`9ab6b83`, now `master`);
 tag `v0.7.0` on `9ab6b83`; GitHub release "QUAIDS 0.7.0" published

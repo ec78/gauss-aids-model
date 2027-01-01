@@ -53,6 +53,7 @@ print "Households:" H "  goods:" n "  population represented:" sumc(sampwt);
 aCtl = quaidsControlCreate();
 aCtl.linear = 1;
 aCtl.maxiter = 1;                     // LA-AIDS; aCtl.alpha0 stays 0
+aCtl = quaidsSetHomogeneity(aCtl, 1); // the default, set explicitly
 qOut = quaidsFit(w, intcpt, prices, totexp, instr, aCtl, weight=sampwt);
 rOut = quaidsRobustFit(qOut, w, prices, totexp, aCtl, clusterId=psu, weight=sampwt);
 { bRobust, vRobust } = quaidsRobustCovariance(qOut, rOut, aCtl);

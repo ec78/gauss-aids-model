@@ -59,7 +59,7 @@ wfOut = quaidsWorkflowFit(w, intcpt, prices, totexp, instr, aCtl, clusterId=hous
   `overidPvf`, `overidDf`, `overidReject05`, `quadraticValid`,
   `quadraticStat`, `quadraticPval`, `quadraticDf`, `quadraticReject05`.
   The quadratic summary is filled only for unconstrained QUAIDS fits
-  (`aCtl.linear=0`, `aCtl.homogenous=0`), matching
+  (`aCtl.linear=0`, `quaidsSetHomogeneity(aCtl, 0)`), matching
   [quaidsQuadraticTest](quaidsQuadraticTest.md)'s own contract.
 - Evaluation point fields: `evalIntcpt`, `evalPrices`, `evalTotexp`, all set
   to the sample mean used for post-estimation.
@@ -130,7 +130,7 @@ blocks as **stability not established** unless you also run the opt-in
 [quaidsStabilityMultiStart](quaidsStabilityMultiStart.md) on the same data
 and control structure and it returns `startStable = 1` (itself only "no
 instability observed on a fixed grid"; its held-out false-alarm gate
-failed for QUAIDS, see that page).
+(at most 10% of correct fits flagged) failed for QUAIDS, see that page).
 The echo is additive: `postValid` and every other field behave exactly as
 in 0.5.0.
 
@@ -168,7 +168,7 @@ one call.
 aCtl = quaidsControlCreate();
 aCtl.linear = 0;
 aCtl.maxiter = 100;
-aCtl.homogenous = 1;
+aCtl = quaidsSetHomogeneity(aCtl, 1);
 
 wfOut = quaidsWorkflowFit(w, intcpt, prices, totexp, instr, aCtl);
 

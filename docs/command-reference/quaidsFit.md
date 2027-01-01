@@ -17,8 +17,10 @@ qOut = quaidsFit(w, intcpt, prices, totexp, instr, aCtl, weight=myWeight);
 ## Parameters
 
 - `w` (*TxN matrix*) - budget shares.
-- `intcpt` (*TxK matrix, or scalar `0`*) - extra intercept-shifter
-  variables (demographics etc.); `0` for none.
+- `intcpt` (*TxK matrix, or scalar `0`*) - demographic shifters
+  (household size, region, etc.) that shift each share equation's
+  intercept; `0` for none. Despite the name it holds shifters, not the
+  constant: `quaidsFit` adds the constant itself.
 - `prices` (*TxN matrix*) - **absolute** log prices (not relative -- the
   proc converts internally).
 - `totexp` (*Tx1 vector*) - log total expenditure, treated as endogenous
@@ -56,13 +58,13 @@ grouped by phase:
 - Overidentification test (valid only when `ninst > nu`): `overidValid`,
   `overidGamma`, `overidFstat`, `overidPvf`, ...
 - Symmetry test given homogeneity, and symmetry-constrained estimates
-  (valid only when `aCtl.homogenous == 1`): `symValid`, `symStat`,
+  (valid only when `qOut.homogeneous == 1`): `symValid`, `symStat`,
   `symPval`, `symcB`, `symcV`, ...
 - Final absolute-price-form estimates: `b`, `v`, `bS`, `vS` -- the same
   four matrices the legacy [quaids](quaids.md) wrapper returns as
-  `(b1, v1, b2, v2)`. If `aCtl.homogenous == 1`, `b`/`v` are
+  `(b1, v1, b2, v2)`. If `qOut.homogeneous == 1`, `b`/`v` are
   homogeneity-constrained and `bS`/`vS` are homogeneity+symmetry
-  constrained. If `aCtl.homogenous == 0`, `b`/`v` are the unconstrained
+  constrained. If `qOut.homogeneous == 0`, `b`/`v` are the unconstrained
   (reparametrized) estimates and `bS`/`vS` are `0`.
 - `bestB`/`bestV`: whichever is the most-constrained estimate actually fit
   (symmetric if homogeneity was imposed, else the recovered unconstrained
@@ -109,7 +111,7 @@ reports the expenditure-endogeneity test from an auxiliary IV fit; with
 their Experimental tier and convergence caveats in this mode. See
 [Instrumental Variables (default) and Exogenous Mode](../USAGE_GUIDE.md#instrumental-variables-default-and-exogenous-mode).
 
-Set `aCtl.homogenous = 0` before calling
+Call `aCtl = quaidsSetHomogeneity(aCtl, 0)` before fitting for
 [quaidsHomogeneityTest](quaidsHomogeneityTest.md) or
 [quaidsJointTest](quaidsJointTest.md), which both require an unconstrained
 fit and error clearly otherwise.
@@ -141,7 +143,7 @@ argument through the applied workflow layer.
 aCtl = quaidsControlCreate();
 aCtl.linear = 0;
 aCtl.maxiter = 100;
-aCtl.homogenous = 1;
+aCtl = quaidsSetHomogeneity(aCtl, 1);
 
 qOut = quaidsFit(w, intcpt, prices, totexp, instr, aCtl);
 

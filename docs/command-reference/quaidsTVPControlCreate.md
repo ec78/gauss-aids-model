@@ -45,6 +45,10 @@ None.
 
 ## Remarks
 
+Optional module (`sslib`): load it with the block in
+[Loading Optional Modules](../COMMAND_REFERENCE.md#loading-optional-modules)
+before this call; `library quaids;` alone does not load it.
+
 Deliberately minimal: `H` and `q0` (the observation covariance and
 starting state-innovation-covariance diagonal) are NOT control-struct
 fields -- they are required, data-dependent arguments to

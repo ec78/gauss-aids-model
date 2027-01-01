@@ -25,11 +25,8 @@ for each good. Title reflects the fitted model (`"LA-AIDS results"` /
 
 ## Remarks
 
-Mirrors `pubtable`'s own bundled `pubtable_qardl.src` adapter pattern
-(`ptFromQardl`'s per-quantile comparison table), but lives inside this
-repo (`src/pubtable_quaids.src`) rather than physically inside the
-installed `pubtable` package, so it stays self-contained and git-tracked
-like every other file in `src/`. **Not** listed in `package.json`'s
+The adapter ships with this package (`src/pubtable_quaids.src`), not
+inside the installed `pubtable` package. **Not** listed in `package.json`'s
 `src` array: its
 return-type annotation (`proc (struct ptTable) = ...`) needs
 `pubtable.sdf`'s struct types declared unconditionally, which would make

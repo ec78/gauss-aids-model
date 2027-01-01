@@ -41,8 +41,8 @@ and `aCtl.maxiter = 1`. `maxiter == 1` always uses the Stone index, but
 `linear` still controls the quadratic term: `linear = 0, maxiter = 1` (the
 default `linear` plus `maxiter = 1`) fits a one-step Stone-index QUAIDS
 with a `lambda` row, labelled `"Stone QUAIDS"` in `qOut.model` (support
-tier Experimental; 0.7.0 and earlier labelled it `"LA-AIDS"`). Set
-`aCtl.homogenous = 0` to fit unconstrained, e.g. before calling
+tier Experimental; 0.7.0 and earlier labelled it `"LA-AIDS"`). Use
+`aCtl = quaidsSetHomogeneity(aCtl, 0)` to fit unconstrained, e.g. before calling
 `quaidsHomogeneityTest`/`quaidsJointTest`, which both require an
 unconstrained fit.
 
@@ -87,7 +87,7 @@ and with `instr = 0` the reason stays `"no instruments"`).
 aCtl = quaidsControlCreate();
 aCtl.linear = 0;
 aCtl.maxiter = 100;
-aCtl.homogenous = 1;
+aCtl = quaidsSetHomogeneity(aCtl, 1);
 aCtl.err = .0001;
 
 qOut = quaidsFit(w, intcpt, prices, totexp, instr, aCtl);

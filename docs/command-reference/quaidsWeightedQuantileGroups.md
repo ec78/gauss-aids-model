@@ -39,8 +39,8 @@ A monotone transformation of `y` (for example `exp(totexp)` instead of
 
 The groups are computed once on the caller's sample. Pass the returned
 `grp` to the incidence procedures; the design variance treats group
-membership as given (owner decision Q4 in
-`dev/SCENARIO_ENGINE_DESIGN.md`).
+membership as given (a design decision; see
+[`dev/SCENARIO_ENGINE_DESIGN.md`](https://github.com/ec78/gauss-aids-model/blob/master/dev/SCENARIO_ENGINE_DESIGN.md)).
 
 Validation: the decile groups equal those of the independent Python
 reference R1 on the 2,000-household fixture, and hand-checked tie and

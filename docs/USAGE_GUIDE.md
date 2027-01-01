@@ -33,6 +33,8 @@ scripts, simulations, and anywhere you only need the returned structure:
 
 ```gauss
 aCtl = quaidsControlCreate();
+aCtl.linear = 1;
+aCtl.maxiter = 1;   // LA-AIDS (Stable); set both switches
 
 qOut = quaidsFit(w, intcpt, prices, totexp, instr, aCtl);
 ```
@@ -202,9 +204,11 @@ modest, evidence-backed mitigation, not a guarantee -- always check
 `qOut.converged` and `qOut.iterations` after any iterated fit before
 trusting the result.
 
-**What `qOut.converged == 1` proves, and what it does not**: it means the
-iteration's relative parameter change fell below `aCtl.err` before
-`aCtl.maxiter` was reached -- nothing more. It does **not** prove the fixed
+**What `qOut.converged == 1` proves, and what it does not**: for an
+iterated fit it means the relative parameter change at the last iteration
+was at most `aCtl.err`, possibly on the final allowed iteration -- nothing
+more (a one-step fit, `aCtl.maxiter = 1`, always reports `converged = 1`
+with 0 iterations). It does **not** prove the fixed
 point found is unique or that it is the fixed point you intended -- the
 sweep's own "converged-but-wrong" bucket (19%/21.5% above) is exactly a fit
 that passes this tolerance test while landing far from the true answer.
@@ -231,7 +235,7 @@ below.
 ## Checking Solution Stability (Iterated AIDS/QUAIDS)
 
 Because a converged iterated fit can still be a wrong fixed point, 0.6.0
-adds a two-tier stability diagnostic (PR-202). Neither tier changes the fit
+adds a two-tier stability diagnostic. Neither tier changes the fit
 or returns other estimates.
 
 **Cheap tier, after every iterated fit.**
@@ -277,7 +281,7 @@ call.
 | `qOut.converged == 1` | the iteration met `aCtl.err` within `aCtl.maxiter` | that the fixed point is the intended one |
 | cheap `NO-CAUTION` | no visible sign of failure in the returned structure | stability, or correctness |
 | `startStable == 1` | no instability observed on the fixed 8-restart grid plus probe | correctness, uniqueness, global optimality, valid standard errors |
-| `outsideEvidence == 0` | the call used the evidence configuration (`homogenous = 1`, unweighted, default `b0`) | that your data are inside the evidence envelope |
+| `outsideEvidence == 0` | the call used the evidence configuration (homogeneity imposed, unweighted; for multi-start only, also the default `b0`) | that your data are inside the evidence envelope |
 
 **Workflow helpers.** `quaidsWorkflowFit()`, `quaidsWorkflowScenarioFit()`
 and `quaidsSurveyWorkflowFit()` always run the cheap tier and echo it in
@@ -290,7 +294,7 @@ Label workflow output "stability not established" unless you run
 **Known limitations.**
 - A fit that is wrong only in the nuisance `u` row (with its structural
   coefficients close to the truth) is usually not flagged.
-- Weights and `homogenous = 0` are run, not rejected. The multi-start tier
+- Weighted and unconstrained (homogeneity not imposed) fits are run, not rejected. The multi-start tier
   then does not run the probe, so it always returns `startStable = 0`
   (`PROBE-FAILED` unless an earlier status applies), and both tiers set
   `outsideEvidence = 1`. A user `b0` sets
@@ -305,15 +309,15 @@ multi-start tier flagged:
 - 1 of 3 fits wrong only in the `u` row;
 - none of the 19 clean correct fits.
 
-The held-out evaluation (PR-202 stage D5, independently reviewed;
-[results](https://github.com/ec78/gauss-aids-model/blob/master/dev/experiments/pr202_stability_d5/RESULTS.md)) **failed the binding false-alarm gate G2 for QUAIDS**:
+The held-out evaluation (independently reviewed;
+[results](https://github.com/ec78/gauss-aids-model/blob/master/dev/experiments/pr202_stability_d5/RESULTS.md)) **failed the binding false-alarm gate (at most 10% of correct fits flagged) for QUAIDS**:
 13/95 = 13.7% (CP95 7.5-22.3%) of correctly converged QUAIDS fits were
 flagged, above the 10% ceiling. AIDS passed at 2/159 = 1.3%. Every
 known-wrong structural case was detected (AIDS 27/27, QUAIDS 51/51); fits
 wrong only in the `u` row were never flagged (0/57); the cheap tier alone
 does not detect wrong fits. Under the protocol's fail rule iterated AIDS
 and QUAIDS stay Experimental and the diagnostic carries no production
-claim. PR-202 is closed as is; no protocol revision is planned. All real
+claim. No revision of the diagnostic or its protocol is planned. All real
 data
 are outside the evidence envelope.
 
@@ -352,6 +356,8 @@ and `quaidsSurveyWorkflowFit()` report them by default (`endogTest*`,
 
 ```gauss
 aCtl = quaidsControlCreate();
+aCtl.linear = 1;
+aCtl.maxiter = 1;   // LA-AIDS (Stable); set both switches
 qOut = quaidsFit(w, intcpt, prices, totexp, instr, aCtl);
 { stat, pval, df } = quaidsExogeneityTest(qOut);
 
@@ -402,16 +408,18 @@ Full example: `examples/15_exogenous_and_endogeneity.e`; method:
 
 ## Homogeneity, Symmetry, and Overidentification
 
-Set `aCtl.homogenous = 1` (the default) to impose homogeneity via
+Use `aCtl = quaidsSetHomogeneity(aCtl, 1)` (the default) to impose homogeneity via
 minimum-distance FGLS and additionally test/report symmetry given
 homogeneity (`qOut.symStat`/`qOut.symPval`) and fit a
-symmetry-constrained system (`qOut.symcB`/`qOut.symcV`). Set
-`aCtl.homogenous = 0` to fit unconstrained instead -- required before
+symmetry-constrained system (`qOut.symcB`/`qOut.symcV`). Use
+`aCtl = quaidsSetHomogeneity(aCtl, 0)` to fit unconstrained instead -- required before
 calling the standalone Wald tests:
 
 ```gauss
 aCtl = quaidsControlCreate();
-aCtl.homogenous = 0;
+aCtl.linear = 1;
+aCtl.maxiter = 1;   // LA-AIDS (Stable); set both switches
+aCtl = quaidsSetHomogeneity(aCtl, 0);
 
 qOut = quaidsFit(w, intcpt, prices, totexp, instr, aCtl);
 
@@ -421,26 +429,47 @@ qOut = quaidsFit(w, intcpt, prices, totexp, instr, aCtl);
 
 Both [quaidsHomogeneityTest](command-reference/quaidsHomogeneityTest.md)
 and [quaidsJointTest](command-reference/quaidsJointTest.md) error clearly
-if called on a `qOut.homogenous == 1` fit.
+if called on a `qOut.homogeneous == 1` fit.
 
 ## Is QUAIDS Needed? (`quaidsQuadraticTest`)
 
-If `aCtl.linear = 0` (QUAIDS) and `aCtl.homogenous = 0` (same
-unconstrained-fit requirement as above),
 [quaidsQuadraticTest](command-reference/quaidsQuadraticTest.md) is a Wald
-test of whether the quadratic log-expenditure term is actually needed --
-a failure to reject means plain AIDS (`aCtl.linear = 1`, simpler, more
-numerically stable, see "Choosing A Model" above) fits just as well:
+test that the quadratic log-expenditure coefficients are all zero. It
+needs its own fit: one that has the quadratic term (`aCtl.linear = 0`) and
+is unconstrained (homogeneity not imposed), so the LA-AIDS `qOut` above
+cannot be reused. Fit it separately, here as iterated QUAIDS, which is
+Experimental, so check convergence first (as in
+`examples/04_hypothesis_tests.e`):
 
 ```gauss
-{ statQ, pvalQ, dfQ } = quaidsQuadraticTest(qOut);
+aCtlQ = quaidsControlCreate();
+aCtlQ.linear = 0;      // with the quadratic term ...
+aCtlQ.maxiter = 100;   // ... and the iterated translog index: QUAIDS
+aCtlQ = quaidsSetHomogeneity(aCtlQ, 0);
+
+qOutQ = quaidsFit(w, intcpt, prices, totexp, instr, aCtlQ);
+if not qOutQ.converged;
+    print "QUAIDS did not converge -- do not read the quadratic-term test.";
+    end;
+endif;
+
+{ statQ, pvalQ, dfQ } = quaidsQuadraticTest(qOutQ);
 if pvalQ > 0.05;
-    print "Quadratic term not statistically justified -- consider AIDS.";
+    print "Insufficient evidence of a quadratic term.";
 endif;
 ```
 
-Only callable on a QUAIDS fit -- an AIDS fit (`aCtl.linear = 1`) never
-estimates the quadratic term at all, so there is nothing to test.
+Not rejecting is insufficient evidence of a quadratic term, not evidence
+that a model without it fits equally well. It supports considering
+iterated AIDS (`aCtl.linear = 1` with the same iterated index). Choosing
+LA-AIDS is a separate decision: it also replaces the translog index by the
+Stone index, trading approximation bias for the Stable tier (see "Choosing
+A Model" above).
+
+The test needs a fit with the quadratic term (`qOut.linear == 0`) and
+without imposed homogeneity; a one-step Stone QUAIDS fit
+(`aCtl.maxiter = 1`) also qualifies, but it is Experimental and is not
+LA-AIDS.
 
 ## Elasticities At Any Point
 
@@ -600,7 +629,7 @@ library optmt, quaids;
 aCtl = quaidsControlCreate();
 aCtl.linear = 1;         // or 0 for QUAIDS
 aCtl.maxiter = 100;
-aCtl.homogenous = 1;    // required -- quaidsCurvatureFit needs a
+aCtl = quaidsSetHomogeneity(aCtl, 1); // required -- quaidsCurvatureFit needs a
                         // homogeneity+symmetry-constrained starting fit
 
 qOut = quaidsFit(w, intcpt, prices, totexp, instr, aCtl);
@@ -636,7 +665,7 @@ second-stage GLS fit:
 aCtl = quaidsControlCreate();
 aCtl.linear = 0;          // 1 for AIDS, 0 for QUAIDS
 aCtl.maxiter = 100;
-aCtl.homogenous = 1;      // 1 to impose homogeneity/symmetry; 0 unconstrained
+aCtl = quaidsSetHomogeneity(aCtl, 1); // 1 to impose homogeneity/symmetry; 0 unconstrained
 
 zOut = quaidsZeroFit(w, intcpt, prices, totexp, instr, aCtl);
 call printQuaidsZero(zOut);
@@ -647,9 +676,9 @@ print "fraction of zero shares per good:" zOut.shareZeroFrac';
 `zOut.b`'s trailing `n x n` block (`delta`) is the estimated own-good
 hazard coefficient, restricted to be diagonal (each good's correction only
 depends on its own censoring probability) by construction.
-`aCtl.homogenous = 1` (shown above, and `quaidsControlCreate()`'s own
+`aCtl = quaidsSetHomogeneity(aCtl, 1)` (shown above, and `quaidsControlCreate()`'s own
 default) additionally imposes homogeneity and symmetry on top of the
-correction; `aCtl.homogenous = 0` leaves every good directly,
+correction; `aCtl = quaidsSetHomogeneity(aCtl, 0)` leaves every good directly,
 independently estimated. See
 [Methodology Notes](METHODOLOGY_NOTES.md#zero-budget-share-correction-shonkwiler-yen)
 for the full derivation and the [Limitations section](#limitations) below
@@ -712,7 +741,7 @@ sandwich uses a *simplified* bread (per-equation `inv(X'X)`, not the
 nonlinear-price-index-feedback Jacobian correction
 [quaidsFit](command-reference/quaidsFit.md) itself uses, and without the
 restriction stage or first-stage variance). For LA-AIDS/QUAIDS with
-`aCtl.maxiter = 1` and `aCtl.homogenous = 0` it is exactly the HC1/CR1
+`aCtl.maxiter = 1` and `quaidsSetHomogeneity(aCtl, 0)` it is exactly the HC1/CR1
 OLS sandwich, checked against R's `sandwich` package.
 **In 0.6.0 and earlier, robust and cluster-robust SE were about
 `sqrt(nobs)` too large** (robust tests far too conservative); the "often
@@ -905,7 +934,7 @@ a symptom-to-action table covering errors this section doesn't.
   [Methodology Notes](METHODOLOGY_NOTES.md#replicate-weight-jackknifebrr-variance-estimation).
 - [quaidsZeroFit](command-reference/quaidsZeroFit.md)
   supports unconstrained estimation and homogeneity/symmetry imposition via
-  `aCtl.homogenous`, but reports a simplified standard error that does not
+  `quaidsSetHomogeneity`, but reports a simplified standard error that does not
   account for the nonlinear
   translog-price-index feedback or first-stage probit/IV generated-
   regressor uncertainty. Adding-up does not hold exactly for its corrected

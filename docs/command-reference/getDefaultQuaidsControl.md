@@ -2,9 +2,8 @@
 
 ## Purpose
 
-Alias for [quaidsControlCreate](quaidsControlCreate.md), named to match the
-`getDefault...Control` naming convention used in the `gauss-qardl` sibling
-library.
+Alias for [quaidsControlCreate](quaidsControlCreate.md), kept for callers
+who prefer the `getDefault...Control` naming convention.
 
 ## Format
 

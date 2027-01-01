@@ -6,10 +6,17 @@ as internal milestone history and were never public compatibility promises.
 
 ## Unreleased
 
+**For users.** No new procedure and no signature change. One changed
+output: `linear = 0, maxiter = 1` now reports `qOut.model = "Stone QUAIDS"`
+and tier Experimental instead of `"LA-AIDS"`/Stable. Upgrade: for LA-AIDS
+set both `aCtl.linear = 1` and `aCtl.maxiter = 1`; set homogeneity with
+`aCtl = quaidsSetHomogeneity(aCtl, v)`. The examples and the getting-started
+path now start from LA-AIDS.
+
 Documentation fixes from the fresh-user readiness audit (stage A, docs
-correctness), and one shipped-output change: the model label and tier of
-the `aCtl.linear = 0`, `aCtl.maxiter = 1` combination (see "Changed").
-No signature change.
+correctness; stage B, onboarding and examples), and one shipped-output
+change: the model label and tier of the `aCtl.linear = 0`,
+`aCtl.maxiter = 1` combination (see "Changed"). No signature change.
 
 ### Changed
 
@@ -58,6 +65,46 @@ No signature change.
   (`exp(totexpPt0)`) and the Stone-index `alpha0` caveat. The
   `quaidsElasFit` `b` argument and the Quick Start preflight message are
   clearer.
+- **Onboarding and examples (audit stage B).**
+  - Examples 01-09 and 11-13 now fit LA-AIDS (`linear = 1`,
+    `maxiter = 1`), the Stable model, and say why. Example 01 explains the
+    two switches and the four models with their tiers (including Stone
+    QUAIDS), and adds a marked QUAIDS section that runs the convergence
+    check, `quaidsStabilityDiagnostics` and `quaidsStabilityMultiStart`.
+    Example 04 tests homogeneity and symmetry on LA-AIDS and the quadratic
+    term on a checked QUAIDS fit. Example 10 keeps iterated AIDS/QUAIDS
+    (the curvature estimator iterates) and now stops if a starting fit did
+    not converge. Examples 11 and 12 print the `NOT-ITERATED` stability
+    label correctly for LA-AIDS; example 12 says why `preflightOk` is 0 on
+    the synthetic data, and example 01 and the examples index say so too.
+    Example 06 prints the fitted Housing share and the first-order CV that
+    explain the negative CV.
+  - Every example and doc snippet sets homogeneity with
+    `quaidsSetHomogeneity()` and reads `qOut.homogeneous`; the deprecated
+    `aCtl.homogenous` field is named only in the compatibility notes. Doc
+    snippets that called a bare `quaidsControlCreate()` now set the model
+    explicitly (LA-AIDS, or QUAIDS where the feature needs it), including
+    the `quaidsTVPFit` page's static fit (`maxiter = 1`).
+  - Example 00 slices coefficients by `qOut.n`/`qOut.nint`, has an "adapt
+    this to your CSV" note, and writes `blanciforti_results.csv` with
+    `saved()` instead of a text file (the build, artifact and smoke
+    scripts and `.gitignore` follow the new name).
+  - README: a Getting Started reading order, a link to the Releases
+    page, a one-line-per-row tier table (evidence stays in the Feature
+    Support Matrix), Testing moved to CONTRIBUTING, and one References
+    list. `examples/README.md`: reading order, which model each example
+    fits and why, and the negative-share preflight note.
+  - `docs/COMMAND_REFERENCE.md`: a task-to-procedure table, one line of
+    purpose per procedure, and one canonical loading block per optional
+    module (from `docs/public-api.json`), linked from the module pages
+    whose examples omit it.
+  - The `tsmt` catalog-shadowing workaround (`GAUSS26_CFG`) is in the
+    troubleshooting guide instead of `CLAUDE.md`. `dev/` paths in user
+    docs link to GitHub, and internal gate and decision codes (PR-202,
+    G1/G2, P6/P8, D-C2.x, owner decisions) are replaced by plain words,
+    except inside the frozen protocol template sentences. The `pubtable`
+    pages no longer compare themselves with qardl. The `intcpt` argument
+    is described as the shifters, not the constant.
 - **Checked with GAUSS** (audit statements S1-S10, record in
   `dev/reviews/user_readiness_audit/STAGE_A_GAUSS_RUN.md`). The
   `ptFromQuaids` and `ptModelFromQuaids` examples now `#include
@@ -70,6 +117,15 @@ No signature change.
   Housing share, not by curvature.
 
 ## 0.7.0 - 2026-12-30
+
+**For users.** New: the opt-in exogenous-expenditure mode
+(`quaidsSetExpenditureMode`), the expenditure-endogeneity test and
+weak-instrument statistics (`quaidsExogeneityTest`, `quaidsEndogeneityFit`,
+`quaidsWeakIVFit`; example 15), and the distributional scenario engine:
+household CV/EV and survey-weighted incidence tables
+(`quaidsScenarioWorkflowFit` and its building blocks; example 16). Changed
+output: `quaidsPreflight()`'s `weakIV` flag now uses the partial F against
+Stock-Yogo values. Upgrade: no code change needed.
 
 Minor release: exogenous-expenditure mode and applied welfare. New public
 procedures, structs and struct fields; no existing signature changes. One
@@ -621,6 +677,10 @@ output changes.
 
 ## 0.6.1 - 2026-12-23
 
+**For users.** Robust and cluster-robust standard errors were about
+`sqrt(nobs)` too large in 0.6.0 and earlier; they are fixed. Upgrade: no
+code change; rerun any robust-SE results.
+
 Patch release. Fixes a shipped bug in the robust and cluster-robust
 standard errors. No public API or struct change; only the numbers in
 robust/cluster-robust output change. Classical (non-robust) output,
@@ -755,6 +815,12 @@ bootstrap SE and replicate-weight SE are unchanged.
   1-11). No estimator change, no evidence claim.
 
 ## 0.6.0 - 2026-12-23
+
+**For users.** New: the solution-stability diagnostic for iterated AIDS and
+QUAIDS (`quaidsStabilityDiagnostics`, cheap; `quaidsStabilityMultiStart`,
+opt-in), echoed by the workflow helpers in `wfOut.stabilityStatus`/
+`stabilityLabel`. It failed its held-out false-alarm gate for QUAIDS, so
+iterated AIDS and QUAIDS stay Experimental. Upgrade: no code change needed.
 
 PR-202 stage D5, the held-out evaluation on seeds
 31-200 and 6001-6200 under the frozen protocol
@@ -920,6 +986,12 @@ stay Experimental, and no protocol revision is planned.
 
 ## 0.5.0 - 2026-10-23
 
+**For users.** New: two TVP-AIDS fit checks, `quaidsTVPDiagnostics()`
+(cheap, no refit) and `quaidsTVPMultiStartDiagnostics()` (opt-in, about
+three full fits; set finite `tvpCtl.maxIters`/`maxTime`). Both need the
+optional `sslib` TVP module. Neither proves a global optimum. Upgrade: no
+code change needed.
+
 ### Added
 
 - `quaidsTVPDiagnostics()` and `quaidsTVPDiagOut`: a cheap, no-refit
@@ -948,6 +1020,13 @@ stay Experimental, and no protocol revision is planned.
   boundary, supplies `Q` inference, or requires fitted `Q` vectors to agree.
 
 ## 0.4.0 - 2026-10-19
+
+**For users.** New: `tvpCtl.maxIters` and `tvpCtl.maxTime` cap the
+`quaidsTVPFit()` likelihood step; an exhausted cap returns with
+`tvOut.mleRetcode /= 0`. TVP-AIDS is now Supported within a narrow scope:
+diagonal `H`, finite caps, and a `tvOut.mleRetcode == 0` check on every
+fit, with no standard-error claim and no IV treatment of expenditure. Upgrade:
+no code change needed; the defaults give the same results as 0.3.0.
 
 ### Added
 
@@ -1123,6 +1202,13 @@ stay Experimental, and no protocol revision is planned.
   the generated `lib/quaids.lcg`).
 ## 0.3.0 - 2026-09-17
 
+**For users.** New: `quaidsTVPFit()`, `printQuaidsTVP()` and
+`quaidsTVPControlCreate()` estimate a time-varying-parameter AIDS model by
+Kalman filter, and `quaidsTVPStateToFullB()`/`quaidsTVPElasFit()` recover
+coefficients and elasticities. They are an optional module that needs the
+separately installed `sslib` package; core estimation does not. Upgrade: no
+code change needed.
+
 ### Added
 
 - `quaidsTVPFit()`/`printQuaidsTVP()`/`quaidsTVPControlCreate()`
@@ -1163,6 +1249,11 @@ stay Experimental, and no protocol revision is planned.
 
 ## 0.2.0 - 2026-09-11
 
+**For users.** New: `quaidsTrendFit()`/`printQuaidsTrend()`, a quick
+LA-AIDS check for a linear time trend in the demand coefficients (one Wald
+test of the whole trend block). It needs homogeneity imposed and uses
+simplified standard errors. Upgrade: no code change needed.
+
 ### Added
 
 - `quaidsTrendFit()`/`printQuaidsTrend()` (`src/quaidstrend.src`) --
@@ -1194,6 +1285,12 @@ stay Experimental, and no protocol revision is planned.
   it from there).
 
 ## 0.1.0 - 2026-09-10
+
+**For users.** The first public release and the first with a
+compatibility promise. Start from the README Quick Start and
+`docs/USAGE_GUIDE.md`; model support tiers are in
+`docs/FEATURE_SUPPORT_MATRIX.md`. Set homogeneity with
+`quaidsSetHomogeneity()`.
 
 First public alpha, completing every phase of `PUBLIC_RELEASE_ROADMAP.md`
 (PR-001 through PR-601, with PR-202 explicitly deferred and PR-203 handled

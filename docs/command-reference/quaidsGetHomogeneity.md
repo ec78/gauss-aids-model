@@ -33,6 +33,8 @@ remaining reason to spell out the misspelled field name at all.
 
 ```gauss
 aCtl = quaidsControlCreate();
+aCtl.linear = 1;
+aCtl.maxiter = 1;   // LA-AIDS (Stable); set both switches
 aCtl = quaidsSetHomogeneity(aCtl, 0);
 
 if quaidsGetHomogeneity(aCtl) == 0;

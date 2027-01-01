@@ -53,6 +53,8 @@ documentation.
 
 ```gauss
 aCtl = quaidsControlCreate();
+aCtl.linear = 1;
+aCtl.maxiter = 1;   // LA-AIDS (Stable); set both switches
 aCtl = quaidsSetHomogeneity(aCtl, 1);   // impose homogeneity, test/report symmetry
 
 qOut = quaidsFit(w, intcpt, prices, totexp, instr, aCtl);
