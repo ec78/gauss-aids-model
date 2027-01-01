@@ -1,0 +1,284 @@
+/*
+** pubtable_quaidsext.src
+**
+** Stage C of the fresh-user readiness audit (finding U4): more pubtable
+** adapters, as an optional file next to pubtable_quaids.src (which is
+** hashed by a freeze manifest and is not changed). Load it after
+** pubtable_quaids.src:
+**
+**   library pubtable, quaids;
+**   #include quaids.sdf
+**   #include pubtable_quaids.src
+**   #include pubtable_quaidsext.src
+**
+** What is new, compared with pubtable_quaids.src:
+**
+**   ptModelFromQuaidsV(name, qOut, eqIdx, v)   one equation, SEs from any
+**                                               full-basis covariance v
+**   ptFromQuaidsV(qOut, v, seLabel)            coefficient table with those
+**                                               SEs; refuses a fit that did
+**                                               not converge; works on an
+**                                               exogenous-mode fit
+**   ptTablesFromQuaidsWorkflowV(wfOut, seType) workflow tables with
+**                                               "classical" or "robust" SEs
+**   ptFromQuaidsWelfare(wOut)                  CV/EV table (quaidsWelfareFit)
+**   ptFromQuaidsIncidence(inc, seType)         incidence table
+**                                               (quaidsWelfareIncidence*)
+**
+** Every table carries a note with the SE type, and the coefficient and
+** workflow tables one with the support tier (quaidsTier()).
+**
+** The quaidsIncidenceOut struct is defined in quaidsscenario.src, not
+** quaids.sdf; under `library quaids;` it is found through the package
+** catalog, and under #include, quaidsscenario.src must be included first.
+*/
+
+/*
+** _ptQxNames: row names of one equation of qOut.bestB -- the layout of
+** ptModelFromQuaids(), with the u rows only when the fit has them (an
+** exogenous-mode fit has nu = 0 and no u row).
+*/
+proc (1) = _ptQxNames(xnam, wnam, unam, linear, nu);
+    local rn;
+    rn = _ptQuaidsToStrArray(xnam | (0$+"GAMMA_"$+wnam) | (0$+"BETA_LX"));
+    if not linear;
+        rn = rn $| "LAMBDA_LX2";
+    endif;
+    if nu > 0;
+        rn = rn $| _ptQuaidsToStrArray(unam);
+    endif;
+    retp(rn);
+endp;
+
+/* value row and "(se)" row per good, for a vector block with several columns */
+proc (struct ptTable) = _ptQxValueSETable(title, mat, seMat, rowSA, colSA, stub, digits);
+    local valFmt, seFmt, body, rowNames, i;
+    struct ptTable tbl;
+
+    valFmt = ptFormatMatrix(mat, digits);
+    seFmt = "(" $+ ptFormatMatrix(seMat, digits) $+ ")";
+    body = valFmt[1, .] $| seFmt[1, .];
+    rowNames = rowSA[1] $| "";
+    i = 2;
+    do while i <= rows(mat);
+        body = body $| valFmt[i, .] $| seFmt[i, .];
+        rowNames = rowNames $| rowSA[i] $| "";
+        i = i + 1;
+    endo;
+    tbl = ptTableCreate(title);
+    tbl.rowNames = rowNames;
+    tbl.colNames = colSA;
+    tbl.body = body;
+    tbl.stubName = stub;
+    retp(tbl);
+endp;
+
+proc (struct ptModel) = ptModelFromQuaidsV(...);
+    local name, eqIdx, v, k, d, idx, estCol, seCol, pvalCol;
+    struct ptModel mdl;
+
+    #ifDef QUAIDS_SDF_INCLUDED
+        struct quaidsOut qOut;
+        { name, qOut, eqIdx, v } = dynargsGet(1|4);
+
+        if qOut.converged /= 1;
+            errorlog "ptModelFromQuaidsV: qOut.converged is not 1; a fit that did not converge is not exported.";
+            end;
+        endif;
+        k = rows(qOut.bestB);
+        d = k*cols(qOut.bestB);
+        if rows(v)*cols(v) == 1;
+            if scalmiss(v) or v /= 0;
+                errorlog "ptModelFromQuaidsV: v must be scalar 0 (qOut.bestV) or a covariance of vec(qOut.bestB).";
+                end;
+            endif;
+            v = qOut.bestV;
+        elseif rows(v) /= d or cols(v) /= d;
+            errorlog "ptModelFromQuaidsV: v must be a " $+ ftos(d, "%*.*lf", 1, 0) $+ " x " $+ ftos(d, "%*.*lf", 1, 0)
+                $+ " covariance of vec(qOut.bestB), e.g. qOut.bestV or quaidsRobustFullFit()'s bestV.";
+            end;
+        endif;
+        if eqIdx < 1 or eqIdx > cols(qOut.bestB);
+            errorlog "ptModelFromQuaidsV: eqIdx must be between 1 and qOut.n.";
+            end;
+        endif;
+
+        idx = seqa((eqIdx - 1)*k + 1, 1, k);
+        estCol = qOut.bestB[., eqIdx];
+        seCol = sqrt(diag(v[idx, idx]));
+        pvalCol = 2*cdfnc(abs(estCol./seCol));
+
+        mdl = ptModelCreate(name, estCol, seCol);
+        mdl = ptModelSetNames(mdl, _ptQxNames(qOut.xnam, qOut.wnam, qOut.unam, qOut.linear, qOut.nu));
+        mdl = ptModelSetPValues(mdl, pvalCol);
+        mdl = ptModelSetGOF(mdl, "N", qOut.nobs);
+    #else;
+        _library_missing_error(currentprocname(), "QUAIDS");
+    #endif;
+
+    retp(mdl);
+endp;
+
+proc (struct ptTable) = ptFromQuaidsV(...);
+    local v, seLabel, jj, wnamSA, ss;
+    struct ptTable tbl;
+
+    #ifDef QUAIDS_SDF_INCLUDED
+        struct quaidsOut qOut;
+        struct ptModel models;
+        { qOut, v, seLabel } = dynargsGet(1|3);
+
+        if qOut.converged /= 1;
+            errorlog "ptFromQuaidsV: qOut.converged is not 1; a fit that did not converge is not exported.";
+            end;
+        endif;
+        wnamSA = _ptQuaidsToStrArray(qOut.wnam);
+        ss = qOut.n;
+        models = reshape(ptModelFromQuaidsV(wnamSA[1], qOut, 1, v), ss, 1);
+        jj = 2;
+        do while jj <= ss;
+            models[jj] = ptModelFromQuaidsV(wnamSA[jj], qOut, jj, v);
+            jj = jj + 1;
+        endo;
+
+        tbl = ptModelCompare(models);
+        tbl = ptSetTitle(tbl, qOut.model $+ " results");
+        tbl.stubName = "Term";
+        tbl = ptSetNotes(tbl, ("Standard errors: " $+ seLabel $+ "; p-values from the normal distribution.")
+            $| ("Support tier: " $+ quaidsTier(qOut) $+ "."));
+    #else;
+        _library_missing_error(currentprocname(), "QUAIDS");
+    #endif;
+
+    retp(tbl);
+endp;
+
+proc (struct ptTable) = ptTablesFromQuaidsWorkflowV(...);
+    local seType, wnamSA, mdl, nTbls, rob, sS, sI, sP, sC, sCV, sEV, lab, note;
+    struct ptTable tbls;
+
+    #ifDef QUAIDS_SDF_INCLUDED
+        struct quaidsWorkflowOut wfOut;
+        { wfOut, seType } = dynargsGet(1|2);
+
+        if not (seType $== "classical" or seType $== "robust");
+            errorlog "ptTablesFromQuaidsWorkflowV: seType must be \"classical\" or \"robust\".";
+            end;
+        endif;
+        if wfOut.postValid /= 1;
+            errorlog "ptTablesFromQuaidsWorkflowV: wfOut.postValid must be 1 (the fit converged).";
+            end;
+        endif;
+        rob = seType $== "robust";
+        if rob;
+            if wfOut.postRobustValid /= 1;
+                errorlog "ptTablesFromQuaidsWorkflowV: robust SEs were not computed (wfOut.postRobustValid is not 1).";
+                end;
+            endif;
+            sS = wfOut.sharesRobustSE;
+            sI = wfOut.incomeElasRobustSE;
+            sP = wfOut.priceElasRobustSE;
+            sC = wfOut.compPriceElasRobustSE;
+            lab = "robust (closed-form sandwich; " $+ ftos(wfOut.robustNClusters, "%*.*lf", 1, 0) $+ " clusters)";
+        else;
+            sS = wfOut.sharesSE;
+            sI = wfOut.incomeElasSE;
+            sP = wfOut.priceElasSE;
+            sC = wfOut.compPriceElasSE;
+            lab = "classical";
+        endif;
+        note = ("Standard errors: " $+ lab $+ ".") $| ("Model: " $+ wfOut.model $+ "; support tier: " $+ quaidsWorkflowTier(wfOut) $+ ".");
+
+        wnamSA = _ptQuaidsToStrArray(wfOut.wnam);
+        nTbls = 4 + (wfOut.welfareValid == 1);
+        mdl = ptModelCreate("Predicted budget shares", wfOut.shares, sS);
+        mdl = ptModelSetNames(mdl, wnamSA);
+        tbls = reshape(ptSetNotes(ptModelTable(mdl), note), nTbls, 1);
+
+        mdl = ptModelCreate("Income elasticities", wfOut.incomeElas, sI);
+        mdl = ptModelSetNames(mdl, wnamSA);
+        tbls[2] = ptSetNotes(ptModelTable(mdl), note);
+        tbls[3] = ptSetNotes(_ptQuaidsElasMatrixTable("Uncompensated (Marshallian) price elasticities", wfOut.priceElas, sP, wnamSA, 3), note);
+        tbls[4] = ptSetNotes(_ptQuaidsElasMatrixTable("Compensated (Hicksian) price elasticities", wfOut.compPriceElas, sC, wnamSA, 3), note);
+
+        if wfOut.welfareValid == 1;
+            if rob;
+                if wfOut.welfareRobustValid /= 1;
+                    errorlog "ptTablesFromQuaidsWorkflowV: robust welfare SEs were not computed (wfOut.welfareRobustValid is not 1).";
+                    end;
+                endif;
+                sCV = wfOut.seCVRobust;
+                sEV = wfOut.seEVRobust;
+            else;
+                sCV = wfOut.seCV;
+                sEV = wfOut.seEV;
+            endif;
+            mdl = ptModelCreate("Welfare scenario", wfOut.cv|wfOut.ev, sCV|sEV);
+            mdl = ptModelSetNames(mdl, "CV"$|"EV");
+            tbls[5] = ptSetNotes(ptModelTable(mdl), note);
+        endif;
+    #else;
+        _library_missing_error(currentprocname(), "QUAIDS");
+    #endif;
+
+    retp(tbls);
+endp;
+
+proc (struct ptTable) = ptFromQuaidsWelfare(...);
+    local mdl;
+    struct ptTable tbl;
+
+    #ifDef QUAIDS_SDF_INCLUDED
+        struct quaidsWelfareOut wOut;
+        wOut = dynargsGet(1);
+        mdl = ptModelCreate("Welfare", wOut.cv|wOut.ev, wOut.seCV|wOut.seEV);
+        mdl = ptModelSetNames(mdl, "CV"$|"EV");
+        tbl = ptModelTable(mdl);
+        tbl = ptSetTitle(tbl, "Compensating and equivalent variation");
+        tbl = ptSetNotes(tbl, "Money at the base point; positive = loss. Delta-method standard errors from the covariance passed to quaidsWelfareFit().");
+    #else;
+        _library_missing_error(currentprocname(), "QUAIDS");
+    #endif;
+
+    retp(tbl);
+endp;
+
+proc (struct ptTable) = ptFromQuaidsIncidence(...);
+    local seType, lab, mat, seMat, cvSe, evSe, colSA, src;
+    struct ptTable tbl;
+
+    #ifDef QUAIDS_SDF_INCLUDED
+        struct quaidsIncidenceOut inc;
+        { inc, seType } = dynargsGet(1|2);
+
+        if seType $== "param";
+            cvSe = inc.cvSeParam;
+            evSe = inc.evSeParam;
+            src = "parameter uncertainty (" $+ inc.seParamSource $+ ")";
+        elseif seType $== "design";
+            cvSe = inc.cvSeDesign;
+            evSe = inc.evSeDesign;
+            src = "sampling design";
+        else;
+            errorlog "ptFromQuaidsIncidence: seType must be \"param\" or \"design\" (the two components are separate and are not added).";
+            end;
+        endif;
+
+        if inc.nGroups > 0;
+            lab = sprintf("G%.0f", inc.groupCode[1:inc.nGroups]) $| "All";
+        else;
+            lab = "All";
+        endif;
+        mat = inc.cv[., 2]~(100*inc.cv[., 3])~inc.ev[., 2]~(100*inc.ev[., 3]);
+        seMat = cvSe[., 2]~(100*cvSe[., 3])~evSe[., 2]~(100*evSe[., 3]);
+        colSA = "CV mean" $| "CV % exp." $| "EV mean" $| "EV % exp.";
+        tbl = _ptQxValueSETable("Welfare incidence: " $+ inc.scenarioName, mat, seMat, lab, colSA, "Group", 4);
+        tbl = ptSetNotes(tbl, ("Mean per household and loss as % of expenditure (ratio of totals); positive = loss.")
+            $| ("Standard errors: " $+ src $+ ".")
+            $| ("Model: " $+ inc.model $+ "; support tier: " $+ inc.tier $+ "."));
+    #else;
+        _library_missing_error(currentprocname(), "QUAIDS");
+    #endif;
+
+    retp(tbl);
+endp;

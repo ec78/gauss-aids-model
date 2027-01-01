@@ -86,13 +86,16 @@ print "omits -- see docs/USAGE_GUIDE.md's own Robust SE section.)";
 
 { bFull, vFull } = quaidsRobustCovariance(qOut, rOutCluster, aCtl);
 
-pricesPt = meanc(prices);
-totexpPt = meanc(totexp);
-intcptPt = meanc(qOut.intcptFull);
+{ intcptPt, pricesPt, totexpPt } = quaidsEvalPoint(qOut, prices, totexp);
 
 sharesRobust = quaidsSharesFit(bFull, vFull, intcptPt, pricesPt, totexpPt, aCtl);
 print "";
 print "Predicted shares' cluster-robust SE at the sample mean:" sharesRobust.se';
+
+/* The same two steps in one call: quaidsRobustFullFit() returns both the
+   reduced basis (b, v, se) and the full basis (bestB, bestV, bestSE). */
+rfOut = quaidsRobustFullFit(qOut, w, prices, totexp, aCtl, clusterId=clusterId);
+print "quaidsRobustFullFit bestV equals the two-step result:" maxc(maxc(abs(rfOut.bestV - vFull))) == 0;
 
 /* ---------------------------------------------------------------------
 ** 4. A cluster-aware bootstrap alternative

@@ -333,12 +333,8 @@ if not qOut.converged;
     end;
 endif;
 
-n = qOut.n;
-nint = qOut.nint;
-m_ = meanc(qOut.intcptFull~prices~totexp);
-intcptPt = m_[1:1+nint];
-pricesPt = m_[1+nint+1:1+nint+n];
-totexpPt = m_[1+nint+n+1];
+// the sample-mean evaluation point (constant + shifters, prices, totexp)
+{ intcptPt, pricesPt, totexpPt } = quaidsEvalPoint(qOut, prices, totexp);
 
 elasOut = quaidsElasFit(qOut.bestB, qOut.bestV, intcptPt, pricesPt, totexpPt, aCtl);
 call printQuaidsElas(elasOut);

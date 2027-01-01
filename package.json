@@ -36,7 +36,10 @@
         "quaidssurvey.src",
         "quaidsreplicate.src",
         "quaidsscenario.src",
-        "quaidstrend.src"
+        "quaidstrend.src",
+        "quaidspost.src",
+        "quaidsslutzkyfit.src",
+        "quaidsdata.src"
     ],
     "version": "0.7.0"
 }

@@ -201,7 +201,11 @@ $gaussTests = @(
     "quaids_scenario_workflow_test.e",
     "quaids_scenario_recovery_test.e",
     # Owner decision O16: model label/tier for linear x maxiter
-    "quaids_model_label_test.e"
+    "quaids_model_label_test.e",
+    # Stage C of the fresh-user audit (additive API)
+    "quaids_post_test.e",
+    "quaids_slutzkyfit_test.e",
+    "quaids_data_test.e"
 )
 
 # Private direct-LM prototype: present in a source checkout only (see header).
@@ -228,6 +232,7 @@ if ($hasDirectLM) {
 
 if (-not $SkipPubtable) {
     $gaussTests += "quaids_pubtable_test.e"
+    $gaussTests += "quaids_pubtable_ext_test.e"
 }
 
 if (-not $SkipCurvature) {
@@ -623,8 +628,56 @@ $guardTests = @(
     [pscustomobject]@{
         Script = "guard_error_cases\dgp_bad_spec.e"
         Expected = "_quaidsDGPCheckSpec: spec must be a 27x1 vector"
+    },
+    # Stage C of the fresh-user audit (additive API)
+    [pscustomobject]@{
+        Script = "guard_error_cases\evalpoint_bad_prices.e"
+        Expected = "quaidsEvalPoint: prices must be T x n, the matrix passed to quaidsFit() (T = 200, n = 5)."
+    },
+    [pscustomobject]@{
+        Script = "guard_error_cases\evalpoint_negative_weight.e"
+        Expected = "quaidsEvalPoint: weight must be nonnegative."
+    },
+    [pscustomobject]@{
+        Script = "guard_error_cases\setnames_bad_count.e"
+        Expected = "quaidsSetNames: goodNames must hold 5 names (qOut.n = 5); it holds 2."
+    },
+    [pscustomobject]@{
+        Script = "guard_error_cases\setnames_no_shifters.e"
+        Expected = "quaidsSetNames: shifterNames was given, but the fit has none (qOut.nint = 0); pass 0."
+    },
+    [pscustomobject]@{
+        Script = "guard_error_cases\namevector_duplicate.e"
+        Expected = "quaidsNameVector: names must be distinct in their first 8 characters (a legacy name cell holds 8 characters)."
+    },
+    [pscustomobject]@{
+        Script = "guard_error_cases\addendog_bad_v.e"
+        Expected = "quaidsAddEndogTest: v must be scalar 0 (use qOut.bestV) or a covariance of vec(qOut.bestB)."
+    },
+    [pscustomobject]@{
+        Script = "guard_error_cases\slutzkyfit_no_constant.e"
+        Expected = "quaidsSlutzkyFit: b must be qOut.bestB (one column per good) and intcptPt must include the constant (1 + nint rows); see quaidsEvalPoint()."
+    },
+    [pscustomobject]@{
+        Script = "guard_error_cases\slutzkyfit_bad_tol.e"
+        Expected = "quaidsSlutzkyFit: tol must be a nonnegative scalar."
+    },
+    [pscustomobject]@{
+        Script = "guard_error_cases\slutzkysample_no_constant.e"
+        Expected = "quaidsSlutzkySampleFit: b must be qOut.bestB, and intcpt must include the constant column (qOut.intcptFull)."
+    },
+    [pscustomobject]@{
+        Script = "guard_error_cases\fulldata_length_mismatch.e"
+        Expected = "quaidsFullData: shareVars and priceVars must be the same length (one price column per share column, in matching order)."
     }
 )
+
+if (-not $SkipPubtable) {
+    $guardTests += [pscustomobject]@{
+        Script = "guard_error_cases\ptfromquaidsv_nonconverged.e"
+        Expected = "ptFromQuaidsV: qOut.converged is not 1; a fit that did not converge is not exported."
+    }
+}
 
 if ($hasDirectLM) {
     $guardTests += @(

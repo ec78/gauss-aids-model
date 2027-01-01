@@ -44,6 +44,13 @@ src/                    # Installed package source (see package.json's
   quaidssurvey.src        quaidsSurveyWorkflowFit()
   quaidsreplicate.src     quaidsReplicateWeightFit()
   quaidstrend.src         quaidsTrendFit() -- TVP screening diagnostic
+  quaidspost.src          quaidsEvalPoint/quaidsSetNames/quaidsTier/
+                         #   quaidsAddEndogTest/quaidsRobustFullFit/
+                         #   printQuaidsWorkflow -- post-fit helpers (stage C)
+  quaidsslutzkyfit.src    quaidsSlutzkyFit()/quaidsSlutzkySampleFit() --
+                         #   share-form Slutzky matrix with SEs (stage C)
+  quaidsdata.src          quaidsFullData()/quaidsFullFit() -- dataframe
+                         #   entry point with weight= and names (stage C)
   quaidsstability.src     quaidsStabilityDiagnostics()/quaidsStabilityMultiStart()
                          #   -- PR-202 stability diagnostic; defines its own
                          #   two structs (quaids.sdf is freeze-locked)
@@ -56,6 +63,8 @@ src/                    # Installed package source (see package.json's
                          #   deliberately NOT in package.json's src array
                          #   (see "Optional modules" below)
   pubtable_quaids.src     OPTIONAL pubtable export adapter, also not in src array
+  pubtable_quaidsext.src  OPTIONAL pubtable extension (robust-SE tables,
+                         #   welfare/incidence tables), not in src array
 examples/                # 14-file numbered, read-in-order example suite
                          #   (00_real_data_quickstart.e .. 13_pubtable_reporting.e)
                          #   + example_data.src (shared synthetic-data generator).
@@ -105,8 +114,9 @@ PROJECT_STATUS.md        # Current work state -- read this, not chat history
 
 ### Optional modules (not in `package.json`'s `src` array)
 
-`quaidscurvature.src` (needs `optmt`) and `pubtable_quaids.src` (needs
-`pubtable`) are real, documented, tested public API, but are excluded
+`quaidscurvature.src` (needs `optmt`), `pubtable_quaids.src` and
+`pubtable_quaidsext.src` (need `pubtable`; the extension is included after
+`pubtable_quaids.src`) are real, documented, tested public API, but are excluded
 from the installed package's lazy-load catalog so that neither `optmt`
 nor `pubtable` becomes a hard dependency for core estimation. A caller
 loads them explicitly:
@@ -114,7 +124,7 @@ loads them explicitly:
 library optmt, quaids;
 #include quaidscurvature.src
 ```
-Both files are listed in `tests/verify_package_manifest.ps1`'s
+All three files are listed in `tests/verify_package_manifest.ps1`'s
 `intentionallyUnlisted` allowlist. **Adding any other new required
 `.src` file**: add it to `package.json`'s `src` array (respecting load
 order — a file that calls procs in another file must load after it),
@@ -254,7 +264,7 @@ A single test file directly: `tgauss -b -x <file>.e` from `tests/` (or
 ### Known GAUSS-26 language gotchas (verified in this codebase)
 
 - `{a, b, c}` matrix literal: commas separate **rows**, not columns.
-- `gamma`, `quantile` and other builtin/function names are reserved —
+- `gamma`, `quantile`, `line` and other builtin/function names are reserved —
   can't be reused as local variable names. Confirmed non-obvious case:
   `msym` (any case, e.g. `mSym`) is ALSO reserved -- assigning to it
   produces a generic `error G0008 : Syntax error` pointing at the
@@ -296,6 +306,14 @@ A single test file directly: `tgauss -b -x <file>.e` from `tests/` (or
   line** — a wrapped multi-line signature can silently lose its
   `: keywords` catalog tag and then reject a keyword-omitted call that
   works fine under `#include`.
+- A `library`-loaded proc declared with a bare-digit return count,
+  `proc 0 = name(a, k=default);`, cannot be called with a keyword
+  argument (`name(x, k=1)` fails at compile time with `error G0029 :
+  Missing left parenthesis`, even though a positional call works and the
+  same keyword call works under `#include`). Declaring it
+  `proc (0) = name(a, k=default);` fixes it -- use the parenthesized form
+  for every new proc with keyword defaults. Found in
+  `printQuaidsWorkflow()` (stage C).
 - GAUSS's `run "file.e";` does not return control to the calling script
   — do not chain multiple `run` statements expecting sequential execution.
 - `library`-based lazy loading resolves a plain global-variable

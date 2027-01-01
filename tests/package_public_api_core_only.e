@@ -335,5 +335,48 @@ call assert_true(wfOutd.expenditureMode $== "iv" and wfOutd.endogTestValid == 1 
     and wfOutd.ivPartialF == ivOutd.partialF and scalmiss(wfOutd.endogRobustStat),
     "quaidsWorkflowFit endogeneity/weak-IV fields invalid");
 
+/* Stage C of the fresh-user audit (additive API): the new procedures
+   resolve and agree with the procedures they wrap, through the installed
+   package. */
+{ ipS, ppS, tpS } = quaidsEvalPoint(qIVd, prices, totexp);
+call assert_true(ipS[1] == 1 and maxc(abs(ipS - wfOutd.evalIntcpt)) == 0 and maxc(abs(ppS - wfOutd.evalPrices)) == 0
+    and tpS == wfOutd.evalTotexp, "quaidsEvalPoint does not equal the workflow evaluation point");
+qNm = quaidsSetNames(qIVd, quaidsNameVector(0$+"G"$+ftocv(seqa(1, 1, qIVd.n), 1, 0)));
+call assert_true(qNm.wnam[2] $== "G2" and maxc(maxc(abs(qNm.bestB - qIVd.bestB))) == 0, "quaidsSetNames/quaidsNameVector invalid");
+/* aCtlLA keeps aCtl.linear = 0: a one-step Stone QUAIDS, tier Experimental */
+call assert_true(qIVd.model $== "Stone QUAIDS" and quaidsTier(qIVd) $== "Experimental" and quaidsWorkflowTier(wfOutd) $== "Experimental", "quaidsTier/quaidsWorkflowTier invalid");
+qAe = quaidsAddEndogTest(qIVd);
+call assert_true(qAe.endogTestValid == 1 and qAe.endogTestStat == exStat, "quaidsAddEndogTest does not equal quaidsExogeneityTest");
+rfS = quaidsRobustFullFit(qIVd, w, prices, totexp, aCtlLA);
+call assert_true(maxc(maxc(abs(rfS.bestV - wfOutd.robustBestV))) == 0, "quaidsRobustFullFit does not equal the workflow robust covariance");
+sS = quaidsSlutzkyFit(qIVd.bestB, qIVd.bestV, ipS, ppS, tpS, aCtlLA);
+elS = quaidsElasFit(qIVd.bestB, qIVd.bestV, ipS, ppS, tpS, aCtlLA);
+call assert_true(maxc(maxc(abs(sS.s - sS.shares.*elS.epc))) < 1e-10*maxc(1|maxc(maxc(abs(sS.s)))), "quaidsSlutzkyFit is not diag(w)*epc");
+call printQuaidsSlutzky(sS);
+ssS = quaidsSlutzkySampleFit(qIVd.bestB, qIVd.intcptFull, prices, totexp, aCtlLA);
+call assert_true(ssS.nobs == rows(prices) and ssS.nViolate == sumc(ssS.violates), "quaidsSlutzkySampleFit invalid");
+printQuaidsWorkflow(wfOutd, seType="robust");
+dfS = asDF(w[., 1], "s1");
+jS = 2;
+do while jS <= cols(w);
+    dfS = dfaddcol(dfS, "s" $+ ftos(jS, "%*.*lf", 1, 0), w[., jS]);
+    jS = jS + 1;
+endo;
+jS = 1;
+do while jS <= cols(prices);
+    dfS = dfaddcol(dfS, "p" $+ ftos(jS, "%*.*lf", 1, 0), prices[., jS]);
+    jS = jS + 1;
+endo;
+dfS = dfaddcol(dfS, "lnx", totexp);
+dfS = dfaddcol(dfS, "z1", instr[., 1]);
+svS = (0 $+ "s" $+ ftocv(seqa(1, 1, cols(w)), 1, 0)) $| "";
+svS = svS[1:cols(w)];
+pvS = (0 $+ "p" $+ ftocv(seqa(1, 1, cols(prices)), 1, 0)) $| "";
+pvS = pvS[1:cols(prices)];
+fdS = quaidsFullData(dfS, svS, pvS, "lnx", "z1", 0);
+qFS = quaidsFullFit(dfS, svS, pvS, "lnx", "z1", 0, aCtlLA);
+call assert_true(fdS.nobs == rows(w) and qFS.wnam[1] $== "s1", "quaidsFullData/quaidsFullFit invalid");
+
+
 print "";
 print "package_public_api_core_only.e: ALL CHECKS PASSED (optmt never loaded)";

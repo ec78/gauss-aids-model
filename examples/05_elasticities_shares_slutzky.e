@@ -4,7 +4,8 @@
 ** Post-estimation diagnostics evaluated at an arbitrary point: income and
 ** price elasticities (quaidsElasFit), the model-implied predicted budget
 ** share (quaidsSharesFit), and the Slutzky negative-semidefiniteness
-** diagnostic (quaidsSlutzky) -- first at the sample mean, then at a
+** diagnostic (quaidsSlutzky, and the returned matrix with SEs from
+** quaidsSlutzkyFit/quaidsSlutzkySampleFit) -- first at the sample mean, then at a
 ** synthetic counterfactual price scenario. See docs/USAGE_GUIDE.md's
 ** "Elasticities At Any Point" and "Predicted Budget Shares At Any Point"
 ** sections.
@@ -42,10 +43,9 @@ nint = qOut.nint;
 ** 1. At the sample mean
 ** --------------------------------------------------------------------- */
 
-m_ = meanc(qOut.intcptFull~prices~totexp);
-intcptMean = m_[1:1+nint];
-pricesMean = m_[1+nint+1:1+nint+n];
-totexpMean = m_[1+nint+n+1];
+/* The evaluation point: the intercept block WITH the constant (1 + nint
+   rows), the log prices and log total expenditure, at the sample mean. */
+{ intcptMean, pricesMean, totexpMean } = quaidsEvalPoint(qOut, prices, totexp);
 
 print "=== At the sample mean ===";
 
@@ -61,6 +61,13 @@ call printQuaidsShares(sharesOut);
 print "Sum of predicted shares (adding-up, exact by construction):" sumc(sharesOut.w);
 
 call quaidsSlutzky(qOut.bestB, qOut.intcptFull, prices, totexp, aCtl);
+
+/* The Slutzky matrix itself, with delta-method SEs, at the mean; and the
+   share of households whose matrix is not negative semidefinite. */
+sOut = quaidsSlutzkyFit(qOut.bestB, qOut.bestV, intcptMean, pricesMean, totexpMean, aCtl);
+call printQuaidsSlutzky(sOut);
+ssOut = quaidsSlutzkySampleFit(qOut.bestB, qOut.intcptFull, prices, totexp, aCtl);
+print "Share of households violating negativity:" ssOut.shareViolate;
 
 /* ---------------------------------------------------------------------
 ** 2. At a counterfactual: a 20% price increase on Food, all else at the

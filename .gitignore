@@ -13,10 +13,14 @@ examples/quaids_income_elasticities.md
 examples/quaids_uncompensated_elasticities.tex
 examples/quaids_compensated_elasticities.csv
 examples/quaids_workflow
+examples/quaids_workflow_robust
+examples/quaids_workflow_robust_coef.md
 tests/schema_test_quaids_wrapper_out
 tests/pubtable_test_coef.tex
 tests/pubtable_test_coef.md
 tests/pubtable_test_coef.csv
+tests/pubtable_ext_test_coef.md
+tests/pubtable_ext_test_inc.csv
 tests/*.log
 *.log
 tests/convergence_sweep_report.txt

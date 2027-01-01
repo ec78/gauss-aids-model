@@ -9,23 +9,24 @@ sections.
 
 | I want to... | Use | Example |
 | --- | --- | --- |
-| Fit a first model from my own data, with checks | [quaidsWorkflowFit](command-reference/quaidsWorkflowFit.md) (or [quaidsFit](command-reference/quaidsFit.md) + [printQuaids](command-reference/printQuaids.md)); set the model with [quaidsControlCreate](command-reference/quaidsControlCreate.md) | `examples/00`, `01`, `12` |
-| Choose a model and know its reliability | [quaidsControlCreate](command-reference/quaidsControlCreate.md) (`linear`, `maxiter`); [support tiers](../README.md#model--feature-support-tiers) | `examples/01` |
+| Fit a first model from my own data, with checks | [quaidsWorkflowFit](command-reference/quaidsWorkflowFit.md) + [printQuaidsWorkflow](command-reference/printQuaidsWorkflow.md) (or [quaidsFit](command-reference/quaidsFit.md) + [printQuaids](command-reference/printQuaids.md)); set the model with [quaidsControlCreate](command-reference/quaidsControlCreate.md) | `examples/00`, `01`, `12` |
+| Choose a model and know its reliability | [quaidsControlCreate](command-reference/quaidsControlCreate.md) (`linear`, `maxiter`); [quaidsTier](command-reference/quaidsTier.md); [support tiers](../README.md#model--feature-support-tiers) | `examples/01` |
 | Check my data before fitting | [quaidsPreflight](command-reference/quaidsPreflight.md) | `examples/03` |
-| Elasticities and predicted shares with SEs | [quaidsElasFit](command-reference/quaidsElasFit.md), [quaidsSharesFit](command-reference/quaidsSharesFit.md); Slutzky check: [quaidsSlutzky](command-reference/quaidsSlutzky.md) | `examples/05` |
+| Elasticities and predicted shares with SEs | [quaidsElasFit](command-reference/quaidsElasFit.md), [quaidsSharesFit](command-reference/quaidsSharesFit.md) at the point from [quaidsEvalPoint](command-reference/quaidsEvalPoint.md); Slutzky matrix with SEs: [quaidsSlutzkyFit](command-reference/quaidsSlutzkyFit.md), [quaidsSlutzkySampleFit](command-reference/quaidsSlutzkySampleFit.md) | `examples/05` |
 | Welfare (CV/EV) for a price change | [quaidsWelfareFit](command-reference/quaidsWelfareFit.md) (one point), [quaidsWorkflowScenarioFit](command-reference/quaidsWorkflowScenarioFit.md) | `examples/06`, `12` |
 | Distributional tax scenario with survey weights | [quaidsScenarioWorkflowFit](command-reference/quaidsScenarioWorkflowFit.md) | `examples/16` |
-| Robust, cluster, bootstrap or replicate-weight SEs | [quaidsRobustFit](command-reference/quaidsRobustFit.md), [quaidsRobustBootstrapFit](command-reference/quaidsRobustBootstrapFit.md), [quaidsReplicateWeightFit](command-reference/quaidsReplicateWeightFit.md) | `examples/08`, `09`, `11` |
+| Robust, cluster, bootstrap or replicate-weight SEs | [quaidsRobustFullFit](command-reference/quaidsRobustFullFit.md) (or [quaidsRobustFit](command-reference/quaidsRobustFit.md)), [quaidsRobustBootstrapFit](command-reference/quaidsRobustBootstrapFit.md), [quaidsReplicateWeightFit](command-reference/quaidsReplicateWeightFit.md) | `examples/08`, `09`, `11` |
 | Zero budget shares | [quaidsZeroFit](command-reference/quaidsZeroFit.md) | `examples/07` |
 | Test homogeneity, symmetry or the quadratic term | [quaidsHomogeneityTest](command-reference/quaidsHomogeneityTest.md), [quaidsJointTest](command-reference/quaidsJointTest.md), [quaidsQuadraticTest](command-reference/quaidsQuadraticTest.md) | `examples/04` |
-| Endogenous expenditure and instrument strength | [quaidsEndogeneityFit](command-reference/quaidsEndogeneityFit.md), [quaidsWeakIVFit](command-reference/quaidsWeakIVFit.md) | `examples/15` |
+| Endogenous expenditure and instrument strength | [quaidsEndogeneityFit](command-reference/quaidsEndogeneityFit.md), [quaidsAddEndogTest](command-reference/quaidsAddEndogTest.md), [quaidsWeakIVFit](command-reference/quaidsWeakIVFit.md) | `examples/15` |
 | Diagnose a suspicious iterated fit | [quaidsStabilityDiagnostics](command-reference/quaidsStabilityDiagnostics.md), [quaidsStabilityMultiStart](command-reference/quaidsStabilityMultiStart.md); [Troubleshooting guide](TROUBLESHOOTING_GUIDE.md) | `examples/01` |
-| Publication tables | [ptFromQuaids](command-reference/ptFromQuaids.md) and the other `pubtable` adapters below | `examples/13` |
+| Publication tables | [ptFromQuaids](command-reference/ptFromQuaids.md), [ptFromQuaidsV](command-reference/ptFromQuaidsV.md) (robust SEs) and the other `pubtable` adapters below | `examples/13` |
+| Name the goods in printed and exported output | [quaidsSetNames](command-reference/quaidsSetNames.md), [quaidsNameVector](command-reference/quaidsNameVector.md); from a dataframe: [quaidsFullFit](command-reference/quaidsFullFit.md) | `examples/00`, `02` |
 
 ## Loading Optional Modules
 
 Three modules are not loaded by `library quaids;`, because each needs
-another GAUSS package. Start a script that uses one of them with the
+another GAUSS package (the Reporting module has an optional extension file). Start a script that uses one of them with the
 block below, exactly in this order (these are the `setup` strings in
 [`docs/public-api.json`](public-api.json)'s `optional_modules`).
 
@@ -35,6 +36,16 @@ Reporting (`pubtable`):
 library pubtable, quaids;
 #include quaids.sdf
 #include pubtable_quaids.src
+```
+
+Reporting with robust SEs, welfare and incidence tables (`pubtable`, the
+extension; both files, in this order):
+
+```gauss
+library pubtable, quaids;
+#include quaids.sdf
+#include pubtable_quaids.src
+#include pubtable_quaidsext.src
 ```
 
 Curvature imposition (`optmt`):
@@ -81,9 +92,16 @@ library cmlmt, tsmt, sslib, quaids;
 - [printQuaids](command-reference/printQuaids.md) -- print the estimation report for a `quaidsFit` result
 - [quaids](command-reference/quaids.md) -- compatibility wrapper: fit and print everything in one call
 - [quaidsFull](command-reference/quaidsFull.md) -- estimate from a dataframe by column name
+- [quaidsFullFit](command-reference/quaidsFullFit.md) -- `quaidsFull` with a sampling weight and the column names as output names
+- [quaidsFullData](command-reference/quaidsFullData.md) -- the `quaidsFit` matrices and column names from a dataframe, without fitting
 - [quaidsWorkflowFit](command-reference/quaidsWorkflowFit.md) -- recommended applied path: preflight, fit, shares, elasticities, robust SE in one call
 - [quaidsWorkflowScenarioFit](command-reference/quaidsWorkflowScenarioFit.md) -- `quaidsWorkflowFit` plus CV/EV at the mean for one price change
 - [quaidsSurveyWorkflowFit](command-reference/quaidsSurveyWorkflowFit.md) -- workflow with a sampling weight in the fit and the evaluation point
+- [printQuaidsWorkflow](command-reference/printQuaidsWorkflow.md) -- print a workflow result (tier, checks, tests, shares, elasticities, welfare)
+- [quaidsTier](command-reference/quaidsTier.md) -- support tier (`"Stable"`/`"Experimental"`) of a `quaidsFit` result
+- [quaidsWorkflowTier](command-reference/quaidsWorkflowTier.md) -- support tier of a workflow result
+- [quaidsSetNames](command-reference/quaidsSetNames.md) -- name the goods, shifters and instruments of a fit
+- [quaidsNameVector](command-reference/quaidsNameVector.md) -- names to the legacy name vector the printers read
 
 ## Solution-Stability Diagnostics (iterated AIDS/QUAIDS)
 
@@ -110,6 +128,7 @@ and always prints a warning. See
 and `examples/15_exogenous_and_endogeneity.e`.
 
 - [quaidsExogeneityTest](command-reference/quaidsExogeneityTest.md) -- expenditure-endogeneity test on an IV fit
+- [quaidsAddEndogTest](command-reference/quaidsAddEndogTest.md) -- fill `qOut.endogTest*` for an IV fit (the same Wald test)
 - [quaidsEndogeneityFit](command-reference/quaidsEndogeneityFit.md) -- endogeneity test and weak-IV report in one call
 - [printQuaidsEndogeneity](command-reference/printQuaidsEndogeneity.md) -- print a `quaidsEndogeneityFit` report
 - [quaidsWeakIVFit](command-reference/quaidsWeakIVFit.md) -- first-stage weak-instrument statistics from the data alone
@@ -162,7 +181,11 @@ example.
 - [quaidsElas](command-reference/quaidsElas.md) -- console convenience: `quaidsElasFit` then `printQuaidsElas`
 - [quaidsSharesFit](command-reference/quaidsSharesFit.md) -- predicted budget shares with SEs at any point
 - [printQuaidsShares](command-reference/printQuaidsShares.md) -- print a `quaidsSharesFit` result
+- [quaidsEvalPoint](command-reference/quaidsEvalPoint.md) -- the mean evaluation point (intercept with the constant, prices, expenditure) from a fit
 - [quaidsSlutzky](command-reference/quaidsSlutzky.md) -- print Slutzky negativity diagnostics (no returned matrix)
+- [quaidsSlutzkyFit](command-reference/quaidsSlutzkyFit.md) -- Slutzky matrix with SEs and eigenvalues at one point (silent)
+- [printQuaidsSlutzky](command-reference/printQuaidsSlutzky.md) -- print a `quaidsSlutzkyFit` result
+- [quaidsSlutzkySampleFit](command-reference/quaidsSlutzkySampleFit.md) -- Slutzky eigenvalues and NSD violations at every observation
 
 ## Welfare Analysis
 
@@ -202,6 +225,7 @@ beyond the underlying fit's tier. See the
 
 - [quaidsRobustFit](command-reference/quaidsRobustFit.md) -- heteroskedasticity- or cluster-robust sandwich for a fit
 - [quaidsRobustCovariance](command-reference/quaidsRobustCovariance.md) -- expand `quaidsRobustFit` output to the full coefficient basis
+- [quaidsRobustFullFit](command-reference/quaidsRobustFullFit.md) -- `quaidsRobustFit` and `quaidsRobustCovariance` in one call
 - [printQuaidsRobust](command-reference/printQuaidsRobust.md) -- print a `quaidsRobustFit` result
 - [quaidsRobustBootstrapFit](command-reference/quaidsRobustBootstrapFit.md) -- (cluster) bootstrap by refitting
 - [quaidsRobustBootstrapCovariance](command-reference/quaidsRobustBootstrapCovariance.md) -- bootstrap covariance in the full coefficient basis
@@ -256,6 +280,17 @@ the [Reporting section of the usage guide](USAGE_GUIDE.md#reporting-pubtable).
 - [ptTablesFromQuaidsElas](command-reference/ptTablesFromQuaidsElas.md) -- income, uncompensated and compensated elasticity tables
 - [ptTablesFromQuaidsWorkflow](command-reference/ptTablesFromQuaidsWorkflow.md) -- table bundle from a `quaidsWorkflowFit` result
 - [ptFromQuaidsFamily](command-reference/ptFromQuaidsFamily.md) -- dispatcher: table from a fit or an elasticity result
+
+The extension `src/pubtable_quaidsext.src` (also not in the `src` array;
+load it after `pubtable_quaids.src`, see
+[Loading Optional Modules](#loading-optional-modules)) adds SE choice, a
+convergence guard, exogenous-mode fits, and welfare and incidence tables:
+
+- [ptModelFromQuaidsV](command-reference/ptModelFromQuaidsV.md) -- one equation with SEs from any full-basis covariance
+- [ptFromQuaidsV](command-reference/ptFromQuaidsV.md) -- coefficient table with classical, robust, bootstrap or replicate SEs
+- [ptTablesFromQuaidsWorkflowV](command-reference/ptTablesFromQuaidsWorkflowV.md) -- workflow tables with classical or robust SEs
+- [ptFromQuaidsWelfare](command-reference/ptFromQuaidsWelfare.md) -- CV/EV table from `quaidsWelfareFit`
+- [ptFromQuaidsIncidence](command-reference/ptFromQuaidsIncidence.md) -- incidence table by group
 
 ## Compatibility (Deprecated)
 
