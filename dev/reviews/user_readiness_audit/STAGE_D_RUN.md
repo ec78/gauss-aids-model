@@ -327,7 +327,7 @@ Tests (`test_reissue_o18.py`, now 62):
 - r3 deleted, all retained copies hidden, and r1 altered;
 - the retained copies unchanged (passes).
 
-The reviewer's two commit-level probes (`C:	mp\o18pm\probe.py`, in
+The reviewer's two commit-level probes (scratch script `probe.py`, in
 scratch clones):
 
 | Probe | At the `7a3dbd0` squash | At the `3d786e3` squash |
