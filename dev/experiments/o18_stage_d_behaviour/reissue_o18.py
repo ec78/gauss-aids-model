@@ -97,7 +97,7 @@ PINNED = {
     "src/quaidspost.src": dict(old_blob="c5020c805600f6b8a83bdc9d30e7849da322534f", old_sha256="a990c28571cab212a52bb63a9d5a5ede67467f01033d786065d016262419fb1f",
         blob="f73896caa23657bf92425aa2c05a6078ceede9bb", sha256="386edeaa2b0ea9dbc30e7d1fc49e891484410ed6fe34522d20cfb1f1f7001ef5"),
     "src/quaidsrobust.src": dict(old_blob="a2be0230c78c9b3a5cc995750545ca5acdfb4c5e", old_sha256="b8e44db344b67a5ee09ee1f88bfbe4cdbb5022c1f9e34b98442e8c73ed4cb2c0",
-        blob="ad79872f57fd44b69be45354944c04c1b28ffbee", sha256="2ec1330ff3716d6b8c941d2820d28a493fcd2dcdd41bd8215bd0a5ce3ab20fac"),
+        blob="4dca38cf9b073d2078d703145216853f71c5bc36", sha256="73d2ed8be5204c5abeba605665475feecf3deed9db984ceeef9512428e2183bf"),
     "src/quaidsslutzky.src": dict(old_blob="d2d04f2ece6320884480c07f45dceda98953fe47", old_sha256="8a0599390f7baddd69c75b13acf08cf15640f2a25ce4a1dcdd55f298ff1f15b6",
         blob="7db606cb9aefbc6ee68bed7a640d2efe93f701f1", sha256="7cc9d508be92c2540c956f6927e643d9c2df55c2273c6352888886f6d825f714"),
     "src/quaidsslutzkyfit.src": dict(old_blob="e1cc10ac8982daa51e2c5ae8ce23e87745507a84", old_sha256="45005d4fbc2940649a5676bce0c47c47344783b5aed133c4a368d301a7bae45a",
