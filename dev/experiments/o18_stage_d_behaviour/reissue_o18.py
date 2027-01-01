@@ -44,6 +44,37 @@ exactly the two blocks at lines 348 and 844 (the GAUSS test
 tests/quaids_iv_regression_golden_test.e checks the same, with negative
 cases).
 
+The authorized state (post-merge fix, 2027-01-01). The re-issue ran at
+the clean branch commit RECORDED_REVISION (2cac67c, ec78/stage-d-behaviour),
+and every O18 record names it (`gitHead`, D-C2.2 `checkedRevision`). PR #55
+was squash-merged as MERGE_COMMIT (4e447ab), so that commit is not in
+master's history, and the first verifier, which read it from git history
+(the parent of the last commit that changed a re-issued manifest), rebuilt
+from 177816f on master and failed. The verifier no longer reads any branch
+commit: it rebuilds from AUTHORIZED STATE = BASE's tree with exactly the
+PINNED blobs substituted (a commit object made in a private temporary
+object directory, parent BASE; nothing is written to the repository). For
+every path the re-issue read, the content at RECORDED_REVISION was that
+state: the re-issue preconditions (checked there) allow no other change to
+a hashed file, and the rebuild from this state reproduces every committed
+record and sidecar byte for byte. RECORDED_REVISION is pinned here as the
+text the records carry; a forged `gitHead` or `checkedRevision` still
+fails. Only BASE (on master) and the pinned blobs (in master's tree since
+MERGE_COMMIT) are needed, so a squash merge cannot break it again.
+
+Git transport. The imported tools read the repository through one
+`git(...)` function each; this tool replaces it (the files are not edited)
+with GIT below: blobs and object ids through one `git cat-file --batch`
+process, every other read-only command memoized for the process, so
+`verify` runs in seconds instead of minutes (about 12 000 `git show`
+subprocesses before). test_reissue_o18.py checks it returns the same bytes
+as plain `git show` / `git rev-parse`.
+
+The stock dc2_size_power_d2/dc2_reissue_manifest.py (issues 1-4) defers
+its `verify` and `check` to this tool when the D-C2.2 manifest's fifth
+`reissues` record is the O18 one (stage O18, tool this file): it verifies
+issues 1-4 at BASE itself and calls dc22_verify / dc22_state here.
+
 Usage (git on PATH; hashes committed blobs, never the working tree):
   python -I dev/experiments/o18_stage_d_behaviour/reissue_o18.py check   [--rev REV]
   python -I dev/experiments/o18_stage_d_behaviour/reissue_o18.py reissue --decision TEXT --date YYYY-MM-DD
@@ -54,11 +85,15 @@ Reach (why no frozen result depends on the changed behaviour; recorded in
 dev/ROADMAP.md O18 and in each record) is REACH below.
 """
 import argparse
+import atexit
 import importlib.util
 import json
 import os
 import re
+import shutil
+import subprocess
 import sys
+import tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.normpath(os.path.join(HERE, "..", "..", ".."))
@@ -67,6 +102,11 @@ TOOL = f"{REL_DIR}/reissue_o18.py"
 STAGE = "O18"
 # last commit where O16 (chain) and O17 (D-C2.2) are the current issues
 BASE = "177816f52dbf339fb98c05af09dd4ada04ea0c2d"
+# the clean branch HEAD the O18 re-issue ran at, named by every O18 record;
+# dropped by the squash merge, never read (see "The authorized state")
+RECORDED_REVISION = "2cac67c996293f69cee230717ec4a9a1e8aaa189"
+# PR #55's squash merge on master (provenance only)
+MERGE_COMMIT = "4e447ab"
 
 
 def _load(name, rel):
@@ -76,9 +116,109 @@ def _load(name, rel):
     return mod
 
 
+class _Git:
+    """Read-only git transport for the imported tools: `show REV:PATH`,
+    `rev-parse NAME` and `cat-file blob ID` through persistent
+    `git cat-file --batch` / `--batch-check` processes, every other command
+    run once and memoized (except `status`). All commands see a private
+    temporary object directory with the repository's as an alternate, so the
+    authorized-state commit can be made without writing to the repository."""
+
+    def __init__(self):
+        self._memo, self._cat, self._procs = {}, {}, {}
+        self._env = self._tmp = self.state = None
+
+    def env(self):
+        if self._env is None:
+            objects = subprocess.run(["git", "rev-parse", "--git-path", "objects"], cwd=ROOT, capture_output=True,
+                                     check=True).stdout.decode().strip()
+            objects = os.path.abspath(os.path.join(ROOT, objects))
+            self._tmp = tempfile.mkdtemp(prefix="o18-objects-")
+            for d in ("pack", "info"):
+                os.makedirs(os.path.join(self._tmp, d))
+            alt = os.environ.get("GIT_ALTERNATE_OBJECT_DIRECTORIES")
+            self._env = dict(os.environ, GIT_OBJECT_DIRECTORY=self._tmp,
+                             GIT_ALTERNATE_OBJECT_DIRECTORIES=objects + (os.pathsep + alt if alt else ""))
+            atexit.register(self.close)
+        return self._env
+
+    def close(self):
+        for p in self._procs.values():
+            try:
+                p.stdin.close()
+                p.wait(timeout=10)
+            except Exception:
+                p.kill()
+        self._procs.clear()
+        if self._tmp:
+            shutil.rmtree(self._tmp, ignore_errors=True)
+
+    def batch(self, mode, spec):
+        """(object id, type, content or None) for spec, or None if missing"""
+        key = (mode, spec)
+        if key not in self._cat:
+            p = self._procs.get(mode)
+            if p is None:
+                p = self._procs[mode] = subprocess.Popen(["git", "cat-file", mode], cwd=ROOT, env=self.env(),
+                                                         stdin=subprocess.PIPE, stdout=subprocess.PIPE)
+            p.stdin.write(spec.encode("utf-8") + b"\n")
+            p.stdin.flush()
+            head = p.stdout.readline().rstrip(b"\n").split(b" ")
+            res = None
+            if len(head) == 3 and head[1] in (b"blob", b"tree", b"commit", b"tag") and head[2].isdigit():
+                data = None
+                if mode == "--batch":
+                    data = p.stdout.read(int(head[2]))
+                    p.stdout.read(1)
+                res = (head[0].decode(), head[1].decode(), data)
+            self._cat[key] = res
+        return self._cat[key]
+
+    def _raw(self, args):
+        fail = subprocess.CalledProcessError(128, ["git", *args])
+        if args[0] == "show" and len(args) == 2 and ":" in args[1] and not args[1].startswith("-"):
+            r = self.batch("--batch", args[1])
+            if r is None:
+                raise fail
+            if r[1] == "blob":
+                return r[2]
+        elif args[0] == "rev-parse" and len(args) == 2 and not args[1].startswith("-"):
+            r = self.batch("--batch-check", args[1])
+            if r is None:
+                raise fail
+            return (r[0] + "\n").encode()
+        elif args[:2] == ("cat-file", "blob") and len(args) == 3:
+            r = self.batch("--batch", args[2])
+            if r is None or r[1] != "blob":
+                raise fail
+            return r[2]
+        return subprocess.run(["git", *args], cwd=ROOT, env=self.env(), capture_output=True, check=True).stdout
+
+    def __call__(self, *args, binary=False):
+        key = (args, binary)
+        if key in self._memo:
+            r = self._memo[key]
+            if isinstance(r, subprocess.CalledProcessError):
+                raise r
+            return r
+        try:
+            out = self._raw(args)
+        except subprocess.CalledProcessError as e:
+            if args[0] != "status":
+                self._memo[key] = e
+            raise
+        r = out if binary else out.decode("utf-8")
+        if args[0] != "status":
+            self._memo[key] = r
+        return r
+
+
+GIT = _Git()
 m = _load("dc23", "dev/experiments/dc2_exogenous/reissue_frozen_manifests.py")
 o16 = _load("reissue_o16", "dev/experiments/o16_stone_quaids_label/reissue_o16.py")
 t = _load("dc22", "dev/experiments/dc2_size_power_d2/dc2_reissue_manifest.py")
+for _mod in (m, o16.m, t):
+    _mod.git = GIT
 
 # BEGIN PINS (content pins: git blob id and SHA-256 of the LF bytes, at BASE and after)
 PINNED = {
@@ -301,22 +441,55 @@ def chain_check(rev="HEAD", verbose=True):
     return allp
 
 
-def authorized_head(rev):
-    """The revision every O18 record must name: the parent of the last commit
-    (in rev's history) that changed any re-issued manifest, i.e. the clean
-    HEAD the re-issue ran at. Read from git history, never from a record."""
-    paths = [c["path"] for c in m.cfgs().values()] + [f"{DC22}/FREEZE_MANIFEST.json"]
+def authorized_state():
+    """The commit the rebuild reads: BASE's tree with exactly the PINNED
+    blobs substituted, parent BASE, made once per process in GIT's private
+    object directory (nothing is written to the repository). Needs only BASE
+    and the pinned blobs, never a branch commit (see "The authorized state").
+    Returns (commit id, problems)."""
+    if GIT.state is not None:
+        return GIT.state
+    env = dict(GIT.env(), GIT_INDEX_FILE=os.path.join(GIT._tmp, "index"),
+               GIT_AUTHOR_NAME="O18 verifier", GIT_AUTHOR_EMAIL="o18@invalid", GIT_AUTHOR_DATE="2027-01-01T00:00:00Z",
+               GIT_COMMITTER_NAME="O18 verifier", GIT_COMMITTER_EMAIL="o18@invalid",
+               GIT_COMMITTER_DATE="2027-01-01T00:00:00Z")
+
+    def run(*a, inp=None):
+        return subprocess.run(["git", *a], cwd=ROOT, env=env, input=inp, capture_output=True,
+                              check=True).stdout.decode().strip()
+
+    bad, info = [], []
     try:
-        last = m.git("log", "-1", "--format=%H", rev, "--", *paths).strip()
-        return m.git("rev-parse", last + "^").strip() if last else None
-    except Exception:
-        return None
+        run("cat-file", "-e", BASE + "^{commit}")
+    except subprocess.CalledProcessError:
+        GIT.state = (None, [f"BASE {BASE[:12]} is not in this repository"])
+        return GIT.state
+    for rel, pin in sorted(PINNED.items()):
+        line = run("ls-tree", BASE, "--", rel)
+        mode, typ, oid = line.split("\t")[0].split() if line else ("", "", "")
+        if typ != "blob" or oid != pin["old_blob"]:
+            bad.append(f"{rel} at BASE is not the pinned previous blob {pin['old_blob'][:12]}")
+        r = GIT.batch("--batch", pin["blob"])
+        if r is None or r[1] != "blob" or m.sha(m.lf(r[2])) != pin["sha256"]:
+            bad.append(f"pinned blob {pin['blob'][:12]} of {rel} is missing or not its pinned LF SHA-256")
+        info.append(f"{mode or '100644'} {pin['blob']}\t{rel}")
+    if bad:
+        GIT.state = (None, bad)
+        return GIT.state
+    run("read-tree", BASE)
+    run("update-index", "--index-info", inp=("\n".join(info) + "\n").encode())
+    tree = run("write-tree")
+    commit = run("commit-tree", tree, "-p", BASE, "-m",
+                 f"O18 authorized state: BASE plus the {len(PINNED)} pinned blobs (private to the verifier)")
+    GIT.state = (commit, [])
+    return GIT.state
 
 
-def chain_build(head, decision, date):
+def chain_build(head, decision, date, recorded=None):
     """The complete expected O18 issue of every chain, A1 and T2 manifest,
     built from the manifests and sources at `head` (where the re-issue
-    preconditions must hold), the pins and the approved decision and date.
+    preconditions must hold), the pins and the approved decision and date;
+    the records name `recorded` (default `head`).
     Returns ({name: dict(old, new, side, copy)}, problems)."""
     install()
     allp = chain_check(head, verbose=False)
@@ -359,7 +532,7 @@ def chain_build(head, decision, date):
             reason=("pinned modifications of the stage D source files this manifest hashes (not additions "
                     "only; pinned by content on both sides), and digests of re-issued manifests of the same "
                     "chain; every other entry is unchanged"),
-            reach=REACH, previousManifestSha256=old_d, previousManifestCopy=cp, gitHead=head,
+            reach=REACH, previousManifestSha256=old_d, previousManifestCopy=cp, gitHead=recorded or head,
             entries=rec, tool=TOOL))
         nb = m.dump(man, c["sort"])
         newdig[name] = m.sha(nb)
@@ -395,18 +568,18 @@ def chain_reissue(decision, date):
 def chain_verify_rebuild(rev="HEAD"):
     """Each kept copy is the O16 issue at BASE; each committed manifest and
     sidecar equals, byte for byte, the complete O18 issue rebuilt from the
-    authorized revision (authorized_head), the pins and the approved
-    decision and date -- no field of the committed record is trusted; the
-    sources at REV are the pinned blobs."""
+    authorized state (BASE plus the pins), the recorded revision, the pins
+    and the approved decision and date -- no field of the committed record
+    is trusted; the sources at REV are the pinned blobs."""
     bad = []
     for full in CHAIN_PINNED:
         if blob_id(rev, full) != PINNED[full]["blob"]:
             bad.append(f"{full} at {rev} is not the pinned O18 blob {PINNED[full]['blob'][:12]}")
-    head = authorized_head(rev)
+    head, probs = authorized_state()
     if head is None:
-        return bad + ["chain: no commit re-issuing the manifests found"]
-    built, probs = chain_build(head, DECISION, DATE)
-    bad += [f"chain at the authorized revision {head[:12]}: {p}" for p in probs]
+        return bad + [f"chain: authorized state: {p}" for p in probs]
+    built, probs = chain_build(head, DECISION, DATE, recorded=RECORDED_REVISION)
+    bad += [f"chain at the authorized state (BASE plus the pins): {p}" for p in probs]
     for name, c in m.cfgs().items():
         if name not in built:
             bad.append(f"{name}: no expected O18 issue could be built")
@@ -424,7 +597,8 @@ def chain_verify_rebuild(rev="HEAD"):
         if cur_b != b["new"]:
             bad.append(f"{name}: committed manifest is not the complete expected O18 issue "
                        f"(expected {m.sha(b['new'])[:12]}, committed {m.sha(cur_b)[:12]}; every record field "
-                       f"is rebuilt from {head[:12]}, the pins, the decision and the date)")
+                       f"is rebuilt from BASE plus the pins, the recorded revision {RECORDED_REVISION[:12]}, "
+                       f"the decision and the date)")
         if c["sidecar"]:
             sb = m.blob(rev, c["sidecar"])
             if sb is None or m.lf(sb) != b["side"]:
@@ -433,10 +607,11 @@ def chain_verify_rebuild(rev="HEAD"):
 
 
 # ------------------------------------------------------------------ D-C2.2
-def dc22_build(head, decision, date):
+def dc22_build(head, decision, date, recorded=None):
     """The complete expected fifth issue and its sidecar, from the fourth
     issue at `head` (which must be the one at BASE), the pins and the
-    approved decision and date."""
+    approved decision and date; the record names `recorded` (default
+    `head`)."""
     r4_b = t.blob(head, f"{DC22}/FREEZE_MANIFEST.json")
     if r4_b is None or t.sha(r4_b) != R4_DIGEST:
         return None, [f"D-C2.2 manifest at {head} is not the fourth issue {R4_DIGEST[:12]}"]
@@ -448,7 +623,7 @@ def dc22_build(head, decision, date):
                 "only; pinned by content on both sides); no other entry, seed, gate or design changes, and any "
                 "other change under src/ still fails"),
         previousManifestSha256=R4_DIGEST, previousManifestCopy=R4_COPY,
-        checkedRevision=head,
+        checkedRevision=recorded or head,
         modified={rel: dict(previousSha256=p["old_sha256"], previousBlob=p["old_blob"], sha256=p["sha256"],
                             blob=p["blob"], provenance=provenance(rel)) for rel, p in sorted(PINNED.items())},
         reach=REACH,
@@ -634,8 +809,9 @@ def dc22_reissue(decision, date):
 
 def dc22_verify(rev="HEAD"):
     """the committed fifth issue and sidecar equal, byte for byte, the
-    complete issue rebuilt from the authorized revision, the pins and the
-    approved decision and date"""
+    complete issue rebuilt from the authorized state (BASE plus the pins),
+    the recorded revision, the pins and the approved decision and date; then
+    the state at REV (dc22_state)"""
     bad = []
     cur, side, kept = (t.blob(rev, f"{DC22}/FREEZE_MANIFEST.json"), t.blob(rev, f"{DC22}/FREEZE_MANIFEST.sha256"),
                        t.blob(rev, R4_COPY))
@@ -643,23 +819,35 @@ def dc22_verify(rev="HEAD"):
         return [f"D-C2.2: manifest, sidecar or {R4_COPY} not committed at {rev}"]
     if t.sha(kept) != R4_DIGEST or t.blob(BASE, f"{DC22}/FREEZE_MANIFEST.json") != kept:
         bad.append("D-C2.2: kept r4 copy is not the fourth issue at BASE")
-    head = authorized_head(rev)
+    head, probs = authorized_state()
     if head is None:
-        return bad + ["D-C2.2: no commit re-issuing the manifest found"]
-    b, probs = dc22_build(head, DECISION, DATE)
-    bad += [f"D-C2.2 at the authorized revision {head[:12]}: {p}" for p in probs]
+        return bad + [f"D-C2.2: authorized state: {p}" for p in probs]
+    b, probs = dc22_build(head, DECISION, DATE, recorded=RECORDED_REVISION)
+    bad += [f"D-C2.2 at the authorized state (BASE plus the pins): {p}" for p in probs]
     if b is not None:
         if t.lf(kept) != b["old"]:
-            bad.append("D-C2.2: kept r4 copy is not the fourth issue at the authorized revision")
+            bad.append("D-C2.2: kept r4 copy is not the fourth issue at the authorized state")
         if t.lf(cur) != b["new"]:
             bad.append(f"D-C2.2: committed manifest is not the complete expected fifth issue (expected "
                        f"{t.sha(b['new'])[:12]}, committed {t.sha(cur)[:12]}; every record field is rebuilt "
-                       f"from {head[:12]}, the pins, the decision and the date)")
+                       f"from BASE plus the pins, the recorded revision {RECORDED_REVISION[:12]}, the decision "
+                       f"and the date)")
         if t.lf(side) != b["side"]:
             bad.append("D-C2.2: sidecar is not exactly the expected text (digest, two spaces, "
                        "FREEZE_MANIFEST.json, newline)")
     if t.lf(side) != f"{t.sha(cur)}  FREEZE_MANIFEST.json\n".encode():
         bad.append("D-C2.2: sidecar does not match the committed manifest")
+    return bad + dc22_state(rev)
+
+
+def dc22_state(rev="HEAD"):
+    """REV is covered by the committed fifth issue: every entry hashes to it,
+    the src/ tree is BASE's, the pinned files are the pinned blobs, and the
+    D-C2.4 reach screen passes (the stock tool's `check` defers here)"""
+    bad = []
+    cur = t.blob(rev, f"{DC22}/FREEZE_MANIFEST.json")
+    if cur is None:
+        return [f"D-C2.2: manifest not committed at {rev}"]
     man = json.loads(cur)
     for rel, digest in sorted(man.get("files", {}).items()):
         if t.digest_at(rev, rel) != digest:
@@ -708,7 +896,12 @@ def check(rev="HEAD"):
 
 def verify(rev="HEAD"):
     install()
-    bad = chain_verify_rebuild(rev)
+    bad = []
+    try:
+        GIT("merge-base", "--is-ancestor", BASE, rev)
+    except subprocess.CalledProcessError:
+        bad.append(f"BASE {BASE[:12]} is not an ancestor of {rev}")
+    bad += chain_verify_rebuild(rev)
     bad += [f"chain: {b}" for b in m.verify(rev)]
     bad += dc22_verify(rev)
     bad += golden_verify(rev)
