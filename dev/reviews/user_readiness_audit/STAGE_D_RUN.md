@@ -312,6 +312,36 @@ neither `2cac67c` nor any branch commit exists):
 | `reissue_o16.py verify --rev 177816f`, `dc2_reissue_manifest.py verify --rev 177816f`, `make_freeze_manifest.py --verify` (D-C2.2) | OK, OK, `MANIFEST OK (47 files)` |
 | `a3_comparison/verify_manifests.py` (20 verifiers) | 13 OK. The 7 failures are the same at `177816f`, run in the same way on a clone: `a2` pre-run, the `convergence-anderson` stock verify (`MISMATCH tests/quaidsfixtures.src`), the `dc2_size_power_d4` pre-run, the T2 `--prerun-verify` and final manifest, `verify_b3_freeze` v31 and `sym_analyze.py verify-manifest`. None is caused by stage D, and they are not touched here |
 
+**Review of `7a3dbd0` (FIX FIRST, two findings in the stock deferral), fixed
+in `3d786e3`:**
+
+| # | Severity | Finding | Fix |
+| --- | --- | --- | --- |
+| 1 | High | The stock `check` trusted the candidate. It dispatched on the candidate's record, and `dc22_state` took the file list and digests from the same candidate. A fake fifth record (only `stage` O18 and the tool) with an empty `files` map and a recomputed sidecar passed `check`. | `dc22_state` derives the expected 47-entry map from the fourth issue at BASE (authenticated by its digest) plus the 13 pins, and rejects missing, extra and rehashed entries. The stock `check` for issue 5, whether by default or with `--issue 5`, runs the complete `dc22_verify`, so a forged record can neither trigger nor satisfy a weaker check. |
+| 2 | Medium | The stock `verify` returned through the O18 branch before it checked the retained copies, so deleting `FREEZE_MANIFEST.r3.json` passed. | `dc22_verify` requires `FREEZE_MANIFEST.v1/r1/r2/r3.json` at REV to equal the BASE copies byte for byte (LF), as r4 already was. |
+
+Tests (`test_reissue_o18.py`, now 62):
+- the fake record with empty files (default dispatch and `--issue 5`);
+- a dropped entry, an extra entry, and an unpinned change with an updated
+  digest;
+- r3 deleted, all retained copies hidden, and r1 altered;
+- the retained copies unchanged (passes).
+
+The reviewer's two commit-level probes (`C:	mp\o18pm\probe.py`, in
+scratch clones):
+
+| Probe | At the `7a3dbd0` squash | At the `3d786e3` squash |
+| --- | --- | --- |
+| fake O18 record, empty `files`: stock `check` / `check --issue 5` / `verify` | exit 0 / exit 0 / exit 1 | exit 1 / exit 1 / exit 1 |
+| `FREEZE_MANIFEST.r3.json` deleted: stock `verify` / `check` | exit 0 / exit 0 | exit 1 / exit 1 |
+| clean: stock `verify` / `check` | exit 0 / exit 0 | exit 0 / exit 0 |
+
+On the new squash clone (branch commits and `2cac67c` absent):
+- `reissue_o18.py verify`: OK;
+- `test_reissue_o18.py`: 62/62 OK in 42 s;
+- `test_reissue_o16.py`: 11/11 OK;
+- `test_dc2_reissue_o17.py`: 14/14 OK.
+
 ## For stage E (breaking; not done here)
 
 - U3: the `othnam` type. Declaring it `matrix` breaks callers:
