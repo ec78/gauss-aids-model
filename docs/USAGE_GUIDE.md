@@ -281,7 +281,7 @@ call.
 | `qOut.converged == 1` | the iteration met `aCtl.err` within `aCtl.maxiter` | that the fixed point is the intended one |
 | cheap `NO-CAUTION` | no visible sign of failure in the returned structure | stability, or correctness |
 | `startStable == 1` | no instability observed on the fixed 8-restart grid plus probe | correctness, uniqueness, global optimality, valid standard errors |
-| `outsideEvidence == 0` | the call used the evidence configuration (homogeneity imposed, unweighted, default `b0`) | that your data are inside the evidence envelope |
+| `outsideEvidence == 0` | the call used the evidence configuration (homogeneity imposed, unweighted; for multi-start only, also the default `b0`) | that your data are inside the evidence envelope |
 
 **Workflow helpers.** `quaidsWorkflowFit()`, `quaidsWorkflowScenarioFit()`
 and `quaidsSurveyWorkflowFit()` always run the cheap tier and echo it in

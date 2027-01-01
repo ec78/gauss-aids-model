@@ -3,8 +3,9 @@
 ## Purpose
 
 Wald test of the null hypothesis that the QUAIDS quadratic log-expenditure
-term is not needed (`lambda_i = 0` for every good `i`) -- i.e. whether
-plain AIDS would fit equally well -- against an unconstrained QUAIDS fit.
+term is zero (`lambda_i = 0` for every good `i`), against an unconstrained
+QUAIDS fit. Not rejecting means insufficient evidence of a quadratic
+term, not that plain AIDS fits equally well.
 
 ## Format
 
@@ -38,14 +39,14 @@ plain AIDS would fit equally well -- against an unconstrained QUAIDS fit.
 at all, and `qOut.b` is one row shorter with no `lambda` row to select.
 There is no way to "test whether QUAIDS is needed starting from an AIDS
 fit"; this test only makes sense as a check on an already-fitted QUAIDS
-model, telling you whether the simpler AIDS specification would have done
-just as well.
+model, telling you whether the data give evidence of a quadratic term.
 
 A rejection (small `pval`) means the quadratic term is doing real work --
 QUAIDS's added flexibility is statistically justified for this data. A
-failure to reject means the data are consistent with plain AIDS, and the
+failure to reject means insufficient evidence of a quadratic term (the
+test may lack power); it does not show that AIDS fits equally well. The
 simpler, more stable (see [quaidsFit](quaidsFit.md)'s convergence
-Remarks) model may be preferable.
+Remarks) AIDS model may then be preferable.
 
 Validated for both size and power in
 `tests/quaids_hypothesis_tests_test.e`, reusing the existing
