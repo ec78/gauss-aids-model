@@ -9,12 +9,12 @@
  "hashRule": "sha256 of file bytes after CRLF -> LF normalization",
  "seeds": "1-30 (both models); held-out 31-200 and reserved 3001-3050 not run",
  "inputs": {
-  "src/quaids.sdf": "600c28dcf7382f89b6341ab813c966b3511270d30266ef1afaf3757ce2bc5a6c",
-  "src/quaidsutil.src": "cc2192d5c182d3b8130d50b5c7b88607fedb89c9fc59aa62571a5829b402c845",
+  "src/quaids.sdf": "1bd60ba2dcc56c5bf2eb8bc5472a2a7d3591367dbc6ec506d6c6551dfa1a6972",
+  "src/quaidsutil.src": "8c35a998784e443753988d0ab5f461392e7ee9b23a0bb3ec895f76294c0030af",
   "src/quaidsiv.src": "a2116024212210e54232ab7771b2861fbd18044a348442b987670261f074d735",
   "src/quaidselas.src": "f957c56103653800f6bdc347fb24aa5854bd2e62cd4ca3b4cec505dc69493862",
-  "src/quaidsslutzky.src": "7cc9d508be92c2540c956f6927e643d9c2df55c2273c6352888886f6d825f714",
-  "src/quaids.src": "5df1615954ad43018a57865a73da6a04d2d09ff55864603e3a1daca2e9106085",
+  "src/quaidsslutzky.src": "8a0599390f7baddd69c75b13acf08cf15640f2a25ce4a1dcdd55f298ff1f15b6",
+  "src/quaids.src": "0a8c72e9057a00dec120cded370a52dd72a7cefc922fc64f19de8562458f1bc4",
   "tests/quaidsfixtures.src": "3c736a09ca1e15c48e56bef5b1e54077f6f13af1462ef8a407db33f0b504c3df",
   "dev/experiments/convergence-anderson/direct_objective.src": "5d0b761f81a50d69f9631455ca8cd099e27eeb60fd71b7030860e53df24f3b8e",
   "dev/experiments/convergence-anderson/pilot_lib.src": "55361d219e663f12cfd3cf8b9a839cbd7079c969388886a1e0ffc2112450e498",
@@ -123,67 +123,6 @@
     }
    },
    "tool": "dev/experiments/o16_stone_quaids_label/reissue_o16.py"
-  },
-  {
-   "stage": "O18",
-   "date": "2027-01-01",
-   "decision": "owner decision O18 (2027-01-01), dev/ROADMAP.md",
-   "reason": "pinned modifications of the stage D source files this manifest hashes (not additions only; pinned by content on both sides), and digests of re-issued manifests of the same chain; every other entry is unchanged",
-   "reach": "stage D changes, all outside every frozen computation: quaidsSlutzky (printed eigenvalue summaries only; unchanged for symmetric gamma), quaidsRobustFit (refuses a sample or weight that is not the fit's, up to scale, compared elementwise with the new qOut.weightNorm; unchanged otherwise), errorlog instead of print+stop and a quaidsFit row-count guard (error paths only; only a nonmissing scalar 0 is a shifter or instrument sentinel), Kish n scaled before squaring only when every weight is below 1e-100 (otherwise bit-identical), printQuaids warning for a fit that did not converge (print only), ptFromQuaids/ptModelFromQuaids (refusal, exogenous export, names, notes), new quaidsRobustBootOut and quaidsOut fields, comments (quaids.sdf, docs in source). No estimate, variance, seed, iteration, gate or protocol changes for valid inputs: the G0 numeric golden (28 IV fits, every field) stays bit-identical. Every other frozen driver (case-insensitive scan of dev/experiments and dev/prototypes): quaidsFit is called in 164 files, always with matrix or scalar-0 shifters and instruments (no other scalar), weighted only in dc4_4_validation/timing_h10000.e, a timing run with ordinary weights (Kish n unchanged there); quaidsStabilityMultiStart (pr202 d3/d5) refits through quaidsFit on its own unweighted samples; _quaidsNormalizeWeight(0, ...) in convergence-anderson/pilot_lib.src is the unchanged unweighted branch, and quaidsfit_anderson_prototype.src keeps its own copy of quaidsFit; quaidsSlutzky and quaidsRobustFit are named only by dev/experiments/convergence-anderson/slutzky_eig_check.e: calls quaidsSlutzky on a fit with symmetry imposed (aCtl.homogenous = 1): gamma is symmetric, where the new and old matrices agree to rounding (tests/quaids_slutzky_legacy_test.e, max diff 3e-16); its conclusions use its own replica _slutzkyMaxEig, which is unchanged; no output of it is recorded; dev/prototypes/aids_direct_lm/quaidsdirectcov_test.e: calls quaidsRobustFit on an unweighted fit with the fit's own full sample, where the U8 guard passes and the result is unchanged (it is run in tests/run_source_tests.ps1). D-C2.4 drivers (screened case-insensitively against the changed procedures and every src procedure that calls one, including the legacy quaids() wrapper): only the allow-listed compatible calls dc2_lib.src _quaidsauxivfit x1 (line 652, weight 0: refits quaidsFit on the same consistent sample; the fit's own consistent sample: w, prices and totexp with T rows, the shifters and instruments T-row matrices or scalar 0, no sampling weight; the new row guards pass, weightNorm is ones and effN = nobs as before, and no estimate changes (the G0 numeric golden, 28 IV fits, every field, is bit-identical)); dc2_lib.src _quaidsnormalizeweight x1 (line 302, _quaidsNormalizeWeight(0, nobs, ...): called with weight 0 (the default): _quaidsNormalizeWeight's unweighted branch returns (0, ones(T,1), nobs, nobs) exactly as at BASE; the scaled Kish n applies only to a real weight below 1e-100); dc2_lib.src quaidsfit x2 (lines 549 and 635: the fit's own consistent sample: w, prices and totexp with T rows, the shifters and instruments T-row matrices or scalar 0, no sampling weight; the new row guards pass, weightNorm is ones and effN = nobs as before, and no estimate changes (the G0 numeric golden, 28 IV fits, every field, is bit-identical)); dc2_lib.src quaidsweakivfit x1 (line 702, no weight argument: called with weight 0 (the default): _quaidsNormalizeWeight's unweighted branch returns (0, ones(T,1), nobs, nobs) exactly as at BASE; the scaled Kish n applies only to a real weight below 1e-100); dc2_prereq.e quaidsfit x2 (lines 162 and 196 (intcpt 0 at 196): the fit's own consistent sample: w, prices and totexp with T rows, the shifters and instruments T-row matrices or scalar 0, no sampling weight; the new row guards pass, weightNorm is ones and effN = nobs as before, and no estimate changes (the G0 numeric golden, 28 IV fits, every field, is bit-identical)); see dev/ROADMAP.md O18",
-   "previousManifestSha256": "f877799aea3f989689a3ebeb99c31ea5b017ffe348bb528d78d152854c700635",
-   "previousManifestCopy": "dev/experiments/pr202_stability_d1/MANIFEST.pre-o18.json",
-   "gitHead": "0d4d3bab655998119ae5417b72abf6205d63cbe0",
-   "entries": {
-    "src/quaids.sdf": {
-     "kind": "pinned-modification",
-     "old": "1bd60ba2dcc56c5bf2eb8bc5472a2a7d3591367dbc6ec506d6c6551dfa1a6972",
-     "new": "600c28dcf7382f89b6341ab813c966b3511270d30266ef1afaf3757ce2bc5a6c",
-     "previousBlob": "b3b790a3c6b184fb3e04fef35d5c5d6537df1b94",
-     "blob": "f812d8f3465d74233dff3a6f614489ca74ad5b59",
-     "frozenBase": "92574e70ba44c7daf440846932520df36ec029d1",
-     "hashForm": "blob",
-     "linesAdded": 75,
-     "linesDeleted": 126,
-     "provenance": "stage D (ec78/stage-d-behaviour), owner decision O18"
-    },
-    "src/quaidsutil.src": {
-     "kind": "pinned-modification",
-     "old": "8c35a998784e443753988d0ab5f461392e7ee9b23a0bb3ec895f76294c0030af",
-     "new": "cc2192d5c182d3b8130d50b5c7b88607fedb89c9fc59aa62571a5829b402c845",
-     "previousBlob": "2cb174a9600cbd1ae5a2f57207555c20978c154a",
-     "blob": "cee65369fcf1bb729467b24dd650a4d587fc9d2a",
-     "frozenBase": "92574e70ba44c7daf440846932520df36ec029d1",
-     "hashForm": "blob",
-     "linesAdded": 11,
-     "linesDeleted": 1,
-     "provenance": "stage D (ec78/stage-d-behaviour), owner decision O18"
-    },
-    "src/quaidsslutzky.src": {
-     "kind": "pinned-modification",
-     "old": "8a0599390f7baddd69c75b13acf08cf15640f2a25ce4a1dcdd55f298ff1f15b6",
-     "new": "7cc9d508be92c2540c956f6927e643d9c2df55c2273c6352888886f6d825f714",
-     "previousBlob": "d2d04f2ece6320884480c07f45dceda98953fe47",
-     "blob": "7db606cb9aefbc6ee68bed7a640d2efe93f701f1",
-     "frozenBase": "c83261176daff089662c52f40b055660e3617f7a",
-     "hashForm": "blob",
-     "linesAdded": 43,
-     "linesDeleted": 23,
-     "provenance": "stage D (ec78/stage-d-behaviour), owner decision O18"
-    },
-    "src/quaids.src": {
-     "kind": "pinned-modification",
-     "old": "0a8c72e9057a00dec120cded370a52dd72a7cefc922fc64f19de8562458f1bc4",
-     "new": "5df1615954ad43018a57865a73da6a04d2d09ff55864603e3a1daca2e9106085",
-     "previousBlob": "e0615c6963681f51b6fb4a3d0e18626495d6f993",
-     "blob": "d37d19cc5da1b5232aad184082d25d5283eca8be",
-     "frozenBase": "efbf870313754e5374337afe9a6b0bca93c95162",
-     "hashForm": "blob",
-     "linesAdded": 47,
-     "linesDeleted": 6,
-     "provenance": "stage D (ec78/stage-d-behaviour), owner decision O18"
-    }
-   },
-   "tool": "dev/experiments/o18_stage_d_behaviour/reissue_o18.py"
   }
  ]
 }

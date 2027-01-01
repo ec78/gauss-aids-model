@@ -277,6 +277,22 @@ class DC22Tests(unittest.TestCase):
         bad = self.driver("dc2_lib.src", b"\nq2 = quaidsFit(w, d, lnp, totexp, z, aCtl);\n")
         self.assertTrue(any("calls quaidsFit (3 call(s)" in b for b in bad))
 
+    def test_same_count_argument_substitution(self):
+        drv = f"{t.HARNESS_DIR}/dc2_lib.src"
+        base = _real_tblob(REV, drv)
+        old = b"_quaidsNormalizeWeight(0, nobs,"
+        self.assertEqual(base.count(old), 1)
+        self.over[drv] = base.replace(old, b"_quaidsNormalizeWeight(seqa(1, 1, nobs), nobs,")
+        bad = o.dc22_reach(REV)
+        self.assertTrue(any("allow-listed _quaidsnormalizeweight calls differ from BASE" in b for b in bad), bad)
+        self.assertTrue(any("differs from BASE" in b for b in bad))
+        self.assertTrue(o.dc22_verify(REV))
+
+    def test_allow_listed_driver_other_change(self):
+        drv = f"{t.HARNESS_DIR}/dc2_prereq.e"
+        self.over[drv] = _real_tblob(REV, drv) + b"\nd = 5;\n"
+        self.assertTrue(any("dc2_prereq.e differs from BASE" in b for b in o.dc22_reach(REV)))
+
     def test_name_in_string_is_not_a_call(self):
         self.assertEqual(self.driver("dc2_harness.e", b'\nprint "see quaidsSlutzky(...)";\n'), [])
 

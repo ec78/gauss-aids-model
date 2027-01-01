@@ -136,6 +136,12 @@ call check(maxc(abs(qT.weightNorm - qW.weightNorm)) < 1e-12, "quaidsFit: weightN
 call check(rows(qW.weightNorm) == rows(w) and maxc(abs(qW.weightNorm - wt*rows(w)/sumc(wt))) < 1e-12
     and maxc(abs(qL.weightNorm - 1)) == 0, "quaidsFit: weightNorm is the weight normalized to sum to nobs, ones when unweighted");
 /* HEAD-ONLY END */
+wz = wt;
+wz[2:3] = zeros(2, 1);
+qWz = quaidsFit(w, intcpt, prices, totexp, instr, aL, wz);
+rZ = quaidsRobustFit(qWz, w, prices, totexp, aL, weight=wz);
+rZ7 = quaidsRobustFit(qWz, w, prices, totexp, aL, weight=7*wz);
+call check(maxc(maxc(abs(rZ7.se - rZ.se)./rZ.se)) < 1e-10, "quaidsRobustFit: a rescaled weight with zeros (same rows) is accepted and gives the same sandwich");
 qC = quaidsFit(w, intcpt, prices, totexp, instr, aL, 3*ones(rows(w), 1));
 rC = quaidsRobustFit(qC, w, prices, totexp, aL);
 call check(qC.weighted == 1 and maxc(maxc(abs(rC.se - rU.se)./rU.se)) < 1e-10, "quaidsRobustFit: no weight on a constant-weight fit is accepted and equals the unweighted sandwich");

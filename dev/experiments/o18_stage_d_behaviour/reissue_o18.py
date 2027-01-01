@@ -489,6 +489,19 @@ def _calls(text):
     return cnt
 
 
+def _call_texts(text, name):
+    """every call of `name` (case-insensitive) with its argument text,
+    whitespace collapsed, in order"""
+    out = []
+    for mm in re.finditer(r"(?<![\w])" + re.escape(name) + r"\s*\(", text, re.I):
+        i, depth = mm.end(), 1
+        while i < len(text) and depth:
+            depth += {"(": 1, ")": -1}.get(text[i], 0)
+            i += 1
+        out.append(name + "(" + re.sub(r"\s+", "", text[mm.end():i - 1]) + ")")
+    return out
+
+
 def changed_closure(rev):
     """the directly changed procedures plus every src procedure that calls
     one, transitively (the legacy quaids() wrapper, quaidsRobustFullFit(),
@@ -537,6 +550,22 @@ def dc22_reach(rev, verbose=False):
         for (f, k), (n, why) in REACH_ALLOWED.items():
             if f == os.path.basename(p) and k not in got:
                 bad.append(f"allow-listed call {f}: {k} x{n} no longer present; review the allow-list")
+        # an allow-list entry was reviewed against the driver as it is at BASE:
+        # the driver must be unchanged, and each allowed call (arguments
+        # included) must be the BASE call, so a same-count substitution such
+        # as weight 0 -> seqa(1, 1, nobs) fails
+        if any(f == os.path.basename(p) for f, _ in REACH_ALLOWED):
+            base_raw = t.blob(BASE, p)
+            if base_raw is None or t.lf(base_raw) != t.lf(t.blob(rev, p) or b""):
+                bad.append(f"D-C2.4 harness driver {p} differs from BASE; its allow-listed calls were reviewed there")
+            base_text = _strip_strings(t.strip_comments((base_raw or b"").decode("utf-8", errors="replace")))
+            for (f, k), (n, why) in REACH_ALLOWED.items():
+                if f != os.path.basename(p):
+                    continue
+                now_calls, base_calls = _call_texts(text, k), _call_texts(base_text, k)
+                if now_calls != base_calls:
+                    bad.append(f"D-C2.4 harness driver {p}: allow-listed {k} calls differ from BASE "
+                               f"(now {now_calls}, BASE {base_calls})")
     added_names = set()
     for rel in PINNED:
         before = set(t.defined_names((t.blob(BASE, rel) or b"").decode("utf-8", errors="replace")))

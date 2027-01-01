@@ -817,6 +817,14 @@ $guardTests = @(
         Expected = "quaidsRobustFit: weight is not the vector used in the fit (normalized to sum to nobs, it differs from qOut.weightNorm; a rescaled copy is accepted)."
     },
     [pscustomobject]@{
+        Script = "guard_error_cases\robust_zero_weight_swap.e"
+        Expected = "quaidsRobustFit: weight is not the vector used in the fit (normalized to sum to nobs, it differs from qOut.weightNorm; a rescaled copy is accepted)."
+    },
+    [pscustomobject]@{
+        Script = "guard_error_cases\robust_tiny_weight_swap.e"
+        Expected = "quaidsRobustFit: weight is not the vector used in the fit (normalized to sum to nobs, it differs from qOut.weightNorm; a rescaled copy is accepted)."
+    },
+    [pscustomobject]@{
         Script = "guard_error_cases\robust_near_constant_weight.e"
         Expected = "quaidsRobustFit: qOut was fitted without a sampling weight (or with a constant one); omit weight or pass 0."
     },

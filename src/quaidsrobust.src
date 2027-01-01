@@ -516,7 +516,10 @@ proc (struct quaidsRobustOut) = quaidsRobustFit(struct quaidsOut qOut, w, prices
         _quaidsNormalizeWeight(weight, nobs, "quaidsRobustFit");
     /* U8 (0.8.0): the weight must be the fit's, up to scale. Both sides
        are normalized to sum to nobs (no weight = ones) and compared
-       elementwise, in fit order, at a relative tolerance of 1e-10: the
+       elementwise, in fit order: the zero weights must be in the same
+       rows, and each row's difference must be at most 1e-10 times the
+       larger of its two magnitudes (a per-row, not a global, tolerance,
+       so a tiny weight cannot move to another row). The
        sandwich does not change when the weight is rescaled, and a
        constant weight is the same as no weight. qOut.weightNorm is set by
        quaidsFit(); a quaidsOut without it (built by hand) is treated as
@@ -529,10 +532,10 @@ proc (struct quaidsRobustOut) = quaidsRobustFit(struct quaidsOut qOut, w, prices
         endif;
         fitWn = ones(nobs, 1);
     endif;
-    wTol = 1e-10*maxc(1|abs(fitWn));
-    fitEff = maxc(abs(fitWn - 1)) <= wTol;
-    callEff = maxc(abs(weight - 1)) <= wTol;
-    if maxc(abs(weight - fitWn)) > wTol;
+    wTol = 1e-10*maxc((abs(weight)~abs(fitWn))');
+    fitEff = sumc(abs(fitWn - 1) .> 1e-10*maxc((abs(fitWn)~ones(nobs, 1))')) == 0;
+    callEff = sumc(abs(weight - 1) .> 1e-10*maxc((abs(weight)~ones(nobs, 1))')) == 0;
+    if sumc((weight .== 0) ./= (fitWn .== 0)) > 0 or sumc(abs(weight - fitWn) .> wTol) > 0;
         if not fitEff and callEff and not isWeighted;
             errorlog "quaidsRobustFit: qOut was fitted with a sampling weight; pass the same vector as weight=.";
         elseif fitEff;

@@ -59,8 +59,10 @@ rOut = quaidsRobustFit(qOut, w, prices, totexp, aCtl, clusterId=householdId, wei
 fit used, up to scale. `quaidsFit()` stores its weight, normalized to sum
 to `nobs` and in fit order, as `qOut.weightNorm` (`ones(T,1)` for an
 unweighted fit). `quaidsRobustFit()` normalizes `weight` the same way (no
-weight counts as ones) and compares the two elementwise, at a relative
-tolerance of `1e-10`. A mismatch stops with one of:
+weight counts as ones) and compares the two elementwise: the zero weights
+must be in the same rows, and in every row the difference must be at most
+`1e-10` times the larger of the two values (a per-row tolerance, so even a
+tiny weight cannot move to another row). A mismatch stops with one of:
 
 - `quaidsRobustFit: qOut was fitted with a sampling weight; pass the same
   vector as weight=.` (a weighted, non-constant fit and no weight);

@@ -178,8 +178,9 @@ run record `dev/reviews/user_readiness_audit/STAGE_D_RUN.md`):
   and in fit order, as the new field `qOut.weightNorm` (ones when
   unweighted). `quaidsRobustFit()` stops if `w` has a different number of
   rows from `qOut.nobs`, or if its `weight` (no weight counts as ones),
-  normalized the same way, differs elementwise from `qOut.weightNorm` by
-  more than `1e-10` relative: a missing weight for a weighted fit, a
+  normalized the same way, differs elementwise from `qOut.weightNorm` (the
+  zero weights must be in the same rows, and each row must agree to `1e-10`
+  times the larger of its two values): a missing weight for a weighted fit, a
   non-constant weight for an unweighted fit, a permutation, or a
   different vector, even one with the same Kish effective n. A rescaled
   copy of the fit's weight, a constant weight on an unweighted fit, and no
