@@ -165,7 +165,32 @@ D-C2.2 re-issue, made by `dc2_reissue_manifest.py reissue-added-o17`:
 
 ## Test results
 
-See "Results" below, filled in after the runs.
+All runs used the private cfg. The code under test is commit `63bbea5`;
+the later commits change only the freeze tool pins, the manifest and this
+record.
+
+| Run | Result |
+| --- | --- |
+| `tests/quaids_post_test.e` | ALL 41 CHECKS PASSED |
+| `tests/quaids_slutzkyfit_test.e` | ALL 47 CHECKS PASSED |
+| `tests/quaids_data_test.e` | ALL 11 CHECKS PASSED |
+| `tests/quaids_pubtable_ext_test.e` | ALL 17 CHECKS PASSED |
+| 11 new guard scripts | each fails with its expected diagnostic |
+| `tests/package_public_api.e` / `package_public_api_core_only.e` against the private package copy | PASS / ALL CHECKS PASSED (stage C block included) |
+| `tests/run_source_tests.ps1` (full: bootstrap, curvature, pubtable, TVP/sslib) | **PASS**: 62 `ALL N CHECKS PASSED` test files and 106 guard diagnostics observed; `verify_sslib_pin.ps1 -Strict` PASS. No failures, including no known master failures in this run. |
+| `tests/run_examples_smoke.ps1` (with the new completion marker) | **PASS (17 examples)**. Example 08 prints `quaidsRobustFullFit bestV equals the two-step result: 1`; example 05 prints the Slutzky matrix with SEs; example 13 writes the robust-SE tables. |
+| Smoke negative check (scratch `errorlog`+`end` script) | FAIL as intended ("stopped before its last line"); the clean scratch script PASSes |
+| `tests/verify_runner_timeouts.ps1` | PASS |
+| `verify_package_manifest.ps1`, `verify_public_api.ps1`, `verify_docs_consistency.ps1`, `verify_docs_quality.ps1` (rerun after the last docs edit) | all PASS |
+| `dc2_reissue_manifest.py check` (issue 4) / `verify` | OK / `manifest OK against committed blobs at HEAD (47 files; sidecar 13f0e67d…)` |
+| `make_freeze_manifest.py --verify` (stock D-C2.2, working tree) | `MANIFEST OK (47 files)` |
+| `test_dc2_reissue_o17.py` | 12 tests OK |
+| `reissue_o16.py verify` / `test_reissue_o16.py` | `verify OK at HEAD`, `O16 verify OK at HEAD` / 11 tests OK |
+| `a2_covariance/make_manifest.py --verify-prerun` | PRERUN FAILED, "an A1 re-issue". This is by design (O16) and unchanged. |
+| `tvp_boundary_inference_b3_v31/verify_b3_freeze.py` | `B3V31_FREEZE_FAIL unexpected content in results/`. This already fails on `master`: the B3 v3.1 results were committed after the freeze (`62a24e7`), and this branch does not touch that directory. |
+
+`tests/gauss26_cfg_override/gauss.cfg` was restored before the first
+commit and is unchanged on the branch.
 
 ## Left for stages D and E
 
