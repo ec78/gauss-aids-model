@@ -123,9 +123,12 @@ O18 record (_o18_issue), it defers:
     tool's dc22_verify(REV): the kept r4 copy is the BASE manifest, the
     manifest and sidecar are the complete fifth issue rebuilt byte for byte,
     and the state at REV (below);
-  * `check` (default `--issue`: 5 for such a manifest, else 4) runs the O18
-    tool's dc22_state(REV): every entry hashes to the fifth issue, the src/
-    tree is BASE's, the thirteen pinned blobs, and the D-C2.4 reach screen.
+  * `check` (default `--issue`: 5 for such a manifest, else 4) runs the same
+    dc22_verify(REV), so a forged O18 record cannot trigger or satisfy a
+    weaker check: the retained v1-r3 copies must be the BASE copies byte for
+    byte, the file map is derived from BASE's fourth issue plus the thirteen
+    pins (missing, extra and rehashed entries fail), every entry hashes to
+    it at REV, the src/ tree is BASE's, and the D-C2.4 reach screen passes.
 Issues 1-4 are checked exactly as before; `--issue 2/3/4` still selects the
 earlier states.
 """
@@ -892,13 +895,17 @@ def verify_o18(rev, man, side):
 
 def check_issue(rev="HEAD", issue=None):
     """`check` for an issue: None = the manifest's current one (5 for the O18
-    fifth issue, which defers to reissue_o18.py dc22_state, else 4)"""
+    fifth issue, which defers to reissue_o18.py dc22_verify, else 4). Issue 5
+    runs the complete fifth-issue verify, not a state check on the
+    candidate's own entries, so a forged O18 record can neither trigger a
+    weaker check nor satisfy it"""
     if issue is None:
         cur = blob(rev, f"{REL_DIR}/FREEZE_MANIFEST.json")
         issue = 5 if cur is not None and _o18_issue(json.loads(cur)) else 4
     if issue == 5:
-        print(f"fifth issue (O18): the state at {rev} is checked by {O18_TOOL} (dc22_state)")
-        return _o18().dc22_state(rev)
+        print(f"fifth issue (O18): {rev} is checked by {O18_TOOL} (dc22_verify: the rebuilt fifth issue, "
+              f"the retained copies, the file map from BASE plus the pins, and the state)")
+        return _o18().dc22_verify(rev)
     return check(rev, o16=issue >= 3, o17=issue == 4)[0]
 
 
@@ -975,7 +982,7 @@ def main():
     c.add_argument("--rev", default="HEAD")
     c.add_argument("--issue", type=int, choices=(2, 3, 4, 5), default=None,
                    help="default: 5 if the manifest at REV is the O18 fifth issue, else 4; 5: the O18 state "
-                        "(reissue_o18.py dc22_state); 4: the O17 state; 3: the O16 state and its pins; "
+                        "(reissue_o18.py dc22_verify); 4: the O17 state; 3: the O16 state and its pins; "
                         "2: the O15 state")
     r = sub.add_parser("reissue")
     r.add_argument("--decision", required=True)

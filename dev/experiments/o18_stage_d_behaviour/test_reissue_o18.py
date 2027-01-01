@@ -341,6 +341,68 @@ class StockToolTests(DC22Tests.__base__):
         self.assertTrue(t.verify(REV))
 
 
+    # review of 7a3dbd0, finding 1: a forged O18 record must not trigger or
+    # satisfy a weaker check; the file map comes from BASE plus the pins
+    def test_stock_check_fake_o18_record_empty_files(self):
+        man = self.man()
+        man["files"] = {}
+        man["reissues"][-1] = {"stage": "O18", "tool": t.O18_TOOL}
+        self.put(man)
+        self.assertTrue(t._o18_issue(man))
+        self.assertTrue(t.check_issue(REV))
+        self.assertTrue(t.check_issue(REV, 5))
+        self.assertTrue(any("missing from the committed manifest" in b for b in o.dc22_state(REV)))
+        self.assertTrue(t.verify(REV))
+
+    def test_state_dropped_entry(self):
+        man = self.man()
+        del man["files"]["src/quaidsdata.src"]
+        self.put(man)
+        self.assertTrue(any("src/quaidsdata.src missing" in b for b in o.dc22_state(REV)))
+        self.assertTrue(t.check_issue(REV))
+
+    def test_state_extra_entry(self):
+        man = self.man()
+        man["files"]["dev/extra.txt"] = "0" * 64
+        self.put(man)
+        self.assertTrue(any("extra entry dev/extra.txt" in b for b in o.dc22_state(REV)))
+
+    def test_state_unpinned_change_with_updated_digest(self):
+        rel = "src/quaidsdata.src"
+        self.assertNotIn(rel, o.PINNED)
+        self.over[rel] = _real_tblob(REV, rel) + b"\n// changed\n"
+        man = self.man()
+        man["files"][rel] = t.sha(self.over[rel])
+        self.put(man)
+        bad = o.dc22_state(REV)
+        self.assertTrue(any(f"entry {rel} is not the expected digest" in b for b in bad), bad)
+        self.assertTrue(any(f"hash mismatch {rel}" in b for b in bad), bad)
+        self.assertTrue(t.check_issue(REV))
+        self.assertTrue(t.check_issue(REV, 5))
+
+    # finding 2: the retained v1-r3 copies must be the BASE copies
+    def test_stock_verify_r3_deleted(self):
+        self.over[f"{o.DC22}/FREEZE_MANIFEST.r3.json"] = None
+        bad = t.verify(REV)
+        self.assertTrue(any("FREEZE_MANIFEST.r3.json missing" in b for b in bad), bad)
+        self.assertTrue(t.check_issue(REV))
+
+    def test_stock_verify_all_retained_hidden(self):
+        for rel in o.DC22_RETAINED:
+            self.over[rel] = None
+        bad = t.verify(REV)
+        for rel in o.DC22_RETAINED:
+            self.assertTrue(any(f"{rel} missing" in b for b in bad), rel)
+
+    def test_stock_verify_r1_altered(self):
+        rel = f"{o.DC22}/FREEZE_MANIFEST.r1.json"
+        self.over[rel] = _real_tblob(REV, rel).replace(b"{", b"{ ", 1)
+        self.assertTrue(any("r1.json at HEAD differs from BASE" in b for b in t.verify(REV)))
+
+    def test_retained_copies_ok(self):
+        self.assertEqual(o.dc22_retained(REV), [])
+
+
 class AuthorizedStateTests(unittest.TestCase):
     """the rebuild needs only BASE and the pinned blobs, never a branch commit"""
 

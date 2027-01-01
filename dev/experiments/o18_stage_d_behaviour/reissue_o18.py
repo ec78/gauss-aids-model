@@ -73,7 +73,10 @@ as plain `git show` / `git rev-parse`.
 The stock dc2_size_power_d2/dc2_reissue_manifest.py (issues 1-4) defers
 its `verify` and `check` to this tool when the D-C2.2 manifest's fifth
 `reissues` record is the O18 one (stage O18, tool this file): it verifies
-issues 1-4 at BASE itself and calls dc22_verify / dc22_state here.
+issues 1-4 at BASE itself and calls dc22_verify here for both. dc22_verify
+checks the retained v1-r3 copies at REV against BASE byte for byte
+(dc22_retained), and dc22_state derives the file map from BASE's fourth
+issue plus the pins, never from the candidate (review, 2027-01-01).
 
 Usage (git on PATH; hashes committed blobs, never the working tree):
   python -I dev/experiments/o18_stage_d_behaviour/reissue_o18.py check   [--rev REV]
@@ -837,19 +840,67 @@ def dc22_verify(rev="HEAD"):
                        "FREEZE_MANIFEST.json, newline)")
     if t.lf(side) != f"{t.sha(cur)}  FREEZE_MANIFEST.json\n".encode():
         bad.append("D-C2.2: sidecar does not match the committed manifest")
-    return bad + dc22_state(rev)
+    return bad + dc22_retained(rev) + dc22_state(rev)
+
+
+DC22_RETAINED = [f"{DC22}/FREEZE_MANIFEST.{s}.json" for s in ("v1", "r1", "r2", "r3")]
+
+
+def dc22_expected_files():
+    """the fifth issue's file map, derived without reading the candidate:
+    the fourth issue at BASE (authenticated by R4_DIGEST) with the 13 pinned
+    digests substituted. Returns (map or None, problems)."""
+    r4 = t.blob(BASE, f"{DC22}/FREEZE_MANIFEST.json")
+    if r4 is None or t.sha(r4) != R4_DIGEST:
+        return None, [f"D-C2.2: manifest at BASE is not the fourth issue {R4_DIGEST[:12]}"]
+    files = dict(json.loads(r4)["files"])
+    missing = sorted(rel for rel in PINNED if rel not in files)
+    if missing:
+        return None, [f"D-C2.2: pinned files not in the fourth issue: {missing}"]
+    for rel, pin in PINNED.items():
+        files[rel] = pin["sha256"]
+    return files, []
+
+
+def dc22_retained(rev="HEAD"):
+    """the retained v1, r1, r2 and r3 copies at REV are the BASE copies,
+    byte for byte (LF); r4 is checked by dc22_verify"""
+    bad = []
+    for rel in DC22_RETAINED:
+        base, now = t.blob(BASE, rel), t.blob(rev, rel)
+        if base is None:
+            bad.append(f"D-C2.2: retained copy {rel} missing at BASE")
+        elif now is None:
+            bad.append(f"D-C2.2: retained copy {rel} missing at {rev}")
+        elif now != base:
+            bad.append(f"D-C2.2: retained copy {rel} at {rev} differs from BASE")
+    return bad
 
 
 def dc22_state(rev="HEAD"):
-    """REV is covered by the committed fifth issue: every entry hashes to it,
-    the src/ tree is BASE's, the pinned files are the pinned blobs, and the
-    D-C2.4 reach screen passes (the stock tool's `check` defers here)"""
+    """REV is covered by the fifth issue: the committed file map is exactly
+    the independently derived one (dc22_expected_files: no missing, extra or
+    rehashed entry), every expected entry hashes to it at REV, the src/ tree
+    is BASE's, the pinned files are the pinned blobs, and the D-C2.4 reach
+    screen passes. No digest is taken from the candidate manifest."""
     bad = []
     cur = t.blob(rev, f"{DC22}/FREEZE_MANIFEST.json")
     if cur is None:
         return [f"D-C2.2: manifest not committed at {rev}"]
-    man = json.loads(cur)
-    for rel, digest in sorted(man.get("files", {}).items()):
+    exp, probs = dc22_expected_files()
+    if exp is None:
+        return probs
+    got = json.loads(cur).get("files", {})
+    if not isinstance(got, dict):
+        got = {}
+    for rel in sorted(set(exp) - set(got)):
+        bad.append(f"D-C2.2: entry {rel} missing from the committed manifest")
+    for rel in sorted(set(got) - set(exp)):
+        bad.append(f"D-C2.2: extra entry {rel} in the committed manifest")
+    for rel in sorted(set(exp) & set(got)):
+        if got[rel] != exp[rel]:
+            bad.append(f"D-C2.2: entry {rel} is not the expected digest {exp[rel][:12]}")
+    for rel, digest in sorted(exp.items()):
         if t.digest_at(rev, rel) != digest:
             bad.append(f"D-C2.2: hash mismatch {rel} at {rev}")
     if t.src_tree_at(rev) != t.src_tree_at(BASE):
