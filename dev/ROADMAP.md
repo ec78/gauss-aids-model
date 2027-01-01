@@ -476,7 +476,7 @@ D-C1; D-C3 and most later items wait for D-C1.
 **0.7.0: exogenous mode and applied welfare.** Released 2026-12-31:
 all items below merged; release step O12 merged as PR #47 (`9ab6b83`),
 tagged `v0.7.0`, GitHub release published (see O12). A3 done
-(exploratory); next: E2 (in progress, below), A4, then 0.8.0.
+(exploratory) and E2 merged (#49); next: A4, A5, E3, then 0.8.0.
 - D-C2.5: public integration of the exogenous mode (alongside the
   mandatory-IV default, with a printed warning), the endogeneity test
   reported by default and weak-IV reporting (public API, version bump),
@@ -484,7 +484,7 @@ tagged `v0.7.0`, GitHub release published (see O12). A3 done
 - D-C4 scenario engine, first public slice (household CV/EV and
   weighted aggregation, with strata/FPC as implemented in D-C4.3).
 - In parallel, dev-only (no release content beyond records): A3
-  comparison (done) and E2 data sourcing; F1 CI review. F7 is recorded as
+  comparison (done) and E2 data sourcing (merged, #49); F1 CI review. F7 is recorded as
   required fixes for a future TVP protocol only (O14).
 
 **0.8.0: opt-in full-information estimator.**

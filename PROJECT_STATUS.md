@@ -113,8 +113,7 @@ inherits the fitted model's tier.
   after 0.7.0, owner decision O11, 2026-12-26; `src/pubtable_quaids.src`
   and the D-C2.2 manifest stay unchanged). D-C4.4 validation run done,
   reviewed and merged (#43, O10). In 0.7.0.
-- **E:** E1 merged (#21). E2 done pending merge (branch
-  `ec78/e2-data-sourcing`; owner decisions in
+- **E:** E1 merged (#21). E2 merged (#49, `cc51dd8`; owner decisions in
   `dev/experiments/e2_data_sourcing/SOURCING.md` section 7: `food.dta`
   committed with attribution in `tests/fixtures/published/poi_food/`,
   QUAIDS reference Poi 2002/2008, ENIGH as the real-data holdout, EASI
@@ -125,7 +124,7 @@ inherits the fitted model's tier.
   nits N2, N5, N7. Branch `ec78/tvp-boundary-inference-b0` still exists
   after its merge; keep it.
 - **Next (recommended):** A3 done (branch `ec78/a3-mvp-comparison`,
-  awaiting owner approval); E2 done (PR #49, `cc51dd8`; owner decisions in
+  owner-approved for PR); E2 merged (PR #49, `cc51dd8`; owner decisions in
   `dev/experiments/e2_data_sourcing/SOURCING.md` section 7); next: A4, A5,
   E3 and 0.8.0 per the roadmap.
 
