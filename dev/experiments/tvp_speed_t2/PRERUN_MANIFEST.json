@@ -2,7 +2,7 @@
  "stage": "TVP speed T2 pre-run manifest (protocol section 9)",
  "protocol": "dev/TVP_SPEED_PROTOCOL.md",
  "hash_rule": "sha256 of file bytes after CRLF -> LF normalization (= git blob)",
- "freeze_manifest_digest": "52e9e8b2b6a961aa533986ec0828e7d7f8293da0744a71aabef35c9a3a690c67",
+ "freeze_manifest_digest": "0e55e8a58146e794a5be7d58bf9cef46f265cc308f12b3d28fd1f1966ec95624",
  "harness_review_approved_commit": "5f5488f436c82271b5a30a0980749c9fb3306988",
  "git_head": "6a9efd32db0aff3d6113976375bb09551f229d47",
  "git_head_note": "informational; --prerun-verify compares file hashes and the sidecars only",
@@ -53,6 +53,24 @@
     }
    },
    "tool": "dev/experiments/o16_stone_quaids_label/reissue_o16.py"
+  },
+  {
+   "stage": "O18",
+   "date": "2027-01-01",
+   "decision": "owner decision O18 (2027-01-01), dev/ROADMAP.md",
+   "reason": "pinned modifications of the stage D source files this manifest hashes (not additions only; pinned by content on both sides), and digests of re-issued manifests of the same chain; every other entry is unchanged",
+   "reach": "stage D changes, all outside every frozen computation: quaidsSlutzky (printed eigenvalue summaries only; unchanged for symmetric gamma), quaidsRobustFit (refuses a sample or weight that is not the fit's; unchanged otherwise), errorlog instead of print+stop and a quaidsFit row-count guard (error paths only), printQuaids warning for a fit that did not converge (print only), ptFromQuaids/ptModelFromQuaids (refusal, exogenous export, names, notes), new quaidsRobustBootOut fields, comments (quaids.sdf, docs in source). No estimate, variance, seed, iteration, gate or protocol changes for valid inputs: the G0 numeric golden (28 IV fits, every field) stays bit-identical. No frozen harness driver names a changed procedure except dev/experiments/convergence-anderson/slutzky_eig_check.e: calls quaidsSlutzky on a fit with symmetry imposed (aCtl.homogenous = 1): gamma is symmetric, where the new and old matrices agree to rounding (tests/quaids_slutzky_legacy_test.e, max diff 3e-16); its conclusions use its own replica _slutzkyMaxEig, which is unchanged; no output of it is recorded; dev/prototypes/aids_direct_lm/quaidsdirectcov_test.e: calls quaidsRobustFit on an unweighted fit with the fit's own full sample, where the U8 guard passes and the result is unchanged (it is run in tests/run_source_tests.ps1); see dev/ROADMAP.md O18",
+   "previousManifestSha256": "8499212d406f7f3ba24d791da63da45cab0195cc13eb8b3c7cbf8e54c0a4bafc",
+   "previousManifestCopy": "dev/experiments/o18_stage_d_behaviour/kept/tvp_speed_t2.PRERUN_MANIFEST.pre-o18.json",
+   "gitHead": "4d81bcf160971d4c2042705779a8e9abe2933749",
+   "entries": {
+    "field:freeze_manifest_digest": {
+     "kind": "chained-digest-field",
+     "old": "52e9e8b2b6a961aa533986ec0828e7d7f8293da0744a71aabef35c9a3a690c67",
+     "new": "0e55e8a58146e794a5be7d58bf9cef46f265cc308f12b3d28fd1f1966ec95624"
+    }
+   },
+   "tool": "dev/experiments/o18_stage_d_behaviour/reissue_o18.py"
   }
  ]
 }

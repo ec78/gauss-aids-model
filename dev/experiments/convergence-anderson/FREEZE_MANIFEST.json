@@ -35,11 +35,11 @@
   "dev/experiments/convergence-anderson/pilot_resume_test.ps1": "4e52d34185ba1897210791863782eb66990e92a76129c45bd6dd571237460192",
   "dev/experiments/convergence-anderson/quaidsfit_anderson_prototype.src": "93eb97d7611dd81e9bf8f442db697c3ab4ea07a0c16f204b4ad5325080433474",
   "dev/experiments/convergence-anderson/test_confirm_analyze.py": "f4f922c1a61404f12edb22fed1e4894dd846b660fd7d160c8dddd7fd96e7fe60",
-  "src/quaids.sdf": "1bd60ba2dcc56c5bf2eb8bc5472a2a7d3591367dbc6ec506d6c6551dfa1a6972",
-  "src/quaids.src": "0a8c72e9057a00dec120cded370a52dd72a7cefc922fc64f19de8562458f1bc4",
+  "src/quaids.sdf": "d1090f9f40e8a6e5a9b8801e1edb5f4057cabac399effba788a2e4b6e833e829",
+  "src/quaids.src": "d49b4d3a90c15f5fe6e4001ac22f2f54831d58517196ef085fbdb6b6f00eb9e7",
   "src/quaidselas.src": "f957c56103653800f6bdc347fb24aa5854bd2e62cd4ca3b4cec505dc69493862",
   "src/quaidsiv.src": "a2116024212210e54232ab7771b2861fbd18044a348442b987670261f074d735",
-  "src/quaidsslutzky.src": "8a0599390f7baddd69c75b13acf08cf15640f2a25ce4a1dcdd55f298ff1f15b6",
+  "src/quaidsslutzky.src": "7cc9d508be92c2540c956f6927e643d9c2df55c2273c6352888886f6d825f714",
   "src/quaidsutil.src": "8c35a998784e443753988d0ab5f461392e7ee9b23a0bb3ec895f76294c0030af",
   "tests/quaidsfixtures.src": "3c736a09ca1e15c48e56bef5b1e54077f6f13af1462ef8a407db33f0b504c3df"
  },
@@ -167,6 +167,55 @@
    "reason": "one pinned modification of src/quaids.src (and, where hashed, src/quaidsscenario.src) for the Stone QUAIDS model label, and digests of re-issued manifests of the same chain; every other entry is unchanged",
    "stage": "O16",
    "tool": "dev/experiments/o16_stone_quaids_label/reissue_o16.py"
+  },
+  {
+   "date": "2027-01-01",
+   "decision": "owner decision O18 (2027-01-01), dev/ROADMAP.md",
+   "entries": {
+    "src/quaids.sdf": {
+     "blob": "b7f05c8459a4fd2fa07470a1f576fd39b0c32e6e",
+     "frozenBase": "92574e70ba44c7daf440846932520df36ec029d1",
+     "hashForm": "blob",
+     "kind": "pinned-modification",
+     "linesAdded": 72,
+     "linesDeleted": 126,
+     "new": "d1090f9f40e8a6e5a9b8801e1edb5f4057cabac399effba788a2e4b6e833e829",
+     "old": "1bd60ba2dcc56c5bf2eb8bc5472a2a7d3591367dbc6ec506d6c6551dfa1a6972",
+     "previousBlob": "b3b790a3c6b184fb3e04fef35d5c5d6537df1b94",
+     "provenance": "stage D (ec78/stage-d-behaviour), owner decision O18"
+    },
+    "src/quaids.src": {
+     "blob": "ee7ed906ab109367382b4b99209b7d4a9092232b",
+     "frozenBase": "efbf870313754e5374337afe9a6b0bca93c95162",
+     "hashForm": "blob",
+     "kind": "pinned-modification",
+     "linesAdded": 25,
+     "linesDeleted": 2,
+     "new": "d49b4d3a90c15f5fe6e4001ac22f2f54831d58517196ef085fbdb6b6f00eb9e7",
+     "old": "0a8c72e9057a00dec120cded370a52dd72a7cefc922fc64f19de8562458f1bc4",
+     "previousBlob": "e0615c6963681f51b6fb4a3d0e18626495d6f993",
+     "provenance": "stage D (ec78/stage-d-behaviour), owner decision O18"
+    },
+    "src/quaidsslutzky.src": {
+     "blob": "7db606cb9aefbc6ee68bed7a640d2efe93f701f1",
+     "frozenBase": "c83261176daff089662c52f40b055660e3617f7a",
+     "hashForm": "blob",
+     "kind": "pinned-modification",
+     "linesAdded": 43,
+     "linesDeleted": 23,
+     "new": "7cc9d508be92c2540c956f6927e643d9c2df55c2273c6352888886f6d825f714",
+     "old": "8a0599390f7baddd69c75b13acf08cf15640f2a25ce4a1dcdd55f298ff1f15b6",
+     "previousBlob": "d2d04f2ece6320884480c07f45dceda98953fe47",
+     "provenance": "stage D (ec78/stage-d-behaviour), owner decision O18"
+    }
+   },
+   "gitHead": "4d81bcf160971d4c2042705779a8e9abe2933749",
+   "previousManifestCopy": "dev/experiments/convergence-anderson/FREEZE_MANIFEST.pre-o18.json",
+   "previousManifestSha256": "e9fbbc62dda4394b630e81ee47ac9d60c3fd0305fe0e85268b27b19b16f7ddf1",
+   "reach": "stage D changes, all outside every frozen computation: quaidsSlutzky (printed eigenvalue summaries only; unchanged for symmetric gamma), quaidsRobustFit (refuses a sample or weight that is not the fit's; unchanged otherwise), errorlog instead of print+stop and a quaidsFit row-count guard (error paths only), printQuaids warning for a fit that did not converge (print only), ptFromQuaids/ptModelFromQuaids (refusal, exogenous export, names, notes), new quaidsRobustBootOut fields, comments (quaids.sdf, docs in source). No estimate, variance, seed, iteration, gate or protocol changes for valid inputs: the G0 numeric golden (28 IV fits, every field) stays bit-identical. No frozen harness driver names a changed procedure except dev/experiments/convergence-anderson/slutzky_eig_check.e: calls quaidsSlutzky on a fit with symmetry imposed (aCtl.homogenous = 1): gamma is symmetric, where the new and old matrices agree to rounding (tests/quaids_slutzky_legacy_test.e, max diff 3e-16); its conclusions use its own replica _slutzkyMaxEig, which is unchanged; no output of it is recorded; dev/prototypes/aids_direct_lm/quaidsdirectcov_test.e: calls quaidsRobustFit on an unweighted fit with the fit's own full sample, where the U8 guard passes and the result is unchanged (it is run in tests/run_source_tests.ps1); see dev/ROADMAP.md O18",
+   "reason": "pinned modifications of the stage D source files this manifest hashes (not additions only; pinned by content on both sides), and digests of re-issued manifests of the same chain; every other entry is unchanged",
+   "stage": "O18",
+   "tool": "dev/experiments/o18_stage_d_behaviour/reissue_o18.py"
   }
  ],
  "repo_root_rel": "../../..",
