@@ -12,17 +12,20 @@ _Last updated: 2027-01-01 (fresh-user audit stage D on `ec78/stage-d-behaviour`;
 **In progress (2027-01-01): fresh-user audit stage D, behaviour changes**
 (branch `ec78/stage-d-behaviour` from `master` `177816f`; committed, not
 pushed, no PR). `quaidsSlutzky()` fixed for asymmetric gamma; U8
-`quaidsRobustFit()` weight/sample guard; U13 `errorlog` messages and a
+`quaidsRobustFit()` weight/sample guard (elementwise against the new
+`qOut.weightNorm`); U13 `errorlog` messages and a
 `quaidsFit()` row-count guard; `printQuaids` warning for a fit that did
 not converge; `ptFromQuaids` convergence guard, exogenous export, names and
-notes; bootstrap full-basis fields; P8. Twelve freeze-hashed `src/` files
+notes; bootstrap full-basis fields; P8. Thirteen freeze-hashed `src/` files
 changed: pinned re-issues of D-C2.2, the D-C2.3 chain, A1 and T2, and an
 additions-only re-issue of the G0 print golden (owner decision O18,
 `dev/ROADMAP.md`). Record, results and the stage E list:
 `dev/reviews/user_readiness_audit/STAGE_D_RUN.md`. Full source suite, examples
 smoke, the four checks, the installed-API tests and every freeze verify
-pass (the a2 pre-run check and `verify_b3_freeze` fail as expected). Code
-and freeze head `659ea5d`; next: owner review, then push/PR.
+pass (the a2 pre-run check and `verify_b3_freeze` fail as expected). An
+independent review (FIX FIRST, 7 findings) is fixed: the first re-issue
+was withdrawn and the manifests re-issued through the fixed verifier
+(`4c16c0c`). Next: owner review, then push/PR.
 
 **Done (merged as `177816f`, PR #54): fresh-user audit stage C, additive API**
 (branch `ec78/stage-c-api` from `master` `dc14119`). Findings U2, U3, U4, U6, U9, U10, U11, U12, U14 plus the stage B

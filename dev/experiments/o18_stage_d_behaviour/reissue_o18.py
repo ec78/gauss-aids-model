@@ -215,11 +215,16 @@ def provenance(rel):
 
 # ------------------------------------------------------------------ chain
 def install():
+    # the blob cache is keyed by (rev, path), so it is valid under either
+    # configuration; it is cleared only when switching from another one
+    # (clearing it on every call would also drop the in-memory blobs the
+    # negative tests substitute)
+    if m.MANIFESTS is not MANIFESTS:
+        m._blob_cache.clear()
     m.MANIFESTS = MANIFESTS
     m.DIGEST_FIELDS = DIGEST_FIELDS
     m.STAGE = STAGE
     m.TOOL = TOOL
-    m._blob_cache.clear()
 
 
 def copy_path(c):
@@ -624,6 +629,8 @@ def dc22_verify(rev="HEAD"):
         if t.lf(side) != b["side"]:
             bad.append("D-C2.2: sidecar is not exactly the expected text (digest, two spaces, "
                        "FREEZE_MANIFEST.json, newline)")
+    if t.lf(side) != f"{t.sha(cur)}  FREEZE_MANIFEST.json\n".encode():
+        bad.append("D-C2.2: sidecar does not match the committed manifest")
     man = json.loads(cur)
     for rel, digest in sorted(man.get("files", {}).items()):
         if t.digest_at(rev, rel) != digest:

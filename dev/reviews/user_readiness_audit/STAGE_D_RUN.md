@@ -29,24 +29,35 @@ changes that break callers are listed for stage E and not done here.
   for the suite and example runs, and restored byte for byte (checked
   with `cmp` against the saved copy) before every commit.
 - The base runs used a detached worktree of `177816f` at
-  `C:\tmp\staged_base`, removed at the end.
+  `C:\tmp\staged_base`, removed at the end. After the review the base
+  comparison is a script,
+  [`stage_d_base/run_base_comparison.py`](stage_d_base/run_base_comparison.py),
+  which creates that worktree, copies the stage D tests and every new
+  guard script in, applies the two documented adaptations and runs them.
+
+**Review round (2027-01-01).** An independent review of `177816f..b25bae7`
+returned FIX FIRST with seven findings (2 high, 3 medium, 2 low). It
+independently confirmed the `quaidsSlutzky` formula and the bootstrap
+expansion. All seven are fixed on this branch (`b5ff6f4` and later); the
+section [Review fixes](#review-fixes) lists them, and the tables below
+describe the state after the fixes.
 
 ## Findings fixed
 
 | ID | Done as | Test (fails at `177816f`, passes at head) |
 | --- | --- | --- |
 | D1 (API half) | Already done by O16 on master: `linear = 0, maxiter = 1` is labelled "Stone QUAIDS". Stage D only updates the `quaids.sdf` model comment to list it. | `tests/quaids_model_label_test.e` (O16), still 19/19. |
-| U8 | `quaidsRobustFit` stops if `w` does not have `qOut.nobs` rows, or if the weight is not the fit's up to scale. The weight check compares Kish's effective n, with no weight and a constant weight both counting as `nobs`. A rescaled copy of the fit's weight and a constant weight on an unweighted fit are still accepted, because the sandwich does not depend on either. | Four guard scripts `robust_*` (none fire at base; the two weight cases silently returned a sandwich). `tests/quaids_stage_d_test.e` checks that matching, rescaled and constant calls still run and are unchanged. |
-| U13 | `quaidsFit`, `quaidsFull`, `quaidsHomogeneityTest`, `quaidsJointTest`, `quaidsQuadraticTest`: `print "ERROR - ..."; stop;` became `errorlog "<proc>: ..."; end;`. `quaidsFit` gains row-count guards for `prices`, `totexp`, `intcpt` and `instr` (scalar `intcpt = 0` and exogenous `instr = 0` still accepted). `quaidsQuadraticTest` also refuses an AIDS fit. | Ten guard scripts (`quaidsfit_*`, `quaidsfull_length_mismatch`, `*test_requires_*`); at base the row cases failed deep inside the estimator with a generic GAUSS error, the rest printed the old text. |
-| U13 leftover | Messages that recommended setting `aCtl.homogenous` now name the setter `quaidsSetHomogeneity(aCtl, 0/1)`: the three tests, `quaidsTrendFit`, `quaidsCurvatureFit`/`quaidsCurvatureBootstrapFit`. | `curvature_requires_homogeneity` guard; the trend guard expectation in `run_source_tests.ps1`. |
+| U8 | `quaidsFit` stores its weight, normalized to sum to `nobs` and in fit order, as the new field `qOut.weightNorm` (ones when unweighted). `quaidsRobustFit` stops if `w` does not have `qOut.nobs` rows, or if its own weight, normalized the same way (no weight = ones), differs elementwise from `qOut.weightNorm` by more than `1e-10` relative. A rescaled copy of the fit's weight (including a `1e-160` scale), a constant weight on an unweighted fit, and no weight on a constant-weight fit are accepted, because the sandwich does not depend on them. `quaidsRobustFullFit` forwards its `weight` (default `0`), so it now stops on a weighted fit without `weight=`. Kish's n is scaled before squaring when every weight is below `1e-100`, and otherwise unchanged bit for bit. | Nine guard scripts: `robust_weighted_fit_no_weight`, `robust_unweighted_fit_with_weight`, `robust_different_weight`, `robust_rows_mismatch`, `robust_kish_collision` ((1,4,4) vs (2,2,5), equal Kish n), `robust_permuted_weight`, `robust_near_constant_weight` (1 +/- 5e-6), `robustfull_weighted_fit_no_weight`; none fires at base. `tests/quaids_stage_d_test.e` checks the accepted calls (matching, rescaled, `1e-160` scale, constant, constant-weight omission) give the same sandwich, `weightNorm`, and that `effN` does not depend on a `1e-160` scale (fails at base). |
+| U13 | `quaidsFit`, `quaidsFull`, `quaidsHomogeneityTest`, `quaidsJointTest`, `quaidsQuadraticTest`: `print "ERROR - ..."; stop;` became `errorlog "<proc>: ..."; end;`. `quaidsQuadraticTest`'s existing refusal of an AIDS fit (`aCtl.linear = 1`, already checked at base) is now an `errorlog` message that names the switch. `quaidsFit` gains row-count guards for `prices`, `totexp` (T x 1), `intcpt` and `instr`; only a nonmissing scalar `0` is exempt (any other scalar, including `1` and missing, is refused), and `instr = 0` keeps its own IV-mode refusal. | Fifteen guard scripts (`quaidsfit_*` including the scalar `1`, scalar missing and T x 2 `totexp` cases, `quaidsfull_length_mismatch`, `*test_requires_*`); at base the row and scalar cases failed deep inside the estimator with a generic GAUSS error, the rest printed the old text. The existing `exog_instr_zero_iv_mode` guard still sees the IV-mode refusal. |
+| U13 leftover | Messages that recommended setting `aCtl.homogenous` now name the setter `quaidsSetHomogeneity(aCtl, 0/1)`: the three tests, `quaidsTrendFit`, `quaidsCurvatureFit`/`quaidsCurvatureBootstrapFit`. | Guards `curvature_fit_requires_homogeneity` (ordinary fit) and `curvature_requires_homogeneity` (bootstrap); the trend guard expectation in `run_source_tests.ps1`. |
 | P8 | History comments in `src/quaids.sdf` replaced by one-line field meanings. Comments only. | n/a (no behaviour); the manifests that hash `quaids.sdf` are re-issued. |
 | U6 leftover (`quaidsSlutzky`) | `quaidsSlutzky()` assumed symmetric gamma. It now builds the direct compensated derivative per observation (`_quaidsSlutzkyEigObs`) and prints the eigenvalues of its symmetric part. It is self-contained (it does not call `quaidsslutzkyfit.src`), so a harness that includes only `quaidsslutzky.src` still compiles. | `tests/quaids_slutzky_legacy_test.e`, 14 checks: an independent share function and compensated central finite differences on asymmetric gamma (AIDS and QUAIDS), the printed table, the review's two-good example (the omitted `S[1,2]` term is `-0.0075`), and equality with the old form for symmetric gamma. 5 checks fail at base. |
-| Stage C leftover: tier and convergence | `printQuaids` prints a 4-line warning before the tables when `qOut.converged /= 1` (no tier line; owner option A). `ptFromQuaids`/`ptModelFromQuaids` refuse a fit that did not converge, and `ptFromQuaids` notes the SE type and support tier. `ptModelFromQuaids` also exports exogenous fits (no `unam` row when `qOut.nu = 0`) and keeps full `GAMMA_<good>` names (native strings, not 8-character cells). | `tests/quaids_stage_d_test.e` (warning present and first on a non-converged fit, absent on a converged one; fails at base); `tests/quaids_pubtable_test.e` (notes, exogenous export, `GAMMA_Food`/`GAMMA_Footwear`; the notes check fails at base); guards `ptfromquaids_nonconverged`, `ptmodelfromquaids_nonconverged`. |
-| Stage C leftover: bootstrap full basis (U11) | `quaidsRobustBootOut` gains `bestB`, `bestV`, `bestSE` (additions at the end of the struct), filled through `quaidsRobustBootstrapCovariance` when at least two replicates completed; otherwise `bestB = qOut.bestB` and `bestV`/`bestSE` are missing. | `tests/quaids_stage_d_test.e` (the fields equal `quaidsRobustBootstrapCovariance`, unweighted and weighted; the fields do not exist at base). |
+| Stage C leftover: tier and convergence | `printQuaids` prints a 4-line warning before the tables when `qOut.converged /= 1` (no tier line; owner option A). `ptFromQuaids`/`ptModelFromQuaids` refuse a fit that did not converge, and `ptFromQuaids` notes the SE type and support tier. `ptModelFromQuaids` also exports exogenous fits (no `unam` row when `qOut.nu = 0`) and keeps full `GAMMA_<good>` names (native strings, not 8-character cells). | `tests/quaids_stage_d_test.e` (warning present and first on a non-converged fit, absent on a converged one; fails at base); `tests/quaids_pubtable_test.e` (notes, exogenous export, `GAMMA_Food`/`GAMMA_Footwear`; at base the notes check fails and the exogenous export stops); `tests/quaids_pubtable_names_test.e` (the long names on an IV fit only, so it runs to the end at base, where 2 of its 3 checks fail); guards `ptfromquaids_nonconverged`, `ptmodelfromquaids_nonconverged`. |
+| Stage C leftover: bootstrap full basis (U11) | `quaidsRobustBootOut` gains `bestB`, `bestV`, `bestSE` (additions at the end of the struct), filled through `quaidsRobustBootstrapCovariance` when at least two replicates completed; otherwise `bestB = qOut.bestB` and `bestV`/`bestSE` are missing (`seBoot` is already missing for one draw: `stdc` of one row returns missing values). | `tests/quaids_stage_d_test.e`: the fields equal `quaidsRobustBootstrapCovariance`, unweighted and weighted; `bestV` also equals a direct reference, the covariance (B - 1 denominator) of every draw reconstructed in the full basis from the adding-up and homogeneity restrictions, written in the test, not through `_quaidsRobustExpansionT`; a one-draw run returns `bestB = qOut.bestB` with `bestV`, `bestSE` and `seBoot` missing. The fields do not exist at base. |
 
 The docs that described the old behaviour were updated: the
 command-reference pages of `quaidsSlutzky`, `quaidsSlutzkyFit`,
-`quaidsRobustFit`, `quaidsRobustFullFit`, `quaidsRobustBootstrapFit`,
+`quaidsRobustFit`, `quaidsRobustFullFit` (its default `weight = 0` now stops on a weighted fit), `quaidsRobustBootstrapFit`,
 `printQuaids`, `ptFromQuaids`, `ptModelFromQuaids`, `ptModelFromQuaidsV`,
 `ptFromQuaidsV`, `quaidsFit`, `quaidsFull` and the three tests, and
 `docs/TROUBLESHOOTING_GUIDE.md`. No example described the old behaviour;
@@ -61,13 +72,14 @@ D-C2.2/D-C2.4, D-C2.3 chain, A1, A2 and T2 studies.
 | Change | Frozen dependants | Result |
 | --- | --- | --- |
 | `quaidsSlutzky` direct form | Only `convergence-anderson/slutzky_eig_check.e`. It fits with symmetry imposed (gamma symmetric, the two forms agree to 3e-16), records no output, and the study's curvature results use its own replica `_slutzkyMaxEig`. `quaids()` calls it only in printed reports. The DGP and calibration code use their own formulas. | No frozen result depends on it. Re-issue. |
-| U8 guard | Only `aids_direct_lm/quaidsdirectcov_test.e`, on an unweighted fit with its own full sample, so unchanged. The D-C2.4 harness has its own sandwich (`dc2_lib.src`). | None. Re-issue. |
-| U13 errors and row guards | Error paths only. No harness passes inconsistent shapes. `quaidsfit_anderson_prototype.src` has its own `ERROR -` copy, unaffected. The G0 numeric golden (28 IV fits, 260958 values, every field) stays bit-identical. | None. Re-issue. |
+| U8 guard and `weightNorm` | Only `aids_direct_lm/quaidsdirectcov_test.e` calls `quaidsRobustFit`, on an unweighted fit with its own full sample, so unchanged. The D-C2.4 harness has its own sandwich (`dc2_lib.src`). `weightNorm` is a new field at the end of `quaidsOut`; no file in the repository saves or loads a struct (`savestruct`/`loadstruct`), and the only frozen `quaidsRobustFit` caller passes a `quaidsFit()` result, which has the field. | None. Re-issue. |
+| Kish n scaling | Only when every weight is below `1e-100`; otherwise bit-identical. The G0 numeric golden dumps `effN` for 24 weighted fits and stays bit-identical (an unconditional rescaling, tried first, changed those values in the last bits and failed it, so it was not kept). The only weighted frozen `quaidsFit` caller, `dc4_4_validation/timing_h10000.e`, uses ordinary weights. | None. Re-issue. |
+| U13 errors and row guards | Error paths only. A case-insensitive scan of every driver under `dev/experiments` and `dev/prototypes` finds 164 files calling `quaidsFit`, always with matrix or scalar-0 shifters and instruments (no other scalar). `quaidsfit_anderson_prototype.src` has its own `ERROR -` copy and its own copy of `quaidsFit`, unaffected. The G0 numeric golden (28 IV fits, 260958 values, every field) stays bit-identical. | None. Re-issue. |
 | `printQuaids` warning | **The D-C2.3 G0 print golden** depends on it: two of its five fits do not converge. | Asked the owner; option A: keep the old golden, re-issue additions only (below). |
 | pubtable guards, notes, names | No harness calls `ptFromQuaids`/`ptModelFromQuaids`. | None. Re-issue (A1 hashes only core files; the pubtable file is hashed by the whole-tree D-C2.2 manifest). |
 | Bootstrap fields | Additions to `quaids.sdf`; no harness builds `quaidsRobustBootOut`. | None. Re-issue. |
 | P8 and other comments | Comments only (`quaids.sdf`, `quaidsslutzkyfit.src`, `quaidspost.src`, `pubtable_quaidsext.src`). | None. Re-issue. |
-| D-C2.4 drivers | `dc2_guard_check.e`, `dc2_harness.e`, `dc2_prereq.e`, `dc2_lib.src`, `dc2_includes.inc` call none of the changed procedures; the shadowing screen's only added name is `_quaidsSlutzkyEigObs`. | None. |
+| D-C2.4 drivers | Screened case-insensitively (string literals and comments removed) against the directly changed procedures plus every `src` procedure that calls one, transitively: 38 names at head, including the legacy `quaids()` wrapper (it calls `printQuaids` and `quaidsSlutzky`), `quaidsRobustFullFit`, the workflows and the scenario procedures. The drivers call only allow-listed compatible procedures, each with its exact call count and reason: `dc2_lib.src` `quaidsFit` x2, `_quaidsAuxIVFit` x1 (refits `quaidsFit`), `_quaidsNormalizeWeight` x1 and `quaidsWeakIVFit` x1 (both with weight 0, whose branch is unchanged); `dc2_prereq.e` `quaidsFit` x2. Every `quaidsFit` call uses the fit's own consistent, unweighted sample, where the new guards pass and no estimate changes. The earlier claim that no driver calls a changed procedure was wrong: it missed these `quaidsFit` calls (the reviewer's finding 3). The shadowing screen's only added name is `_quaidsSlutzkyEigObs`. | None. |
 
 ## Re-issues (O18)
 
@@ -77,12 +89,26 @@ imports the frozen D-C2.3 tool, `reissue_o16.py` and
 `dc2_reissue_manifest.py` unchanged.
 
 - Every changed `src` file is pinned: git blob id and LF sha256 at
-  `177816f` and at head (12 files). `check` refuses any other content.
+  `177816f` and at head (13 files; `quaidsutil.src` since the review).
+  `check` refuses any other content.
 - D-C2.3 chain, A1 and T2 (anderson, d1, sym, d2, prerun, d5, a1, t2,
   t2prerun): each manifest is re-issued with only the pinned hashes
   changed; the pre-O18 manifest is kept as `<stem>.pre-o18.json` (`sym`
-  as `SYM_FREEZE_MANIFEST.v4.json`, T2 under `kept/`). `verify` rebuilds
-  each new manifest from its kept copy and the pins.
+  as `SYM_FREEZE_MANIFEST.v4.json`, T2 under `kept/`). The chain pins are
+  `quaids.sdf`, `quaids.src`, `quaidsslutzky.src`, `quaidsutil.src` and (A1)
+  `quaidsrobust.src`.
+- **Verification (after the review).** `verify` no longer trusts any field
+  of the committed record. It finds the authorized revision from git
+  history (the parent of the last commit that changed a re-issued
+  manifest), checks that the re-issue preconditions hold there, rebuilds
+  the complete O18 issue of every manifest from the manifests and sources
+  at that revision, the pins and the approved decision and date (pinned in
+  the tool; `reissue` refuses any other), and compares each manifest and
+  sidecar byte for byte. Before the review it appended the candidate
+  record after checking selected keys, so forged `linesDeleted`,
+  `frozenBase`, `hashForm`, `decision`, `gitHead`, `checkedRevision`,
+  `reach` or `provenance` values passed, as did a D-C2.2 sidecar with the
+  right digest and a wrong file name.
 - D-C2.2 (`dc2_size_power_d2/FREEZE_MANIFEST.json`, hashes the whole
   `src` tree): re-issued as its fifth issue; the fourth is kept as
   `FREEZE_MANIFEST.r4.json`.
@@ -96,88 +122,104 @@ imports the frozen D-C2.3 tool, `reissue_o16.py` and
   block, extra line, changed warning text, missing block, changed count);
   `reissue_o18.py verify` checks the same.
 
-Re-issue run (`reissue_o18.py reissue --decision "owner decision O18
-(2027-01-01), dev/ROADMAP.md" --date 2027-01-01`, on a clean tree at
-`4d81bcf`, committed as `659ea5d`):
+The first re-issue (`659ea5d`, at `4d81bcf`) was withdrawn by the review
+fix commit `b5ff6f4`: every manifest and sidecar was restored to its
+`177816f` content and the kept copies removed, so no record of it remains
+in the manifests. The pins were refreshed (`0d4d3ba`) and the manifests
+re-issued through the fixed tool (`reissue_o18.py reissue`, on a clean
+tree at `0d4d3ba`, committed as `4c16c0c`):
 
 | Manifest | Entries re-issued | Digest before -> after |
 | --- | --- | --- |
-| anderson (`convergence-anderson/FREEZE_MANIFEST.json`) | 3 | `e9fbbc62` -> `b3e62575` |
-| d1 (`pr202_stability_d1/MANIFEST.json`) | 3 | `f877799a` -> `781a83ad` |
-| sym (`aids_direct_lm/symmetry/SYM_FREEZE_MANIFEST.json`) | 3 | `7d73150c` -> `a690c907` |
-| d2 (`pr202_stability_d2/FREEZE_MANIFEST.json`) | 5 | `8bda4040` -> `ea833c4a` |
-| prerun (`pr202_stability_d5/PRERUN_MANIFEST.json`) | 6 | `70afdb7e` -> `d8d9022a` |
-| d5 (`pr202_stability_d5/MANIFEST.json`) | 6 | `44405850` -> `38003a7b` |
-| a1 (`a1_covariance/FREEZE_MANIFEST.json`) | 7 | `ecc5c449` -> `8b632a49` |
-| t2 (`tvp_speed_t2/FREEZE_MANIFEST.json`) | 3 | `52e9e8b2` -> `0e55e8a5` |
-| t2prerun (`tvp_speed_t2/PRERUN_MANIFEST.json`) | 1 | `8499212d` -> `2547509f` |
-| D-C2.2 (`dc2_size_power_d2/FREEZE_MANIFEST.json`) | fifth issue | sidecar `d9c45af1` -> `11050624` |
+| anderson (`convergence-anderson/FREEZE_MANIFEST.json`) | 4 | `e9fbbc62` -> `e39ec684` |
+| d1 (`pr202_stability_d1/MANIFEST.json`) | 4 | `f877799a` -> `e7a3bdb8` |
+| sym (`aids_direct_lm/symmetry/SYM_FREEZE_MANIFEST.json`) | 4 | `7d73150c` -> `adb5ac27` |
+| d2 (`pr202_stability_d2/FREEZE_MANIFEST.json`) | 6 | `8bda4040` -> `9819b440` |
+| prerun (`pr202_stability_d5/PRERUN_MANIFEST.json`) | 7 | `70afdb7e` -> `696ead46` |
+| d5 (`pr202_stability_d5/MANIFEST.json`) | 7 | `44405850` -> `e9d5f593` |
+| a1 (`a1_covariance/FREEZE_MANIFEST.json`) | 8 | `ecc5c449` -> `1e01f0a0` |
+| t2 (`tvp_speed_t2/FREEZE_MANIFEST.json`) | 4 | `52e9e8b2` -> `d964446a` |
+| t2prerun (`tvp_speed_t2/PRERUN_MANIFEST.json`) | 1 | `8499212d` -> `327f5197` |
+| D-C2.2 (`dc2_size_power_d2/FREEZE_MANIFEST.json`) | fifth issue | sidecar `d9c45af1` -> `a6a1759f` |
 
 The D-C2.3 no-shadowing screen reports `quaidsSlutzky` as an added
 definition in `quaidsslutzky.src`; it is the same procedure redefined in
 place (defined there at `177816f`), and the tool accepts it only for a
 pinned file. The D-C2.4 driver screen finds only `_quaidsSlutzkyEigObs`
-added, and no driver calls a changed procedure.
+added, and the drivers call only the allow-listed compatible procedures
+(see the reach table).
+
+## Review fixes
+
+| # | Severity | Finding | Fix |
+| --- | --- | --- | --- |
+| 1 | High | U8 weight identity: equal Kish n does not prove equal weights ((1,4,4) vs (2,2,5), a row permutation, a near-constant weight as unweighted), and direct squaring mis-handles tiny scales. | `qOut.weightNorm` (new `quaidsOut` field: the normalized fit weight, in fit order, ones when unweighted); `quaidsRobustFit` compares normalized weights elementwise at `1e-10` relative, absent = ones; Kish n scaled before squaring when every weight is below `1e-100` (only there: an unconditional rescaling changed the frozen G0 numeric golden's `effN` in the last bits). Guards `robust_kish_collision`, `robust_permuted_weight`, `robust_near_constant_weight`; in-process checks for the `1e-160` scale and constant-weight omission. Adding the field breaks nothing: no file saves or loads a struct, and only `quaidsFit()` results reach `quaidsRobustFit` (`package_public_api.e` and the full suite pass). |
+| 2 | High | The O18 verifier appended the candidate record verbatim after checking selected keys. | The complete expected record and sidecar are rebuilt from the authorized revision (from git history), the pins and the approved decision and date, and compared byte for byte; forged-record tests on the terminal manifests (A1 `linesDeleted`, `frozenBase`, `hashForm`, `provenance`; T2 pre-run `decision`, `gitHead`, `reach`, an extra field; D-C2.2 `decision`, `checkedRevision`, `reach`, `provenance`; digest followed by `wrong.json` on both families). The test named for forged deletions, which changed `blob`, is now `test_record_entry_blob_forged`, and `test_a1_lines_deleted_forged` changes `linesDeleted`. |
+| 3 | Medium | The D-C2.4 reach screen was case-sensitive, missed the legacy `quaids()` wrapper and indirect entry points, and the "no driver calls a changed procedure" claim overlooked `quaidsFit`. | Case-insensitive call-graph closure over `src` (38 names), string literals and comments removed, with an allow-list of the compatible driver calls (exact counts and reasons). Negative tests: upper-case `QUAIDSSLUTZKY`, a `quaids()` call, a `quaidsRobustFullFit` call, an extra `quaidsFit` call, and a name inside a string (not a call). The claim above is corrected. |
+| 4 | Medium | Any scalar `intcpt`/`instr` (including `1` and missing) skipped the row guards. | Only a nonmissing scalar 0 is exempt; `instr = 0` keeps its IV-mode refusal. Guards for scalar `1` and missing `intcpt` and `instr`, and a T x 2 `totexp`. |
+| 5 | Medium | `quaidsRobustFit`'s parameter list still described the silent unweighted sandwich; the CHANGELOG said `quaidsRobustFullFit` was unaffected; an obsolete test comment; the U13 row called the AIDS refusal new. | Both pages and the CHANGELOG describe the elementwise check, the accepted rescaled and constant cases, the tolerance, the messages and the wrapper's new stop; the obsolete comment is removed; the U13 row now says the AIDS refusal already existed and only its message changed. Guard `robustfull_weighted_fit_no_weight`. |
+| 6 | Low | No evidence for the one-draw bootstrap branch; the bootstrap checks reused the production helper. | A `B = 1` run checks `bestB = qOut.bestB` and missing `bestV`, `bestSE` and `seBoot` (`stdc` of one row returns missing values, so no extra guard was needed); a direct reference rebuilds every draw in the full basis from the adding-up and homogeneity restrictions and checks `bestV` against their covariance. |
+| 7 | Low | No assertion for the ordinary curvature homogeneity message; no isolated base result for the long pubtable names. | Guard `curvature_fit_requires_homogeneity`; `tests/quaids_pubtable_names_test.e` (IV fit only) fails 2 of 3 at base; the base comparison is now the reproducible script `stage_d_base/run_base_comparison.py`. |
 
 ## Test results
 
 All GAUSS runs used the private cfg and the private package copy (which
 matches `src/` and `package.json` byte for byte). The code under test is
-`4d81bcf`; `659ea5d` changes only manifests, sidecars and kept copies.
+`0d4d3ba` (the review fixes `b5ff6f4` plus the pins); `4c16c0c` changes
+only manifests, sidecars and kept copies, and the later commits only the
+O18 tool's test isolation, the sidecar check and the records.
 
-**A fix found by the suite.** The first full run (at `9f53efc`) failed
-`quaids_survey_test.e` and `quaids_exog_robust_test.e`: the first U8
-weight check compared the raw weight sum with `qOut.weightSum`, so it
-rejected a constant weight on an unweighted fit and a rescaled copy of the
-fit's weight. Both are tested behaviours, and the sandwich does not
-depend on either. The check now compares Kish's effective n (`dc34b8a`).
-The guard script `robust_different_weight.e` now passes `wt^2` (a
-different vector), not `2*wt`, and `quaids_stage_d_test.e` gained two
-checks that the rescaled and constant calls are accepted and unchanged.
-The same run failed `quaids_exog_print_format_test.e`, which expected the
-banner first on a fit that did not converge; it now expects the warning
-first.
+Earlier rounds, for the record: the first full run (at `9f53efc`) found
+that a raw-sum weight check rejected a constant and a rescaled weight
+(fixed in `dc34b8a` with a Kish-n check, which the review then showed to
+be too weak; finding 1) and that `quaids_exog_print_format_test.e`
+expected the banner before the new warning. The first run of the new
+O18 negative tests after the review showed 18 tampered cases passing:
+the tool's `install()` cleared the blob cache that the tests substitute
+into, so the rebuilt comparison read the real blobs; it now clears the
+cache only when switching configuration, and D-C2.2's sidecar is also
+checked against the committed manifest itself.
 
 | Run | Result at head |
 | --- | --- |
-| `tests/quaids_slutzky_legacy_test.e` (new) | ALL 14 CHECKS PASSED |
-| `tests/quaids_stage_d_test.e` (new) | ALL 15 CHECKS PASSED |
-| `tests/quaids_iv_regression_golden_test.e` (print golden, with the O18 structure check and seven negative cases) | ALL 15 CHECKS PASSED; numeric golden bit-identical |
-| `tests/quaids_pubtable_test.e` / `quaids_pubtable_ext_test.e` | ALL 42 / ALL 22 CHECKS PASSED |
-| `tests/quaids_model_label_test.e` (O16) | ALL 19 CHECKS PASSED |
-| `tests/quaids_exog_print_format_test.e`, `quaids_survey_test.e`, `quaids_exog_robust_test.e`, `quaids_robust_bootstrap_test.e` | ALL 25 / 19 / 16 / 17 CHECKS PASSED |
-| 17 new guard scripts | each fails with its expected diagnostic |
-| `tests/run_source_tests.ps1` (full: bootstrap, curvature, pubtable, TVP/sslib), rerun at `4d81bcf` | **PASS**: 64 test files with `ALL N CHECKS PASSED`, 142 guard diagnostics observed; `verify_sslib_pin.ps1 -Strict` PASS |
-| `tests/run_examples_smoke.ps1`, rerun at `4d81bcf` | **PASS (17 examples)** |
-| `verify_package_manifest`, `verify_public_api`, `verify_docs_consistency`, `verify_docs_quality` (after the last docs edit) | all PASS |
+| `tests/quaids_stage_d_test.e` | ALL 22 CHECKS PASSED |
+| `tests/quaids_slutzky_legacy_test.e` | ALL 14 CHECKS PASSED |
+| `tests/quaids_iv_regression_golden_test.e` (print golden with the O18 structure check and seven negative cases; numeric golden) | ALL 15 CHECKS PASSED; numeric golden bit-identical |
+| `tests/quaids_pubtable_test.e` / `quaids_pubtable_names_test.e` | ALL 42 / ALL 3 CHECKS PASSED |
+| 27 stage D guard scripts (17 before the review, 10 added) | each fails with its expected diagnostic |
+| `tests/run_source_tests.ps1` (full: bootstrap, curvature, pubtable, TVP/sslib) at `4c16c0c` | **PASS**: 65 test files with `ALL N CHECKS PASSED`, 152 guard diagnostics observed; `verify_sslib_pin.ps1 -Strict` PASS |
+| `tests/run_examples_smoke.ps1` at `4c16c0c` | **PASS (17 examples)** |
+| `verify_package_manifest`, `verify_public_api`, `verify_docs_consistency`, `verify_docs_quality` | all PASS |
 | `tests/package_public_api.e` / `package_public_api_core_only.e` (private package) | PASS / ALL CHECKS PASSED |
-| `reissue_o18.py check` / `verify` | OK / `O18 verify OK at HEAD` (rebuilds every chain, A1 and T2 manifest from its kept copy, the D-C2.2 fifth issue from r4, and the golden structure; also runs the O16, D-C2.3 and D-C2.2 verifies at `177816f`) |
-| `test_reissue_o18.py` | 23 tests OK (chain 10, D-C2.2 9, golden 4) |
-| `test_reissue_o16.py` / `test_dc2_reissue_o17.py` (now pinned to `177816f`, overridable by `O16_TEST_REV`/`O17_TEST_REV`) | 11 tests OK / 14 tests OK |
+| `reissue_o18.py check` (before the re-issue) / `verify` | OK / `O18 verify OK at HEAD` (rebuilds every record and sidecar from the authorized revision `0d4d3ba`; also the O16, D-C2.3 and D-C2.2 verifies at `177816f`) |
+| `test_reissue_o18.py` | 43 tests OK (chain 19, D-C2.2 20, golden 4) |
+| `test_reissue_o16.py` / `test_dc2_reissue_o17.py` (pinned to `177816f`) | 11 tests OK / 14 tests OK |
 | `reissue_o16.py verify --rev 177816f` | `O16 verify OK` |
 | `dc2_reissue_manifest.py verify --rev 177816f` | `manifest OK ... (47 files; sidecar d9c45af1…)` |
-| `dc2_reissue_manifest.py verify` at HEAD | FAILED, by design: the unchanged O17 tool knows issues 1-4 only and rejects the fifth; the fifth issue is checked by `reissue_o18.py verify` |
+| `dc2_reissue_manifest.py verify` at HEAD | FAILED, by design: the unchanged O17 tool knows issues 1-4 only; the fifth is checked by `reissue_o18.py verify` |
 | `make_freeze_manifest.py --verify` (stock D-C2.2, working tree) | `MANIFEST OK (47 files)` |
-| `a2_covariance/make_manifest.py --verify-prerun` | PRERUN FAILED, "an A1 re-issue" (now digest `8b632a49`). Expected, by design as under O16. |
+| `a2_covariance/make_manifest.py --verify-prerun` | PRERUN FAILED, "an A1 re-issue" (now digest `1e01f0a0`). Expected, by design as under O16. |
 | `tvp_boundary_inference_b3_v31/verify_b3_freeze.py` | `B3V31_FREEZE_FAIL unexpected content in results/`. Expected: already fails on `master`; not touched here. |
 
-**Before the fix (detached worktree at `177816f`, the new tests copied
-in):**
+**Before the fix** (`stage_d_base/run_base_comparison.py`, worktree of
+`177816f` with the stage D tests and every new guard copied in; the two
+adaptations are documented in the script):
 
 | Run | Result at `177816f` |
 | --- | --- |
-| `quaids_slutzky_legacy_test.e` (helper calls replaced by the old closed form, since the helper does not exist there) | 5 CHECKS FAILED: every asymmetric-gamma comparison with finite differences and the printed table; the symmetric cases pass |
-| `quaids_stage_d_test.e` (bootstrap section removed, as the fields do not exist) | 1 CHECK FAILED: no warning on a non-converged fit |
-| `quaids_pubtable_test.e` (stage D version) | FAIL: the notes check (SE type and tier) |
-| G0 golden test with the O18 golden | FAIL: the output equals the old golden, not the new one |
-| 17 new guard scripts | none shows its message: the row guards fail inside the estimator with a generic error, the test and setter guards print the old text, and the U8 weight and pubtable cases run with no error |
+| `quaids_slutzky_legacy_test.e` (helper calls replaced by the old closed form) | 5 CHECKS FAILED: every asymmetric-gamma comparison with finite differences and the printed table |
+| `quaids_stage_d_test.e` (HEAD-ONLY blocks removed: `weightNorm` and bootstrap fields) | 2 CHECKS FAILED: no warning on a non-converged fit; `effN` changes with a `1e-160` weight scale |
+| `quaids_pubtable_test.e` | FAIL: the notes check; then stops at the exogenous export (`ptModelSetNames: termNames must contain 9 labels.`) |
+| `quaids_pubtable_names_test.e` | 2 CHECKS FAILED: `GAMMA_Food` and `GAMMA_Footwear` are cut to 8 characters |
+| `quaids_iv_regression_golden_test.e` | 1 CHECK FAILED: the output equals the old golden, not the O18 one |
+| 27 stage D guard scripts | none shows its expected message |
 
 ## Head
 
-Code and freeze state: `659ea5d` on `ec78/stage-d-behaviour`
-(commits `9f53efc`, `dc34b8a`, `4d81bcf`, `659ea5d`), with this record
-committed on top. Not pushed; no PR; no merge.
-`tests/gauss26_cfg_override/gauss.cfg` is unchanged on the branch.
+Code and freeze state: `4c16c0c`, plus the O18 tool fixes and records
+in the commit that adds this section (`ec78/stage-d-behaviour`). Not
+pushed; no PR; no merge. `tests/gauss26_cfg_override/gauss.cfg` is
+unchanged on the branch.
 
 ## For stage E (breaking; not done here)
 
@@ -195,6 +237,6 @@ committed on top. Not pushed; no PR; no merge.
   field. It is a descriptive field list in a PR-202-hashed file and was
   left alone.
 - `quaidsscenario.src`'s own curvature check was not examined.
-- The U8 check cannot see a permutation of the fit's weights (same
-  effective n). A stricter check needs the fit's weight vector in
-  `quaidsOut`, which is a new field.
+- The U8 row check does not prove that `w`, `prices` and `totexp` are the
+  fit's own rows (the weight check now does compare the weights
+  elementwise, in fit order).

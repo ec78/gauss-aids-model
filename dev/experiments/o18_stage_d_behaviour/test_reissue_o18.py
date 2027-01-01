@@ -41,6 +41,13 @@ def cput(name, man, sidecar=True):
         m._blob_cache[(REV, c["sidecar"])] = m.sidecar_text(m.sha(data), c["path"])
 
 
+def clear_rev():
+    # drop only the substituted (REV, path) blobs; blobs at other revisions
+    # (the authorized revision, BASE) are real and stay cached
+    for k in [k for k in m._blob_cache if k[0] == REV]:
+        del m._blob_cache[k]
+
+
 def failed(bad, prefix):
     return any(b.startswith(prefix) for b in bad)
 
@@ -50,7 +57,7 @@ class ChainTests(unittest.TestCase):
         o.install()
 
     def tearDown(self):
-        m._blob_cache.clear()
+        clear_rev()
 
     def test_baseline_ok(self):
         self.assertEqual(o.chain_verify_rebuild(REV), [])
@@ -281,7 +288,7 @@ class DC22Tests(unittest.TestCase):
 
 class GoldenTests(unittest.TestCase):
     def tearDown(self):
-        m._blob_cache.clear()
+        clear_rev()
 
     def lines(self, rel):
         return m.lf(m.blob(REV, rel)).decode().split("\n")
