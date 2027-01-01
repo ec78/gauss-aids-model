@@ -5,12 +5,12 @@ status`) at the start of a new session instead of relying on prior chat
 history. See `CLAUDE.md` for durable project knowledge and
 `dev/GOLD_STANDARD_TODO.md` for the full historical decision log.
 
-_Last updated: 2026-12-31 (fresh-user audit stage B on `ec78/stage-b-examples`; stage A merged as `efbf870`; QUAIDS 0.7.0 released: PR #47 merged as `9ab6b83`, tag `v0.7.0`, GitHub release published, CI-runner install done, master CI green; earlier: 0.7.0 release step O12 with release gate GO on `c554ad8`, roadmap adopted 2026-12-25, D-C2.5, D-C4.5, D-C4.4, O13 and F8 merged)_
+_Last updated: 2026-12-31 (fresh-user audit stage B on `ec78/stage-b-examples`; A3 merged as `fcfb912`, stage A as `efbf870`; QUAIDS 0.7.0 released: PR #47 merged as `9ab6b83`, tag `v0.7.0`, GitHub release published, CI-runner install done, master CI green; earlier: 0.7.0 release step O12 with release gate GO on `c554ad8`, roadmap adopted 2026-12-25, D-C2.5, D-C4.5, D-C4.4, O13 and F8 merged)_
 
 ## Current Objective
 
 **In progress (2026-12-31): fresh-user audit stage B, onboarding and
-examples** (branch `ec78/stage-b-examples` from `master` `efbf870`, not
+examples** (branch `ec78/stage-b-examples`, rebased on `master` `fcfb912` with A3 merged; not
 pushed). All stage B findings of
 `dev/reviews/user_readiness_audit/REPORT.md` except P8 (it needs a
 `src/quaids.sdf` comment edit; `src/` is out of scope and the file is

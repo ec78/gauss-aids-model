@@ -1,6 +1,6 @@
 # Stage B: onboarding and examples
 
-Branch `ec78/stage-b-examples` from `master` `efbf870` (2026-12-31),
+Branch `ec78/stage-b-examples`, first cut from `master` `efbf870` and rebased onto `fcfb912` (A3) (2026-12-31),
 GAUSS 26.1.4. Stage B of [REPORT.md](REPORT.md)'s staging plan: docs and
 examples only, no `src/` change, no version bump. Owner direction: the
 examples impose homogeneity with `quaidsSetHomogeneity`, start from a
