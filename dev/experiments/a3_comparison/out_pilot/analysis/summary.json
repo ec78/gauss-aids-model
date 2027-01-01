@@ -1,0 +1,959 @@
+{
+ "bands": {
+  "COEF_SAME": 1e-06,
+  "CRIT_TIE": 1e-08
+ },
+ "cells": {
+  "1": {
+   "H": {
+    "allMax": 1.2485393431981018e-05,
+    "allMed": 1.242985704988462e-05,
+    "dCritMax": 1.566782401596356e-07,
+    "dCritMed": 1.1644085873285803e-07,
+    "dCritMin": 7.620347730608046e-08,
+    "mvpHigher": 2,
+    "n": 2,
+    "samePoint": 0,
+    "shippedHigher": 0,
+    "tie": 0
+   },
+   "S": {
+    "allMax": 0.0014543308682073014,
+    "allMed": 0.0014224871842312137,
+    "dCritMax": 0.0009849891558175727,
+    "dCritMed": 0.0008692144421438286,
+    "dCritMin": 0.0007534397284700844,
+    "mvpHigher": 2,
+    "n": 2,
+    "samePoint": 0,
+    "shippedHigher": 0,
+    "tie": 0
+   },
+   "gradMedian": {
+    "gLH": 0.05371667448628158,
+    "gLS": 0.5750181404806654,
+    "gMH": 1.3214318528298461e-06,
+    "gMS": 8.501590542664417e-05,
+    "gQH": 0.053716163783690256,
+    "gQS": 0.5750289679085085
+   },
+   "label": "D01 BASE-AIDS",
+   "longConv": 2,
+   "mvpHOk": 2,
+   "mvpNearTie": 0,
+   "mvpSOk": 2,
+   "reps": 2,
+   "shipConv": 2,
+   "uSame": 2,
+   "wallMedian": {
+    "long": 0.004500000001862645,
+    "mvp": 6.188999999999069,
+    "shipped": 0.004499999997206032
+   }
+  },
+  "2": {
+   "H": {
+    "allMax": 2.1204320744552807e-05,
+    "allMed": 1.6720689933234258e-05,
+    "dCritMax": 6.230698232911891e-07,
+    "dCritMed": 5.140876027098784e-07,
+    "dCritMin": 4.051053821285677e-07,
+    "mvpHigher": 2,
+    "n": 2,
+    "samePoint": 0,
+    "shippedHigher": 0,
+    "tie": 0
+   },
+   "S": {
+    "allMax": 0.002869284126475146,
+    "allMed": 0.0020453308103419747,
+    "dCritMax": 0.00455184854118329,
+    "dCritMed": 0.0026776005950033266,
+    "dCritMin": 0.0008033526488233633,
+    "mvpHigher": 2,
+    "n": 2,
+    "samePoint": 0,
+    "shippedHigher": 0,
+    "tie": 0
+   },
+   "gradMedian": {
+    "gLH": 0.08741381058996467,
+    "gLS": 1.0084198954984913,
+    "gMH": 3.740296961041167e-06,
+    "gMS": 0.0001985007713756204,
+    "gQH": 0.08741381218868582,
+    "gQS": 1.0084198875048855
+   },
+   "label": "D01, T = 1000",
+   "longConv": 2,
+   "mvpHOk": 2,
+   "mvpNearTie": 0,
+   "mvpSOk": 2,
+   "reps": 2,
+   "shipConv": 2,
+   "uSame": 2,
+   "wallMedian": {
+    "long": 0.002000000001862645,
+    "mvp": 2.1069999999995344,
+    "shipped": 0.0019999999995343387
+   }
+  },
+  "3": {
+   "H": {
+    "allMax": 4.4043053090272316e-05,
+    "allMed": 3.597976801263721e-05,
+    "dCritMax": 1.2676425740210107e-06,
+    "dCritMed": 9.260395401611277e-07,
+    "dCritMin": 5.844365063012447e-07,
+    "mvpHigher": 2,
+    "n": 2,
+    "samePoint": 0,
+    "shippedHigher": 0,
+    "tie": 0
+   },
+   "S": {
+    "allMax": 0.0065132542867977206,
+    "allMed": 0.005647586327880677,
+    "dCritMax": 0.02349972288251223,
+    "dCritMed": 0.017626430133685034,
+    "dCritMin": 0.011753137384857837,
+    "mvpHigher": 2,
+    "n": 2,
+    "samePoint": 0,
+    "shippedHigher": 0,
+    "tie": 0
+   },
+   "gradMedian": {
+    "gLH": 0.10345193874883307,
+    "gLS": 2.797989669822698,
+    "gMH": 9.15729714279223e-06,
+    "gMS": 0.0008935307604929221,
+    "gQH": 0.10345193679484055,
+    "gQS": 2.7979896769281254
+   },
+   "label": "D01, T = 250",
+   "longConv": 2,
+   "mvpHOk": 2,
+   "mvpNearTie": 0,
+   "mvpSOk": 2,
+   "reps": 2,
+   "shipConv": 2,
+   "uSame": 2,
+   "wallMedian": {
+    "long": 0.0010000000009313225,
+    "mvp": 0.8804999999981373,
+    "shipped": 0.0014999999990686773
+   }
+  },
+  "4": {
+   "H": {
+    "allMax": 8.784140561432854e-05,
+    "allMed": 7.603186145073004e-05,
+    "dCritMax": 7.350664752436842e-06,
+    "dCritMed": 5.01259928142872e-06,
+    "dCritMin": 2.6745338104205985e-06,
+    "mvpHigher": 2,
+    "n": 2,
+    "samePoint": 0,
+    "shippedHigher": 0,
+    "tie": 0
+   },
+   "S": {
+    "allMax": 0.013883758459477837,
+    "allMed": 0.0113130981884929,
+    "dCritMax": 0.053423552954150466,
+    "dCritMed": 0.049256582605920585,
+    "dCritMin": 0.0450896122576907,
+    "mvpHigher": 2,
+    "n": 2,
+    "samePoint": 0,
+    "shippedHigher": 0,
+    "tie": 0
+   },
+   "gradMedian": {
+    "gLH": 0.24004905085917017,
+    "gLS": 5.484464237248687,
+    "gMH": 3.4155434036620136e-05,
+    "gMS": 0.003067139608958769,
+    "gQH": 0.24004948908640245,
+    "gQS": 5.4844641697471275
+   },
+   "label": "D06 SMALL-T100",
+   "longConv": 2,
+   "mvpHOk": 2,
+   "mvpNearTie": 0,
+   "mvpSOk": 2,
+   "reps": 2,
+   "shipConv": 2,
+   "uSame": 2,
+   "wallMedian": {
+    "long": 0.0005000000004656613,
+    "mvp": 0.47949999999953435,
+    "shipped": 0.008500000000931322
+   }
+  },
+  "5": {
+   "H": {
+    "allMax": 3.4376515868610874e-06,
+    "allMed": 2.7306860220892293e-06,
+    "dCritMax": 1.5007287856860785e-08,
+    "dCritMed": 9.898206698721879e-09,
+    "dCritMin": 4.7891255405829725e-09,
+    "mvpHigher": 1,
+    "n": 2,
+    "samePoint": 0,
+    "shippedHigher": 0,
+    "tie": 1
+   },
+   "S": {
+    "allMax": 0.00037217869302185076,
+    "allMed": 0.0003649779705774273,
+    "dCritMax": 3.0158611089348142e-05,
+    "dCritMed": 2.9810606708480236e-05,
+    "dCritMin": 2.946260232761233e-05,
+    "mvpHigher": 2,
+    "n": 2,
+    "samePoint": 0,
+    "shippedHigher": 0,
+    "tie": 0
+   },
+   "gradMedian": {
+    "gLH": 0.012124708170802023,
+    "gLS": 0.09862686418671272,
+    "gMH": 2.9399149781283992e-05,
+    "gMS": 0.00010979288589396673,
+    "gQH": 0.012124693782311624,
+    "gQS": 0.09862687742057118
+   },
+   "label": "D03 N3",
+   "longConv": 2,
+   "mvpHOk": 2,
+   "mvpNearTie": 0,
+   "mvpSOk": 2,
+   "reps": 2,
+   "shipConv": 2,
+   "uSame": 2,
+   "wallMedian": {
+    "long": 0.005,
+    "mvp": 2.0425,
+    "shipped": 0.003999999999068677
+   }
+  },
+  "6": {
+   "H": {
+    "allMax": 4.527634621846006e-06,
+    "allMed": 4.311975799964492e-06,
+    "dCritMax": 2.0685288859567663e-07,
+    "dCritMed": 1.8592625394830975e-07,
+    "dCritMin": 1.6499961930094287e-07,
+    "mvpHigher": 2,
+    "n": 2,
+    "samePoint": 0,
+    "shippedHigher": 0,
+    "tie": 0
+   },
+   "S": {
+    "allMax": 0.0010854619353139992,
+    "allMed": 0.0010078602120553925,
+    "dCritMax": 0.004314771172374776,
+    "dCritMed": 0.0038304938426847457,
+    "dCritMin": 0.0033462165129947152,
+    "mvpHigher": 2,
+    "n": 2,
+    "samePoint": 0,
+    "shippedHigher": 0,
+    "tie": 0
+   },
+   "gradMedian": {
+    "gLH": 0.07436946312111557,
+    "gLS": 2.5390744767150863,
+    "gMH": 8.041922683332812e-06,
+    "gMS": 0.00013956338307252736,
+    "gQH": 0.07436946773964336,
+    "gQS": 2.539074477425629
+   },
+   "label": "D04 N10",
+   "longConv": 2,
+   "mvpHOk": 2,
+   "mvpNearTie": 0,
+   "mvpSOk": 2,
+   "reps": 2,
+   "shipConv": 2,
+   "uSame": 2,
+   "wallMedian": {
+    "long": 0.014499999997206033,
+    "mvp": 45.868000000002795,
+    "shipped": 0.02550000000279397
+   }
+  },
+  "7": {
+   "H": {
+    "allMax": 2.1973796450556332e-05,
+    "allMed": 2.0641164775659325e-05,
+    "dCritMax": 3.185647301506833e-09,
+    "dCritMed": 1.4363976674758305e-09,
+    "dCritMin": -3.128519665551721e-10,
+    "mvpHigher": 0,
+    "n": 2,
+    "samePoint": 0,
+    "shippedHigher": 0,
+    "tie": 2
+   },
+   "S": {
+    "allMax": 0.008246469202705825,
+    "allMed": 0.007140676688578804,
+    "dCritMax": 0.0013931717558151036,
+    "dCritMed": 0.0011298376797306275,
+    "dCritMin": 0.0008665036036461515,
+    "mvpHigher": 2,
+    "n": 2,
+    "samePoint": 0,
+    "shippedHigher": 0,
+    "tie": 0
+   },
+   "gradMedian": {
+    "gLH": 0.007031272275526134,
+    "gLS": 0.19581532750834182,
+    "gMH": 0.00010346266066108,
+    "gMS": 0.00018958399294888295,
+    "gQH": 0.007031274051882973,
+    "gQS": 0.19581537351598396
+   },
+   "label": "D08 PRICE-LOW",
+   "longConv": 2,
+   "mvpHOk": 2,
+   "mvpNearTie": 0,
+   "mvpSOk": 2,
+   "reps": 2,
+   "shipConv": 2,
+   "uSame": 2,
+   "wallMedian": {
+    "long": 0.002999999998137355,
+    "mvp": 2.985999999998603,
+    "shipped": 0.0025000000023283064
+   }
+  },
+  "8": {
+   "H": {
+    "allMax": 1.6963045450350562e-05,
+    "allMed": 1.4226390452731124e-05,
+    "dCritMax": 1.4536967967160308e-06,
+    "dCritMed": 1.2664591864108843e-06,
+    "dCritMin": 1.0792215761057378e-06,
+    "mvpHigher": 2,
+    "n": 2,
+    "samePoint": 0,
+    "shippedHigher": 0,
+    "tie": 0
+   },
+   "S": {
+    "allMax": 0.000402361603503475,
+    "allMed": 0.00033915816453155244,
+    "dCritMax": 0.000951547687037646,
+    "dCritMed": 0.0006702463798617941,
+    "dCritMin": 0.00038894507268594225,
+    "mvpHigher": 2,
+    "n": 2,
+    "samePoint": 0,
+    "shippedHigher": 0,
+    "tie": 0
+   },
+   "gradMedian": {
+    "gLH": 0.12419245738470863,
+    "gLS": 1.7136849754351147,
+    "gMH": 4.840927658733562e-06,
+    "gMS": 4.3505998803539114e-05,
+    "gQH": 0.12419356441029095,
+    "gQS": 1.7136858099675578
+   },
+   "label": "D09 PRICE-HIGH",
+   "longConv": 2,
+   "mvpHOk": 2,
+   "mvpNearTie": 0,
+   "mvpSOk": 2,
+   "reps": 2,
+   "shipConv": 2,
+   "uSame": 2,
+   "wallMedian": {
+    "long": 0.0034999999986030164,
+    "mvp": 3.300500000000466,
+    "shipped": 0.003000000002793968
+   }
+  },
+  "9": {
+   "H": {
+    "allMax": 7.483017501686701e-06,
+    "allMed": 6.9701256560144795e-06,
+    "dCritMax": 9.887374829986584e-08,
+    "dCritMed": 8.933385231557622e-08,
+    "dCritMin": 7.979395633128661e-08,
+    "mvpHigher": 2,
+    "n": 2,
+    "samePoint": 0,
+    "shippedHigher": 0,
+    "tie": 0
+   },
+   "S": {
+    "allMax": 0.00240768895954091,
+    "allMed": 0.00226858104385097,
+    "dCritMax": 0.0026713932517594685,
+    "dCritMed": 0.002486865400022964,
+    "dCritMin": 0.0023023375482864594,
+    "mvpHigher": 2,
+    "n": 2,
+    "samePoint": 0,
+    "shippedHigher": 0,
+    "tie": 0
+   },
+   "gradMedian": {
+    "gLH": 0.03845030267513038,
+    "gLS": 1.170892798008083,
+    "gMH": 6.862421741971048e-06,
+    "gMS": 4.3362824442283454e-05,
+    "gQH": 0.03845026874671475,
+    "gQS": 1.1708927422304782
+   },
+   "label": "D10 IV-MODERATE",
+   "longConv": 2,
+   "mvpHOk": 2,
+   "mvpNearTie": 0,
+   "mvpSOk": 2,
+   "reps": 2,
+   "shipConv": 2,
+   "uSame": 2,
+   "wallMedian": {
+    "long": 0.003999999999068677,
+    "mvp": 4.426500000001397,
+    "shipped": 0.0034999999986030164
+   }
+  },
+  "10": {
+   "H": {
+    "allMax": 1.0529675006570177e-05,
+    "allMed": 9.388306950110226e-06,
+    "dCritMax": 2.246635375513506e-07,
+    "dCritMed": 2.111640284852001e-07,
+    "dCritMin": 1.976645194190496e-07,
+    "mvpHigher": 2,
+    "n": 2,
+    "samePoint": 0,
+    "shippedHigher": 0,
+    "tie": 0
+   },
+   "S": {
+    "allMax": 0.0016571280099553134,
+    "allMed": 0.0012616333209200855,
+    "dCritMax": 0.0012093339048320217,
+    "dCritMed": 0.000784574702915819,
+    "dCritMin": 0.00035981550099961623,
+    "mvpHigher": 2,
+    "n": 2,
+    "samePoint": 0,
+    "shippedHigher": 0,
+    "tie": 0
+   },
+   "gradMedian": {
+    "gLH": 0.0862064919004979,
+    "gLS": 0.4019659822773747,
+    "gMH": 2.839311008528966e-05,
+    "gMS": 3.386517732906213e-05,
+    "gQH": 0.08620649722956841,
+    "gQS": 0.40196600803454885
+   },
+   "label": "D11 IV-WEAK",
+   "longConv": 2,
+   "mvpHOk": 2,
+   "mvpNearTie": 0,
+   "mvpSOk": 2,
+   "reps": 2,
+   "shipConv": 2,
+   "uSame": 2,
+   "wallMedian": {
+    "long": 0.005,
+    "mvp": 4.48,
+    "shipped": 0.0035000000009313224
+   }
+  },
+  "11": {
+   "H": {
+    "allMax": 1.1912955101847861e-05,
+    "allMed": 1.1800828249049493e-05,
+    "dCritMax": 1.5750894988286746e-07,
+    "dCritMed": 1.2882827604698832e-07,
+    "dCritMin": 1.0014760221110919e-07,
+    "mvpHigher": 2,
+    "n": 2,
+    "samePoint": 0,
+    "shippedHigher": 0,
+    "tie": 0
+   },
+   "S": {
+    "allMax": 0.0028034207802930533,
+    "allMed": 0.0023078701658845215,
+    "dCritMax": 0.002160125132121493,
+    "dCritMed": 0.0019520926997316224,
+    "dCritMin": 0.0017440602673417516,
+    "mvpHigher": 2,
+    "n": 2,
+    "samePoint": 0,
+    "shippedHigher": 0,
+    "tie": 0
+   },
+   "gradMedian": {
+    "gLH": 0.04272639859692617,
+    "gLS": 0.8403515129984385,
+    "gMH": 9.29620824763333e-06,
+    "gMS": 4.7393378110882616e-05,
+    "gQH": 0.042726408011617416,
+    "gQS": 0.8403515716182142
+   },
+   "label": "D12 IV-VERYWEAK",
+   "longConv": 2,
+   "mvpHOk": 2,
+   "mvpNearTie": 0,
+   "mvpSOk": 2,
+   "reps": 2,
+   "shipConv": 2,
+   "uSame": 2,
+   "wallMedian": {
+    "long": 0.005,
+    "mvp": 3.850999999998603,
+    "shipped": 0.0034999999986030164
+   }
+  },
+  "12": {
+   "H": {
+    "allMax": 9.717554149177299e-06,
+    "allMed": 8.466307845350282e-06,
+    "dCritMax": 1.6293459026428536e-07,
+    "dCritMed": 1.3351206007428118e-07,
+    "dCritMin": 1.04089529884277e-07,
+    "mvpHigher": 2,
+    "n": 2,
+    "samePoint": 0,
+    "shippedHigher": 0,
+    "tie": 0
+   },
+   "S": {
+    "allMax": 1.2317052465071754e-05,
+    "allMed": 1.0696353060899236e-05,
+    "dCritMax": 3.3646762176431366e-07,
+    "dCritMed": 2.422780731592411e-07,
+    "dCritMin": 1.4808852455416854e-07,
+    "mvpHigher": 2,
+    "n": 2,
+    "samePoint": 0,
+    "shippedHigher": 0,
+    "tie": 0
+   },
+   "gradMedian": {
+    "gLH": 0.052514965709349326,
+    "gLS": 0.05377058887034991,
+    "gMH": 1.5306866885111958e-06,
+    "gMS": 2.0421353497113156e-05,
+    "gQH": 0.05251497992020404,
+    "gQS": 0.05377060361411168
+   },
+   "label": "D13 EXOG-NULL",
+   "longConv": 2,
+   "mvpHOk": 2,
+   "mvpNearTie": 0,
+   "mvpSOk": 2,
+   "reps": 2,
+   "shipConv": 2,
+   "uSame": 2,
+   "wallMedian": {
+    "long": 0.004499999999534338,
+    "mvp": 3.835,
+    "shipped": 0.003999999999068677
+   }
+  },
+  "13": {
+   "H": {
+    "allMax": 1.3320408820322038e-05,
+    "allMed": 1.0384731619399179e-05,
+    "dCritMax": 3.777659429715641e-08,
+    "dCritMed": 3.3761185846969965e-08,
+    "dCritMin": 2.9745777396783524e-08,
+    "mvpHigher": 2,
+    "n": 2,
+    "samePoint": 0,
+    "shippedHigher": 0,
+    "tie": 0
+   },
+   "S": {
+    "allMax": 0.0029173257831521388,
+    "allMed": 0.0026796492289699863,
+    "dCritMax": 0.0016392095152610864,
+    "dCritMed": 0.0012176371827408161,
+    "dCritMin": 0.0007960648502205458,
+    "mvpHigher": 2,
+    "n": 2,
+    "samePoint": 0,
+    "shippedHigher": 0,
+    "tie": 0
+   },
+   "gradMedian": {
+    "gLH": 0.018883793018176217,
+    "gLS": 0.4364793207756179,
+    "gMH": 4.551559129595262e-06,
+    "gMS": 5.3548632195088424e-05,
+    "gQH": 0.018883362784549714,
+    "gQS": 0.43647872072227756
+   },
+   "label": "D15 CURV-INTERIOR",
+   "longConv": 2,
+   "mvpHOk": 2,
+   "mvpNearTie": 0,
+   "mvpSOk": 2,
+   "reps": 2,
+   "shipConv": 2,
+   "uSame": 2,
+   "wallMedian": {
+    "long": 0.004000000001396983,
+    "mvp": 3.868499999998603,
+    "shipped": 0.0035000000009313224
+   }
+  },
+  "14": {
+   "H": {
+    "allMax": 1.1685215500141163e-05,
+    "allMed": 1.1426807875444638e-05,
+    "dCritMax": 3.844564133714812e-08,
+    "dCritMed": 3.6320745522289144e-08,
+    "dCritMin": 3.419584970743017e-08,
+    "mvpHigher": 2,
+    "n": 2,
+    "samePoint": 0,
+    "shippedHigher": 0,
+    "tie": 0
+   },
+   "S": {
+    "allMax": 0.005868750654724475,
+    "allMed": 0.004726220738057861,
+    "dCritMax": 0.0036120957328904524,
+    "dCritMed": 0.0031833504023417447,
+    "dCritMin": 0.002754605071793037,
+    "mvpHigher": 2,
+    "n": 2,
+    "samePoint": 0,
+    "shippedHigher": 0,
+    "tie": 0
+   },
+   "gradMedian": {
+    "gLH": 0.02639085128208762,
+    "gLS": 0.5136880343314942,
+    "gMH": 6.967049159811722e-06,
+    "gMS": 9.692548985640315e-05,
+    "gQH": 0.02639113123592551,
+    "gQS": 0.5136867903487996
+   },
+   "label": "D16 CURV-BOUNDARY",
+   "longConv": 2,
+   "mvpHOk": 2,
+   "mvpNearTie": 0,
+   "mvpSOk": 2,
+   "reps": 2,
+   "shipConv": 2,
+   "uSame": 2,
+   "wallMedian": {
+    "long": 0.003999999999068677,
+    "mvp": 4.67,
+    "shipped": 0.0035000000009313224
+   }
+  },
+  "15": {
+   "H": {
+    "allMax": 4.96753775394319e-07,
+    "allMed": 4.5027996558569174e-07,
+    "dCritMax": 3.365833833868237e-09,
+    "dCritMed": 2.476692628761157e-09,
+    "dCritMin": 1.5875514236540766e-09,
+    "mvpHigher": 0,
+    "n": 2,
+    "samePoint": 2,
+    "shippedHigher": 0,
+    "tie": 2
+   },
+   "S": {
+    "allMax": 0.0005146246052728767,
+    "allMed": 0.0004871564878158517,
+    "dCritMax": 0.0011770866670062219,
+    "dCritMed": 0.0011170024104494303,
+    "dCritMin": 0.0010569181538926387,
+    "mvpHigher": 2,
+    "n": 2,
+    "samePoint": 0,
+    "shippedHigher": 0,
+    "tie": 0
+   },
+   "gradMedian": {
+    "gLH": 0.049574929406048795,
+    "gLS": 1.5945332181743763,
+    "gMH": 4.4847681124338115e-06,
+    "gMS": 0.00013819239086387822,
+    "gQH": 0.049574985716560604,
+    "gQS": 1.5945333334599352
+   },
+   "label": "D17 SHARE-BOUNDARY",
+   "longConv": 2,
+   "mvpHOk": 2,
+   "mvpNearTie": 0,
+   "mvpSOk": 2,
+   "reps": 2,
+   "shipConv": 2,
+   "uSame": 2,
+   "wallMedian": {
+    "long": 0.005,
+    "mvp": 4.155000000002328,
+    "shipped": 0.003999999999068677
+   }
+  },
+  "16": {
+   "H": {
+    "allMax": 8.478782724741056e-06,
+    "allMed": 8.116100847109595e-06,
+    "dCritMax": 6.211188718907579e-08,
+    "dCritMed": 5.5644292729084555e-08,
+    "dCritMin": 4.917669826909332e-08,
+    "mvpHigher": 2,
+    "n": 2,
+    "samePoint": 0,
+    "shippedHigher": 0,
+    "tie": 0
+   },
+   "S": {
+    "allMax": 0.0016285339648718844,
+    "allMed": 0.0015425243144560666,
+    "dCritMax": 0.0010112011525009734,
+    "dCritMed": 0.0010069126465879208,
+    "dCritMin": 0.0010026241406748682,
+    "mvpHigher": 2,
+    "n": 2,
+    "samePoint": 0,
+    "shippedHigher": 0,
+    "tie": 0
+   },
+   "gradMedian": {
+    "gLH": 0.026284007859089794,
+    "gLS": 0.6179305833242665,
+    "gMH": 1.035260766002466e-06,
+    "gMS": 0.00014291146044342892,
+    "gQH": 0.026283997556220125,
+    "gQS": 0.617930581370274
+   },
+   "label": "D18 MISSPEC-QUAIDS (AIDS fit)",
+   "longConv": 2,
+   "mvpHOk": 2,
+   "mvpNearTie": 0,
+   "mvpSOk": 2,
+   "reps": 2,
+   "shipConv": 2,
+   "uSame": 2,
+   "wallMedian": {
+    "long": 0.004499999999534338,
+    "mvp": 3.873500000000931,
+    "shipped": 0.0035000000009313224
+   }
+  },
+  "17": {
+   "H": {
+    "allMax": 1.5065508455718371e-05,
+    "allMed": 1.3618128823480926e-05,
+    "dCritMax": 2.3712684793508743e-07,
+    "dCritMed": 1.8381014044166477e-07,
+    "dCritMin": 1.3049343294824212e-07,
+    "mvpHigher": 2,
+    "n": 2,
+    "samePoint": 0,
+    "shippedHigher": 0,
+    "tie": 0
+   },
+   "S": {
+    "allMax": 0.0020159153019789853,
+    "allMed": 0.0018292531634812193,
+    "dCritMax": 0.002131832614786333,
+    "dCritMed": 0.0017557158610799206,
+    "dCritMin": 0.001379599107373508,
+    "mvpHigher": 2,
+    "n": 2,
+    "samePoint": 0,
+    "shippedHigher": 0,
+    "tie": 0
+   },
+   "gradMedian": {
+    "gLH": 0.05362765200800367,
+    "gLS": 0.8930129379081109,
+    "gMH": 1.4644285784015665e-06,
+    "gMS": 5.7134030839733896e-05,
+    "gQH": 0.05362766142269492,
+    "gQS": 0.8930129538953224
+   },
+   "label": "D21 HET",
+   "longConv": 2,
+   "mvpHOk": 2,
+   "mvpNearTie": 0,
+   "mvpSOk": 2,
+   "reps": 2,
+   "shipConv": 2,
+   "uSame": 2,
+   "wallMedian": {
+    "long": 0.004499999999534338,
+    "mvp": 3.795,
+    "shipped": 0.004000000001396984
+   }
+  },
+  "18": {
+   "H": {
+    "allMax": 3.442947616863999e-05,
+    "allMed": 3.099862020092183e-05,
+    "dCritMax": 8.250033189938222e-07,
+    "dCritMed": 6.017757598897333e-07,
+    "dCritMin": 3.7854820078564444e-07,
+    "mvpHigher": 2,
+    "n": 2,
+    "samePoint": 0,
+    "shippedHigher": 0,
+    "tie": 0
+   },
+   "S": {
+    "allMax": 0.006604101083190527,
+    "allMed": 0.006549849017613182,
+    "dCritMax": 0.03132431230108068,
+    "dCritMed": 0.02645183944461138,
+    "dCritMin": 0.02157936658814208,
+    "mvpHigher": 2,
+    "n": 2,
+    "samePoint": 0,
+    "shippedHigher": 0,
+    "tie": 0
+   },
+   "gradMedian": {
+    "gLH": 0.08502282984323982,
+    "gLS": 4.261010194106518,
+    "gMH": 4.812683584987099e-06,
+    "gMS": 0.001540033700564436,
+    "gQH": 0.08502282096145562,
+    "gQS": 4.261010171191515
+   },
+   "label": "D22 CLUSTER",
+   "longConv": 2,
+   "mvpHOk": 2,
+   "mvpNearTie": 0,
+   "mvpSOk": 2,
+   "reps": 2,
+   "shipConv": 2,
+   "uSame": 2,
+   "wallMedian": {
+    "long": 0.015999999998603017,
+    "mvp": 7.121500000001397,
+    "shipped": 0.00800000000046566
+   }
+  },
+  "19": {
+   "H": {
+    "allMax": 1.0860289077110896e-05,
+    "allMed": 9.136750739862504e-06,
+    "dCritMax": 1.2581270425471303e-07,
+    "dCritMed": 9.797745548212333e-08,
+    "dCritMin": 7.014220670953364e-08,
+    "mvpHigher": 2,
+    "n": 2,
+    "samePoint": 0,
+    "shippedHigher": 0,
+    "tie": 0
+   },
+   "S": {
+    "allMax": 0.0016634824696258876,
+    "allMed": 0.0012509950352597166,
+    "dCritMax": 0.001127906807198542,
+    "dCritMed": 0.0006657656791837496,
+    "dCritMin": 0.00020362455116895717,
+    "mvpHigher": 2,
+    "n": 2,
+    "samePoint": 0,
+    "shippedHigher": 0,
+    "tie": 0
+   },
+   "gradMedian": {
+    "gLH": 0.0517903682606402,
+    "gLS": 0.5477769391859509,
+    "gMH": 1.3046097535607258e-05,
+    "gMS": 2.7868019003562946e-05,
+    "gQH": 0.051790356714320744,
+    "gQS": 0.5477769658313035
+   },
+   "label": "D23 IV-L3",
+   "longConv": 2,
+   "mvpHOk": 2,
+   "mvpNearTie": 0,
+   "mvpSOk": 2,
+   "reps": 2,
+   "shipConv": 2,
+   "uSame": 2,
+   "wallMedian": {
+    "long": 0.007000000001862646,
+    "mvp": 7.0880000000004655,
+    "shipped": 0.006499999999068678
+   }
+  },
+  "20": {
+   "H": {
+    "allMax": 1.3380056330780654e-05,
+    "allMed": 1.1970446554460112e-05,
+    "dCritMax": 4.9509750965626154e-08,
+    "dCritMed": 4.504971684582415e-08,
+    "dCritMin": 4.058968272602215e-08,
+    "mvpHigher": 2,
+    "n": 2,
+    "samePoint": 0,
+    "shippedHigher": 0,
+    "tie": 0
+   },
+   "S": {
+    "allMax": 0.006795735768990563,
+    "allMed": 0.003805790701226247,
+    "dCritMax": 0.008280607116766703,
+    "dCritMed": 0.004208110958565214,
+    "dCritMin": 0.00013561480036372586,
+    "mvpHigher": 2,
+    "n": 2,
+    "samePoint": 0,
+    "shippedHigher": 0,
+    "tie": 0
+   },
+   "gradMedian": {
+    "gLH": 0.033438176316735735,
+    "gLS": 0.6262639042020623,
+    "gMH": 6.448175327022909e-06,
+    "gMS": 9.075336038222302e-05,
+    "gQH": 0.03343817649437142,
+    "gQS": 0.6262639033138839
+   },
+   "label": "D24 CURV-VIOLATED",
+   "longConv": 2,
+   "mvpHOk": 2,
+   "mvpNearTie": 0,
+   "mvpSOk": 2,
+   "reps": 2,
+   "shipConv": 2,
+   "uSame": 2,
+   "wallMedian": {
+    "long": 0.003999999999068677,
+    "mvp": 3.8694999999995345,
+    "shipped": 0.004500000001862645
+   }
+  }
+ },
+ "checks": {
+  "asymMS": 0.0,
+  "asymQS": 2.7755575615628914e-17,
+  "mvpCritErr": 7.105427357601002e-15,
+  "mvpHCritErr": 7.105427357601002e-15,
+  "shipHomogCritErr": 5.598174368515174e-09,
+  "shipSymcCritErr": 0.0005845430157762621
+ },
+ "failedReplications": [],
+ "hDisagreeRows": 38,
+ "nReplications": 40
+}

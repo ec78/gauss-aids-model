@@ -133,14 +133,20 @@ all eight binding designs pass C1-C3 in both target families, and the
 independent review found no blocking finding. The claim is only the
 protocol section 2.1 wording for the private `_quaidsSymMvpFit`
 (iterated AIDS, symmetric, unweighted); it is dev-only and changes no
-shipped behaviour or tier. Next: A3 and A4 (D5 orders A4 last), then A5.
+shipped behaviour or tier. **A3 done** (exploratory, no claim;
+[`experiments/a3_comparison/RESULTS.md`](experiments/a3_comparison/RESULTS.md),
+independent review and responses in `REVIEW_A3.md`): on 20 E1 designs
+both estimators returned results everywhere; the MVP and shipped
+`quaidsFit()` are different estimators in both the homogeneity-only and
+the symmetric model, with differences of about 1e-5 and 1e-3 to 1e-2.
+Next: A4, then A5.
 
 | Stage | Content | Gate to next |
 | --- | --- | --- |
 | A0 | Re-issue the symmetry freeze manifest accepting the additions-only changes to `src/quaids.sdf` and `tests/quaidsfixtures.src` (decision O1, 2026-12-23); record it in design section 14. Not part of the roadmap PR. | Independent check that the diffs are additions only and the frozen procedure is unchanged; owner approval. |
 | A1 | Covariance protocol (D4): sandwich primary with the two-step (generated `u`) correction, full-procedure bootstrap as the check; coverage targets, DGPs from E1, fresh seed blocks. | Frozen protocol, independent review, owner approval. |
 | A2 | Run the covariance study (dev, then confirmatory). | Results plus independent review; owner approval. |
-| A3 | Descriptive comparison of the MVP with shipped `quaidsFit()` (D6). Point estimates only, no claim. | Review; owner approval. |
+| A3 | Descriptive comparison of the MVP with shipped `quaidsFit()` (D6). Point estimates only, no claim. **Done** (exploratory): [RESULTS](experiments/a3_comparison/RESULTS.md). | Review (done, `REVIEW_A3.md`); owner approval. |
 | A4 | QUAIDS no-result seeds (D5): separate exploratory protocol on the 10 seeds (start design, continuation, scaling, identification). | Review; owner decision whether QUAIDS can enter D-C1 or stays AIDS-only. |
 | A5 | Go/no-go memo for D-C1 productization: scope (AIDS only or AIDS + QUAIDS), covariance method, default status (O7). | Owner approval opens D-C1. |
 
@@ -469,8 +475,8 @@ D-C1; D-C3 and most later items wait for D-C1.
 
 **0.7.0: exogenous mode and applied welfare.** Released 2026-12-31:
 all items below merged; release step O12 merged as PR #47 (`9ab6b83`),
-tagged `v0.7.0`, GitHub release published (see O12). Next: A3 and E2
-(in progress, below), then 0.8.0.
+tagged `v0.7.0`, GitHub release published (see O12). A3 done
+(exploratory) and E2 merged (#49); next: A4, A5, E3, then 0.8.0.
 - D-C2.5: public integration of the exogenous mode (alongside the
   mandatory-IV default, with a printed warning), the endogeneity test
   reported by default and weak-IV reporting (public API, version bump),
@@ -478,7 +484,7 @@ tagged `v0.7.0`, GitHub release published (see O12). Next: A3 and E2
 - D-C4 scenario engine, first public slice (household CV/EV and
   weighted aggregation, with strata/FPC as implemented in D-C4.3).
 - In parallel, dev-only (no release content beyond records): A3
-  comparison and E2 data sourcing; F1 CI review. F7 is recorded as
+  comparison (done) and E2 data sourcing (merged, #49); F1 CI review. F7 is recorded as
   required fixes for a future TVP protocol only (O14).
 
 **0.8.0: opt-in full-information estimator.**

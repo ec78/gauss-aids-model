@@ -83,8 +83,11 @@ inherits the fitted model's tier.
 - **A (direct LM):** A0 done (#18); A1 frozen (#31); P2 (#30) and P3
   (#29) done; **A2 done, verdict PASS** (#36,
   `dev/experiments/a2_covariance/RESULTS.md`; claim limited to the
-  private `_quaidsSymMvpFit`). Next: A3 and A4 (D5 orders A4 last), then
-  A5.
+  private `_quaidsSymMvpFit`). **A3 done** (exploratory, no claim;
+  `dev/experiments/a3_comparison/RESULTS.md`, review `REVIEW_A3.md`): the
+  MVP and shipped `quaidsFit()` are different estimators of both the
+  homogeneity-only and the symmetric model; no failures on 1,950
+  replications. Next: A4 (QUAIDS no-result seeds), then A5.
 - **C (TVP):** T0 done (#19); T1 done (#28); T2 done (#35, #38), BFGS does
   not ship; **speed-up parked** (owner decision O9, 2026-12-25; no speed
   claim, library unchanged, any retry is a new design and protocol with
@@ -110,8 +113,7 @@ inherits the fitted model's tier.
   after 0.7.0, owner decision O11, 2026-12-26; `src/pubtable_quaids.src`
   and the D-C2.2 manifest stay unchanged). D-C4.4 validation run done,
   reviewed and merged (#43, O10). In 0.7.0.
-- **E:** E1 merged (#21). E2 done pending merge (branch
-  `ec78/e2-data-sourcing`; owner decisions in
+- **E:** E1 merged (#21). E2 merged (#49, `cc51dd8`; owner decisions in
   `dev/experiments/e2_data_sourcing/SOURCING.md` section 7: `food.dta`
   committed with attribution in `tests/fixtures/published/poi_food/`,
   QUAIDS reference Poi 2002/2008, ENIGH as the real-data holdout, EASI
@@ -121,9 +123,10 @@ inherits the fitted model's tier.
   `Get-CalRecordDir` (`$ResultsDir`/`$resultsDir`) and results-review
   nits N2, N5, N7. Branch `ec78/tvp-boundary-inference-b0` still exists
   after its merge; keep it.
-- **Next (recommended):** in progress: A3 (descriptive comparison of
-  the MVP with `quaidsFit()`) and E2 (real-data sourcing; memo drafted,
-  owner decisions pending); then 0.8.0 per the roadmap.
+- **Next (recommended):** A3 done (branch `ec78/a3-mvp-comparison`,
+  owner-approved for PR); E2 merged (PR #49, `cc51dd8`; owner decisions in
+  `dev/experiments/e2_data_sourcing/SOURCING.md` section 7); next: A4, A5,
+  E3 and 0.8.0 per the roadmap.
 
 **TVP speed stages T1 (design, PR 28) and T2 (study, PR 35), 2026-12-23
 to 2026-12-25, both merged; T2 result: BFGS does not ship; speed-up parked
