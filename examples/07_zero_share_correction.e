@@ -28,10 +28,13 @@ print "Fraction of zero shares per good:" (meanc(w .== 0))';
 /* ---------------------------------------------------------------------
 ** 1. Unconstrained (aCtl = quaidsSetHomogeneity(aCtl, 0))
 **
-** The correction sits on top of the base model and inherits its tier.
-** LA-AIDS (Stable) is used here; with aCtl.maxiter > 1 the corrected
-** second stage iterates the translog price index and needs the same
-** convergence checks as any iterated fit.
+** The zero-share correction itself is Experimental, whatever the base
+** model: its standard errors are simplified (not a full sandwich) and
+** adding-up holds only approximately (README.md's support tiers). Only
+** the base model here, LA-AIDS, is Stable: it avoids the translog
+** iteration, so the corrected second stage has no convergence question.
+** With aCtl.maxiter > 1 it iterates, and needs the same convergence
+** checks as any iterated fit.
 ** --------------------------------------------------------------------- */
 
 aCtl = quaidsControlCreate();

@@ -100,7 +100,8 @@ try {
         "examples\quaids_uncompensated_elasticities.tex",
         "examples\quaids_compensated_elasticities.csv",
         "examples\quaids_workflow",
-        "examples\blanciforti_results.csv"
+        "examples\blanciforti_results.csv",
+        "examples\blanciforti_results.txt"
     )
     foreach ($relPath in $generatedTestFiles) {
         $fullPath = Join-Path $stageRoot $relPath

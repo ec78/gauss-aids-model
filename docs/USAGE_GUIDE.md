@@ -204,9 +204,11 @@ modest, evidence-backed mitigation, not a guarantee -- always check
 `qOut.converged` and `qOut.iterations` after any iterated fit before
 trusting the result.
 
-**What `qOut.converged == 1` proves, and what it does not**: it means the
-iteration's relative parameter change fell below `aCtl.err` before
-`aCtl.maxiter` was reached -- nothing more. It does **not** prove the fixed
+**What `qOut.converged == 1` proves, and what it does not**: for an
+iterated fit it means the relative parameter change at the last iteration
+was at most `aCtl.err`, possibly on the final allowed iteration -- nothing
+more (a one-step fit, `aCtl.maxiter = 1`, always reports `converged = 1`
+with 0 iterations). It does **not** prove the fixed
 point found is unique or that it is the fixed point you intended -- the
 sweep's own "converged-but-wrong" bucket (19%/21.5% above) is exactly a fit
 that passes this tolerance test while landing far from the true answer.
@@ -279,7 +281,7 @@ call.
 | `qOut.converged == 1` | the iteration met `aCtl.err` within `aCtl.maxiter` | that the fixed point is the intended one |
 | cheap `NO-CAUTION` | no visible sign of failure in the returned structure | stability, or correctness |
 | `startStable == 1` | no instability observed on the fixed 8-restart grid plus probe | correctness, uniqueness, global optimality, valid standard errors |
-| `outsideEvidence == 0` | the call used the evidence configuration (`homogenous = 1`, unweighted, default `b0`) | that your data are inside the evidence envelope |
+| `outsideEvidence == 0` | the call used the evidence configuration (homogeneity imposed, unweighted, default `b0`) | that your data are inside the evidence envelope |
 
 **Workflow helpers.** `quaidsWorkflowFit()`, `quaidsWorkflowScenarioFit()`
 and `quaidsSurveyWorkflowFit()` always run the cheap tier and echo it in
@@ -292,7 +294,7 @@ Label workflow output "stability not established" unless you run
 **Known limitations.**
 - A fit that is wrong only in the nuisance `u` row (with its structural
   coefficients close to the truth) is usually not flagged.
-- Weights and `homogenous = 0` are run, not rejected. The multi-start tier
+- Weighted and unconstrained (homogeneity not imposed) fits are run, not rejected. The multi-start tier
   then does not run the probe, so it always returns `startStable = 0`
   (`PROBE-FAILED` unless an earlier status applies), and both tiers set
   `outsideEvidence = 1`. A user `b0` sets
@@ -308,7 +310,7 @@ multi-start tier flagged:
 - none of the 19 clean correct fits.
 
 The held-out evaluation (independently reviewed;
-[results](https://github.com/ec78/gauss-aids-model/blob/master/dev/experiments/pr202_stability_d5/RESULTS.md)) **failed the binding false-alarm gate for QUAIDS**:
+[results](https://github.com/ec78/gauss-aids-model/blob/master/dev/experiments/pr202_stability_d5/RESULTS.md)) **failed the binding false-alarm gate (at most 10% of correct fits flagged) for QUAIDS**:
 13/95 = 13.7% (CP95 7.5-22.3%) of correctly converged QUAIDS fits were
 flagged, above the 10% ceiling. AIDS passed at 2/159 = 1.3%. Every
 known-wrong structural case was detected (AIDS 27/27, QUAIDS 51/51); fits
@@ -431,22 +433,43 @@ if called on a `qOut.homogeneous == 1` fit.
 
 ## Is QUAIDS Needed? (`quaidsQuadraticTest`)
 
-If `aCtl.linear = 0` (QUAIDS) and the fit is unconstrained (`quaidsSetHomogeneity(aCtl, 0)`, same
-unconstrained-fit requirement as above),
 [quaidsQuadraticTest](command-reference/quaidsQuadraticTest.md) is a Wald
-test of whether the quadratic log-expenditure term is actually needed --
-a failure to reject means plain AIDS (`aCtl.linear = 1`, simpler, more
-numerically stable, see "Choosing A Model" above) fits just as well:
+test that the quadratic log-expenditure coefficients are all zero. It
+needs its own fit: one that has the quadratic term (`aCtl.linear = 0`) and
+is unconstrained (homogeneity not imposed), so the LA-AIDS `qOut` above
+cannot be reused. Fit it separately, here as iterated QUAIDS, which is
+Experimental, so check convergence first (as in
+`examples/04_hypothesis_tests.e`):
 
 ```gauss
-{ statQ, pvalQ, dfQ } = quaidsQuadraticTest(qOut);
+aCtlQ = quaidsControlCreate();
+aCtlQ.linear = 0;      // with the quadratic term ...
+aCtlQ.maxiter = 100;   // ... and the iterated translog index: QUAIDS
+aCtlQ = quaidsSetHomogeneity(aCtlQ, 0);
+
+qOutQ = quaidsFit(w, intcpt, prices, totexp, instr, aCtlQ);
+if not qOutQ.converged;
+    print "QUAIDS did not converge -- do not read the quadratic-term test.";
+    end;
+endif;
+
+{ statQ, pvalQ, dfQ } = quaidsQuadraticTest(qOutQ);
 if pvalQ > 0.05;
-    print "Quadratic term not statistically justified -- consider AIDS.";
+    print "Insufficient evidence of a quadratic term.";
 endif;
 ```
 
-Only callable on a QUAIDS fit -- an AIDS fit (`aCtl.linear = 1`) never
-estimates the quadratic term at all, so there is nothing to test.
+Not rejecting is insufficient evidence of a quadratic term, not evidence
+that a model without it fits equally well. It supports considering
+iterated AIDS (`aCtl.linear = 1` with the same iterated index). Choosing
+LA-AIDS is a separate decision: it also replaces the translog index by the
+Stone index, trading approximation bias for the Stable tier (see "Choosing
+A Model" above).
+
+The test needs a fit with the quadratic term (`qOut.linear == 0`) and
+without imposed homogeneity; a one-step Stone QUAIDS fit
+(`aCtl.maxiter = 1`) also qualifies, but it is Experimental and is not
+LA-AIDS.
 
 ## Elasticities At Any Point
 

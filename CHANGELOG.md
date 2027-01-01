@@ -986,6 +986,12 @@ stay Experimental, and no protocol revision is planned.
 
 ## 0.5.0 - 2026-10-23
 
+**For users.** New: two TVP-AIDS fit checks, `quaidsTVPDiagnostics()`
+(cheap, no refit) and `quaidsTVPMultiStartDiagnostics()` (opt-in, about
+three full fits; set finite `tvpCtl.maxIters`/`maxTime`). Both need the
+optional `sslib` TVP module. Neither proves a global optimum. Upgrade: no
+code change needed.
+
 ### Added
 
 - `quaidsTVPDiagnostics()` and `quaidsTVPDiagOut`: a cheap, no-refit
@@ -1014,6 +1020,13 @@ stay Experimental, and no protocol revision is planned.
   boundary, supplies `Q` inference, or requires fitted `Q` vectors to agree.
 
 ## 0.4.0 - 2026-10-19
+
+**For users.** New: `tvpCtl.maxIters` and `tvpCtl.maxTime` cap the
+`quaidsTVPFit()` likelihood step; an exhausted cap returns with
+`tvOut.mleRetcode /= 0`. TVP-AIDS is now Supported within a narrow scope:
+diagonal `H`, finite caps, and a `tvOut.mleRetcode == 0` check on every
+fit, with no standard-error claim and no IV treatment of expenditure. Upgrade:
+no code change needed; the defaults give the same results as 0.3.0.
 
 ### Added
 
@@ -1189,6 +1202,13 @@ stay Experimental, and no protocol revision is planned.
   the generated `lib/quaids.lcg`).
 ## 0.3.0 - 2026-09-17
 
+**For users.** New: `quaidsTVPFit()`, `printQuaidsTVP()` and
+`quaidsTVPControlCreate()` estimate a time-varying-parameter AIDS model by
+Kalman filter, and `quaidsTVPStateToFullB()`/`quaidsTVPElasFit()` recover
+coefficients and elasticities. They are an optional module that needs the
+separately installed `sslib` package; core estimation does not. Upgrade: no
+code change needed.
+
 ### Added
 
 - `quaidsTVPFit()`/`printQuaidsTVP()`/`quaidsTVPControlCreate()`
@@ -1229,6 +1249,11 @@ stay Experimental, and no protocol revision is planned.
 
 ## 0.2.0 - 2026-09-11
 
+**For users.** New: `quaidsTrendFit()`/`printQuaidsTrend()`, a quick
+LA-AIDS check for a linear time trend in the demand coefficients (one Wald
+test of the whole trend block). It needs homogeneity imposed and uses
+simplified standard errors. Upgrade: no code change needed.
+
 ### Added
 
 - `quaidsTrendFit()`/`printQuaidsTrend()` (`src/quaidstrend.src`) --
@@ -1260,6 +1285,12 @@ stay Experimental, and no protocol revision is planned.
   it from there).
 
 ## 0.1.0 - 2026-09-10
+
+**For users.** The first public release and the first with a
+compatibility promise. Start from the README Quick Start and
+`docs/USAGE_GUIDE.md`; model support tiers are in
+`docs/FEATURE_SUPPORT_MATRIX.md`. Set homogeneity with
+`quaidsSetHomogeneity()`.
 
 First public alpha, completing every phase of `PUBLIC_RELEASE_ROADMAP.md`
 (PR-001 through PR-601, with PR-202 explicitly deferred and PR-203 handled

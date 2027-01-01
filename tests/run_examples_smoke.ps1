@@ -225,6 +225,7 @@ function Invoke-GaussBatch {
 # (kept in sync by hand across all three; see that script's own comment).
 $generatedFiles = @(
     "blanciforti_results.csv",
+    "blanciforti_results.txt",
     "quaids_coefficients.tex",
     "quaids_coefficients.md",
     "quaids_coefficients.csv",

@@ -68,7 +68,7 @@ tOut = quaidsTrendFit(w, intcpt, prices, totexp, instr, aCtl);
   in [quaidsFit](quaidsFit.md) to get the best possible point estimate;
   here the question is only "is there a hint of drift worth investigating
   further," and the Stone index's well-documented approximation bias (see
-  [quaidsFit](quaidsFit.md)'s own Milestone-3-era history) is a much
+  [quaidsFit](quaidsFit.md)) is a much
   smaller concern for a screen than for a reported final estimate.
 - **Homogeneity must be imposed (`quaidsGetHomogeneity(aCtl) == 1`).** The exact adding-up/homogeneity
   guarantee this proc relies on (below) only holds cleanly when the

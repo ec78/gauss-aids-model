@@ -93,7 +93,7 @@ held-out evaluation (under [`dev/PR202_STABILITY_D2_PROTOCOL.md`](https://github
 [results](https://github.com/ec78/gauss-aids-model/blob/master/dev/experiments/pr202_stability_d5/RESULTS.md)) confirmed that this tier alone does not detect wrong fits:
 it returned `NO-CAUTION` for all 27 structurally wrong AIDS fits and 46 of
 51 structurally wrong QUAIDS fits. The same evaluation failed the binding
-false-alarm gate for the multi-start tier on QUAIDS (13/95 = 13.7%,
+false-alarm gate (at most 10% of correct fits flagged) for the multi-start tier on QUAIDS (13/95 = 13.7%,
 above the 10% ceiling), so iterated AIDS and QUAIDS stay Experimental and
 neither tier carries a production claim. The evidence envelope is one synthetic DGP family (N = 5 goods, T = 3000).
 Every other dataset, including all real data, is outside it.

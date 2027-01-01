@@ -30,13 +30,25 @@
 ** path (../tests/...), which GAUSS resolves against the working
 ** directory.
 **
-** Adapting this to your own CSV: change the file name and the three
-** column lists in section 1 (shares, prices and total expenditure, one
-** share and one price per good, in the same good order), keep the ln()
-** of prices and expenditure if your file holds levels, pick an
-** instrument, and pass any demographic shifters instead of 0 as the
-** second argument. The coefficient slicing below uses qOut.n and
-** qOut.nint, so it works for any number of goods and shifters.
+** Adapting this to your own CSV -- edit only section 1:
+**   1. bundledData = 0. This turns off section 5, the comparison with
+**      an R reference computed for the bundled Blanciforti86 file only;
+**      for any other data it is meaningless (and its 4-good reference
+**      does not even conform with a different number of goods).
+**   2. The file name, and goodNames, shareVars and priceVars: one entry
+**      per good, in the same good order in all three (goodNames labels
+**      the columns of the exported CSV).
+**   3. The total-expenditure and instrument columns; keep the ln() of
+**      prices and expenditure if your file holds levels.
+**   4. shifters: 0 for none, or your demographic columns. The same
+**      variable is passed as the second argument of BOTH
+**      quaidsPreflight() and quaidsFit().
+**   5. The share renormalization: keep it only if your shares miss 1 by
+**      rounding (say up to 0.001). If rows miss 1 by more, fix the data
+**      (a missing or duplicated category) instead of rescaling it.
+**   6. Optionally outFile in section 7, the exported CSV's name.
+** The coefficient slicing below uses qOut.n and qOut.nint, so it works
+** for any number of goods and shifters.
 **
 ** Run from the examples/ directory:
 **   tgauss -b -x 00_real_data_quickstart.e
@@ -58,6 +70,9 @@ library quaids;
 ** step -- see docs/DATA_PREPARATION_GUIDE.md#2-price-and-expenditure-transformations-and-unit-consistency.
 ** --------------------------------------------------------------------- */
 
+bundledData = 1;   // 1 = the bundled Blanciforti86 file (runs the section 5
+                   // reference comparison); set 0 for your own data
+
 data = loadd("../tests/fixtures/published/blanciforti86_food32.csv");
 
 goodNames = "Food1"$|"Food2"$|"Food3"$|"Food4";
@@ -74,6 +89,8 @@ instr = ln(data[., "xAgg"]);          // total expenditure across all 11
                                       // logs, first-stage R^2 ~0.998).
                                       // Instrument selection:
                                       // docs/DATA_PREPARATION_GUIDE.md#5-instrument-selection-and-weak-instrument-diagnostics
+shifters = 0;                         // no demographic shifters here; for
+                                      // yours: shifters = data[., "hhsize"$|"region"];
 
 print "Observations:" rows(w) "years, " cols(w) "food categories:" goodNames';
 
@@ -86,8 +103,10 @@ print "Observations:" rows(w) "years, " cols(w) "food categories:" goodNames';
    missing or duplicated category). Row-normalizing is the standard fix
    for real, rounded data: dividing each share by its own row's sum
    forces exact adding-up while barely perturbing values that were
-   already within 0.1% of summing to 1. See
+   already within 0.1% of summing to 1. It is a rounding fix only: if
+   your rows miss 1 by more than rounding, fix the data instead. See
    docs/DATA_PREPARATION_GUIDE.md#1-budget-shares-and-total-expenditure. */
+print "Largest row-sum deviation before renormalizing:" maxc(abs(sumc(w') - 1));
 w = w./sumc(w');
 
 /* ---------------------------------------------------------------------
@@ -102,7 +121,7 @@ aCtl.linear = 1;     // LA-AIDS: the stable baseline -- see README.md's
 aCtl.maxiter = 1;    // "Model & Feature Support Tiers" table
 aCtl = quaidsSetHomogeneity(aCtl, 1);
 
-pOut = quaidsPreflight(w, 0, prices, totexp, instr, aCtl);
+pOut = quaidsPreflight(w, shifters, prices, totexp, instr, aCtl);
 call printQuaidsPreflight(pOut);
 
 if not pOut.ok;
@@ -114,7 +133,7 @@ endif;
 ** 3. Fit
 ** --------------------------------------------------------------------- */
 
-qOut = quaidsFit(w, 0, prices, totexp, instr, aCtl);
+qOut = quaidsFit(w, shifters, prices, totexp, instr, aCtl);
 
 if not qOut.converged;
     print "quaidsFit() did not converge.";
@@ -164,21 +183,30 @@ print "   on an unconstrained fit)";
 ** expected to agree closely but not bit-for-bit. If your own
 ** environment reproduces alpha/beta within the tolerance below, your
 ** GAUSS installation and this package are both working correctly.
+**
+** The reference is for the bundled file only, so this section runs only
+** when bundledData = 1 (section 1). Set bundledData = 0 for your own data.
 ** --------------------------------------------------------------------- */
 
-let alphaR[1, 4] = -0.329388137 0.032896406 0.292524909 1.003966821;
-let betaR[1, 4] = 0.373054464 0.100376128 -0.093012355 -0.380418237;
-tol = 0.05;
+if bundledData;
 
-maxDiff = maxc(maxc(abs((alphaHat|betaHat) - (alphaR|betaR))));
+    let alphaR[1, 4] = -0.329388137 0.032896406 0.292524909 1.003966821;
+    let betaR[1, 4] = 0.373054464 0.100376128 -0.093012355 -0.380418237;
+    tol = 0.05;
 
-print "";
-print "alpha (this fit):      " alphaHat;
-print "alpha (R reference):   " alphaR;
-print "beta  (this fit):      " betaHat;
-print "beta  (R reference):   " betaR;
-print "Max abs difference (expect <" tol "):" maxDiff;
-print "Matches within tolerance?" maxDiff < tol;
+    maxDiff = maxc(maxc(abs((alphaHat|betaHat) - (alphaR|betaR))));
+
+    print "";
+    print "alpha (this fit):      " alphaHat;
+    print "alpha (R reference):   " alphaR;
+    print "beta  (this fit):      " betaHat;
+    print "beta  (R reference):   " betaR;
+    print "Max abs difference (expect <" tol "):" maxDiff;
+    print "Matches within tolerance?" maxDiff < tol;
+else;
+    print "";
+    print "Section 5 skipped: the R reference applies to the bundled data only.";
+endif;
 
 /* ---------------------------------------------------------------------
 ** 6. Elasticities at the sample mean
@@ -202,11 +230,12 @@ call printQuaidsElas(elasOut);
 ** optional `pubtable` package).
 ** --------------------------------------------------------------------- */
 
+outFile = "blanciforti_results.csv";   // rename for your own data
 results = alphaHat | gammaHat | betaHat | elasOut.er';
-call saved(results, "blanciforti_results.csv", goodNames);
+call saved(results, outFile, goodNames);
 
 print "";
-print "Results written to examples/blanciforti_results.csv";
+print "Results written to " $+ outFile $+ " (in the working directory)";
 print "";
 print "Next: see examples/README.md for the rest of the suite (synthetic";
 print "data, chosen to isolate one feature at a time).";

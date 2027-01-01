@@ -58,9 +58,11 @@ print "Mean w (can be outside [0,1] -- see the comment above):" meanc(w)';
 ** quaidsControlCreate() returns a control struct. Two switches choose
 ** the model, and BOTH matter:
 **
-**   aCtl.linear   1 = no quadratic term (AIDS)
-**                 0 = quadratic log-expenditure term (QUAIDS)
-**   aCtl.maxiter  1 = one step with the Stone price index, no iteration
+**   aCtl.linear   (the quadratic term)
+**                 1 = without the quadratic log-expenditure term
+**                 0 = with it (the QUAIDS family)
+**   aCtl.maxiter  (the price index)
+**                 1 = one step with the Stone price index, no iteration
 **                 >1 = iterate the nonlinear translog price index
 **
 **   linear  maxiter   model (qOut.model)   support tier
@@ -136,9 +138,11 @@ print "=== The one-call quaids() wrapper (same fit, fuller printed report) ===";
 ** when you need the quadratic term (04_hypothesis_tests.e tests whether
 ** you do), and never use the result without these checks:
 **
-**   1. qOut.converged -- the iteration met its tolerance before
-**      maxiter. Necessary, not sufficient: a fit can converge to a
-**      wrong fixed point.
+**   1. qOut.converged -- the relative change at the last iteration was
+**      within aCtl.err (possibly on the last allowed iteration).
+**      Necessary, not sufficient: a fit can converge to a wrong fixed
+**      point. (A one-step fit, maxiter = 1, always reports 1 with 0
+**      iterations; the flag says nothing there.)
 **   2. quaidsStabilityDiagnostics(qOut) -- the cheap, struct-only check
 **      for visible signs of failure. NO-CAUTION does NOT establish that
 **      the fit is right.

@@ -104,24 +104,26 @@ library quaids;
 // total expenditure (treated as endogenous). instr: TxH instruments.
 // intcpt: TxK demographic shifters (not the constant), or 0 for none.
 aCtl = quaidsControlCreate();
-aCtl.linear = 1;   // 1 = AIDS/LA-AIDS (stable), 0 = QUAIDS (experimental)
-aCtl.maxiter = 1;  // 1 = one-step Stone-index LA-AIDS (stable, no
-                   // iteration to fail); see the support tiers section
-                   // below before raising this
+aCtl.linear = 1;   // quadratic term: 1 = without it, 0 = with it (QUAIDS)
+aCtl.maxiter = 1;  // price index: 1 = one-step Stone index, >1 = iterated
+                   // translog index. Only linear = 1 WITH maxiter = 1
+                   // (LA-AIDS) is Stable; see the support tiers below
 aCtl = quaidsSetHomogeneity(aCtl, 1);
 
 wfOut = quaidsWorkflowFit(w, intcpt, prices, totexp, instr, aCtl);
 
 if not wfOut.preflightOk;
-    // Non-gating by design -- wfOut.preflightWarnings/preflightErrors
-    // are counts of what preflight found. For the full diagnostic report,
-    // call quaidsPreflight()/printQuaidsPreflight() directly.
-    print "Preflight found data/design problems -- call quaidsPreflight() and printQuaidsPreflight() for details.";
+    // The workflow does not stop on its own: a hard preflight error
+    // (wfOut.preflightErrors > 0) means fix the data, not read the fit.
+    // quaidsPreflight()/printQuaidsPreflight() give the full report.
+    print "Preflight found hard data/design errors -- run quaidsPreflight() and printQuaidsPreflight(), fix the data, and refit.";
+    end;
 endif;
 
 if not wfOut.converged;
-    // qOut.converged==1 means the iteration's tolerance check passed,
-    // not that the fit is correct -- see the support tiers section.
+    // For an iterated fit, converged == 1 means the tolerance check
+    // passed, not that the fit is correct. A one-step LA-AIDS fit always
+    // reports converged = 1 with 0 iterations. See the support tiers.
     print "quaidsFit did not converge -- see wfOut.iterations/wfOut.finalErr.";
     end;
 endif;
@@ -177,9 +179,12 @@ In short: on a 200-seed synthetic sweep at default settings, iterated AIDS
 failed in 58% of runs and QUAIDS in 76% (never converging, or converging to
 a wrong answer).
 
-**What `qOut.converged == 1` proves, and what it does not**: it means the
-iteration's relative parameter change fell below `aCtl.err` before
-`aCtl.maxiter` was reached -- nothing more. It does **not** prove the fixed
+**What `qOut.converged == 1` proves, and what it does not**: for an
+iterated fit (`aCtl.maxiter > 1`) it means the relative parameter change
+at the last iteration was at most `aCtl.err`, which can happen on the
+final allowed iteration -- nothing more. A one-step fit (`aCtl.maxiter = 1`,
+LA-AIDS or Stone QUAIDS) has no iteration: it always reports
+`converged = 1`, `iterations = 0` and a missing `finalErr`. It does **not** prove the fixed
 point found is unique or that it is the fixed point you intended: a
 "converged-but-wrong" outcome in the sweep above is a fit that passes this
 exact tolerance check while still being far from the true answer. Full

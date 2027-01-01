@@ -61,9 +61,11 @@ endif;
 /* ---------------------------------------------------------------------
 ** 3. Is the QUAIDS quadratic term actually needed?
 **
-** This test needs an unconstrained QUAIDS fit (aCtl.linear = 0). Fit it
-** iterated, and check convergence before reading the test: an iterated
-** QUAIDS fit is Experimental (see 01_basic_estimation.e, section 5).
+** This test needs an unconstrained fit WITH the quadratic term
+** (aCtl.linear = 0); it does not itself require iteration. This example
+** chooses iterated QUAIDS, which is Experimental, so it checks
+** convergence before reading the test (see 01_basic_estimation.e,
+** section 5).
 **
 ** The synthetic data here is genuinely QUAIDS (a real, nonzero true
 ** lambda), so this test SHOULD reject -- a real, non-vacuous check that
@@ -93,9 +95,11 @@ if pvalQ < .05;
     print "  -> rejected: the quadratic term is needed (expected here -- the";
     print "     synthetic data was generated with a real quadratic term).";
 else;
-    print "  -> not rejected: a model without the quadratic term (LA-AIDS) would";
-    print "     fit as well, and is simpler and Stable -- see";
-    print "     docs/USAGE_GUIDE.md's 'Choosing A Model' section.";
+    print "  -> not rejected: insufficient evidence of a quadratic term (not";
+    print "     proof that a model without it fits equally well). That supports";
+    print "     considering iterated AIDS (linear = 1, same iterated index);";
+    print "     choosing LA-AIDS is a separate decision, since it also switches";
+    print "     to the Stone index -- see docs/USAGE_GUIDE.md, 'Choosing A Model'.";
 endif;
 
 print "";

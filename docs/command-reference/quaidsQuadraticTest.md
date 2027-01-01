@@ -61,10 +61,14 @@ aCtl.maxiter = 100;   // iterated QUAIDS (Experimental): check qOut.converged
 aCtl = quaidsSetHomogeneity(aCtl, 0);
 
 qOut = quaidsFit(w, intcpt, prices, totexp, instr, aCtl);
+if not qOut.converged;
+    print "QUAIDS did not converge -- do not read the quadratic-term test.";
+    end;
+endif;
 
 { stat, pval, df } = quaidsQuadraticTest(qOut);
 if pval > 0.05;
-    print "Quadratic term not statistically justified -- consider AIDS (aCtl.linear=1).";
+    print "Insufficient evidence of a quadratic term.";
 endif;
 ```
 

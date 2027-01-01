@@ -130,7 +130,7 @@ blocks as **stability not established** unless you also run the opt-in
 [quaidsStabilityMultiStart](quaidsStabilityMultiStart.md) on the same data
 and control structure and it returns `startStable = 1` (itself only "no
 instability observed on a fixed grid"; its held-out false-alarm gate
-failed for QUAIDS, see that page).
+(at most 10% of correct fits flagged) failed for QUAIDS, see that page).
 The echo is additive: `postValid` and every other field behave exactly as
 in 0.5.0.
 

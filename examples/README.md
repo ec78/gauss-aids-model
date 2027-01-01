@@ -26,12 +26,13 @@ Stone-index model, labelled `"Stone QUAIDS"` in `qOut.model`, which is
 Experimental and not LA-AIDS. The examples impose homogeneity with the
 setter, `aCtl = quaidsSetHomogeneity(aCtl, 1);`.
 
-Three examples fit an iterated model because the feature needs one, and
-say so where they do it:
+Three examples choose an iterated model, and say why where they do it:
 
-- `01` (section 5) fits QUAIDS to show the convergence and stability checks;
-- `04` (section 3) fits QUAIDS, because the quadratic-term test needs a
-  quadratic term;
+- `01` (section 5) chooses QUAIDS to show the convergence and stability
+  checks;
+- `04` (section 3) chooses iterated QUAIDS for the quadratic-term test.
+  The test needs the quadratic term, not iteration (a one-step Stone
+  QUAIDS fit would also qualify, and is also Experimental);
 - `10` starts from iterated AIDS and QUAIDS, because the curvature
   estimator iterates the translog price index.
 
@@ -80,7 +81,7 @@ procedure, see the [Troubleshooting guide](../docs/TROUBLESHOOTING_GUIDE.md#libr
 | 04 | [`04_hypothesis_tests.e`](04_hypothesis_tests.e) | `quaidsHomogeneityTest`, `quaidsJointTest`, `quaidsQuadraticTest` | LA-AIDS, then QUAIDS | -- |
 | 05 | [`05_elasticities_shares_slutzky.e`](05_elasticities_shares_slutzky.e) | `quaidsElasFit`, `quaidsSharesFit`, `quaidsSlutzky` at the mean and a counterfactual price scenario | LA-AIDS | -- |
 | 06 | [`06_welfare_analysis.e`](06_welfare_analysis.e) | `quaidsWelfareFit`/`printQuaidsWelfare` -- compensating/equivalent variation for a price change | LA-AIDS | -- |
-| 07 | [`07_zero_share_correction.e`](07_zero_share_correction.e) | `quaidsZeroFit`/`printQuaidsZero` -- Shonkwiler-Yen correction for corner solutions, unconstrained and homogeneity+symmetry-constrained | LA-AIDS | -- |
+| 07 | [`07_zero_share_correction.e`](07_zero_share_correction.e) | `quaidsZeroFit`/`printQuaidsZero` -- Shonkwiler-Yen correction for corner solutions, unconstrained and homogeneity+symmetry-constrained | LA-AIDS base; the correction is Experimental | -- |
 | 08 | [`08_robust_standard_errors.e`](08_robust_standard_errors.e) | `quaidsRobustFit`/`quaidsRobustCovariance`, `quaidsRobustBootstrapFit` -- heteroskedasticity- and cluster-robust SE | LA-AIDS | -- |
 | 09 | [`09_replicate_weights.e`](09_replicate_weights.e) | `quaidsReplicateWeightFit`/`printQuaidsReplicateWeight` -- a hand-built JK1 delete-one-cluster design | LA-AIDS | -- |
 | 10 | [`10_curvature_imposition.e`](10_curvature_imposition.e) | `quaidsCurvatureFit` (AIDS and QUAIDS), `quaidsCurvatureBootstrapFit`, `quaidsCurvatureBootstrapCI` | iterated AIDS and QUAIDS | `optmt` |
