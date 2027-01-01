@@ -32,7 +32,7 @@ documented validation and convergence limits -- see
 | --- | --- |
 | GAUSS 26 or later | Supported; release tests currently use GAUSS 26.1.4 |
 | Windows | Supported and tested release platform |
-| macOS and Linux | Expected to work for installed-library use, but not release-tested or supported for `0.1.0` |
+| macOS and Linux | Expected to work for installed-library use, but not release-tested or supported for the current release (0.7.0) |
 | PowerShell build/test scripts | Maintainer tooling for Windows; not part of the portable runtime API |
 
 - Core `quaidsFit()` estimation requires no external GAUSS package --
@@ -75,7 +75,8 @@ for options.
 This is the shortest supported path from raw data to a validated result:
 preflight diagnostics, estimation, a convergence check, predicted shares,
 elasticities, and robust standard errors, in one call. It uses LA-AIDS
-(`aCtl.maxiter = 1`), the **stable** baseline model -- see
+(`aCtl.linear = 1` and `aCtl.maxiter = 1`; both are needed), the
+**stable** baseline model -- see
 [Model & Feature Support Tiers](#model--feature-support-tiers) below
 before switching to iterated AIDS or QUAIDS, both of which are
 experimental and require checking `wfOut.converged`.
@@ -97,9 +98,9 @@ wfOut = quaidsWorkflowFit(w, intcpt, prices, totexp, instr, aCtl);
 
 if not wfOut.preflightOk;
     // Non-gating by design -- wfOut.preflightWarnings/preflightErrors
-    // summarize what preflight found. For the full diagnostic report,
+    // are counts of what preflight found. For the full diagnostic report,
     // call quaidsPreflight()/printQuaidsPreflight() directly.
-    print "Preflight found data/design problems -- see wfOut.preflightWarnings.";
+    print "Preflight found data/design problems -- call quaidsPreflight() and printQuaidsPreflight() for details.";
 endif;
 
 if not wfOut.converged;
@@ -137,7 +138,8 @@ below.
 
 | Component | Tier | Why |
 | --- | --- | --- |
-| LA-AIDS (`aCtl.maxiter = 1`) | **Stable** | One-step Stone price index -- no iteration, so no convergence-failure mode. Tradeoff: linear-approximation bias (synthetic-validation tolerance 1.20 vs. 0.10 for the iterated models). |
+| LA-AIDS (`aCtl.linear = 1`, `aCtl.maxiter = 1`) | **Stable** | One-step Stone price index -- no iteration, so no convergence-failure mode. Tradeoff: linear-approximation bias (synthetic-validation tolerance 1.20 vs. 0.10 for the iterated models). |
+| Stone QUAIDS (`aCtl.linear = 0`, `aCtl.maxiter = 1`; `qOut.model = "Stone QUAIDS"`) | Experimental | One-step Stone price index plus the quadratic term: a valid model, but **not** LA-AIDS, and no support tier has been measured for it. Before owner decision O16 (0.7.0 and earlier) it was labelled `"LA-AIDS"`, and the scenario engine reported it as Stable. |
 | Iterated AIDS (`aCtl.linear=1`, `aCtl.maxiter>1`) | Experimental | A committed 200-seed sweep measured 58% combined failure at default settings (39% never converges, 19% converges to a self-consistent but wrong answer). Always check `qOut.converged`. |
 | QUAIDS (`aCtl.linear=0`, `aCtl.maxiter>1`) -- `quaidsControlCreate()`'s actual default | Experimental (highest risk) | Same sweep measured 76% combined failure (54.5% never converges, 21.5% wrong). This is the library's own default combination -- do not rely on defaults without checking `qOut.converged`. |
 | Zero-share correction (`quaidsZeroFit`) | Experimental | Inherits the base model's convergence risk above, plus a simplified (non-sandwich) SE formula, approximate adding-up in corrected coefficients, and a known non-trappable `glm()` crash mode on some inputs. |
@@ -173,7 +175,7 @@ proves](docs/FEATURE_SUPPORT_MATRIX.md#what-each-stability-flag-proves).
 
 ## Main Features
 
-- LA-AIDS (`aCtl.maxiter = 1`, Stone price index), iterated AIDS
+- LA-AIDS (`aCtl.linear = 1`, `aCtl.maxiter = 1`, Stone price index), iterated AIDS
   (`aCtl.linear = 1`, `aCtl.maxiter > 1`, nonlinear translog price index),
   and QUAIDS (`aCtl.linear = 0`) from a single estimator, `quaidsFit`.
 - Instrumental-variables (control-function) treatment of log total
@@ -391,7 +393,11 @@ n1 = cols(prices) - 1;
 k_states = 2*n1 + n1*(n1+1)/2;
 
 // H (observation covariance) stays fixed, not estimated -- a simple
-// starting choice is a static fit's own residual variances.
+// starting choice is a static fit's own residual variances. Use a static
+// LA-AIDS fit (both switches): the TVP state has no quadratic term.
+aCtl = quaidsControlCreate();
+aCtl.linear = 1;
+aCtl.maxiter = 1;
 qOut = quaidsFit(w, 0, prices, totexp, instr, aCtl);
 H = diagrv(eye(n1), qOut.homogSse[1:n1]/qOut.nobs);
 q0 = 0.1*meanc(diag(H))*ones(k_states, 1);   // scaled relative to H, not a flat tiny constant

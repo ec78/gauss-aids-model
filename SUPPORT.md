@@ -6,7 +6,7 @@
 | --- | --- |
 | GAUSS 26 or later | Supported; release tests currently use GAUSS 26.1.4 |
 | Windows | Supported and tested release platform |
-| macOS and Linux | Expected to work for installed-library use, but not release-tested or supported for `0.1.0` |
+| macOS and Linux | Expected to work for installed-library use, but not release-tested or supported for the current release (0.7.0) |
 
 See [README's Requirements section](README.md#requirements) for the full
 table, including which optional packages (`optmt`, `pubtable`) are needed
@@ -66,7 +66,7 @@ install or convergence problem without back-and-forth.
 
 ## Support boundaries
 
-This is a public alpha (`0.1.0`) maintained by a single author, not a
+This is a public alpha (current release 0.7.0) maintained by a single author, not a
 commercially supported product -- see [Compatibility
 Policy](README.md#compatibility-policy) for what "alpha" means for this
 library's own API stability. Issues are addressed on a best-effort basis;

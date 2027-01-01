@@ -31,10 +31,24 @@ the first re-issue byte for byte as FREEZE_MANIFEST.r1.json (digest
 record and rewrites the sidecar. `check` also runs the no-reach screen
 (see check_no_reach()).
 
+Third re-issue, two pinned modifications (owner decision O16, 2026-12-31).
+The "Stone QUAIDS" model label changes src/quaids.src (a v1 entry, which the
+D-C2.4 harness does include) and src/quaidsscenario.src (an ADDED entry the
+harness does not include). Both changes are additions only and only assign
+a label string for linear == 0, maxiter == 1, a combination no harness cell
+uses (cells: LA-AIDS linear = 1/maxiter = 1, iterated AIDS, QUAIDS
+maxiter = 100); no harness driver compares .model or reads a tier.
+MODIFIED_O16 pins both files by content on both sides. `reissue-modified-o16`
+keeps the second re-issue byte for byte as FREEZE_MANIFEST.r2.json (digest
+ff45d887...), replaces only those two digests, appends a third `reissues`
+record and rewrites the sidecar; `check` runs check_o16_reach() (zero
+deleted lines, same defined names, lexical harness screen).
+
 Usage (from any directory; needs git on PATH):
   python -I dc2_reissue_manifest.py check   [--rev REV]
   python -I dc2_reissue_manifest.py reissue --decision TEXT --date YYYY-MM-DD [--rev REV]
   python -I dc2_reissue_manifest.py reissue-modified --decision TEXT --date YYYY-MM-DD [--rev REV]
+  python -I dc2_reissue_manifest.py reissue-modified-o16 --decision TEXT --date YYYY-MM-DD [--rev REV]
   python -I dc2_reissue_manifest.py verify  [--rev REV]
 
 All four hash committed blobs at REV (default HEAD) with CRLF normalized to
@@ -95,6 +109,7 @@ MANIFEST = os.path.join(HERE, "FREEZE_MANIFEST.json")
 SIDECAR = os.path.join(HERE, "FREEZE_MANIFEST.sha256")
 V1_COPY = os.path.join(HERE, "FREEZE_MANIFEST.v1.json")
 R1_COPY = os.path.join(HERE, "FREEZE_MANIFEST.r1.json")
+R2_COPY = os.path.join(HERE, "FREEZE_MANIFEST.r2.json")
 REL_DIR = "dev/experiments/dc2_size_power_d2"
 
 V1_DIGEST = "0017b9c0a49a99ab384721500bb626907dd8dbe7bb22b7a81ab71d31a7d89219"
@@ -130,6 +145,33 @@ MODIFIED = {
                     "v1From": "92574e7 (D-C2.3, PR #22)",
                     "decision": "owner decision O15 (2026-12-30), dev/ROADMAP.md"}),
 }
+# Second re-issue (O15), kept as FREEZE_MANIFEST.r2.json by the third.
+R2_DIGEST = "ff45d88733f234c4247b2b22ca4149d5b159a6f735ec80188a0293a6b64f668c"
+# Third re-issue: two pinned modifications (owner decision O16, 2026-12-31),
+# one v1 entry and one ADDED entry. Both sides pinned by content; the
+# commit is provenance only and is never read.
+MODIFIED_O16 = {
+    "src/quaids.src": dict(
+        group="src_tree", entry="v1",
+        prev_blob="4c29795a106ecc2de59a0193d3e9a52d8dac4bad",
+        prev_sha256="115d0e0bd5d70103e913afcdceb51315daad441964049991c05c3276ac0ebcd1",
+        blob="e0615c6963681f51b6fb4a3d0e18626495d6f993",
+        sha256="0a8c72e9057a00dec120cded370a52dd72a7cefc922fc64f19de8562458f1bc4"),
+    "src/quaidsscenario.src": dict(
+        group="src_tree", entry="added",
+        prev_blob="d28b383dba277288a41c24bf4b94355ef91f9c17",
+        prev_sha256="6a4a9de723a1877da003c7f9d5115b95896dc24c4323cc454e5f1a41e27ad1c9",
+        blob="6b910ed3dbfe906f471dc3740567f01df52e33a7",
+        sha256="cfc5f9643803918dd1d37bb0e21600132b6ae409b58b7b5a0c727cc7e8636fa0"),
+}
+O16_PROVENANCE = {"change": ("quaidsFit()/_qsModelName label linear == 0, maxiter == 1 as \"Stone QUAIDS\" "
+                             "(tier Experimental) instead of \"LA-AIDS\" (CHANGELOG Unreleased, Changed), and printQuaids' one-step heading for it"),
+                  "branch": "ec78/stage-a-docs-correctness (commits 33a8e0e, df16d3e)",
+                  "decision": "owner decision O16 (2026-12-31), dev/ROADMAP.md"}
+# lexical screen: no harness driver may compare a model label or read a tier
+O16_HARNESS_SCREEN = re.compile(r"\.model\s*\$==|\$==\s*[\w.]*\.model\b|\btier\b|_qsTier|_qsModelName|Stone QUAIDS",
+                                re.I)
+
 # No-reach evidence: the D-C2.4 harness (which runs the D-C2.2 protocol)
 # #includes exactly these src/ files, through dc2_includes.inc.
 HARNESS_DIR = "dev/experiments/dc2_size_power_d4"
@@ -207,7 +249,10 @@ def load_v1():
     return path, read_lf(path)
 
 
-def check(rev="HEAD", verbose=True, v1=None):
+def check(rev="HEAD", verbose=True, v1=None, o16=True):
+    # o16: check the third-issue (O16) state -- the O16 pins and the O16
+    # reach screen. False checks the second-issue (O15) state: quaids.src at
+    # its v1 digest and quaidsscenario.src at its first-issue pin.
     problems = []
     say = print if verbose else (lambda *a, **k: None)
     if v1 is None:
@@ -239,12 +284,28 @@ def check(rev="HEAD", verbose=True, v1=None):
                 problems.append(f"{rel}: changed since the freeze and not the approved blob "
                                 f"{pin['blob'][:12]} (sha256 {pin['sha256'][:12]}); {rev} has {bid[:12]} ({now[:12]})")
             continue
+        if o16 and rel in MODIFIED_O16 and MODIFIED_O16[rel]["entry"] == "v1":
+            pin = MODIFIED_O16[rel]
+            bid = blob_id_at(rev, rel)
+            ok = digest == pin["prev_sha256"] and now == pin["sha256"] and bid == pin["blob"]
+            say(f"{'OK  ' if ok else 'FAIL'} O16 modified {rel}: v1 sha256 {digest[:12]} (pinned "
+                f"{pin['prev_sha256'][:12]}); {rev} blob {bid[:12]} sha256 {now[:12]}; approved blob "
+                f"{pin['blob'][:12]} sha256 {pin['sha256'][:12]}")
+            if not ok:
+                problems.append(f"{rel}: not the O16-approved blob {pin['blob'][:12]} "
+                                f"(sha256 {pin['sha256'][:12]}); {rev} has {bid[:12]} ({now[:12]})")
+            continue
         ok = now == digest
         say(f"{'OK  ' if ok else 'FAIL'} {rel}: {now[:12]} {'unchanged' if ok else 'CHANGED'}")
         if not ok:
             problems.append(f"{rel}: changed since the freeze ({now[:12]} != {digest[:12]})")
     for rel, pin in sorted(ADDED.items()):
         now, bid = digest_at(rev, rel), blob_id_at(rev, rel)
+        o16pin = MODIFIED_O16.get(rel) if o16 else None
+        if o16pin is not None and o16pin["entry"] == "added":
+            if o16pin["prev_sha256"] != pin["sha256"] or o16pin["prev_blob"] != pin["blob"]:
+                problems.append(f"{rel}: O16 previous pin is not the approved addition")
+            pin = o16pin
         ok = (rel.startswith("src/") and rel not in v1["files"]
               and now == pin["sha256"] and bid == pin["blob"])
         say(f"{'OK  ' if ok else 'FAIL'} added {rel} ({pin['group']}): {rev} blob {bid[:12]} sha256 {now[:12]}; "
@@ -274,6 +335,8 @@ def check(rev="HEAD", verbose=True, v1=None):
         if hits:
             problems.append(f"{rel}: defined name(s) {', '.join(hits)} occur in the frozen set (possible shadowing)")
     problems += check_no_reach(rev, v1, say)
+    if o16:
+        problems += check_o16_reach(rev, v1, say)
     say("note: hashes, the src/ tree and a lexical screen only; see Limits in the docstring")
     return problems, v1, v1_bytes
 
@@ -355,10 +418,62 @@ def check_no_reach(rev, v1, say):
     return problems
 
 
+def check_o16_reach(rev, v1, say):
+    """Reach screen for MODIFIED_O16 (lexical; see the module docstring).
+
+    * each pinned previous blob exists, hashes (LF) to its pinned digest and
+      is the digest the earlier issue recorded (v1 entry or ADDED pin);
+    * the change from the previous blob to the approved blob deletes no line
+      and defines exactly the same names;
+    * src/quaidsscenario.src is not among the harness's src includes;
+    * no harness driver compares a model label, reads a tier or names the
+      new label (O16_HARNESS_SCREEN), comments included.
+    """
+    problems = []
+    for rel, pin in sorted(MODIFIED_O16.items()):
+        try:
+            old = lf(git("cat-file", "blob", pin["prev_blob"], binary=True))
+        except subprocess.CalledProcessError:
+            old = None
+        recorded = v1["files"].get(rel) if pin["entry"] == "v1" else ADDED.get(rel, {}).get("sha256")
+        ok = old is not None and sha(old) == pin["prev_sha256"] and recorded == pin["prev_sha256"]
+        say(f"{'OK  ' if ok else 'FAIL'} O16 pinned previous blob {pin['prev_blob'][:12]} of {rel} is the recorded entry")
+        if not ok:
+            problems.append(f"{rel}: O16 pinned previous blob missing or not the recorded entry")
+        num = git("diff", "--numstat", "--no-renames", pin["prev_blob"], pin["blob"]).split()
+        dels = int(num[1]) if num else 0
+        ok = bool(num) and dels == 0
+        say(f"{'OK  ' if ok else 'FAIL'} O16 {rel}: +{num[0] if num else 0} -{dels} lines (additions only)")
+        if not ok:
+            problems.append(f"{rel}: the O16 change is not additions only")
+        new = blob(rev, rel)
+        if old is not None and new is not None:
+            a = defined_names(old.decode("utf-8", errors="replace"))
+            b = defined_names(new.decode("utf-8", errors="replace"))
+            ok = a == b
+            say(f"{'OK  ' if ok else 'FAIL'} O16 {rel} defines the same {len(b)} names as before")
+            if not ok:
+                problems.append(f"{rel}: O16 change alters the defined names")
+    if "src/quaidsscenario.src" in HARNESS_SRC_INCLUDES:
+        problems.append("harness include list names src/quaidsscenario.src")
+    drivers = [p for p in git("ls-tree", "--name-only", rev, "--", HARNESS_DIR + "/").splitlines()
+               if p.lower().endswith(HARNESS_EXT)]
+    hits = []
+    for p in drivers:
+        text = (blob(rev, p) or b"").decode("utf-8", errors="replace")
+        found = sorted({mm.group(0) for mm in O16_HARNESS_SCREEN.finditer(text)})
+        if found:
+            hits.append(f"{p} ({', '.join(found)})")
+    say(f"{'OK  ' if not hits else 'FAIL'} O16 harness screen: {len(drivers)} drivers compare no model label "
+        f"and read no tier" + (f"; found in {'; '.join(hits)}" if hits else ""))
+    problems += [f"O16 harness screen: {h}" for h in hits]
+    return problems
+
+
 def reissue(decision, date, rev):
     if os.path.exists(V1_COPY):
         sys.exit(f"REFUSED: {V1_COPY} exists; the manifest was already re-issued")
-    problems, man, v1_bytes = check(rev)
+    problems, man, v1_bytes = check(rev, o16=False)
     if problems:
         print("\n".join(problems))
         sys.exit("REFUSED: re-issue preconditions fail")
@@ -398,7 +513,7 @@ def reissue_modified(decision, date, rev):
     r1_bytes = read_lf(MANIFEST)
     if sha(r1_bytes) != R1_DIGEST:
         sys.exit(f"REFUSED: FREEZE_MANIFEST.json digest {sha(r1_bytes)} is not the first re-issue {R1_DIGEST}")
-    problems = check(rev)[0]
+    problems = check(rev, o16=False)[0]
     if problems:
         print("\n".join(problems))
         sys.exit("REFUSED: re-issue preconditions fail")
@@ -439,6 +554,56 @@ def reissue_modified(decision, date, rev):
     print(f"re-issued; new manifest digest {sha(data)}; first re-issue kept as FREEZE_MANIFEST.r1.json ({R1_DIGEST})")
 
 
+def reissue_modified_o16(decision, date, rev):
+    if os.path.exists(R2_COPY):
+        sys.exit(f"REFUSED: {R2_COPY} exists; the O16 modification was already re-issued")
+    r2_bytes = read_lf(MANIFEST)
+    if sha(r2_bytes) != R2_DIGEST:
+        sys.exit(f"REFUSED: FREEZE_MANIFEST.json digest {sha(r2_bytes)} is not the second re-issue {R2_DIGEST}")
+    problems = check(rev, o16=True)[0]
+    if problems:
+        print("\n".join(problems))
+        sys.exit("REFUSED: re-issue preconditions fail")
+    man = json.loads(r2_bytes)
+    entries = {}
+    for rel, pin in sorted(MODIFIED_O16.items()):
+        if man["files"].get(rel) != pin["prev_sha256"]:
+            sys.exit(f"REFUSED: {rel} in FREEZE_MANIFEST.json is not the pinned previous digest")
+        entries[rel] = dict(group=pin["group"], entryKind=pin["entry"], previousSha256=pin["prev_sha256"],
+                            previousBlob=pin["prev_blob"], sha256=pin["sha256"], blob=pin["blob"],
+                            provenance=O16_PROVENANCE, kind="modified entry, pinned by content")
+        man["files"][rel] = pin["sha256"]
+    man["reissues"].append(dict(
+        date=date, decision=decision,
+        reason=("two pinned modifications, additions only: src/quaids.src (v1 entry) and src/quaidsscenario.src "
+                "(first re-issue addition) label linear == 0, maxiter == 1 as \"Stone QUAIDS\"; no harness cell "
+                "uses that combination and no harness driver compares a model label or reads a tier; every "
+                "other entry, digest, seed, gate and design is unchanged, and any other change under src/ "
+                "still fails"),
+        previousManifestSha256=R2_DIGEST,
+        previousManifestCopy=f"{REL_DIR}/FREEZE_MANIFEST.r2.json",
+        checkedRevision=git("rev-parse", rev).strip(),
+        modified=entries,
+        reachEvidence=("dc2_includes.inc #includes " + ", ".join(HARNESS_SRC_INCLUDES) + " (not "
+                       "quaidsscenario.src); dc2_lib.src cells set linear = 1/maxiter = 1, linear = 1/maxiter "
+                       "= 100 and linear = 0/maxiter = 100 only; .model appears in the harness only as a print "
+                       "label (dc2_prereq.e) on linear = 1 cells; the analyzers key models by integer codes; "
+                       "both changes are additions only with unchanged defined names (checked by "
+                       "dc2_reissue_manifest.py check)"),
+        gCompatNote=("protocol section 8.2 G-COMPAT is unchanged: the run commit is still a branch "
+                     "from the freeze commit, where the v1 manifest verifies"),
+        hashForm="sha256 of committed blob bytes after CRLF -> LF (the make_freeze_manifest.py rule)",
+        tool=f"{REL_DIR}/dc2_reissue_manifest.py"))
+    data = dump(man)
+    with open(R2_COPY, "wb") as fh:
+        fh.write(r2_bytes)
+    with open(MANIFEST, "wb") as fh:
+        fh.write(data)
+    with open(SIDECAR, "w", encoding="utf-8", newline="\n") as fh:
+        fh.write(f"{sha(data)}  FREEZE_MANIFEST.json\n")
+    print(f"re-issued; new manifest digest {sha(data)}; second re-issue kept as FREEZE_MANIFEST.r2.json ({R2_DIGEST})")
+
+
 def verify_additions(r1, v1, rec, bad):
     # the first re-issue (r1) is v1 plus only the recorded, approved additions
     for k, val in v1.items():
@@ -455,15 +620,71 @@ def verify_additions(r1, v1, rec, bad):
         bad.append(f"new top-level keys other than reissues: {sorted(set(r1) - set(v1) - {'reissues'})}")
 
 
+def verify_second(man, r1, v1, rec1, rec2, bad):
+    # `man` (the second re-issue) is r1 with only the MODIFIED digests replaced
+    if rec2["previousManifestSha256"] != R1_DIGEST:
+        bad.append("second reissues record does not name the first re-issue")
+    if r1.get("reissues") != [rec1]:
+        bad.append("first reissues record differs from the kept r1 copy")
+    verify_additions(r1, v1, rec1, bad)
+    for k, val in r1.items():
+        if k not in ("files", "reissues") and man.get(k) != val:
+            bad.append(f"key {k!r} differs from the first re-issue")
+    if set(man) != set(r1):
+        bad.append(f"top-level keys differ from the first re-issue: {sorted(set(man) ^ set(r1))}")
+    if set(man["files"]) != set(r1["files"]):
+        bad.append("file set differs from the first re-issue")
+    changed = {r for r in r1["files"] if man["files"].get(r) != r1["files"][r]}
+    if changed != set(MODIFIED):
+        bad.append(f"changed entries {sorted(changed)} differ from the approved {sorted(MODIFIED)}")
+    mod = rec2.get("modified", {})
+    if set(mod) != set(MODIFIED):
+        bad.append(f"recorded modifications {sorted(mod)} differ from the approved {sorted(MODIFIED)}")
+    for rel, pin in MODIFIED.items():
+        e = mod.get(rel, {})
+        if (r1["files"].get(rel) != pin["v1_sha256"] or man["files"].get(rel) != pin["sha256"]
+                or e.get("previousSha256") != pin["v1_sha256"] or e.get("sha256") != pin["sha256"]
+                or e.get("previousBlob") != pin["v1_blob"] or e.get("blob") != pin["blob"]):
+            bad.append(f"{rel}: manifest or record does not carry the pinned v1 -> new digests")
+
+
+def verify_third(man, r2, recs, bad):
+    # the current manifest is r2 with only the MODIFIED_O16 digests replaced
+    rec3 = recs[2]
+    if r2.get("reissues") != recs[:2]:
+        bad.append("first two reissues records differ from the kept r2 copy")
+    if rec3["previousManifestSha256"] != R2_DIGEST:
+        bad.append("third reissues record does not name the second re-issue")
+    for k, val in r2.items():
+        if k not in ("files", "reissues") and man.get(k) != val:
+            bad.append(f"key {k!r} differs from the second re-issue")
+    if set(man) != set(r2) or set(man["files"]) != set(r2["files"]):
+        bad.append("top-level keys or file set differ from the second re-issue")
+    changed = {r for r in r2["files"] if man["files"].get(r) != r2["files"][r]}
+    if changed != set(MODIFIED_O16):
+        bad.append(f"O16 changed entries {sorted(changed)} differ from the approved {sorted(MODIFIED_O16)}")
+    mod = rec3.get("modified", {})
+    if set(mod) != set(MODIFIED_O16):
+        bad.append(f"O16 recorded modifications {sorted(mod)} differ from the approved {sorted(MODIFIED_O16)}")
+    for rel, pin in MODIFIED_O16.items():
+        e = mod.get(rel, {})
+        if (r2["files"].get(rel) != pin["prev_sha256"] or man["files"].get(rel) != pin["sha256"]
+                or e.get("previousSha256") != pin["prev_sha256"] or e.get("sha256") != pin["sha256"]
+                or e.get("previousBlob") != pin["prev_blob"] or e.get("blob") != pin["blob"]):
+            bad.append(f"{rel}: manifest or record does not carry the pinned O16 digests")
+
+
 def verify(rev="HEAD"):
-    # The manifest, its sidecar and the kept v1 and r1 copies are read from
-    # the same committed revision whose blobs are hashed, never from the
-    # working tree.
+    # The manifest, its sidecar and the kept v1, r1 and r2 copies are read
+    # from the same committed revision whose blobs are hashed, never from the
+    # working tree. Two records: current = second re-issue (O15). Three
+    # records: current = third re-issue (O16), r2 = second re-issue.
     bad = []
     man_bytes = blob(rev, f"{REL_DIR}/FREEZE_MANIFEST.json")
     side_bytes = blob(rev, f"{REL_DIR}/FREEZE_MANIFEST.sha256")
     v1_bytes = blob(rev, f"{REL_DIR}/FREEZE_MANIFEST.v1.json")
     r1_bytes = blob(rev, f"{REL_DIR}/FREEZE_MANIFEST.r1.json")
+    r2_bytes = blob(rev, f"{REL_DIR}/FREEZE_MANIFEST.r2.json")
     if man_bytes is None or side_bytes is None:
         print(f"manifest FAILED: FREEZE_MANIFEST.json or its sidecar is not committed at {rev}")
         return ["missing manifest or sidecar"]
@@ -472,41 +693,29 @@ def verify(rev="HEAD"):
         bad.append("manifest does not match its sidecar")
     man = json.loads(man_bytes)
     recs = man.get("reissues", [])
-    if v1_bytes is None or r1_bytes is None or len(recs) != 2:
-        bad.append(f"expected exactly two reissues records and the kept FREEZE_MANIFEST.v1.json and "
-                   f"FREEZE_MANIFEST.r1.json at {rev}")
+    if v1_bytes is None or r1_bytes is None or len(recs) not in (2, 3) or (len(recs) == 3 and r2_bytes is None):
+        bad.append(f"expected two reissues records (or three with FREEZE_MANIFEST.r2.json) and the kept "
+                   f"FREEZE_MANIFEST.v1.json and FREEZE_MANIFEST.r1.json at {rev}")
     else:
         v1, r1 = json.loads(v1_bytes), json.loads(r1_bytes)
-        rec1, rec2 = recs
+        rec1, rec2 = recs[0], recs[1]
         if sha(v1_bytes) != rec1["previousManifestSha256"] or rec1["previousManifestSha256"] != V1_DIGEST:
             bad.append("kept v1 copy does not match the recorded digest")
-        if sha(r1_bytes) != rec2["previousManifestSha256"] or rec2["previousManifestSha256"] != R1_DIGEST:
+        if sha(r1_bytes) != rec2["previousManifestSha256"]:
             bad.append("kept r1 copy does not match the recorded digest")
-        if r1.get("reissues") != [rec1]:
-            bad.append("first reissues record differs from the kept r1 copy")
-        verify_additions(r1, v1, rec1, bad)
-        # the current manifest is r1 with only the MODIFIED digests replaced
-        for k, val in r1.items():
-            if k not in ("files", "reissues") and man.get(k) != val:
-                bad.append(f"key {k!r} differs from the first re-issue")
-        if set(man) != set(r1):
-            bad.append(f"top-level keys differ from the first re-issue: {sorted(set(man) ^ set(r1))}")
-        if set(man["files"]) != set(r1["files"]):
-            bad.append("file set differs from the first re-issue")
-        changed = {r for r in r1["files"] if man["files"].get(r) != r1["files"][r]}
-        if changed != set(MODIFIED):
-            bad.append(f"changed entries {sorted(changed)} differ from the approved {sorted(MODIFIED)}")
-        mod = rec2.get("modified", {})
-        if set(mod) != set(MODIFIED):
-            bad.append(f"recorded modifications {sorted(mod)} differ from the approved {sorted(MODIFIED)}")
-        for rel, pin in MODIFIED.items():
-            e = mod.get(rel, {})
-            if (r1["files"].get(rel) != pin["v1_sha256"] or man["files"].get(rel) != pin["sha256"]
-                    or e.get("previousSha256") != pin["v1_sha256"] or e.get("sha256") != pin["sha256"]
-                    or e.get("previousBlob") != pin["v1_blob"] or e.get("blob") != pin["blob"]):
-                bad.append(f"{rel}: manifest or record does not carry the pinned v1 -> new digests")
+        if len(recs) == 2:
+            verify_second(man, r1, v1, rec1, rec2, bad)
+        else:
+            if sha(r2_bytes) != recs[2]["previousManifestSha256"]:
+                bad.append("kept r2 copy does not match the recorded digest")
+            r2 = json.loads(r2_bytes)
+            verify_second(r2, r1, v1, rec1, rec2, bad)
+            verify_third(man, r2, recs, bad)
+    # the checks of the issue the manifest is at: three records = O16 pins and
+    # screen; two records = the O15 state (O15 pins, no O16 screen)
     problems = check(rev, verbose=False,
-                     v1=(f"{rev}:{REL_DIR}/FREEZE_MANIFEST.v1.json", v1_bytes) if v1_bytes is not None else None)[0]
+                     v1=(f"{rev}:{REL_DIR}/FREEZE_MANIFEST.v1.json", v1_bytes) if v1_bytes is not None else None,
+                     o16=len(recs) == 3)[0]
     bad += problems
     for rel, digest in sorted(man["files"].items()):
         if digest_at(rev, rel) != digest:
@@ -523,6 +732,8 @@ def main():
     sub = ap.add_subparsers(dest="cmd", required=True)
     c = sub.add_parser("check")
     c.add_argument("--rev", default="HEAD")
+    c.add_argument("--issue", type=int, choices=(2, 3), default=3,
+                   help="3 (default): the O16 state and its pins; 2: the O15 state")
     r = sub.add_parser("reissue")
     r.add_argument("--decision", required=True)
     r.add_argument("--date", required=True)
@@ -531,11 +742,15 @@ def main():
     m.add_argument("--decision", required=True)
     m.add_argument("--date", required=True)
     m.add_argument("--rev", default="HEAD")
+    o = sub.add_parser("reissue-modified-o16")
+    o.add_argument("--decision", required=True)
+    o.add_argument("--date", required=True)
+    o.add_argument("--rev", default="HEAD")
     v = sub.add_parser("verify")
     v.add_argument("--rev", default="HEAD")
     a = ap.parse_args()
     if a.cmd == "check":
-        problems = check(a.rev)[0]
+        problems = check(a.rev, o16=a.issue == 3)[0]
         for p in problems:
             print(p)
         print("check " + ("FAILED" if problems else "OK: re-issue preconditions hold"))
@@ -545,6 +760,9 @@ def main():
         return 0
     if a.cmd == "reissue-modified":
         reissue_modified(a.decision, a.date, a.rev)
+        return 0
+    if a.cmd == "reissue-modified-o16":
+        reissue_modified_o16(a.decision, a.date, a.rev)
         return 0
     return 1 if verify(a.rev) else 0
 

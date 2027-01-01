@@ -4,6 +4,71 @@ All notable changes to this project are documented here. Public semantic
 versioning begins with `0.1.0`; the higher-numbered entries below are retained
 as internal milestone history and were never public compatibility promises.
 
+## Unreleased
+
+Documentation fixes from the fresh-user readiness audit (stage A, docs
+correctness), and one shipped-output change: the model label and tier of
+the `aCtl.linear = 0`, `aCtl.maxiter = 1` combination (see "Changed").
+No signature change.
+
+### Changed
+
+- **`"Stone QUAIDS"` label (owner decision O16).** `quaidsFit()` with
+  `aCtl.linear = 0` and `aCtl.maxiter = 1` (a one-step Stone-index fit
+  that keeps the quadratic term) now sets `qOut.model = "Stone QUAIDS"`
+  instead of `"LA-AIDS"`. The same label flows to `quaidsWorkflowFit()`,
+  `quaidsEndogeneityFit()`, `printQuaids` and the `pubtable` titles. The
+  scenario engine (`quaidsHouseholdWelfareFit`, `quaidsWelfareIncidence`,
+  `quaidsScenarioWorkflowFit`) labels it the same way and reports tier
+  **Experimental**, not Stable. `printQuaids` (and `quaids()`) print the
+  heading `STONE QUAIDS (ONE STEP, STONE PRICE INDEX, QUADRATIC TERM)` for
+  it instead of `LINEARIZED AIDS WITH STONE PRICE INDEX`, which LA-AIDS
+  keeps. `"LA-AIDS"` (`linear = 1`, `maxiter = 1`),
+  `"AIDS"` and `"QUAIDS"` are unchanged, and no estimate changes. Code
+  that tested `qOut.model $== "LA-AIDS"` to mean "one-step fit" should
+  test `qOut.maxiter == 1` instead. New test
+  `tests/quaids_model_label_test.e`.
+
+### Documentation
+
+- **LA-AIDS needs both switches.** Every LA-AIDS recipe and tier table
+  now sets `aCtl.linear = 1` *and* `aCtl.maxiter = 1`. With the default
+  `aCtl.linear = 0`, `aCtl.maxiter = 1` fits a one-step Stone-index
+  QUAIDS (with a `lambda` row), now labelled `"Stone QUAIDS"` (see
+  "Changed"). The README and Feature Support Matrix list it as a separate,
+  Experimental row. The README TVP snippet and
+  `examples/14_tvp_aids_estimation.e` now fit their static model as
+  LA-AIDS (`maxiter = 1`); before, example 14 fit iterated AIDS.
+- **Stone index.** The methodology notes now say that the Stone index
+  weights log prices by the unweighted sample-mean shares (one fixed
+  weight vector), not by each observation's own shares.
+- **Survey-design scope.** One statement everywhere: strata, PSUs and an
+  FPC enter only the design-based SE (`seDesign`) of incidence tables;
+  the parameter covariance supports weights, clusters and replicate
+  weights, but not strata or FPC.
+- **Robust SEs.** The troubleshooting guide no longer calls the
+  closed-form sandwich a conservative upper bound. It now says what the
+  simplified bread leaves out and when to use the bootstrap.
+- Stale text: curvature imposition (`quaidsCurvatureFit`) and TVP
+  estimation (`quaidsTVPFit`) are no longer described as out of scope or
+  planned. Version strings say 0.7.0, not `0.1.0`. Example counts and
+  the `CLAUDE.md` reference are fixed in `examples/README.md`. The
+  preflight checklist points at `ivPartialF`. The elasticity section
+  leads with `quaidsElasFit`. `quaidsWelfareFit` states the money units
+  (`exp(totexpPt0)`) and the Stone-index `alpha0` caveat. The
+  `quaidsElasFit` `b` argument and the Quick Start preflight message are
+  clearer.
+- **Checked with GAUSS** (audit statements S1-S10, record in
+  `dev/reviews/user_readiness_audit/STAGE_A_GAUSS_RUN.md`). The
+  `ptFromQuaids` and `ptModelFromQuaids` examples now `#include
+  quaids.sdf` after `library pubtable, quaids;` (without it every call
+  stops with "QUAIDS not installed"), and `ptFromQuaids` says that an
+  exogenous-mode fit stops with a row-name count error. The
+  `quaidsControlCreate` `othnam` row says the field cannot be used yet.
+  `quaidsRobustFit` says that its `weight` is not checked against the
+  fit. Example 06 now explains a negative CV by the negative fitted
+  Housing share, not by curvature.
+
 ## 0.7.0 - 2026-12-30
 
 Minor release: exogenous-expenditure mode and applied welfare. New public

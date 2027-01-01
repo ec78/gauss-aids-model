@@ -33,10 +33,20 @@ such that `vec(G) = R*vech(G)` for a symmetric `G`).
 
 ## Price Index: Stone vs. Translog
 
-- **Stone price index** (linear approximation): `log(P) = sum_i(w_i *
-  log(p_i))`, using observed budget shares. Used for the one-step
-  **LA-AIDS** special case (`aCtl.maxiter == 1`) -- the model is then
-  linear in parameters and estimable by a single FGLS/IV step.
+- **Stone price index** (linear approximation): `log(P_t) =
+  sum_i(wbar_i * log(p_ti))`, where `wbar_i` is the **sample-mean** budget
+  share of good `i` (`meanc(w)`: the same weights for every observation,
+  and the *unweighted* mean even when a sampling `weight` is supplied;
+  absolute prices, not the relative prices used inside the fit). This is
+  a fixed-weight Stone index, not the observation-level form
+  `sum_i(w_ti * log(p_ti))` that some packages use. Fixed weights keep the
+  index free of the current observation's own shares, so the deflated
+  expenditure on the right-hand side does not contain the dependent
+  variable. A replication against a package that uses the
+  observation-level index will not match exactly. Used for the one-step
+  **LA-AIDS** special case (`aCtl.linear = 1`, `aCtl.maxiter = 1`), where
+  the model is linear in parameters and estimable by a single FGLS/IV
+  step, and as the starting value for the iterated models.
 - **Translog price index** (nonlinear): `log(P) = alpha_0 + sum_i(alpha_i *
   log(p_i)) + 0.5 * sum_i sum_j(gamma_ij * log(p_i) * log(p_j))`. Used for
   **iterated AIDS**/**QUAIDS** (`aCtl.maxiter > 1`) -- the price index
@@ -46,8 +56,13 @@ such that `vec(G) = R*vech(G)` for a symmetric `G`).
   `aCtl.err` or `aCtl.maxiter` is reached. `aCtl.alpha0` fixes the
   translog intercept (a normalization choice, not estimated).
 
-LA-AIDS never advances past the Stone-index starting value regardless of
-`aCtl.linear` -- iteration only applies when `aCtl.maxiter > 1`.
+With `aCtl.maxiter == 1` the fit never advances past the Stone-index
+starting value, whatever `aCtl.linear` is; iteration only applies when
+`aCtl.maxiter > 1`. `aCtl.linear` still decides whether the quadratic
+term is included: LA-AIDS is `aCtl.linear = 1` **and** `aCtl.maxiter = 1`.
+`aCtl.linear = 0` with `aCtl.maxiter = 1` is a one-step Stone-index
+QUAIDS (with a `lambda` row), labelled `"Stone QUAIDS"` in `qOut.model`
+(Experimental; 0.7.0 and earlier labelled it `"LA-AIDS"`).
 
 ## QUAIDS: The Quadratic Extension
 
@@ -809,10 +824,13 @@ the implementation matches only the correct one.
 **Scope, deliberately limited** (the same phased-scope precedent as
 curvature imposition's AIDS-then-QUAIDS split, or zero-share correction's
 unconstrained-only first pass): this is a weighted point estimate plus a
-matching weighted/clustered sandwich SE only. It is **not** a full
-survey-design estimator -- formal strata as a concept distinct from
-clustering, replicate-weight (BRR/jackknife/Fay's BRR) variance, and
-finite-population correction are not implemented. `weight` and
+matching weighted/clustered sandwich SE (replicate-weight variance is a
+separate procedure, `quaidsReplicateWeightFit`, described below). It is
+**not** a full survey-design estimator: strata, PSUs and a
+finite-population correction (FPC) enter only the design-based SE
+(`seDesign`) of distributional incidence tables; the parameter estimates
+and their covariance support sampling weights, clusters and replicate
+weights, but not strata or FPC. `weight` and
 `clusterId` are independent arguments: a stratified-and-clustered survey
 design can supply both a `weight` (for the point estimate) and a
 `clusterId` (for the sandwich's cluster dimension), but there is no

@@ -9,9 +9,9 @@ Wald test of whether the entire trend block is zero, along with the
 individual trend-slope coefficients and standard errors. Silent, no
 printing -- see [printQuaidsTrend](printQuaidsTrend.md).
 
-**Not genuine time-varying-parameter estimation.** A planned
-Kalman-filter-based random-walk-coefficient extension
-(`quaidsTVPFit()`) covers that; this proc exists as the fast, near-free
+**Not genuine time-varying-parameter estimation.** The optional
+Kalman-filter-based random-walk-coefficient module
+[quaidsTVPFit](quaidsTVPFit.md) (requires `sslib`) covers that; this proc exists as the fast, near-free
 first check of whether that much larger estimation effort is even
 warranted on a given dataset.
 
@@ -83,7 +83,7 @@ tOut = quaidsTrendFit(w, intcpt, prices, totexp, instr, aCtl);
 - **The IV control-function term `u` is not trended** -- total-expenditure
   endogeneity is treated once (one first-stage regression), not as itself
   evolving over time, matching the same design decision documented for
-  the planned full TVP model.
+  the full TVP model ([quaidsTVPFit](quaidsTVPFit.md)).
 - **Simplified covariance**: omits the generated-regressor correction for
   `u`'s own first-stage sampling variability (the term
   [quaidsFit](quaidsFit.md)'s full covariance includes) -- the same class

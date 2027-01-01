@@ -32,6 +32,10 @@ rOut = quaidsRobustFit(qOut, w, prices, totexp, aCtl, clusterId=householdId, wei
   same sampling weight passed to [quaidsFit](quaidsFit.md) to produce
   `qOut` (if any). Omit, or pass scalar `0`, for the unweighted sandwich.
   Scalar `0` is the only scalar sentinel; scalar nonzero weights are rejected.
+  The proc does not check this against `qOut.weighted`: for a weighted
+  `qOut`, omitting `weight` silently gives an unweighted sandwich around
+  the weighted coefficients (standard errors off by up to 13% in a
+  synthetic check), with no message. Pass the fit's own weight.
   **Uses a DIFFERENT scaling convention from `quaidsFit()`'s own
   `sqrt(weight)` WLS trick** -- see Remarks.
 

@@ -297,7 +297,8 @@ Work through this list on your own data before your first
       common (see [Section 4](#4-missing-values-invalid-observations-zeros-and-corner-solutions)).
 - [ ] `instr` has at least one column genuinely correlated with `totexp`,
       and its first-stage strength has been checked (not assumed) via
-      `quaidsPreflight`'s `ivFstat`/`weakIV`.
+      `quaidsPreflight`'s `ivPartialF`/`weakIV` (not `ivFstat`; see
+      [Section 5](#5-instrument-selection-and-weak-instrument-diagnostics)).
 - [ ] `intcpt` is set deliberately (`0` for none, or a `TxK` matrix of
       demographic shifters) -- not confused with `clusterId`/`weight`.
 - [ ] A survey-design mechanism has been chosen deliberately if

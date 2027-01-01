@@ -1,0 +1,23 @@
+new;
+library quaids;
+#include ../../../../examples/example_data.src
+{ w, intcpt, prices, totexp, instr } = quaidsExampleData(3000, 204);
+aCtl = quaidsControlCreate(); aCtl.linear = 1; aCtl.maxiter = 1; aCtl.homogenous = 0;
+aCtl = quaidsSetExpenditureMode(aCtl, "exogenous");
+qOut = quaidsFit(w, intcpt, prices, totexp, 0, aCtl);
+print "S10 model=" $+ qOut.model " rows/cols(b)=" rows(qOut.b) cols(qOut.b);
+nobs = rows(w);
+stoneMean = prices*meanc(w);
+stoneObs = sumc((w.*prices)');
+xm = ones(nobs,1)~intcpt~prices~(totexp - stoneMean);
+xo = ones(nobs,1)~intcpt~prices~(totexp - stoneObs);
+bm = invpd(xm'xm)*xm'w;
+bo = invpd(xo'xo)*xo'w;
+print "S10 max abs diff qOut.b vs hand OLS with mean-share Stone:" maxc(abs(vec(qOut.b - bm)));
+print "S10 max abs diff qOut.b vs hand OLS with per-obs Stone:" maxc(abs(vec(qOut.b - bo)));
+print "S10 hand OLS beta (x - P) row, mean-share Stone:";
+print bm[rows(bm),.];
+print "S10 hand OLS beta row, per-observation Stone:";
+print bo[rows(bo),.];
+print "S10 max abs coef diff mean vs per-obs Stone:" maxc(abs(vec(bm-bo)));
+print "S10 max rel diff in beta:" maxc(abs(bo[rows(bo),.]'./bm[rows(bm),.]' - 1));

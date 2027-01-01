@@ -34,12 +34,12 @@ sdOut = quaidsStabilityDiagnostics(qOut);
   | 2 | `INVALID-RESULT` | nonfinite `homogB` or `bestB`, or homogeneity imposed and `symValid == 0` |
   | 3 | `INVALID-CRITERION` | `homogCrit` missing or nonfinite |
   | 6 | `CAUTION` | QUAIDS only: `historyCaution` or `iterFracCaution` |
-  | 7 | `NOT-ITERATED` | `maxiter == 1` (LA-AIDS): not applicable, never an error |
+  | 7 | `NOT-ITERATED` | `maxiter == 1` (a one-step Stone fit: LA-AIDS, or Stone QUAIDS with `linear = 0`): not applicable, never an error |
 
   Codes 4 (`DOMINATED`), 5 (`MULTIPLE-SOLUTIONS`) and 8 (`PROBE-FAILED`)
   belong to the shared vocabulary but are only produced by
   [quaidsStabilityMultiStart](quaidsStabilityMultiStart.md).
-- `applicable` - `0` for LA-AIDS (`maxiter == 1`), `1` otherwise.
+- `applicable` - `0` for any one-step fit (`maxiter == 1`), `1` otherwise.
 - `outsideEvidence` - `1` when `qOut.homogenous != 1` or the fit was
   weighted; otherwise `0`. A user `aCtl.b0` is not recorded in `quaidsOut`,
   so this tier cannot see it. `0` does **not** mean the data are inside the

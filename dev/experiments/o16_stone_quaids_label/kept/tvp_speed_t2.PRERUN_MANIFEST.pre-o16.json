@@ -1,0 +1,38 @@
+{
+ "stage": "TVP speed T2 pre-run manifest (protocol section 9)",
+ "protocol": "dev/TVP_SPEED_PROTOCOL.md",
+ "hash_rule": "sha256 of file bytes after CRLF -> LF normalization (= git blob)",
+ "freeze_manifest_digest": "066fabf5d4b92d579e48bca1e9860ef5108fe297a3b5b25a00b9b4c62b479aeb",
+ "harness_review_approved_commit": "5f5488f436c82271b5a30a0980749c9fb3306988",
+ "git_head": "6a9efd32db0aff3d6113976375bb09551f229d47",
+ "git_head_note": "informational; --prerun-verify compares file hashes and the sidecars only",
+ "versions": {
+  "python": "3.12.0",
+  "quaids_package_json": "0.6.1",
+  "sslib_pin": "v2.1.2 (a32885be37544c41e6379ffda1505f19b66855cb)",
+  "cmlmt_package_json": "0.0.0",
+  "gauss_readme_first_line": "====================================================================="
+ },
+ "files": {
+  "dev/experiments/tvp_speed_t2/README.md": "b61faaca67a016aff420f55e34d3f6db382de7ff943c14c0c896967b5be5a2f0",
+  "dev/experiments/tvp_speed_t2/analyze_t2.py": "8ec1d724a377c9f5f40d938d1aee2c96e24c8449465bcf518b5235510f9a6260",
+  "dev/experiments/tvp_speed_t2/calibration/REFERENCE_BASELINE.json": "c07267f2e8ac409afb0e4f7e8100897f7b2268a233afa5a88dd1767a793539e1",
+  "dev/experiments/tvp_speed_t2/calibration/calibration_gates.csv": "3ecc190ffa4add4264765b2d26735153b3ba51fef6cb296323e4c05f9df71161",
+  "dev/experiments/tvp_speed_t2/calibration/calibration_load.csv": "3c886c57e7c9fa6454f4b370dc25ec578265df8e7028e93581e6da57c508950a",
+  "dev/experiments/tvp_speed_t2/calibration/calibration_run_log.txt": "a8bfc9c359099a62d0950182bc2834b0235fa0532cd5749c8dda663b160db9f3",
+  "dev/experiments/tvp_speed_t2/calibration/calibration_runs.csv": "e4fa783b4e6df1d52e8e25c811bade056591749e5ddb71f75779b3777f85a041",
+  "dev/experiments/tvp_speed_t2/reviews/INDEPENDENT_HARNESS_REVIEW_T2.md": "6d12de059f365e23289796e7f522298ee2a996175ad0e215d8805da3a394f8a2",
+  "dev/experiments/tvp_speed_t2/run_t2.ps1": "31b0d9118073eb6dd52ccd1a22c6babaf48492c86c9fc1163232ebdae40fc38c",
+  "dev/experiments/tvp_speed_t2/selftest/fake_tgauss.cmd": "2deefa2cf639f0879f34dd451f6145050d94a6c5ea21b79a46f3ad2fd0b831c6",
+  "dev/experiments/tvp_speed_t2/selftest/fake_tgauss.py": "6343ed8c5a7fc9ba4cbea00d86d19fc8712fade5b0c22ffc805e8ea57182070c",
+  "dev/experiments/tvp_speed_t2/selftest/test_run_t2.ps1": "e9e2db1d351907a1b290c64f87fc5c5b1456c73010c3c756343e96e8c3d10cbc",
+  "dev/experiments/tvp_speed_t2/t2_anchor.template.e": "6c7de97a1a0addcc860a6e39428fdec6e604471933a7e63b55fcd28145a9dd23",
+  "dev/experiments/tvp_speed_t2/t2_equiv.e": "04670dc52a7c45f0a9c2d7b21afc4564a5368e6c98f1a9619a0882b06beda2d3",
+  "dev/experiments/tvp_speed_t2/t2_fit.template.e": "a2adb6b11d0621f6703f49b56f203cd593f05d624543b2418494dd6e4a100106",
+  "dev/experiments/tvp_speed_t2/t2_includes.inc": "66caf89c791cce9ff812866df9ee718f8a1c5fe31445891e4c889b1d4c5cbd17",
+  "dev/experiments/tvp_speed_t2/t2_job.inc": "6ebed3e776646a4f5e9796e900e83c5f83ece8ed567fad291ca36822e5b97e89",
+  "dev/experiments/tvp_speed_t2/t2_lib.src": "404539fdeef464802bd35ef92fe01f9fe46db86c8188acc581b56bee38749165",
+  "dev/experiments/tvp_speed_t2/t2_screen.template.e": "537e082f4c6c6c070000fa6b285c5d5bcde2dc145fd39d13747cf8b7de67a51d",
+  "dev/experiments/tvp_speed_t2/test_analyze_t2.py": "b3dae9b8e094ab55967133af65e2a66ab94bae89a0e27a54e4468b99a89e6a01"
+ }
+}

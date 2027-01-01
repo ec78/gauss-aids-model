@@ -33,7 +33,10 @@ inc = quaidsWelfareIncidence(hw, des, grp);
 `inc` is a `quaidsIncidenceOut` structure with `G + 1` rows (the `G`
 distinct group codes in ascending order, then "All"):
 
-- `model`, `tier` (`"Stable"` for LA-AIDS, `"Experimental"` otherwise;
+- `model`, `tier` (`"Stable"` for `"LA-AIDS"` (`aCtl.linear = 1`,
+  `aCtl.maxiter = 1`), `"Experimental"` otherwise, including
+  `"Stone QUAIDS"` (`aCtl.linear = 0`, `aCtl.maxiter = 1`), which 0.7.0
+  and earlier reported as LA-AIDS and Stable;
   the tier applies to the point values, the SE components carry no tier),
   `alpha0`, `stoneAlpha0`, `scenarioName`, `scenarioKind`, `nGroups` (`G`).
 - `groupCode` (missing on the "All" row), `groupLabel` (legacy character

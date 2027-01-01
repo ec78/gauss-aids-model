@@ -34,7 +34,7 @@ eOut = quaidsEndogeneityFit(w, intcpt, prices, totexp, instr, aCtl, clusterId=my
 
 | Field | Meaning |
 | --- | --- |
-| `mode`, `model`, `n` | `"iv"` or `"exogenous"` (from `aCtl`); `"LA-AIDS"`/`"AIDS"`/`"QUAIDS"`; number of goods |
+| `mode`, `model`, `n` | `"iv"` or `"exogenous"` (from `aCtl`); `"LA-AIDS"`/`"Stone QUAIDS"`/`"AIDS"`/`"QUAIDS"`; number of goods |
 | `testValid`, `testReason` | `1` if the test was computed; otherwise why not (`"IV fit did not converge"`, `"auxiliary IV fit did not converge"`, `"u-block covariance not positive definite"`) |
 | `stat`, `pval`, `df` | classical Wald chi-square on the `u` coefficients (uses the IV fit's `bestV`), p-value, `n-1` |
 | `robustValid`, `robustType`, `robustStat`, `robustPval`, `robustReason` | robust Wald: **not reported in this release** (`robustValid = 0`, statistics missing, `robustReason` says why); `robustType` is what it would be (`"HC1"`/`"CR1"`) |
@@ -69,6 +69,7 @@ Size and power evidence and its limits: see
 
 ```gauss
 aCtl = quaidsControlCreate();
+aCtl.linear = 1;
 aCtl.maxiter = 1;                                   // LA-AIDS
 eOut = quaidsEndogeneityFit(w, intcpt, prices, totexp, instr, aCtl);
 call printQuaidsEndogeneity(eOut);

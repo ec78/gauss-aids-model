@@ -75,6 +75,8 @@ k_states = 2*n1 + n1*(n1+1)/2;
 
 aCtl = quaidsControlCreate();
 aCtl.linear = 1;
+aCtl.maxiter = 1;          // static LA-AIDS needs both switches; the default
+                           // maxiter = 50 would fit iterated AIDS instead
 aCtl.homogenous = 1;
 
 qOut = quaidsFit(w, intcpt, prices, totexp, instr, aCtl);

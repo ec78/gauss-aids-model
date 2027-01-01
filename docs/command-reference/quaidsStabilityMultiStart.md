@@ -49,7 +49,7 @@ not rejected.
   | 5 | `MULTIPLE-SOLUTIONS` | two or more clusters of valid arms, not dominated |
   | 8 | `PROBE-FAILED` | the criterion probe gave no eligible endpoint, or was not run (`homogenous != 1` or weighted) |
   | 6 | `CAUTION` | some arm invalid while every valid arm is in one cluster |
-  | 7 | `NOT-ITERATED` | `aCtl.maxiter == 1` (LA-AIDS): not applicable, never an error |
+  | 7 | `NOT-ITERATED` | `aCtl.maxiter == 1` (a one-step Stone fit: LA-AIDS, or Stone QUAIDS with `aCtl.linear = 0`): not applicable, never an error |
 
 - `startStable` - always `0` or `1`, never missing. `1` exactly when the
   status is `0` or `6` and at least `minValid` arms are valid.

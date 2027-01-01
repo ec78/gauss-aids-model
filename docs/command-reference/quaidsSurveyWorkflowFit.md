@@ -70,12 +70,15 @@ the unweighted fit exactly.
 
 Use this when household- or person-level microdata should both fit a
 sampling-weighted estimator and report population-representative
-post-estimation summaries at the same weighted point. Full design-based
-estimation (formal strata as a concept distinct from clustering,
-replicate-weight/BRR/jackknife variance, finite-population correction) is
-still a future roadmap item -- see `weight`'s own
-[quaidsFit](quaidsFit.md) documentation for the current scope of what
-"weighted" means here.
+post-estimation summaries at the same weighted point. Strata, PSUs and a
+finite-population correction (FPC) enter only the design-based SE
+(`seDesign`) of distributional incidence tables
+([quaidsSurveyDesignCreate](quaidsSurveyDesignCreate.md)); the parameter
+estimates and their covariance support sampling weights, clusters
+(`clusterId`) and replicate weights
+([quaidsReplicateWeightFit](quaidsReplicateWeightFit.md)), but not strata
+or FPC. See `weight`'s own [quaidsFit](quaidsFit.md) documentation for
+what "weighted" means here.
 
 Invalid weights fail fast with a clear diagnostic.
 

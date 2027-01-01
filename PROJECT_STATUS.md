@@ -9,6 +9,19 @@ _Last updated: 2026-12-31 (QUAIDS 0.7.0 released: PR #47 merged as `9ab6b83`, ta
 
 ## Current Objective
 
+**In progress (2026-12-31): fresh-user audit stage A, docs correctness**
+(branch `ec78/stage-a-docs-correctness`, not pushed). Docs fixes for
+audit findings D1 (docs half), D3, D4, D5, D8, D9, D10, D11, D16, D17,
+E1, P4, P5 (`dev/reviews/user_readiness_audit/REPORT.md`); CHANGELOG
+"Unreleased". D1 code half done as owner decision O16
+(`"Stone QUAIDS"` label, tier Experimental; manifests re-issued, see
+`dev/ROADMAP.md` O16). The A2 pre-run check now fails by design (A1 re-issued;
+owner accepted 2026-12-31, no A2 re-issue). GAUSS runs done 2026-12-31
+(label test 19/19, full source suite PASS, examples 14/03/06/12 PASS,
+S1-S10 checked with docs fixes; `dev/reviews/user_readiness_audit/
+STAGE_A_GAUSS_RUN.md`). Open: the merge question.
+Stage B (examples) comes later.
+
 **QUAIDS 0.7.0 released.** Merged as PR #47 (`9ab6b83`, now `master`);
 tag `v0.7.0` on `9ab6b83`; GitHub release "QUAIDS 0.7.0" published
 2026-12-31 with asset `quaids.0.7.0.zip` (SHA-256

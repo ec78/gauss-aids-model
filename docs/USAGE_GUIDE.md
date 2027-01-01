@@ -135,8 +135,7 @@ are supported directly; for replicate-weight (jackknife/BRR-style)
 variance from a caller-supplied set of pre-computed replicate weight
 columns, see [Replicate-Weight (Jackknife/BRR) Standard
 Errors](#replicate-weight-jackknifebrr-standard-errors) below
-(`quaidsReplicateWeightFit`). Formal strata as a concept distinct from
-clustering, and finite-population correction, remain roadmap items.
+(`quaidsReplicateWeightFit`). Strata, PSUs and a finite-population correction (FPC) enter only the design-based SE (`seDesign`) of distributional incidence tables ([quaidsSurveyDesignCreate](command-reference/quaidsSurveyDesignCreate.md)); the parameter estimates and their covariance support sampling weights, clusters and replicate weights, but not strata or FPC.
 
 There is no formula-string (`"y ~ x1 + x2"`) API -- AIDS/QUAIDS is a
 multi-equation system (N budget shares against N parallel log prices),
@@ -151,14 +150,16 @@ All three are the same estimator, `quaidsFit`, selected by
 
 | Model | `aCtl.linear` | `aCtl.maxiter` | Price index | Support tier |
 | --- | --- | --- | --- | --- |
-| LA-AIDS | either | `1` | Stone (linear approximation) | **Stable** -- no iteration, no convergence-failure mode |
+| LA-AIDS | `1` | `1` | Stone (linear approximation) | **Stable** -- no iteration, no convergence-failure mode |
 | Iterated AIDS | `1` | `> 1` | Nonlinear translog, iterated | Experimental -- 58% combined failure rate at defaults (see below) |
+| Stone QUAIDS | `0` | `1` | Stone, plus the quadratic term | Experimental -- not LA-AIDS; no reliability measured |
 | QUAIDS | `0` | `> 1` | Nonlinear translog, iterated, plus a quadratic log-expenditure term | Experimental, highest measured risk -- 76% combined failure at defaults, and `quaidsControlCreate()`'s own shipped default |
 
 ```gauss
 aCtl = quaidsControlCreate();
 
-// LA-AIDS: one-step, Stone price index.
+// LA-AIDS: one-step, Stone price index, no quadratic term.
+aCtl.linear = 1;
 aCtl.maxiter = 1;
 
 // Iterated (linear) AIDS: nonlinear translog price index, no quadratic term.
@@ -170,10 +171,17 @@ aCtl.linear = 0;
 aCtl.maxiter = 100;
 ```
 
-`aCtl.maxiter == 1` always uses the Stone index regardless of
-`aCtl.linear`'s value -- LA-AIDS never iterates past the starting value.
-For `aCtl.maxiter > 1`, `qOut.model` reports which of `"AIDS"`/`"QUAIDS"`
-was actually fit.
+Set **both** switches for LA-AIDS. `aCtl.maxiter == 1` always uses the
+Stone index and never iterates, but `aCtl.linear` still decides whether
+the quadratic term is in the model. With the default `aCtl.linear = 0`,
+`aCtl.maxiter = 1` fits a one-step Stone-index *QUAIDS* (an extra `lambda`
+row in `qOut.bestB`), which `qOut.model` reports as `"Stone QUAIDS"`.
+That combination is a valid model, but it is not LA-AIDS, and its support
+tier is Experimental (no reliability has been measured for it). 0.7.0 and
+earlier labelled it `"LA-AIDS"`, so for fits from those versions check
+`qOut.linear` to see whether a fit has the quadratic term. For
+`aCtl.maxiter > 1`, `qOut.model` reports which of `"AIDS"`/`"QUAIDS"` was
+actually fit.
 
 **Convergence is not guaranteed** for the iterated estimator. A real,
 committed 200-seed sweep (`tests/quaids_convergence_sweep.e` -- run it
@@ -204,7 +212,7 @@ Naive successive-substitution on this nonlinear FGLS system can have
 multiple fixed points for a bad price draw; no amount of tolerance
 tightening or damping changes which basin of attraction a given dataset's
 iteration falls into. This caveat is specific to `aCtl.maxiter > 1`;
-LA-AIDS (`aCtl.maxiter = 1`) has no iteration to fail and `qOut.converged`
+LA-AIDS (`aCtl.linear = 1`, `aCtl.maxiter = 1`) has no iteration to fail and `qOut.converged`
 is unconditionally `1` there.
 
 The same convergence risk propagates to every procedure that internally
@@ -436,9 +444,11 @@ estimates the quadratic term at all, so there is nothing to test.
 
 ## Elasticities At Any Point
 
-`quaidsElas_()` (the low-level computation) always accepted an arbitrary
-evaluation point; `quaidsElasFit()` wraps that in a silent,
-struct-returning entry point:
+[quaidsElasFit](command-reference/quaidsElasFit.md) computes elasticities
+and their delta-method SEs at any evaluation point you pass it. It is
+silent and returns a struct (print it with `printQuaidsElas`). The
+evaluation point includes the constant: `intcpt` here is `1` followed by
+the shifter values, as in `qOut.intcptFull`.
 
 ```gauss
 n = qOut.n;
@@ -526,7 +536,8 @@ and as a share of expenditure. A VAT-on-food walkthrough with LA-AIDS:
 
 ```gauss
 aCtl = quaidsControlCreate();
-aCtl.maxiter = 1;                       // LA-AIDS; keep aCtl.alpha0 = 0
+aCtl.linear = 1;                        // LA-AIDS needs linear = 1 ...
+aCtl.maxiter = 1;                       // ... and maxiter = 1; keep aCtl.alpha0 = 0
 qOut = quaidsFit(w, intcpt, prices, totexp, instr, aCtl, weight);
 
 // 1. The scenario: VAT on good 1 from 0% to 20%, full pass-through
@@ -874,9 +885,11 @@ a symptom-to-action table covering errors this section doesn't.
   replicate-weight (jackknife/BRR-style) SE via
   [quaidsReplicateWeightFit](command-reference/quaidsReplicateWeightFit.md)
   (always against caller-supplied replicate columns and
-  scale factor -- no design is auto-detected). Formal strata as a concept
-  distinct from clustering, and finite-population correction, are not
-  implemented yet.
+  scale factor -- no design is auto-detected). Strata, PSUs and a
+  finite-population correction (FPC) enter only the design-based SE
+  (`seDesign`) of distributional incidence tables; the parameter
+  estimates and their covariance support sampling weights, clusters and
+  replicate weights, but not strata or FPC.
   [quaidsSurveyWorkflowFit](command-reference/quaidsSurveyWorkflowFit.md)
   wires the same base weight into both the estimator and the workflow's
   representative evaluation point.

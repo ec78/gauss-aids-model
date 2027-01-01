@@ -52,13 +52,14 @@ print "";
 print "CV/EV are positive when the price change REDUCES welfare, negative";
 print "when it IMPROVES welfare. CV and EV should always agree with EACH";
 print "OTHER in sign (checked below); they are NOT guaranteed to be positive";
-print "just because this is a price INCREASE -- that additionally requires";
-print "the fitted system to be well-behaved (Slutzky negative semidefinite)";
-print "at this point, which an unconstrained/uncurved fit is not guaranteed";
-print "to satisfy (see 10_curvature_imposition.e, which imposes exactly";
-print "this). If CV/EV below come out negative despite a price increase,";
-print "that is a real, honest consequence of this fit's own curvature";
-print "properties at the reference point, not a sign error in the formula.";
+print "just because this is a price INCREASE. To first order CV is about";
+print "x*w_i*dlnp_i, so its sign follows the FITTED share of the good at the";
+print "reference point. This synthetic dataset allows negative shares, and";
+print "the fitted Housing share at the mean is negative here, so CV/EV for";
+print "a Housing price increase come out negative: a property of the fit,";
+print "not a sign error in the formula. With real data, check the fitted";
+print "shares (quaidsSharesFit) and curvature (quaidsSlutzky; see";
+print "10_curvature_imposition.e) at the reference point.";
 print "CV sign matches EV sign:" (wOut.cv .> 0) == (wOut.ev .> 0);
 
 /* ---------------------------------------------------------------------
