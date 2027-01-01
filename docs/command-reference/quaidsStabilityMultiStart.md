@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Opt-in multi-start tier of the PR-202 solution-stability diagnostic for
+Opt-in multi-start tier of the solution-stability diagnostic for
 iterated AIDS and QUAIDS. It refits the caller's own configuration, runs a
 fixed grid of fixed-point restarts and a private direct-LM criterion probe,
 and reports whether every valid candidate agreed with the caller's fit and
@@ -54,7 +54,7 @@ not rejected.
 - `startStable` - always `0` or `1`, never missing. `1` exactly when the
   status is `0` or `6` and at least `minValid` arms are valid.
 - `applicable`, `outsideEvidence` - `outsideEvidence = 1` when
-  `aCtl.homogenous != 1`, `weight` is not the scalar `0`, or `aCtl.b0` is not
+  `quaidsGetHomogeneity(aCtl) != 1`, `weight` is not the scalar `0`, or `aCtl.b0` is not
   the scalar `0`.
 - `nArms`, `nConverged`, `nValid`, `nClusters`, `dominated` - counts and the
   dominance flag. `dominated` stays visible under a higher-precedence status.
@@ -109,19 +109,19 @@ none of the 57 u-row-only wrong fits was flagged (AIDS 0/43, QUAIDS 0/14).
 QUAIDS; no production claim.**
 `critTol = 0.12` and the classification rule were calibrated on
 development seeds 1-30 of one synthetic DGP family (N = 5 goods,
-T = 3000; `dev/experiments/pr202_stability_d1/`). On those seeds, labelled
+T = 3000; [`dev/experiments/pr202_stability_d1/`](https://github.com/ec78/gauss-aids-model/tree/master/dev/experiments/pr202_stability_d1)). On those seeds, labelled
 as development evidence and not as a detection rate: all 6 structurally
 wrong converged fits were flagged (AIDS 2/2, QUAIDS 4/4); 1 of 3 u-row-only
 wrong fits was flagged; 0 of 19 clean correct fits were flagged (AIDS 0/13,
 QUAIDS 0/6). Fixed-point restarts alone flagged none of the wrong fits;
 detection came from the criterion probe. The held-out evaluation (stage
-D5 of `dev/PR202_STABILITY_D2_PROTOCOL.md`, seeds 31-200 and 6001-6200,
+D5 of [`dev/PR202_STABILITY_D2_PROTOCOL.md`](https://github.com/ec78/gauss-aids-model/blob/master/dev/PR202_STABILITY_D2_PROTOCOL.md), seeds 31-200 and 6001-6200,
 with an independent review; [results](https://github.com/ec78/gauss-aids-model/blob/master/dev/experiments/pr202_stability_d5/RESULTS.md)) gave:
-- **False alarms (gate G2): FAILED for QUAIDS.** 13/95 = 13.7%
+- **False alarms (the binding gate): FAILED for QUAIDS.** 13/95 = 13.7%
   (CP95 7.5-22.3%) of correctly converged QUAIDS fits got
   `startStable = 0`, above the 10% ceiling. AIDS passed at 2/159 = 1.3%
   (CP95 0.2-4.5%).
-- **Detection (gate G1): passed.** Every known-wrong structural case got
+- **Detection: passed.** Every known-wrong structural case got
   `startStable = 0` (AIDS 27/27, QUAIDS 51/51).
 - **u-row-only wrong fits: 0/57 detected** (known limitation, not gated).
 - The cheap tier alone does not detect wrong fits: it returned
@@ -129,8 +129,8 @@ with an independent review; [results](https://github.com/ec78/gauss-aids-model/b
 
 Under the protocol's fail rule this result is published as is and the gate
 is not reinterpreted: iterated AIDS and QUAIDS stay Experimental, and this
-diagnostic carries no production claim. PR-202 is closed as is: no
-protocol revision is planned. A QUAIDS `startStable = 0` is a
+diagnostic carries no production claim. No revision of the diagnostic
+or its protocol is planned. A QUAIDS `startStable = 0` is a
 reason to investigate, not proof the fit is wrong. `outsideEvidence = 0` does not mean the data are inside the
 envelope: every dataset other than that synthetic family, including all
 real data, is outside it.
@@ -147,7 +147,9 @@ machine, not a speed claim); a non-converged arm 1 returns almost at once.
 ## Examples
 
 ```gauss
-aCtl = quaidsControlCreate();      // QUAIDS, iterated
+aCtl = quaidsControlCreate();
+aCtl.linear = 0;      // QUAIDS ...
+aCtl.maxiter = 50;    // ... iterated (the defaults, set explicitly)
 qOut = quaidsFit(w, intcpt, prices, totexp, instr, aCtl);
 msOut = quaidsStabilityMultiStart(w, intcpt, prices, totexp, instr, aCtl);
 

@@ -26,14 +26,18 @@ print "Budget categories:" goodNames';
 print "Fraction of zero shares per good:" (meanc(w .== 0))';
 
 /* ---------------------------------------------------------------------
-** 1. Unconstrained (aCtl.homogenous = 0)
+** 1. Unconstrained (aCtl = quaidsSetHomogeneity(aCtl, 0))
+**
+** The correction sits on top of the base model and inherits its tier.
+** LA-AIDS (Stable) is used here; with aCtl.maxiter > 1 the corrected
+** second stage iterates the translog price index and needs the same
+** convergence checks as any iterated fit.
 ** --------------------------------------------------------------------- */
 
 aCtl = quaidsControlCreate();
-aCtl.linear = 0;
-aCtl.maxiter = 100;
-aCtl.homogenous = 0;
-aCtl.err = .0001;
+aCtl.linear = 1;          // LA-AIDS (Stable tier): both switches are
+aCtl.maxiter = 1;         // needed -- see 01_basic_estimation.e, section 2
+aCtl = quaidsSetHomogeneity(aCtl, 0);
 
 print "";
 print "=== Unconstrained Shonkwiler-Yen correction ===";
@@ -52,7 +56,7 @@ print "Observed shareZeroFrac matches the raw fraction printed above:" zOut.shar
 ** see src/quaidszerocorrect.src's own header for the derivation.
 ** --------------------------------------------------------------------- */
 
-aCtl.homogenous = 1;
+aCtl = quaidsSetHomogeneity(aCtl, 1);
 
 print "";
 print "=== Homogeneity+symmetry-constrained Shonkwiler-Yen correction ===";

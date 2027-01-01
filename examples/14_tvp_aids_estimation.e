@@ -15,25 +15,14 @@
 ** needs no external package at all. See docs/public-api.json's
 ** "optional_modules" entry ("tvp").
 **
-** Environment note: `library ... sslib;` also pulls in `tsmt`, and this
-** machine's own gauss.cfg has a documented package-shadowing issue that
-** breaks plain tsmt proc resolution (see CLAUDE.md's "tsmt package
-** shadowing" note) -- if this example fails with an "Undefined symbol"
-** error inside a tsmt/sslib proc, set the GAUSS26_CFG environment
-** variable to point at a gauss.cfg whose extra_lib_path lists
-** tsmt\lib explicitly (tests/gauss26_cfg_override/gauss.cfg is a
-** ready-made one this repo already ships for its own test suite).
+** If this example fails with an "Undefined symbol" error inside a tsmt
+** or sslib procedure, see docs/TROUBLESHOOTING_GUIDE.md ("library sslib
+** gives Undefined symbol in a tsmt procedure").
 **
-** Uses only the first 3 of quaidsExampleData()'s 5 goods (n1=2), which
-** converges in 23 CMLMT iterations. TVP promotion P6 (2026-10-17, sslib
-** v2.1.1, this same setup with only the number of goods changed, caps
-** 500 iterations / 5 minutes) measured the larger cases on this data:
-**   - n1=4 (5 goods, k_states=18) converges (mleRetcode 0) in 93
-**     iterations, about 3.5-3.9 minutes;
-**   - n1=3 (4 goods, k_states=12) does NOT converge and stops at the
-**     5-minute cap (mleRetcode 11).
-** That is one dataset, so it is no scale guarantee either way. See
-** dev/experiments/tvp_p6_scale/RESULTS.md and quaidsTVPFit.md's Remarks.
+** Uses only the first 3 of quaidsExampleData()'s 5 goods (n1 = 2), which
+** converges in under a minute. All 5 goods (n1 = 4) took about 4 minutes on
+** this data; larger models need the caps below set. Measured timings and
+** the cases that did not converge: quaidsTVPFit.md's Remarks.
 **
 ** Run via `cd examples; tgauss -b -x 14_tvp_aids_estimation.e`.
 */
@@ -70,14 +59,14 @@ k_states = 2*n1 + n1*(n1+1)/2;
 ** equation residual variances. q0's own scale is likewise chosen
 ** relative to H's, not an arbitrary tiny constant -- confirmed directly
 ** that starting Q many orders of magnitude smaller than H (e.g. a flat
-** 0.001) slowed the CMLMT step (observed before P6).
+** 0.001) slowed the CMLMT step.
 ** --------------------------------------------------------------------- */
 
 aCtl = quaidsControlCreate();
 aCtl.linear = 1;
 aCtl.maxiter = 1;          // static LA-AIDS needs both switches; the default
                            // maxiter = 50 would fit iterated AIDS instead
-aCtl.homogenous = 1;
+aCtl = quaidsSetHomogeneity(aCtl, 1);
 
 qOut = quaidsFit(w, intcpt, prices, totexp, instr, aCtl);
 print "Static LA-AIDS fit converged:" qOut.converged;

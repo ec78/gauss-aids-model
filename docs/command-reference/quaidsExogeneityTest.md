@@ -35,7 +35,7 @@ first-stage residual `u` are zero in share equations `1..n-1` of
 
 ## Remarks
 
-The test uses `bestB` only (owner decision Q6): the most-constrained
+The test uses `bestB` only, by design: the most-constrained
 estimate the fit produced. With the default `v = 0` it uses `qOut.bestV`,
 which includes the generated-regressor correction for `u`; that term is
 zero under H0, so the test's null distribution does not depend on it.
@@ -58,7 +58,7 @@ workflow helpers report the robust statistics as missing, with the reason.
 `u` coefficients equal an independent R/Python regression with the
 first-stage residual added (to `1e-9`), and the statistic equals an
 independent numpy replica of the generated-regressor-corrected Wald (to
-`1e-7` relative; `tests/quaids_exogenous_published_test.e`). In a frozen size and power study (roadmap stage D-C2.4) the
+`1e-7` relative; `tests/quaids_exogenous_published_test.e`). In a frozen size and power study the
 test met the protocol's pass rule (an overlap rule, not size control; see
 the template sentence) for all three models; what may be claimed from it
 is stated, in its only permitted wording, in the

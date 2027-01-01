@@ -52,7 +52,7 @@ group with weight 1 it equals `quaidsWelfareFit()`'s `seCV`/`seEV` to
 `1e-8` relative, under `bestV` and under the robust covariance
 (`tests/quaids_incidence_test.e`, check I2, LA-AIDS and QUAIDS).
 
-**No combined SE** (owner decision Q3). `seParam` and `seDesign` are
+**No combined SE**, by design. `seParam` and `seDesign` are
 estimated from the same sample, so their covariance is not zero in
 general, and `sqrt(seParam^2 + seDesign^2)` is not reported, not even as
 an approximation. A full variance needs refitting and reaggregation under

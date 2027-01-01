@@ -15,8 +15,8 @@ plain AIDS would fit equally well -- against an unconstrained QUAIDS fit.
 ## Parameters
 
 - `qOut` (*`quaidsOut` structure*) - from [quaidsFit](quaidsFit.md) called
-  with `aCtl.homogenous = 0` **and** `aCtl.linear = 0`. **Errors clearly
-  if `qOut.homogenous /= 0` (needs an unconstrained fit, same as
+  with `quaidsSetHomogeneity(aCtl, 0)` **and** `aCtl.linear = 0`. **Errors clearly
+  if `qOut.homogeneous /= 0` (needs an unconstrained fit, same as
   [quaidsHomogeneityTest](quaidsHomogeneityTest.md)/
   [quaidsJointTest](quaidsJointTest.md)) or if `qOut.linear /= 0`** -- an
   AIDS fit never estimates `lambda` at all, so there is nothing to
@@ -57,7 +57,8 @@ Validated for both size and power in
 ```gauss
 aCtl = quaidsControlCreate();
 aCtl.linear = 0;
-aCtl.homogenous = 0;
+aCtl.maxiter = 100;   // iterated QUAIDS (Experimental): check qOut.converged
+aCtl = quaidsSetHomogeneity(aCtl, 0);
 
 qOut = quaidsFit(w, intcpt, prices, totexp, instr, aCtl);
 

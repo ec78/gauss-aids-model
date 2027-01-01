@@ -14,7 +14,7 @@ Wald test of the null hypothesis that homogeneity holds
 ## Parameters
 
 - `qOut` (*`quaidsOut` structure*) - from [quaidsFit](quaidsFit.md) called
-  with `aCtl.homogenous = 0`. **Errors clearly if `qOut.homogenous /= 0`.**
+  with `quaidsSetHomogeneity(aCtl, 0)`. **Errors clearly if `qOut.homogeneous /= 0`.**
 
 ## Returns
 
@@ -42,7 +42,9 @@ and power (does it correctly reject a false null?) in
 
 ```gauss
 aCtl = quaidsControlCreate();
-aCtl.homogenous = 0;   // required: unconstrained fit
+aCtl.linear = 1;
+aCtl.maxiter = 1;   // LA-AIDS (Stable); set both switches
+aCtl = quaidsSetHomogeneity(aCtl, 0); // required: unconstrained fit
 
 qOut = quaidsFit(w, intcpt, prices, totexp, instr, aCtl);
 

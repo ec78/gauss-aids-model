@@ -23,6 +23,13 @@
 ** a bare include) needs no special cwd either, for the same reason. Run
 ** via `cd examples; tgauss -b -x 10_curvature_imposition.e`, or from any
 ** other directory using an absolute path to this file.
+**
+** Why this example does not start from LA-AIDS, unlike most of the
+** suite: the curvature estimator itself iterates the nonlinear translog
+** price index, so its starting fits here are iterated AIDS and QUAIDS.
+** All of it is Experimental (README.md's "Model & Feature Support
+** Tiers"): check each fit's converged flag, and the curvature fit's own
+** cOut.converged, before using any number it prints.
 */
 
 new;
@@ -34,7 +41,7 @@ library optmt, quaids;
 ** 1. QUAIDS, on the standard example dataset
 **
 ** quaidsCurvatureFit() needs an already-converged, homogeneity+symmetry-
-** constrained starting fit (aCtl.homogenous = 1). QUAIDS's curvature
+** constrained starting fit (aCtl = quaidsSetHomogeneity(aCtl, 1)). QUAIDS's curvature
 ** outer loop is measurably less stable than AIDS's own -- aCtl.relax =
 ** .25 is effectively required here (undamped runs on this dataset
 ** diverge) -- and it takes noticeably longer to converge (dozens to
@@ -46,11 +53,15 @@ library optmt, quaids;
 aCtlQ = quaidsControlCreate();
 aCtlQ.linear = 0;
 aCtlQ.maxiter = 100;
-aCtlQ.homogenous = 1;
+aCtlQ = quaidsSetHomogeneity(aCtlQ, 1);
 aCtlQ.err = .0001;
 
 qOutQ = quaidsFit(wQ, intcptQ, pricesQ, totexpQ, instrQ, aCtlQ);
 print "QUAIDS fit converged:" qOutQ.converged;
+if not qOutQ.converged;
+    print "The QUAIDS starting fit did not converge; curvature needs a converged fit.";
+    end;
+endif;
 
 aCtlQ.relax = .25;
 cOutQ = quaidsCurvatureFit(qOutQ, wQ, pricesQ, totexpQ, aCtlQ);
@@ -77,12 +88,16 @@ print "Curvature-constrained eigenvalues at the mean (all should be <= 0):" cOut
 aCtl = quaidsControlCreate();
 aCtl.linear = 1;
 aCtl.maxiter = 100;
-aCtl.homogenous = 1;
+aCtl = quaidsSetHomogeneity(aCtl, 1);
 aCtl.err = .0001;
 
 qOut = quaidsFit(w, intcpt, prices, totexp, instr, aCtl);
 print "";
 print "AIDS fit converged:" qOut.converged;
+if not qOut.converged;
+    print "The AIDS starting fit did not converge; curvature needs a converged fit.";
+    end;
+endif;
 
 intcptPt = meanc(qOut.intcptFull)';
 pricesPt = meanc(prices)';

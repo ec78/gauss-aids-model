@@ -52,23 +52,37 @@ documented validation and convergence limits -- see
 
 ## Installation
 
-Install the release zip in GAUSS using **Tools > Install Application**,
-then load the library:
+Download the release zip (`quaids <version>.zip`) from the
+[GitHub Releases page](https://github.com/ec78/gauss-aids-model/releases),
+install it in GAUSS with **Tools > Install Application**, then load the
+library:
 
 ```gauss
 library quaids;
 ```
 
-Or build and install from this repo directly:
+To build and install from a clone of this repository instead, see
+[CONTRIBUTING.md](CONTRIBUTING.md#release-verification-workflow).
 
-```powershell
-powershell -ExecutionPolicy Bypass -File scripts\run_release_verification.ps1 -BuildArtifact -ForceArtifact -InstallArtifact
-```
+## Getting Started
 
-This builds `quaids <version>.zip`, verifies it, and installs it to your
-GAUSS package directory (`<GaussHome>\pkgs\quaids` by default). See
-[scripts/run_release_verification.ps1](scripts/run_release_verification.ps1)
-for options.
+Read these in order:
+
+1. [Quick Start](#quick-start) below: the shortest supported path, on
+   LA-AIDS.
+2. [Model & Feature Support Tiers](#model--feature-support-tiers): which
+   model to trust, and what to check for the others.
+3. [`examples/00_real_data_quickstart.e`](examples/00_real_data_quickstart.e):
+   the whole pipeline on real published data, starting from a CSV, with
+   notes on adapting it to your own file.
+4. [`examples/01_basic_estimation.e`](examples/01_basic_estimation.e): the
+   model switches and tiers, then QUAIDS with the checks an iterated fit
+   needs. The [examples index](examples/README.md) lists the rest, one
+   feature per file.
+5. The [command reference](docs/COMMAND_REFERENCE.md) starts with a
+   task-to-procedure table; the [usage guide](docs/USAGE_GUIDE.md) and
+   [data preparation guide](docs/DATA_PREPARATION_GUIDE.md) explain each
+   step.
 
 ## Quick Start
 
@@ -79,14 +93,16 @@ elasticities, and robust standard errors, in one call. It uses LA-AIDS
 **stable** baseline model -- see
 [Model & Feature Support Tiers](#model--feature-support-tiers) below
 before switching to iterated AIDS or QUAIDS, both of which are
-experimental and require checking `wfOut.converged`.
+experimental and require checking `wfOut.converged`. The snippet assumes
+the data matrices already exist; example 00 shows how to build them from a
+CSV.
 
 ```gauss
 library quaids;
 
 // w: TxN budget shares. prices: TxN log prices (absolute). totexp: Tx1 log
 // total expenditure (treated as endogenous). instr: TxH instruments.
-// intcpt: TxK extra intercept-shifter variables, or 0 for none.
+// intcpt: TxK demographic shifters (not the constant), or 0 for none.
 aCtl = quaidsControlCreate();
 aCtl.linear = 1;   // 1 = AIDS/LA-AIDS (stable), 0 = QUAIDS (experimental)
 aCtl.maxiter = 1;  // 1 = one-step Stone-index LA-AIDS (stable, no
@@ -136,19 +152,30 @@ below.
 
 ## Model & Feature Support Tiers
 
-| Component | Tier | Why |
+Which model you fit is set by two switches, `aCtl.linear` and
+`aCtl.maxiter`, and both matter. `quaidsControlCreate()`'s defaults
+(`linear = 0`, `maxiter = 50`) select iterated QUAIDS, the highest-risk
+model, so always set both.
+
+| Component | Tier | Check before using the result |
 | --- | --- | --- |
-| LA-AIDS (`aCtl.linear = 1`, `aCtl.maxiter = 1`) | **Stable** | One-step Stone price index -- no iteration, so no convergence-failure mode. Tradeoff: linear-approximation bias (synthetic-validation tolerance 1.20 vs. 0.10 for the iterated models). |
-| Stone QUAIDS (`aCtl.linear = 0`, `aCtl.maxiter = 1`; `qOut.model = "Stone QUAIDS"`) | Experimental | One-step Stone price index plus the quadratic term: a valid model, but **not** LA-AIDS, and no support tier has been measured for it. Before owner decision O16 (0.7.0 and earlier) it was labelled `"LA-AIDS"`, and the scenario engine reported it as Stable. |
-| Iterated AIDS (`aCtl.linear=1`, `aCtl.maxiter>1`) | Experimental | A committed 200-seed sweep measured 58% combined failure at default settings (39% never converges, 19% converges to a self-consistent but wrong answer). Always check `qOut.converged`. |
-| QUAIDS (`aCtl.linear=0`, `aCtl.maxiter>1`) -- `quaidsControlCreate()`'s actual default | Experimental (highest risk) | Same sweep measured 76% combined failure (54.5% never converges, 21.5% wrong). This is the library's own default combination -- do not rely on defaults without checking `qOut.converged`. |
-| Zero-share correction (`quaidsZeroFit`) | Experimental | Inherits the base model's convergence risk above, plus a simplified (non-sandwich) SE formula, approximate adding-up in corrected coefficients, and a known non-trappable `glm()` crash mode on some inputs. |
-| Curvature imposition (`quaidsCurvatureFit`, requires `optmt`) | Experimental | Delta-method SE are known-unreliable whenever the estimated Cholesky factor sits at the boundary of the constraint (a common outcome in testing) -- prefer `quaidsCurvatureBootstrapFit`/`quaidsCurvatureBootstrapCI`. QUAIDS curvature additionally needs damping (`aCtl.relax=.25`-ish) to converge at all. |
-| Bootstrap / replicate-weight procedures | Inherits base model's tier | A resampled or replicate refit that itself fails to converge is dropped, not retried -- check the returned struct's `nCompleted`/`nFailed`. |
-| Exogenous-expenditure mode, endogeneity test, weak-IV statistics (`quaidsSetExpenditureMode`, `quaidsExogeneityTest`, `quaidsEndogeneityFit`, `quaidsWeakIVFit`) | Experimental | IV stays the default. Every exogenous fit prints a warning that cannot be switched off; the mode does not change any model's tier. For all three models the endogeneity test met the frozen D-C2.2 protocol's pass rule (an overlap rule, not size control; the only permitted claim is the protocol's template sentence, see [Methodology notes](docs/METHODOLOGY_NOTES.md#expenditure-endogeneity-test-and-weak-instrument-statistics)); it over-rejected at T = 100, outside the protocol envelope. The robust endogeneity Wald is not reported; Stock-Yogo values are guidance only. |
-| Solution-stability diagnostic (`quaidsStabilityDiagnostics`, `quaidsStabilityMultiStart`; 0.6.0) | Experimental (held-out validation failed G2 for QUAIDS; no production claim) | Flags iterated fits that should not be trusted, without changing them. The held-out evaluation (PR-202 stage D5, [results](https://github.com/ec78/gauss-aids-model/blob/master/dev/experiments/pr202_stability_d5/RESULTS.md)) failed the binding false-alarm gate for QUAIDS: 13/95 = 13.7% (CP95 7.5-22.3%) of correct fits flagged, above the 10% ceiling; AIDS passed at 2/159 = 1.3%. Every known-wrong structural case was detected (AIDS 27/27, QUAIDS 51/51). The cheap tier alone does not detect wrong fits. `startStable = 1` means no instability observed on a fixed grid, not proof of correctness. Fits wrong only in the nuisance `u` row were never flagged (0/57). |
-| Distributional scenario engine (`quaidsHouseholdWelfareFit`, `quaidsWelfareIncidence`, `quaidsWelfareIncidenceFit`, `quaidsScenarioWorkflowFit`) | Inherits the base model's tier (point values only) | Exact household CV/EV and weighted incidence from the fitted coefficients; as reliable as the fit (Stable for LA-AIDS, Experimental for iterated AIDS/QUAIDS). The inherited tier applies to the point values; the SE components (`seParam`, `seDesign`) carry no tier. Checked against an independent Python reference and, for the design-based SE with strata/PSU/FPC, against R `survey`. No coverage claim for any interval; `seParam` and `seDesign` are separate components and no combined SE is reported. |
-| Time-varying-parameter estimation (`quaidsTVPFit`, requires `sslib`) | **Supported (scoped)** | Release-gated (TVP promotion P8, 2026-10-17; SSLib 2.1.2 adoption re-gate passed 2026-10-19) only within this scope: a fixed, **diagonal** `H`; finite `tvpCtl.maxIters`/`tvpCtl.maxTime` (the defaults are CMLMT's own and effectively unbounded); and a **mandatory** `tvOut.mleRetcode == 0` check on every fit. There is no convergence guarantee, no standard-error claim (point elasticities/coefficients only) and no IV/endogeneity treatment of total expenditure. `H` must be supplied fixed rather than estimated. A non-diagonal `H` is validated for the fixed-`Q` log-likelihood only and is outside the supported estimation scope. `Q`'s individual per-state-element diagonal entries are only loosely identified even at moderate sample sizes (the aggregate mean is much better identified). With the pinned `sslib` v2.1.2 the MLE is one CMLMT pass, so the caps bound the whole MLE. SSLib 2.1.2 has library source identical to 2.1.1; this repository pins 2.1.2 in `sslib.pin.json` and retains the full-sample fixed-`Q` log-likelihood cross-check against statsmodels with diagonal and non-diagonal `H`. Scale (measured on one dataset, example 14's data and setup, with caps `maxIters = 500`/`maxTime = 5`): `n1=2` converges in 23 iterations; `n1=4` (`k_states=18`) converges (`mleRetcode = 0`) deterministically in 93 iterations, about 3.5-3.9 min; `n1=3` (`k_states=12`) does not converge and stops at the time cap (`mleRetcode = 11`, timing-dependent endpoint), or at an iteration cap (`mleRetcode = 2`, deterministic). No convergence guarantee at any `n1` -- see [quaidsTVPFit](docs/command-reference/quaidsTVPFit.md)'s own Remarks. |
+| LA-AIDS (`linear = 1`, `maxiter = 1`) | **Stable** | Nothing to converge; the Stone index carries linear-approximation bias |
+| Stone QUAIDS (`linear = 0`, `maxiter = 1`; `qOut.model = "Stone QUAIDS"`) | Experimental | Not LA-AIDS; no tier measured (labelled `"LA-AIDS"` in 0.7.0 and earlier) |
+| Iterated AIDS (`linear = 1`, `maxiter > 1`) | Experimental | `qOut.converged`, then the stability diagnostic |
+| QUAIDS (`linear = 0`, `maxiter > 1`; the default) | Experimental, highest risk | `qOut.converged`, then the stability diagnostic |
+| Zero-share correction (`quaidsZeroFit`) | Experimental | The base model's checks; simplified SEs |
+| Curvature imposition (`quaidsCurvatureFit`, `optmt`) | Experimental | `cOut.converged`; prefer the bootstrap SEs |
+| Bootstrap and replicate-weight SEs | Base model's tier | `nCompleted`/`nFailed` |
+| Exogenous mode, endogeneity test, weak-IV statistics | Experimental | IV is the default; the exogenous mode always warns |
+| Stability diagnostic (`quaidsStabilityDiagnostics`, `quaidsStabilityMultiStart`) | Experimental | A flag is a warning; no flag is not proof |
+| Distributional scenario engine (`quaidsScenarioWorkflowFit` and friends) | Base model's tier (point values) | `seParam` and `seDesign` are separate; no combined SE |
+| Time-varying parameters (`quaidsTVPFit`, `sslib`) | **Supported (scoped)** | Diagonal fixed `H`, finite caps, `tvOut.mleRetcode == 0` |
+
+The evidence behind each row (failure rates, validation, scope limits) is
+in the [Feature Support Matrix](docs/FEATURE_SUPPORT_MATRIX.md#support-tier-summary).
+In short: on a 200-seed synthetic sweep at default settings, iterated AIDS
+failed in 58% of runs and QUAIDS in 76% (never converging, or converging to
+a wrong answer).
 
 **What `qOut.converged == 1` proves, and what it does not**: it means the
 iteration's relative parameter change fell below `aCtl.err` before
@@ -160,18 +187,18 @@ detail, including the damping mitigation (`aCtl.relax`): [Feature Support
 Matrix](docs/FEATURE_SUPPORT_MATRIX.md#support-tier-summary) and [Usage
 Guide](docs/USAGE_GUIDE.md#choosing-a-model-la-aids-vs-iterated-aids-vs-quaids).
 
-**Stability check (0.6.0).** After an iterated fit, run
+**Stability check.** After an iterated fit, run
 `quaidsStabilityDiagnostics(qOut)` (cheap, struct-only) and, when the result
 matters, `quaidsStabilityMultiStart(...)` on the same inputs. The cheap tier
 never establishes stability. The workflow helpers echo it in
 `wfOut.stabilityStatus`/`stabilityLabel` and always set
-`wfOut.stabilityEstablished = 0`; `postValid` is unchanged. The diagnostic
-does not move iterated AIDS or QUAIDS out of Experimental: its held-out
-evaluation (PR-202 stage D5, [results](https://github.com/ec78/gauss-aids-model/blob/master/dev/experiments/pr202_stability_d5/RESULTS.md)) failed the binding
-false-alarm gate for QUAIDS (13/95 = 13.7% of correct fits flagged, above
-the 10% ceiling), so it carries no production claim. PR-202 is closed as
-is; no protocol revision is planned. See [what each stability flag
-proves](docs/FEATURE_SUPPORT_MATRIX.md#what-each-stability-flag-proves).
+`wfOut.stabilityEstablished = 0`. The diagnostic does not move iterated
+AIDS or QUAIDS out of Experimental: in its held-out evaluation it flagged
+13.7% of correct QUAIDS fits, above its 10% false-alarm ceiling
+([results](https://github.com/ec78/gauss-aids-model/blob/master/dev/experiments/pr202_stability_d5/RESULTS.md)).
+See [what each stability flag proves](docs/FEATURE_SUPPORT_MATRIX.md#what-each-stability-flag-proves)
+and [`examples/01_basic_estimation.e`](examples/01_basic_estimation.e),
+section 5.
 
 ## Main Features
 
@@ -325,6 +352,11 @@ backward-compatible wrapper instead:
 Named GAUSS dataframes can be used instead of assembling matrices by hand:
 
 ```gauss
+aCtl = quaidsControlCreate();
+aCtl.linear = 1;
+aCtl.maxiter = 1;   // LA-AIDS
+aCtl = quaidsSetHomogeneity(aCtl, 1);
+
 data = loadd("mydata.csv");
 qOut = quaidsFull(data, shareVars, priceVars, "totexp", "instr", extraVars, aCtl);
 ```
@@ -335,7 +367,12 @@ qOut = quaidsFull(data, shareVars, priceVars, "totexp", "instr", extraVars, aCtl
 library optmt, quaids;
 #include quaidscurvature.src   // not in package.json's src array -- see docs/COMMAND_REFERENCE.md
 
-aCtl.homogenous = 1;    // required -- quaidsCurvatureFit needs a
+// The curvature estimator iterates the translog price index, so start from
+// iterated AIDS (Experimental: check qOut.converged and cOut.converged).
+aCtl = quaidsControlCreate();
+aCtl.linear = 1;
+aCtl.maxiter = 100;
+aCtl = quaidsSetHomogeneity(aCtl, 1); // required -- quaidsCurvatureFit needs a
                         // homogeneity+symmetry-constrained starting fit
 qOut = quaidsFit(w, intcpt, prices, totexp, instr, aCtl);
 
@@ -398,6 +435,7 @@ k_states = 2*n1 + n1*(n1+1)/2;
 aCtl = quaidsControlCreate();
 aCtl.linear = 1;
 aCtl.maxiter = 1;
+aCtl = quaidsSetHomogeneity(aCtl, 1);
 qOut = quaidsFit(w, 0, prices, totexp, instr, aCtl);
 H = diagrv(eye(n1), qOut.homogSse[1:n1]/qOut.nobs);
 q0 = 0.1*meanc(diag(H))*ones(k_states, 1);   // scaled relative to H, not a flat tiny constant
@@ -447,47 +485,17 @@ exact scope.
 
 ## Examples
 
-The `examples/` directory contains a numbered, read-in-order suite of 17
-runnable GAUSS programs -- one per major feature area, from basic
-estimation through curvature imposition, survey weighting,
-publication-quality reporting, and time-varying-parameter estimation --
-sharing a small, well-commented synthetic household-budget dataset
-(`examples/example_data.src`). See [examples/README.md](examples/README.md)
-for the full list, run instructions, and which three examples need an
-optional package (`optmt`/`pubtable`/`sslib`) installed.
+The `examples/` directory holds a numbered, read-in-order suite of 17
+runnable GAUSS programs, one per feature area. Most fit LA-AIDS, the Stable
+model; the few that need an iterated model say why. See
+[examples/README.md](examples/README.md) for the list, which model each
+uses, how to run them, and which three need an optional package
+(`optmt`/`pubtable`/`sslib`).
 
 ## Testing
 
-Run the source-tree test suite, including package-manifest consistency and
-expected guard-error checks:
-
-```powershell
-powershell -ExecutionPolicy Bypass -File tests\run_source_tests.ps1
-```
-
-The default GitHub Actions workflow runs this source-tree suite with
-`-SkipBootstrap` and does not install the package. Before a release, run the
-installed-package gate below or the full release verification command so
-`library quaids;` and the generated catalog are tested too.
-
-After building and installing the package, verify the installed public API:
-
-```gauss
-tgauss -b -x tests/package_public_api.e
-```
-
-Build and verify a release artifact:
-
-```powershell
-powershell -ExecutionPolicy Bypass -File scripts\build_package.ps1 -Force
-```
-
-Run the full release gate, including artifact installation into the GAUSS
-package directory:
-
-```powershell
-powershell -ExecutionPolicy Bypass -File scripts\run_release_verification.ps1 -InstallArtifact
-```
+Maintainer test, build and release commands are in
+[CONTRIBUTING.md](CONTRIBUTING.md#running-the-test-suite).
 
 ## Support
 
@@ -498,12 +506,8 @@ See [CONTRIBUTING.md](CONTRIBUTING.md).
 ## Citation
 
 See [CITATION.cff](CITATION.cff) for citation metadata, and cite the
-underlying methodology:
-
-- Deaton, A., Muellbauer, J. (1980). "An Almost Ideal Demand System."
-  *American Economic Review*, 70(3), 312-326.
-- Banks, J., Blundell, R., Lewbel, A. (1997). "Quadratic Engel Curves and
-  Consumer Demand." *Review of Economics and Statistics*, 79(4), 527-539.
+underlying methodology (Deaton & Muellbauer 1980; Banks, Blundell &
+Lewbel 1997) listed under [References](#references).
 
 ## License
 

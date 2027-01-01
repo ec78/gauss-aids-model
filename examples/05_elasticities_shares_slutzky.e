@@ -21,10 +21,9 @@ library quaids;
 goodNames = quaidsExampleGoodNames();
 
 aCtl = quaidsControlCreate();
-aCtl.linear = 0;
-aCtl.maxiter = 100;
-aCtl.homogenous = 1;
-aCtl.err = .0001;
+aCtl.linear = 1;         // LA-AIDS (Stable tier): both switches are
+aCtl.maxiter = 1;        // needed -- see 01_basic_estimation.e, section 2
+aCtl = quaidsSetHomogeneity(aCtl, 1);
 
 qOut = quaidsFit(w, intcpt, prices, totexp, instr, aCtl);
 
@@ -35,7 +34,7 @@ endif;
 
 /* Always evaluate against qOut.bestB/qOut.bestV -- "whichever is the
    most-constrained estimate actually fit" (symmetry-constrained here,
-   since aCtl.homogenous = 1). */
+   since homogeneity is imposed here). */
 n = qOut.n;
 nint = qOut.nint;
 

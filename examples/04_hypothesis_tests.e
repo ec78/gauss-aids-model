@@ -5,11 +5,15 @@
 ** can otherwise impose by construction: homogeneity, symmetry (jointly
 ** with homogeneity), and whether the QUAIDS quadratic log-expenditure
 ** term is actually needed. All three require an UNCONSTRAINED fit
-** (aCtl.homogenous = 0) -- quaidsFit() itself already reports a
-** symmetry-given-homogeneity test as part of a constrained fit; these
-** are for testing the restrictions themselves, not assuming them. See
-** docs/USAGE_GUIDE.md's "Homogeneity, Symmetry, and Overidentification"
-** and "Is QUAIDS Needed?" sections.
+** (aCtl = quaidsSetHomogeneity(aCtl, 0)) -- quaidsFit() itself already
+** reports a symmetry-given-homogeneity test as part of a constrained
+** fit; these are for testing the restrictions themselves, not assuming
+** them. See docs/USAGE_GUIDE.md's "Homogeneity, Symmetry, and
+** Overidentification" and "Is QUAIDS Needed?" sections.
+**
+** The homogeneity and symmetry tests run on LA-AIDS, the Stable model.
+** The quadratic-term test needs a model that HAS a quadratic term, so
+** section 3 fits iterated QUAIDS (Experimental) and checks it first.
 **
 ** Run from the examples/ directory:
 **   tgauss -b -x 04_hypothesis_tests.e
@@ -22,23 +26,18 @@ library quaids;
 { w, intcpt, prices, totexp, instr } = quaidsExampleData(3000, 204);
 
 aCtl = quaidsControlCreate();
-aCtl.linear = 0;          // QUAIDS -- required for quaidsQuadraticTest below
-aCtl.maxiter = 100;
-aCtl.homogenous = 0;      // UNCONSTRAINED -- required by all three tests
-aCtl.err = .0001;
+aCtl.linear = 1;          // LA-AIDS (Stable tier): both switches are
+aCtl.maxiter = 1;         // needed -- see 01_basic_estimation.e, section 2
+aCtl = quaidsSetHomogeneity(aCtl, 0); // UNCONSTRAINED -- required by all three tests
 
 qOut = quaidsFit(w, intcpt, prices, totexp, instr, aCtl);
-
-if not qOut.converged;
-    print "quaidsFit() did not converge; hypothesis tests need a converged fit.";
-    end;
-endif;
 
 /* ---------------------------------------------------------------------
 ** 1. Homogeneity: does each equation's own price coefficients sum to 0?
 ** --------------------------------------------------------------------- */
 
 { statH, pvalH, dfH } = quaidsHomogeneityTest(qOut);
+print "Model: " $+ qOut.model;
 print "Homogeneity test:  chi2(" dfH ") =" statH "  p-value =" pvalH;
 if pvalH < .05;
     print "  -> rejected at the 5% level.";
@@ -62,25 +61,45 @@ endif;
 /* ---------------------------------------------------------------------
 ** 3. Is the QUAIDS quadratic term actually needed?
 **
+** This test needs an unconstrained QUAIDS fit (aCtl.linear = 0). Fit it
+** iterated, and check convergence before reading the test: an iterated
+** QUAIDS fit is Experimental (see 01_basic_estimation.e, section 5).
+**
 ** The synthetic data here is genuinely QUAIDS (a real, nonzero true
 ** lambda), so this test SHOULD reject -- a real, non-vacuous check that
 ** the test has power, not just that it runs.
 ** --------------------------------------------------------------------- */
 
-{ statQ, pvalQ, dfQ } = quaidsQuadraticTest(qOut);
+aCtlQ = quaidsControlCreate();
+aCtlQ.linear = 0;         // QUAIDS -- required for quaidsQuadraticTest
+aCtlQ.maxiter = 100;
+aCtlQ = quaidsSetHomogeneity(aCtlQ, 0);
+aCtlQ.err = .0001;
+
+qOutQ = quaidsFit(w, intcpt, prices, totexp, instr, aCtlQ);
+
+print "";
+print "Model: " $+ qOutQ.model;
+print "Converged:" qOutQ.converged "  iterations:" qOutQ.iterations;
+if not qOutQ.converged;
+    print "QUAIDS did not converge; the quadratic-term test needs a converged fit.";
+    end;
+endif;
+
+{ statQ, pvalQ, dfQ } = quaidsQuadraticTest(qOutQ);
 print "";
 print "Quadratic-term test:  chi2(" dfQ ") =" statQ "  p-value =" pvalQ;
 if pvalQ < .05;
     print "  -> rejected: the quadratic term is needed (expected here -- the";
     print "     synthetic data was generated with a real quadratic term).";
 else;
-    print "  -> not rejected: plain AIDS (aCtl.linear = 1) would fit as well,";
-    print "     and is simpler and more numerically stable -- see";
+    print "  -> not rejected: a model without the quadratic term (LA-AIDS) would";
+    print "     fit as well, and is simpler and Stable -- see";
     print "     docs/USAGE_GUIDE.md's 'Choosing A Model' section.";
 endif;
 
 print "";
 print "Note: quaidsHomogeneityTest()/quaidsJointTest()/quaidsQuadraticTest()";
-print "all error clearly if called on a qOut with aCtl.homogenous == 1, and";
+print "all error clearly if called on a fit with qOut.homogeneous == 1, and";
 print "quaidsQuadraticTest() additionally requires qOut.linear == 0 (an AIDS";
 print "fit never estimates a quadratic term, so there is nothing to test).";

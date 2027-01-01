@@ -30,8 +30,8 @@ tOut = quaidsTrendFit(w, intcpt, prices, totexp, instr, aCtl);
 - `totexp` (*Tx1 vector*) - log total expenditure (treated as endogenous,
   same IV handling as [quaidsFit](quaidsFit.md)).
 - `instr` (*TxH matrix*) - instruments for log total expenditure.
-- `aCtl` (*`quaidsControl` structure*) - only `aCtl.homogenous` and
-  `aCtl.othnam` are read. **`aCtl.homogenous` must be `1`** -- errors
+- `aCtl` (*`quaidsControl` structure*) - only the homogeneity setting and
+  `aCtl.othnam` are read. **Homogeneity must be imposed (`quaidsSetHomogeneity(aCtl, 1)`)** -- errors
   clearly otherwise (see Remarks). `aCtl.linear`/`aCtl.maxiter` are not
   read; this proc always uses the LA-AIDS/Stone-index specification
   internally.
@@ -70,7 +70,7 @@ tOut = quaidsTrendFit(w, intcpt, prices, totexp, instr, aCtl);
   further," and the Stone index's well-documented approximation bias (see
   [quaidsFit](quaidsFit.md)'s own Milestone-3-era history) is a much
   smaller concern for a screen than for a reported final estimate.
-- **`aCtl.homogenous == 1` is required.** The exact adding-up/homogeneity
+- **Homogeneity must be imposed (`quaidsGetHomogeneity(aCtl) == 1`).** The exact adding-up/homogeneity
   guarantee this proc relies on (below) only holds cleanly when the
   reference good's own price is dropped from the shared design, exactly
   as [quaidsFit](quaidsFit.md)'s own homogeneous branch does. An
@@ -123,7 +123,7 @@ in this proc's math.
 
 ```gauss
 aCtl = quaidsControlCreate();
-aCtl.homogenous = 1;   // required
+aCtl = quaidsSetHomogeneity(aCtl, 1); // required
 
 tOut = quaidsTrendFit(w, intcpt, prices, totexp, instr, aCtl);
 call printQuaidsTrend(tOut);

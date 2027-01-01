@@ -21,10 +21,9 @@ library quaids;
 goodNames = quaidsExampleGoodNames();
 
 aCtl = quaidsControlCreate();
-aCtl.linear = 0;
-aCtl.maxiter = 100;
-aCtl.homogenous = 1;
-aCtl.err = .0001;
+aCtl.linear = 1;         // LA-AIDS (Stable tier): both switches are
+aCtl.maxiter = 1;        // needed -- see 01_basic_estimation.e, section 2
+aCtl = quaidsSetHomogeneity(aCtl, 1);
 
 /* ---------------------------------------------------------------------
 ** One call: preflight summary, fit, mean-point shares/elasticities, and
@@ -36,18 +35,23 @@ wfOut = quaidsWorkflowFit(w, intcpt, prices, totexp, instr, aCtl);
 print "Model:" wfOut.model;
 print "Converged:" wfOut.converged "in" wfOut.iterations "iterations";
 
-/* 0.6.0: the workflow echoes the cheap, struct-only stability tier.
-   Converged is not the same as correct for an iterated model, and the
-   cheap tier never establishes stability (stabilityEstablished is always
-   0 here). For the opt-in multi-start check, see quaidsStabilityMultiStart
-   in docs/USAGE_GUIDE.md ("Checking Solution Stability"). */
+/* The workflow echoes the cheap, struct-only stability tier. For this
+   LA-AIDS fit it reports NOT-ITERATED: there is no iteration that could
+   stop at a wrong fixed point. If you switch to iterated AIDS or QUAIDS,
+   converged is not the same as correct and the cheap tier never
+   establishes stability (stabilityEstablished is always 0); see
+   01_basic_estimation.e, section 5, for the checks to run. */
 print "Stability (cheap tier): " $+ wfOut.stabilityLabel;
-if wfOut.stabilityEstablished == 0;
+if wfOut.stabilityStatus /= 7 and wfOut.stabilityEstablished == 0;
     print "STABILITY NOT ESTABLISHED: the results below are not routine output.";
 endif;
 print "";
 print "Preflight (echoed inside the workflow struct):";
 print "  ok:" wfOut.preflightOk "  warnings:" wfOut.preflightWarnings;
+print "  (ok is 0 here: this synthetic dataset has negative budget shares by";
+print "   design -- see 03_preflight_diagnostics.e. The workflow does not stop";
+print "   on a failed preflight; with your own data, treat ok == 0 as a reason";
+print "   to stop and call quaidsPreflight()/printQuaidsPreflight().)";
 print "  weak instrument flag:" wfOut.preflightWeakIV;
 print "";
 print "Model/restriction summary:";

@@ -172,8 +172,8 @@ and the partial R-squared equal R (`car`, `sandwich`) and Python
 dataset (`tests/quaids_endogeneity_test.e`, `quaids_weakiv_test.e`,
 `quaids_exogenous_published_test.e`).
 
-**Size and power (roadmap stage D-C2.4).** A frozen Monte Carlo study
-(protocol `dev/DC2_ENDOGENEITY_SIZE_POWER_PROTOCOL.md`, independently
+**Size and power.** A frozen Monte Carlo study
+(protocol [`dev/DC2_ENDOGENEITY_SIZE_POWER_PROTOCOL.md`](https://github.com/ec78/gauss-aids-model/blob/master/dev/DC2_ENDOGENEITY_SIZE_POWER_PROTOCOL.md), independently
 reviewed before the run and after it) met the protocol's pass rule (an
 overlap rule, not size control; see the template sentence) for all three
 models. Its claim is limited to the protocol's template sentence, one per
@@ -191,7 +191,7 @@ model, in exactly this wording:
 > whose 95% Clopper-Pearson interval overlaps [3%, 7%] in every cell,
 > conditional on the test being available; the test was unavailable in at
 > most 0% of replications per cell. Power under the stated
-> alternatives is reported in `dev/experiments/dc2_size_power_d4/RESULTS.md` and is descriptive.
+> alternatives is reported in [`dev/experiments/dc2_size_power_d4/RESULTS.md`](https://github.com/ec78/gauss-aids-model/blob/master/dev/experiments/dc2_size_power_d4/RESULTS.md) and is descriptive.
 
 > Under the D-C2.2 protocol (catalogue DGP with N = 5 goods, one excluded
 > instrument, homoskedastic i.i.d. errors, no weights or clusters,
@@ -205,7 +205,7 @@ model, in exactly this wording:
 > whose 95% Clopper-Pearson interval overlaps [3%, 7%] in every cell,
 > conditional on the test being available; the test was unavailable in at
 > most 0% of replications per cell. Power under the stated
-> alternatives is reported in `dev/experiments/dc2_size_power_d4/RESULTS.md` and is descriptive.
+> alternatives is reported in [`dev/experiments/dc2_size_power_d4/RESULTS.md`](https://github.com/ec78/gauss-aids-model/blob/master/dev/experiments/dc2_size_power_d4/RESULTS.md) and is descriptive.
 
 > Under the D-C2.2 protocol (catalogue DGP with N = 5 goods, one excluded
 > instrument, homoskedastic i.i.d. errors, no weights or clusters,
@@ -219,7 +219,7 @@ model, in exactly this wording:
 > whose 95% Clopper-Pearson interval overlaps [3%, 7%] in every cell,
 > conditional on the test being available; the test was unavailable in at
 > most 0% of replications per cell. Power under the stated
-> alternatives is reported in `dev/experiments/dc2_size_power_d4/RESULTS.md` and is descriptive.
+> alternatives is reported in [`dev/experiments/dc2_size_power_d4/RESULTS.md`](https://github.com/ec78/gauss-aids-model/blob/master/dev/experiments/dc2_size_power_d4/RESULTS.md) and is descriptive.
 
 
 Caveats from the same results file
@@ -253,7 +253,8 @@ and are not a claim of size control.
    failure-rate characterization and `aCtl.relax`'s effect.
 4. **Overidentification test**, if `ninst > nu`.
 5. **Symmetry test given homogeneity**, and a **symmetry-constrained
-   re-estimation** via minimum distance, if `aCtl.homogenous == 1`.
+   re-estimation** via minimum distance, if homogeneity is imposed
+   (`quaidsSetHomogeneity(aCtl, 1)`).
 6. **Recovery**: reparametrized/relative-price-form coefficients are
    converted back to absolute-price, full-`N`-equation form
    (`qOut.b`/`qOut.v`/`qOut.bS`/`qOut.vS`; `qOut.bestB`/`qOut.bestV` holds
@@ -334,7 +335,7 @@ approximation as the change shrinks toward zero.
 ## Distributional Welfare and Incidence
 
 The distributional scenario engine (`src/quaidsscenario.src`; design
-`dev/SCENARIO_ENGINE_DESIGN.md`) evaluates the closed form above for every
+[`dev/SCENARIO_ENGINE_DESIGN.md`](https://github.com/ec78/gauss-aids-model/blob/master/dev/SCENARIO_ENGINE_DESIGN.md)) evaluates the closed form above for every
 household of a sample and aggregates the results with survey weights.
 Entry points: [quaidsHouseholdWelfareFit](command-reference/quaidsHouseholdWelfareFit.md),
 [quaidsWelfareIncidence](command-reference/quaidsWelfareIncidence.md),
@@ -496,9 +497,7 @@ curvature struct, is deliberate -- it captures first-stage IV sampling
 variability as well as the curvature reparametrization's own variability.
 A replication is included only if both stages converge and the resulting
 coefficient vector is finite; up to `5*B` resamples are attempted before
-giving up on reaching `B` completed replications, matching the same
-attempt-cap convention this author's `gauss-qardl` package already uses
-for its own moving-block bootstrap.
+giving up on reaching `B` completed replications.
 
 No default replication count is given: a single AIDS curvature fit
 measures well under a second, but a single QUAIDS curvature fit measures
@@ -580,8 +579,8 @@ exactly zero -- the same `design()`-based selection-matrix construction
 `quaidsFit()`'s own symmetry-restriction stage already uses, just with a
 diagonal (not `gamma_ij=gamma_ji`) restriction pattern.
 
-**Homogeneity and symmetry** (`aCtl.homogenous = 1`) impose homogeneity
-via the same `n1 = n - aCtl.homogenous` reparametrization `quaidsFit()`
+**Homogeneity and symmetry** (`quaidsSetHomogeneity(aCtl, 1)`) impose homogeneity
+via the same `n1 = n - quaidsGetHomogeneity(aCtl)` reparametrization `quaidsFit()`
 uses (only `n1` relative price columns as regressors), and symmetry
 simultaneously with the diagonal-delta restriction in one combined
 minimum-distance projection. A genuinely new derivation was needed here,
@@ -623,7 +622,7 @@ hand-constructed matrix carrying a distinctive marker value per cell,
 confirming every row lands at its expected output position before
 trusting it against real data. This changes `zOut.b`'s *values* (not its
 shape, confirmed to be `1+nint+nendog+nu+2n` regardless of
-`aCtl.homogenous`) for existing unconstrained callers.
+the homogeneity setting) for existing unconstrained callers.
 
 **A related consequence**: `aCtl.b0` now expects `zOut.bRaw`'s shape/
 basis (the raw, pre-recovery internal form), not `zOut.b`'s -- mirroring
@@ -708,8 +707,8 @@ the same conclusion this project reached about `gmmFitIV`.
 2. Rebuild the shared regressor block `X` at the converged point (one
    evaluation, not a re-iteration) -- the same reduced-form regressor set
    `quaidsFit()`'s own STARTING VALUE block uses (`intcptFull~prices~endog~u`,
-   with prices relative to good `n` when `aCtl.homogenous = 1` and
-   absolute when `aCtl.homogenous = 0`).
+   with prices relative to good `n` when homogeneity is imposed and
+   absolute when it is not).
 3. `Infl[.,(i-1)*k+1:i*k] = X.*U[.,i]` for each of the `n1` equations --
    the standard "per-observation score contribution."
 4. Aggregate `Infl`'s rows by cluster label (or leave ungrouped for the
@@ -730,7 +729,7 @@ used `K = n1*k` instead of the per-equation `k`. The test suite's
 this. Since 0.6.1 `tests/quaids_robust_test.e` checks `rOut.se` against
 R's `sandwich::vcovHC`/`vcovCL` (type `"HC1"`) per equation on
 Blanciforti86 (LA-AIDS and QUAIDS, `aCtl.maxiter = 1`,
-`aCtl.homogenous = 0`), to `1e-7` relative.
+`quaidsSetHomogeneity(aCtl, 0)`), to `1e-7` relative.
 
 Robust is the literal `G=nobs` (every row its own cluster) special case
 of cluster-robust -- confirmed by an exact-identity regression test
@@ -744,7 +743,7 @@ It does *not* replicate `quaidsFit()`'s nonlinear-translog-price-index
 Jacobian (its `Ji`/`J` construction), the minimum-distance homogeneity/
 symmetry stage, or the first-stage (generated-regressor) variance of
 `u`. For LA-AIDS/QUAIDS with `aCtl.maxiter = 1` and
-`aCtl.homogenous = 0` it is exactly the per-equation OLS sandwich. Under
+`quaidsSetHomogeneity(aCtl, 0)` it is exactly the per-equation OLS sandwich. Under
 homoskedasticity its SE agree with `qOut`'s classical SE up to those
 omitted terms. Earlier documentation reported robust SE "often more than
 an order of magnitude larger" than `qOut`'s and attributed it to this

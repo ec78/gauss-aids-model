@@ -29,7 +29,11 @@ Errors (`errorlog` + `end`) for any other struct type.
 
 ## Remarks
 
-Mirrors `pubtable_qardl.src`'s `ptFromArdlFamily` dispatcher. Defined
+Optional module (`pubtable`): load it with the block in
+[Loading Optional Modules](../COMMAND_REFERENCE.md#loading-optional-modules)
+before this call; `library quaids;` alone does not load it.
+
+Defined
 unconditionally (no `#ifDef QUAIDS_SDF_INCLUDED` guard needed) since it
 just delegates to the `(...)`-variadic adapters above, which already
 handle the QUAIDS-missing case themselves.

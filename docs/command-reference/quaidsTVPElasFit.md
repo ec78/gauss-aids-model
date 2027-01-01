@@ -39,6 +39,10 @@ no new elasticity formula is introduced.
 
 ## Remarks
 
+Optional module (`sslib`): load it with the block in
+[Loading Optional Modules](../COMMAND_REFERENCE.md#loading-optional-modules)
+before this call; `library quaids;` alone does not load it.
+
 **Point elasticities only** -- no standard errors, unlike
 [quaidsElasFit](quaidsElasFit.md)'s own delta-method SEs. Propagating the
 reduced state's own filtered/smoothed covariance through

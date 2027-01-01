@@ -24,6 +24,10 @@ mdl = ptModelFromQuaidsElas(name, elasOut);
 
 ## Remarks
 
+Optional module (`pubtable`): load it with the block in
+[Loading Optional Modules](../COMMAND_REFERENCE.md#loading-optional-modules)
+before this call; `library quaids;` alone does not load it.
+
 Covers income elasticities only -- the `n x n` uncompensated/compensated
 price elasticity matrices don't fit `ptModel`'s single-coefficient-vector
 shape; see [ptTablesFromQuaidsElas](ptTablesFromQuaidsElas.md) for those.

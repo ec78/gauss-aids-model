@@ -25,6 +25,10 @@ diagnostics, and the Slutzky-matrix eigenvalues at the reference point.
 
 ## Remarks
 
+Optional module (`optmt`): load it with the block in
+[Loading Optional Modules](../COMMAND_REFERENCE.md#loading-optional-modules)
+before this call; `library quaids;` alone does not load it.
+
 Separated from [quaidsCurvatureFit](quaidsCurvatureFit.md) so the fit can
 be run silently and printed only when wanted -- mirrors the
 `quaidsFit()`/`printQuaids()` and `quaidsElasFit()`/`printQuaidsElas()`

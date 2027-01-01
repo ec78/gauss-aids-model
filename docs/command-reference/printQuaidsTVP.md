@@ -23,6 +23,10 @@ None (prints to the screen/log).
 
 ## Remarks
 
+Optional module (`sslib`): load it with the block in
+[Loading Optional Modules](../COMMAND_REFERENCE.md#loading-optional-modules)
+before this call; `library quaids;` alone does not load it.
+
 The final-period coefficient table shows **point values only** -- no
 standard errors are available for a TVP-AIDS fit yet (see
 [quaidsTVPFit](quaidsTVPFit.md)'s own Remarks). The table's row labels

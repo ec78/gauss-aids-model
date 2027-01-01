@@ -58,6 +58,10 @@ is always a populated zero/one scalar.
 
 ## Remarks
 
+Optional module (`sslib`): load it with the block in
+[Loading Optional Modules](../COMMAND_REFERENCE.md#loading-optional-modules)
+before this call; `library quaids;` alone does not load it.
+
 This call performs three sequential complete MLE fits. Its worst-case optimizer
 budget is therefore approximately three times the per-fit caps, plus the
 documented possible one-iteration overruns. Set finite caps before calling it;

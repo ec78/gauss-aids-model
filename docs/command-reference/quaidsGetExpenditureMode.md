@@ -30,6 +30,8 @@ other than `0`, `1` or unset is an error; set the field with
 
 ```gauss
 aCtl = quaidsControlCreate();
+aCtl.linear = 1;
+aCtl.maxiter = 1;   // LA-AIDS (Stable); set both switches
 print quaidsGetExpenditureMode(aCtl);      // iv
 
 aCtl = quaidsSetExpenditureMode(aCtl, "exogenous");

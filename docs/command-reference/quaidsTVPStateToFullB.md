@@ -39,6 +39,10 @@ argument to `_quaidsElas()`/[quaidsElasFit](quaidsElasFit.md) with
 
 ## Remarks
 
+Optional module (`sslib`): load it with the block in
+[Loading Optional Modules](../COMMAND_REFERENCE.md#loading-optional-modules)
+before this call; `library quaids;` alone does not load it.
+
 **Equation `n`'s coefficients** are recovered via the same adding-up
 identities [quaidsFit](quaidsFit.md)/[quaidsZeroFit](quaidsZeroFit.md)
 already use: `alpha_n = 1 - sum(alpha_1..n1)`,

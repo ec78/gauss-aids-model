@@ -24,7 +24,7 @@
 ** converge or to get nicer numbers. See docs/USAGE_GUIDE.md,
 ** "Instrumental Variables (default) and Exogenous Mode".
 **
-** LA-AIDS (aCtl.maxiter = 1) is used throughout so the example is quick
+** LA-AIDS (aCtl.linear = 1 and aCtl.maxiter = 1) is used throughout so the example is quick
 ** and has no convergence question; the same calls work for iterated AIDS
 ** and QUAIDS (both Experimental).
 **
@@ -46,7 +46,7 @@ library quaids;
 aCtl = quaidsControlCreate();
 aCtl.linear = 1;
 aCtl.maxiter = 1;          // LA-AIDS: one step, no iteration
-aCtl.homogenous = 1;
+aCtl = quaidsSetHomogeneity(aCtl, 1);
 
 /* ---------------------------------------------------------------------
 ** 1. Weak-instrument statistics, from the data alone (no share fit).

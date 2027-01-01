@@ -85,6 +85,8 @@ with `instr = 0`, the IV checks are skipped and a warning is added
 
 ```gauss
 aCtl = quaidsControlCreate();
+aCtl.linear = 1;
+aCtl.maxiter = 1;   // LA-AIDS (Stable); set both switches
 
 pOut = quaidsPreflight(w, intcpt, prices, totexp, instr, aCtl, clusterId=householdId);
 

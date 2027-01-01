@@ -18,7 +18,7 @@ rOut = quaidsRobustFit(qOut, w, prices, totexp, aCtl, clusterId=householdId, wei
 ## Parameters
 
 - `qOut` (*`quaidsOut` structure*) - converged output from
-  [quaidsFit](quaidsFit.md), any `aCtl.homogenous`.
+  [quaidsFit](quaidsFit.md), with or without homogeneity imposed.
 - `w` (*TxN matrix*) - budget shares, the same sample used to fit `qOut`.
 - `prices` (*TxN matrix*) - absolute log prices, same sample.
 - `totexp` (*Tx1 vector*) - log total expenditure, same sample.
@@ -80,18 +80,18 @@ X'X` and `rOut.v` is `Var(b)` directly. The small-sample factor uses the
 per-equation regressor count `k`: `c = nobs/(nobs-k)` for HC1 and
 `c = (G/(G-1))((nobs-1)/(nobs-k))` for CR1. On published data
 (Blanciforti86, LA-AIDS and QUAIDS with `aCtl.maxiter = 1`,
-`aCtl.homogenous = 0`) `rOut.se` matches R's `sandwich::vcovHC` and
+`quaidsSetHomogeneity(aCtl, 0)`) `rOut.se` matches R's `sandwich::vcovHC` and
 `sandwich::vcovCL` (type `"HC1"`) equation by equation
 (`tests/quaids_robust_test.e`). 0.6.1 also builds the residual from the
 regressors actually estimated: the fitted shares include the
 control-function term `u*rho`, LA-AIDS uses the Stone index instead of
-the translog `a(p)`, and with `aCtl.homogenous = 0` the price regressors
+the translog `a(p)`, and with `quaidsSetHomogeneity(aCtl, 0)` the price regressors
 are absolute log prices, so `rOut.v` is in `rOut.b`'s own basis.
 
 **Simplified bread**: the bread is `inv(X'X)` per equation, conditional
 on the first-stage residual `u` and on `lx` evaluated at the converged
 estimate. That is the exact OLS sandwich for LA-AIDS/QUAIDS with
-`aCtl.maxiter = 1` and `aCtl.homogenous = 0`. It does not replicate
+`aCtl.maxiter = 1` and `quaidsSetHomogeneity(aCtl, 0)`. It does not replicate
 [quaidsFit](quaidsFit.md)'s nonlinear-price-index Jacobian (iterated
 models), the minimum-distance homogeneity/symmetry stage, or the
 first-stage (generated-regressor) variance of `u` -- the same class of
@@ -134,7 +134,9 @@ to the existing unweighted formulas exactly when `weight` is uniform.
 
 ```gauss
 aCtl = quaidsControlCreate();
-aCtl.homogenous = 1;
+aCtl.linear = 1;
+aCtl.maxiter = 1;   // LA-AIDS (Stable); set both switches
+aCtl = quaidsSetHomogeneity(aCtl, 1);
 
 qOut = quaidsFit(w, intcpt, prices, totexp, instr, aCtl);
 

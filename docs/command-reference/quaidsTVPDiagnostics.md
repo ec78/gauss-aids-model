@@ -39,6 +39,10 @@ dOut = quaidsTVPDiagnostics(tvOut, scaleRatio=1e-3);
 
 ## Remarks
 
+Optional module (`sslib`): load it with the block in
+[Loading Optional Modules](../COMMAND_REFERENCE.md#loading-optional-modules)
+before this call; `library quaids;` alone does not load it.
+
 This is the recommended first diagnostic after every TVP fit. It performs no
 optimization or Kalman-filter call, so it is cheap enough for normal examples
 and workflows. `FIT-FAILED` remains the top-level status when the optimizer did

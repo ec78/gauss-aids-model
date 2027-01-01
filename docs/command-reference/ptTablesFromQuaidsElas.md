@@ -34,8 +34,11 @@ The two price-elasticity tables are built directly as `ptTable`s (not via
 
 ## Remarks
 
-Mirrors `pubtable_qardl.src`'s `*Full`-workflow table bundles (e.g.
-`ptTablesFromQardlFull`).
+Optional module (`pubtable`): load it with the block in
+[Loading Optional Modules](../COMMAND_REFERENCE.md#loading-optional-modules)
+before this call; `library quaids;` alone does not load it.
+
+Export the bundle with `ptExportAll()`.
 
 ## Examples
 

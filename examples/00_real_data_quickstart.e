@@ -26,18 +26,17 @@
 ** in full in docs/DATA_PREPARATION_GUIDE.md -- this file's own comments
 ** point to the specific section at each such decision below.
 **
-** Unlike every other example, this one genuinely needs `examples/` as
-** the working directory: its loadd() call below reads a real CSV file
-** by a `../tests/`-relative path, and GAUSS's loadd()/plain file I/O has
-** no package-search fallback the way #include does (confirmed directly --
-** #include example_data.src above resolves via the installed package
-** from any working directory once library quaids; has run, but a
-** relative loadd() path does not; see tests/run_examples_smoke.ps1's own
-** header comment for the empirical test that established this GAUSS
-** behavior). Run via `cd examples; tgauss -b -x
-** 00_real_data_quickstart.e`, or via tests/run_examples_smoke.ps1, which
-** sets the working directory correctly regardless of where it is itself
-** invoked from.
+** Run it from examples/: the loadd() call reads the CSV by a relative
+** path (../tests/...), which GAUSS resolves against the working
+** directory.
+**
+** Adapting this to your own CSV: change the file name and the three
+** column lists in section 1 (shares, prices and total expenditure, one
+** share and one price per good, in the same good order), keep the ln()
+** of prices and expenditure if your file holds levels, pick an
+** instrument, and pass any demographic shifters instead of 0 as the
+** second argument. The coefficient slicing below uses qOut.n and
+** qOut.nint, so it works for any number of goods and shifters.
 **
 ** Run from the examples/ directory:
 **   tgauss -b -x 00_real_data_quickstart.e
@@ -47,7 +46,7 @@ new;
 library quaids;
 
 /* ---------------------------------------------------------------------
-** 1. Load real data from a CSV and map columns
+** 1. Load real data from a CSV and map columns (edit here for your data)
 **
 ** loadd() reads a CSV into a GAUSS dataframe; selecting columns by name
 ** avoids assembling matrices by hand and avoids share/price columns
@@ -136,9 +135,13 @@ call printQuaids(qOut);
 ** symmetry restriction this fit imposed, not just the estimator.
 ** --------------------------------------------------------------------- */
 
+/* qOut.bS rows: the constant, then qOut.nint shifter rows, then n gamma
+   rows, then the beta row. */
+n = qOut.n;
+nint = qOut.nint;
 alphaHat = qOut.bS[1, .];
-gammaHat = qOut.bS[2:5, .];
-betaHat = qOut.bS[6, .];
+gammaHat = qOut.bS[1+nint+1:1+nint+n, .];
+betaHat = qOut.bS[1+nint+n+1, .];
 
 print "";
 print "Adding-up (sum of alpha == 1):" sumc(alphaHat');
@@ -181,8 +184,6 @@ print "Matches within tolerance?" maxDiff < tol;
 ** 6. Elasticities at the sample mean
 ** --------------------------------------------------------------------- */
 
-n = qOut.n;
-nint = qOut.nint;
 m_ = meanc(qOut.intcptFull~prices~totexp);
 intcptPt = m_[1:1+nint];
 pricesPt = m_[1+nint+1:1+nint+n];
@@ -194,24 +195,18 @@ call printQuaidsElas(elasOut);
 /* ---------------------------------------------------------------------
 ** 7. Export a results table
 **
-** No optional package required: this writes a plain text summary via
-** GAUSS's own output redirection. For publication-quality LaTeX/
-** Markdown/CSV/HTML/XLSX export instead, see 13_pubtable_reporting.e
-** (requires the optional `pubtable` package).
+** No optional package required: saved() writes a CSV, one column per
+** good, with rows alpha, gamma (one row per price), beta and the income
+** elasticity. For publication-quality LaTeX/Markdown/CSV/HTML/XLSX
+** tables with standard errors, see 13_pubtable_reporting.e (requires the
+** optional `pubtable` package).
 ** --------------------------------------------------------------------- */
 
-output file = blanciforti_results.txt reset;
-print "Blanciforti86 food demand -- LA-AIDS results";
-print "Budget categories:" goodNames';
-print "alpha:" alphaHat;
-print "beta :" betaHat;
-print "gamma:";
-print gammaHat;
-print "Income elasticities:" elasOut.er';
-output off;
+results = alphaHat | gammaHat | betaHat | elasOut.er';
+call saved(results, "blanciforti_results.csv", goodNames);
 
 print "";
-print "Results written to examples/blanciforti_results.txt";
+print "Results written to examples/blanciforti_results.csv";
 print "";
 print "Next: see examples/README.md for the rest of the suite (synthetic";
 print "data, chosen to isolate one feature at a time).";

@@ -28,10 +28,9 @@ print "(a weight of, say, 4 means that row represents about 4 population";
 print "households -- rows from the under-sampled stratum get bigger weights.)";
 
 aCtl = quaidsControlCreate();
-aCtl.linear = 1;
-aCtl.maxiter = 100;
-aCtl.homogenous = 1;
-aCtl.err = .0001;
+aCtl.linear = 1;         // LA-AIDS (Stable tier): both switches are
+aCtl.maxiter = 1;        // needed -- see 01_basic_estimation.e, section 2
+aCtl = quaidsSetHomogeneity(aCtl, 1);
 
 /* ---------------------------------------------------------------------
 ** 1. quaidsFit()'s own weight= argument -- the estimator-level primitive
@@ -56,7 +55,7 @@ print "for how and why.)";
 ** 2. quaidsSurveyWorkflowFit() -- weight the estimator AND evaluate
 ** post-estimation quantities at a sampling-weighted representative point
 **
-** Since Milestone 26, the same weight argument does double duty: it
+** The same weight argument does double duty here: it
 ** fits quaidsFit() as a genuine weighted estimator (like step 1 above)
 ** AND changes the evaluation point used for predicted shares/
 ** elasticities to the weighted mean, with SE recomputed there too.
@@ -67,8 +66,11 @@ wfSurvey = quaidsSurveyWorkflowFit(w, intcpt, prices, totexp, instr, aCtl, sampw
 print "";
 print "=== quaidsSurveyWorkflowFit() ===";
 print "weighted:" wfSurvey.weighted "  weightSum:" wfSurvey.weightSum "  effN:" wfSurvey.effN;
+/* LA-AIDS is not iterated, so the stability diagnostic reports
+   NOT-ITERATED (not applicable). For an iterated weighted fit it would
+   also be outside the diagnostic's evidence: weighted fits were never
+   part of it. */
 print "Stability (cheap tier): " $+ wfSurvey.stabilityLabel;
-print "STABILITY NOT ESTABLISHED (weighted fits are outside the stability evidence).";
 print "Weighted evaluation point (total expenditure):" wfSurvey.evalTotexp;
 print "Predicted shares at the weighted representative point:";
 print wfSurvey.shares';

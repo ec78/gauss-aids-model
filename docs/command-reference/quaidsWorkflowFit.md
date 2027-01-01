@@ -59,7 +59,7 @@ wfOut = quaidsWorkflowFit(w, intcpt, prices, totexp, instr, aCtl, clusterId=hous
   `overidPvf`, `overidDf`, `overidReject05`, `quadraticValid`,
   `quadraticStat`, `quadraticPval`, `quadraticDf`, `quadraticReject05`.
   The quadratic summary is filled only for unconstrained QUAIDS fits
-  (`aCtl.linear=0`, `aCtl.homogenous=0`), matching
+  (`aCtl.linear=0`, `quaidsSetHomogeneity(aCtl, 0)`), matching
   [quaidsQuadraticTest](quaidsQuadraticTest.md)'s own contract.
 - Evaluation point fields: `evalIntcpt`, `evalPrices`, `evalTotexp`, all set
   to the sample mean used for post-estimation.
@@ -168,7 +168,7 @@ one call.
 aCtl = quaidsControlCreate();
 aCtl.linear = 0;
 aCtl.maxiter = 100;
-aCtl.homogenous = 1;
+aCtl = quaidsSetHomogeneity(aCtl, 1);
 
 wfOut = quaidsWorkflowFit(w, intcpt, prices, totexp, instr, aCtl);
 

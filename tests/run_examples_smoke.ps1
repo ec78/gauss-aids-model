@@ -224,7 +224,7 @@ function Invoke-GaussBatch {
 # scripts/verify_release_artifact.ps1's own forbidden-entries pattern
 # (kept in sync by hand across all three; see that script's own comment).
 $generatedFiles = @(
-    "blanciforti_results.txt",
+    "blanciforti_results.csv",
     "quaids_coefficients.tex",
     "quaids_coefficients.md",
     "quaids_coefficients.csv",

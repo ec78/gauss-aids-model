@@ -80,7 +80,7 @@ tvOut = quaidsTVPFit(w, prices, totexp, H, q0, tvpCtl);
 
 ## Remarks
 
-**Support tier: Supported (scoped)** (TVP promotion P8, 2026-10-17;
+**Support tier: Supported (scoped)** (release gate passed 2026-10-17;
 release-gated locally on `sslib` v2.1.1 and repinned to source-identical
 `sslib` v2.1.2, with the adoption re-gate passed 2026-10-19). Support covers only
 this scope:
@@ -151,7 +151,7 @@ The caps apply **per CMLMT pass**. With the pinned `sslib` v2.1.2,
 `ssFitTVP()` runs one CMLMT pass (the covariance of the transformed `Q`
 is a delta-method conversion, not a second CMLMT run), so the caps bound
 the whole MLE plus a small overrun (`maxTime` is checked once per
-iteration; P6 measured at most 0.036 CMLMT minutes past a 5-minute
+iteration; the scale study measured at most 0.036 CMLMT minutes past a 5-minute
 cap), and `mleRetcode` is that pass's code. `sslib` v2.1.0 and earlier also ran an untransformed
 covariance-only pass with the same control (worst case about twice each
 cap).
@@ -174,10 +174,10 @@ covariance. On releases before v2.1.0, likelihoods and `Q` estimates
 for this random-walk state model are affected by spurious extra diffuse
 updates.
 
-**Scale: measured behaviour, not a guarantee** (TVP promotion P6,
+**Scale: measured behaviour, not a guarantee** (scale study,
 2026-10-17, `sslib` v2.1.1; these conclusions apply unchanged to v2.1.2
 because its library source is byte-identical; evidence in
-`dev/experiments/tvp_p6_scale/RESULTS.md`). These runs used example 14's
+[`dev/experiments/tvp_p6_scale/RESULTS.md`](https://github.com/ec78/gauss-aids-model/blob/master/dev/experiments/tvp_p6_scale/RESULTS.md)). These runs used example 14's
 data and setup below (`quaidsExampleData(500, 204)`, `H` from a static
 homogeneous LA-AIDS fit, `q0 = 0.1*mean(diag(H))`), changing only the
 number of goods. Each fit used one job under an outer hard timeout,
@@ -210,7 +210,7 @@ which no job hit.
   these runs.
 
 `q0`'s own scale still matters. A flat, very small start (for example
-`0.001` regardless of `H`) was observed to slow the MLE before P6.
+`0.001` regardless of `H`) was observed to slow the MLE.
 Scaling `q0` relative to `H`, as in the example below, is safer. Always
 set the caps and check `mleRetcode`.
 
@@ -240,7 +240,8 @@ k_states = 2*n1 + n1*(n1+1)/2;
 struct quaidsControl aCtl;
 aCtl = quaidsControlCreate();
 aCtl.linear = 1;
-aCtl.homogenous = 1;
+aCtl.maxiter = 1;   // static LA-AIDS: both switches
+aCtl = quaidsSetHomogeneity(aCtl, 1);
 qOut = quaidsFit(w, 0, prices, totexp, instr, aCtl);
 H = diagrv(eye(n1), qOut.homogSse[1:n1]/qOut.nobs);
 q0 = 0.1*meanc(diag(H))*ones(k_states, 1);   // scaled relative to H, not a flat tiny constant -- see Remarks
