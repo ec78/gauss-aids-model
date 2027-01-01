@@ -60,6 +60,21 @@ proc (1) = maxAbs(a, b);
     retp(maxc(maxc(abs(a - b))));
 endp;
 
+/* captured printer output: print into a file, read it back */
+proc (1) = has(sa, needle);
+    retp(maxc(strindx(sa, needle, 1)) > 0);
+endp;
+
+proc (1) = capWorkflow(struct quaidsWorkflowOut wf, seType);
+    local sa;
+    output file = post_test_capture.txt reset;
+    call printQuaidsWorkflow(wf, seType);
+    output off;
+    sa = getf("post_test_capture.txt", 0);
+    call deleteFile("post_test_capture.txt");
+    retp(sa);
+endp;
+
 { w, intcpt, prices, totexp, instr, trueParams } = _quaidsSyntheticDGP(1000, 204, 0, 1);
 
 struct quaidsControl aCtlS, aCtlQ, aCtlA, aCtlN;
@@ -90,6 +105,8 @@ wfS = quaidsSurveyWorkflowFit(w, intcpt, prices, totexp, instr, aCtl, wt);
 call check(maxAbs(ipw, wfS.evalIntcpt) == 0 and maxAbs(ppw, wfS.evalPrices) == 0 and maxAbs(tpw, wfS.evalTotexp) == 0,
     "evalPoint: weighted point == quaidsSurveyWorkflowFit's evaluation point exactly");
 call check(maxAbs(ppw, (prices'wt)/sumc(wt)) < 1e-13, "evalPoint: weighted prices point == sum(wt .* p) / sum(wt)");
+call check(_quaidsPostFinite(wt) == 1 and _quaidsPostFinite(wt|__INFp) == 0 and _quaidsPostFinite(wt|(__INFp - __INFp)) == 0
+    and _quaidsPostFinite(wt|miss(0, 0)) == 0 and _quaidsPostFinite(-__INFp) == 0, "evalPoint: finiteness check rejects inf, -inf, NaN and missing");
 
 /* --- U3 quaidsSetNames / quaidsNameVector --- */
 gn = "Food" $| "Housing" $| "Transportation" $| "Clothing" $| "Other";
@@ -182,6 +199,62 @@ qER = quaidsAddEndogTest(qOut, rf.bestV);
 call check(qER.endogTestStat == st1, "endog: robust v == quaidsExogeneityTest(qOut, v)");
 
 /* --- U2 printQuaidsWorkflow --- */
+struct quaidsWorkflowOut wfC;
+struct quaidsControl aCtlU;
+/* converged IV LA-AIDS, homogeneity + symmetry, exactly identified (one instrument) */
+cap = capWorkflow(wfOut, "classical");
+call check(wfOut.converged == 1 and wfOut.symValid == 1 and has(cap, "Symmetry (given homogeneity): chi2(")
+    and has(cap, "Overidentification: not computed (exactly identified") and not has(cap, "Overidentification, eq.")
+    and has(cap, "FIRST STAGE") and has(cap, "Quadratic term: not applicable (linear model)"),
+    "printer: converged IV fit prints symmetry, exact identification, the first stage (captured)");
+/* overidentified: three instruments, chi2 with ninst - nu = 2 degrees of freedom */
+ins3 = instr ~ (instr - meanc(instr))^2 ~ (instr - meanc(instr))^3;
+wfO = quaidsWorkflowFit(w, intcpt, prices, totexp, ins3, aCtl);
+call check(wfO.overidValid == 1 and wfO.overidDf == 2, "overid: three instruments give ninst - nu = 2 degrees of freedom");
+call check(maxAbs(wfO.overidPvf, cdfchic(wfO.overidFstat, 2)) < 1e-14, "overid: p-value is the chi2(2) upper tail of the statistic");
+cap = capWorkflow(wfO, "classical");
+call check(has(cap, "Overidentification, eq. 1: chi2(2) = " $+ ftos(wfO.overidFstat[1], "%*.*lf", 1, 3)
+    $+ ", p = " $+ ftos(wfO.overidPvf[1], "%*.*lf", 1, 4)) and not has(cap, ": F = "),
+    "printer: overidentification printed as chi2(df), not F (captured)");
+/* non-converged: no demand-system inference, first stage still shown */
+wfN = quaidsWorkflowFit(w, intcpt, prices, totexp, instr, aCtlN);
+cap = capWorkflow(wfN, "classical");
+call check(wfN.converged == 0 and has(cap, "Not reported: the fit did not converge") and not has(cap, "Symmetry (")
+    and not has(cap, "Overidentification") and not has(cap, "Quadratic term") and not has(cap, "chi2(")
+    and has(cap, "FIRST STAGE") and not has(cap, "PREDICTED BUDGET SHARES"),
+    "printer: non-converged workflow prints no demand-system inference, keeps the first stage (captured)");
+call check(wfN.postValid == 0, "printer: non-converged workflow printed (postValid = 0)");
+/* a failed iterate that still carries filled test fields */
+wfC = wfO;
+wfC.converged = 0;
+cap = capWorkflow(wfC, "classical");
+call check(wfC.symValid == 1 and wfC.overidValid == 1 and not has(cap, "chi2(") and has(cap, "Not reported"),
+    "printer: test fields set on a failed iterate are not printed (captured)");
+/* symmetry inversion failed vs homogeneity off */
+wfC = wfOut;
+wfC.symValid = 0;
+cap = capWorkflow(wfC, "classical");
+call check(has(cap, "Symmetry: not available (the symmetry-constrained step failed") and not has(cap, "homogeneity not imposed"),
+    "printer: failed symmetry inversion reported as such (captured)");
+aCtlU = quaidsSetHomogeneity(aCtl, 0);
+wfU = quaidsWorkflowFit(w, intcpt, prices, totexp, instr, aCtlU);
+cap = capWorkflow(wfU, "classical");
+call check(wfU.homogeneous == 0 and has(cap, "Symmetry: not computed (homogeneity not imposed)") and not has(cap, "step failed"),
+    "printer: homogeneity off reported as such (captured)");
+/* exogenous mode vs exact identification */
+cap = capWorkflow(wfX, "classical");
+call check(has(cap, "Overidentification: not defined in exogenous mode") and not has(cap, "exactly identified"),
+    "printer: exogenous mode reported as such, not as exact identification (captured)");
+/* robust SEs unavailable */
+wfC = wfOut;
+wfC.postRobustValid = 0;
+cap = capWorkflow(wfC, "robust");
+call check(has(cap, "Robust SEs are not available; classical SEs in parentheses.") and not has(cap, "robust SE"),
+    "printer: robust request without robust SEs falls back to classical, says so (captured)");
+cap = capWorkflow(wfOut, "robust");
+call check(has(cap, "Price elasticities with robust SEs in parentheses.") and has(cap, "robust SE"),
+    "printer: robust SEs printed when available (captured)");
+
 print "printQuaidsWorkflow (classical):";
 call printQuaidsWorkflow(wfOut);
 print "printQuaidsWorkflow (robust):";
@@ -198,10 +271,8 @@ print "printQuaidsWorkflow (scenario):";
 call printQuaidsWorkflow(wfSc, "robust");
 print "printQuaidsWorkflow (exogenous):";
 call printQuaidsWorkflow(wfX);
-wfN = quaidsWorkflowFit(w, intcpt, prices, totexp, instr, aCtlN);
 print "printQuaidsWorkflow (not converged):";
 call printQuaidsWorkflow(wfN);
-call check(wfN.postValid == 0, "printer: non-converged workflow printed (postValid = 0)");
 call check(1, "printer: every printQuaidsWorkflow call above returned");
 
 print;

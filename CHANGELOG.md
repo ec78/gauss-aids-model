@@ -87,11 +87,45 @@ only, owner decision O17).
   SE type (robust tables), refuse a fit that did not converge, and note
   the support tier under each table. `ptFromQuaids()` and the other
   existing adapters are unchanged.
-- Tests: `tests/quaids_post_test.e` (41 checks),
-  `tests/quaids_slutzkyfit_test.e` (47, including a hand-computed 3-good
-  answer and central-difference SEs), `tests/quaids_data_test.e` (11),
-  `tests/quaids_pubtable_ext_test.e` (17, pubtable-gated); 11 new guard
-  scripts under `tests/guard_error_cases/`; a stage C block in
+- Stage C review fixes (Codex review, before merge):
+  - `printQuaidsWorkflow` prints symmetry, overidentification,
+    quadratic-term and endogeneity results only for a converged fit. The
+    first-stage F is reported separately. The report tells a failed
+    symmetry inversion from homogeneity being off, and exogenous mode
+    from exact identification. The overidentification statistic prints
+    as `chi2(ninst - nu)` (it is a chi-square Wald statistic, not F).
+  - `quaidsSlutzkyFit`/`quaidsSlutzkySampleFit` require the leading
+    constant in the point (and in every sample row), and take the
+    expected row count of `b` from the expenditure mode of `aCtl`. On an
+    exogenous fit, a point with the constant left out used to shift the
+    coefficient layout silently; it is now an error. A hand-built `b` for
+    an IV control needs a `u` row.
+  - The Slutzky matrix is computed directly, without dividing by the
+    shares, so a zero fitted share gives a finite matrix, SEs and sample
+    eigenvalues.
+  - `quaidsSlutzkyFit` rejects a nonfinite `v` or a materially negative
+    variance (in `v` or in `J v J'`). It clamps only rounding-sized
+    negatives, in `v` and `se` alike. Before, `sqrt(abs(.))` hid them.
+  - The pubtable extension builds `GAMMA_` row names as native strings,
+    so Food and Footwear no longer both become `GAMMA_Fo`, and it rejects
+    repeated row names. Incidence group labels keep enough digits for
+    non-integer codes (1.1 and 1.2 used to both print as `G1`).
+  - Explicit finiteness checks: the `quaidsEvalPoint` weights and their
+    sum, the Slutzky tolerance and inputs (inf and NaN rejected).
+  - The `quaidsSlutzkyFit` page and source now describe the matrix as the
+    structural system evaluated at the supplied coefficients, which for
+    LA-AIDS and Stone QUAIDS is not the derivative of the one-step
+    regression. They also say symmetry holds only when imposed
+    successfully, and that the zero eigenvalue from adding-up belongs to
+    `s`, not necessarily to its symmetric part.
+- Tests: `tests/quaids_post_test.e` (53 checks, including captured
+  printer output for each test-reporting case and a chi2(2)
+  overidentification tail), `tests/quaids_slutzkyfit_test.e` (73,
+  including a hand-computed 3-good answer, the full `J v J'` against
+  central differences, zero and near-zero shares, and exogenous fits),
+  `tests/quaids_data_test.e` (11) and `tests/quaids_pubtable_ext_test.e`
+  (22, pubtable-gated). There are 30 new guard scripts under
+  `tests/guard_error_cases/`; a stage C block in
   `tests/package_public_api.e` and `package_public_api_core_only.e`.
   18 command-reference pages; `docs/public-api.json` lists the 18
   procedures, the 4 structs and the `pubtable_extension` optional module.

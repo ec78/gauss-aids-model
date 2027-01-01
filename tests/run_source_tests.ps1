@@ -656,7 +656,7 @@ $guardTests = @(
     },
     [pscustomobject]@{
         Script = "guard_error_cases\slutzkyfit_no_constant.e"
-        Expected = "quaidsSlutzkyFit: b must be qOut.bestB (one column per good) and intcptPt must include the constant (1 + nint rows); see quaidsEvalPoint()."
+        Expected = "quaidsSlutzkyFit: intcptPt must start with the constant 1 (1 + nint rows, as quaidsEvalPoint() returns it)."
     },
     [pscustomobject]@{
         Script = "guard_error_cases\slutzkyfit_bad_tol.e"
@@ -664,11 +664,68 @@ $guardTests = @(
     },
     [pscustomobject]@{
         Script = "guard_error_cases\slutzkysample_no_constant.e"
-        Expected = "quaidsSlutzkySampleFit: b must be qOut.bestB, and intcpt must include the constant column (qOut.intcptFull)."
+        Expected = "quaidsSlutzkySampleFit: the first column of intcpt must be the constant 1 in every row (qOut.intcptFull)."
     },
     [pscustomobject]@{
         Script = "guard_error_cases\fulldata_length_mismatch.e"
         Expected = "quaidsFullData: shareVars and priceVars must be the same length (one price column per share column, in matching order)."
+    },
+    # Stage C review fixes
+    [pscustomobject]@{
+        Script = "guard_error_cases\slutzkyfit_exog_no_constant.e"
+        Expected = "quaidsSlutzkyFit: intcptPt must start with the constant 1 (1 + nint rows, as quaidsEvalPoint() returns it)."
+    },
+    [pscustomobject]@{
+        Script = "guard_error_cases\slutzkyfit_exog_dropped_shifter.e"
+        Expected = "quaidsSlutzkyFit: b must be qOut.bestB of a fit with this aCtl: one column per good and 7 rows (1 + nint + n + 1, +1 for QUAIDS, +1 for the u row of an IV fit); see quaidsEvalPoint()."
+    },
+    [pscustomobject]@{
+        Script = "guard_error_cases\slutzkysample_exog_no_constant.e"
+        Expected = "quaidsSlutzkySampleFit: the first column of intcpt must be the constant 1 in every row (qOut.intcptFull)."
+    },
+    [pscustomobject]@{
+        Script = "guard_error_cases\slutzkyfit_negative_variance.e"
+        Expected = "quaidsSlutzkyFit: v has a materially negative variance on its diagonal; it is not a covariance matrix."
+    },
+    [pscustomobject]@{
+        Script = "guard_error_cases\slutzkyfit_nonfinite_v.e"
+        Expected = "quaidsSlutzkyFit: v must be finite (no missing, NaN or infinite values)."
+    },
+    [pscustomobject]@{
+        Script = "guard_error_cases\slutzkyfit_bad_v_dims.e"
+        Expected = "quaidsSlutzkyFit: v must be the covariance of vec(b) (rows(b)*cols(b) square), e.g. qOut.bestV."
+    },
+    [pscustomobject]@{
+        Script = "guard_error_cases\slutzkyfit_nonscalar_tol.e"
+        Expected = "quaidsSlutzkyFit: tol must be a nonnegative scalar."
+    },
+    [pscustomobject]@{
+        Script = "guard_error_cases\slutzkyfit_inf_tol.e"
+        Expected = "quaidsSlutzkyFit: tol must be a finite nonnegative scalar."
+    },
+    [pscustomobject]@{
+        Script = "guard_error_cases\slutzkysample_nan_tol.e"
+        Expected = "quaidsSlutzkySampleFit: tol must be a finite nonnegative scalar."
+    },
+    [pscustomobject]@{
+        Script = "guard_error_cases\evalpoint_inf_weight.e"
+        Expected = "quaidsEvalPoint: weight must contain only finite, non-missing values (no NaN or infinity)."
+    },
+    [pscustomobject]@{
+        Script = "guard_error_cases\evalpoint_nan_weight.e"
+        Expected = "quaidsEvalPoint: weight must contain only finite, non-missing values (no NaN or infinity)."
+    },
+    [pscustomobject]@{
+        Script = "guard_error_cases\evalpoint_weight_sum_overflow.e"
+        Expected = "quaidsEvalPoint: the total weight is not finite (it overflows); rescale the weights."
+    },
+    [pscustomobject]@{
+        Script = "guard_error_cases\printworkflow_bad_setype.e"
+        Expected = "printQuaidsWorkflow: seType must be `"classical`" or `"robust`"."
+    },
+    [pscustomobject]@{
+        Script = "guard_error_cases\slutzkyfit_indefinite_jvj.e"
+        Expected = "quaidsSlutzkyFit: the delta-method covariance J*v*J' has a materially negative variance; v is not a valid covariance of vec(b)."
     }
 )
 
@@ -677,6 +734,28 @@ if (-not $SkipPubtable) {
         Script = "guard_error_cases\ptfromquaidsv_nonconverged.e"
         Expected = "ptFromQuaidsV: qOut.converged is not 1; a fit that did not converge is not exported."
     }
+    $guardTests += @(
+    [pscustomobject]@{
+        Script = "guard_error_cases\ptworkflowv_no_robust.e"
+        Expected = "ptTablesFromQuaidsWorkflowV: robust SEs were not computed (wfOut.postRobustValid is not 1)."
+    },
+    [pscustomobject]@{
+        Script = "guard_error_cases\ptworkflowv_bad_setype.e"
+        Expected = "ptTablesFromQuaidsWorkflowV: seType must be `"classical`" or `"robust`"."
+    },
+    [pscustomobject]@{
+        Script = "guard_error_cases\ptincidence_bad_setype.e"
+        Expected = "ptFromQuaidsIncidence: seType must be `"param`" or `"design`" (the two components are separate and are not added)."
+    },
+    [pscustomobject]@{
+        Script = "guard_error_cases\ptmodelv_bad_eqidx.e"
+        Expected = "ptModelFromQuaidsV: eqIdx must be between 1 and qOut.n."
+    },
+    [pscustomobject]@{
+        Script = "guard_error_cases\ptmodelv_duplicate_names.e"
+        Expected = "ptModelFromQuaidsV: coefficient row names are not distinct (`"BETA_LX`" appears twice); give distinct good, shifter and instrument names with quaidsSetNames()."
+    }
+    )
 }
 
 if ($hasDirectLM) {

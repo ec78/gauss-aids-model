@@ -91,6 +91,7 @@ try {
         "tests\pubtable_test_coef.csv",
         "tests\pubtable_ext_test_coef.md",
         "tests\pubtable_ext_test_inc.csv",
+        "tests\post_test_capture.txt",
         "tests\schema_test_quaids_wrapper_out",
         "tests\print_format_probe_elas.txt",
         "tests\print_format_probe_shares.txt",

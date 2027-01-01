@@ -15,14 +15,20 @@ ssOut = quaidsSlutzkySampleFit(b, intcpt, prices, totexp, aCtl, tol=1e-6);
 
 ## Parameters
 
-- `b` - `qOut.bestB`.
+- `b` - `qOut.bestB`, in the layout of a fit with this `aCtl` (the row
+  count is checked against the expenditure mode, as in
+  [quaidsSlutzkyFit](quaidsSlutzkyFit.md)).
 - `intcpt` (*T x (1+nint) matrix*) - the intercept block **with** the
   constant column: `qOut.intcptFull` (the argument `quaidsSlutzky` takes).
+  Its first column must be 1 in every row (checked).
 - `prices` (*T x n matrix*) - log prices.
 - `totexp` (*T x 1 vector*) - log total expenditure.
 - `aCtl` (*`quaidsControl` structure*) - the control struct of the fit.
 - `tol` (*OPTIONAL keyword, default `1e-8`*) - relative tolerance, as in
-  [quaidsSlutzkyFit](quaidsSlutzkyFit.md).
+  [quaidsSlutzkyFit](quaidsSlutzkyFit.md): a finite, nonnegative scalar.
+
+All inputs must be finite. Observations with a zero fitted share are
+evaluated directly (no division by the share).
 
 ## Returns
 

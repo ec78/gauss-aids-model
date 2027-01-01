@@ -46,6 +46,41 @@ Existing procedures, structs and outputs are byte-for-byte unchanged.
 | U13 (stage B leftover) | **Not done** | The legacy `print`+`stop` errors are in `src/quaids.src`, `quaidsformula.src` and `quaidstests.src`. Converting them replaces lines in freeze-hashed files, so it is not additions only. It stays in stage D, as REPORT.md already plans. |
 | P8 (stage B leftover) | **Not done** | The history comments are in `src/quaids.sdf`. Removing them deletes lines in a file that 28 manifest references hash. That needs an owner decision (or it waits for stage E); it was recorded here rather than asked about, as the task allowed. |
 
+## Review fixes (Codex review: FIX FIRST, 3 high, 4 medium, 2 low)
+
+All nine are fixed inside the four new files. No existing source file
+changed; `quaidsworkflow.src` was not needed.
+
+| # | Severity | Fix | Evidence |
+| --- | --- | --- | --- |
+| 1 | High | `printQuaidsWorkflow` prints symmetry, overidentification, quadratic and endogeneity results only for a converged fit. First-stage F and partial R2 get their own "FIRST STAGE" block, printed either way. It tells a failed symmetry inversion (`homogeneous = 1`, `symValid = 0`) from homogeneity being off, and exogenous mode from exact identification. The quadratic line gives its reason. Page updated, with a table of the lines. | `quaids_post_test.e` asserts the captured output in each case: converged; a real non-converged fit; a forged failed iterate with filled test fields; a failed symmetry inversion; homogeneity off; exogenous; exactly identified; robust SEs available and unavailable. |
+| 2 | High | Overidentification prints as `chi2(wfOut.overidDf)` with the existing statistic and p-value. F stays for the first stage. | With three instruments (df = 2), `overidPvf == cdfchic(stat, 2)` to 1e-14; the captured line is `chi2(2) = <stat>, p = <p>`, and no ": F =" appears. |
+| 3 | High | `quaidsSlutzkyFit`/`quaidsSlutzkySampleFit` require the leading constant 1 (tolerance 1e-10, for weighted-mean rounding) at the point and in every sample row. The expected row count of `b` comes from the expenditure mode of `aCtl` (IV: k + 1 with the u row; exogenous: k). A hand-built `b` for an IV control needs a u row; this is documented. | Exogenous fit with one shifter: the correct point gives `s == diag(w)*epc`. Guards: `slutzkyfit_exog_no_constant` (raw shifter first), `slutzkyfit_exog_dropped_shifter` (constant kept, shifter dropped: the row count is refused), `slutzkysample_exog_no_constant`, and the two IV guards with their new messages. |
+| 4 | Medium | `s = M - diag(w) + (w + dw/dln x) w'`, computed directly, with no division by w. | With alpha = (0, .5, .5) and zero gamma and beta, and again with a 1e-12 share: `s`, `se`, the eigenvalues and the sample eigenvalues are finite and equal the hand formula `-diag(w) + w w'`, and the full `J v J'` equals central differences. |
+| 5 | Medium | Rejects a nonfinite `v`, a materially negative diagonal of `v`, and a materially negative diagonal of `J v J'` (relative 1e-10). Only rounding-sized negatives are clamped to 0, in `v`, so `se = sqrt(diag(v))` stays consistent. A singular `v` is still accepted. | The full `J v J'`, off-diagonal elements included, matches central differences on the known answer, all four fitted systems and the zero-share cases. `se^2 == diag(v)` holds, including for a rounding-sized negative input. Guards: `slutzkyfit_negative_variance` (minus the identity), `slutzkyfit_indefinite_jvj` (positive diagonal, indefinite along the Jacobian), `slutzkyfit_nonfinite_v`. |
+| 6 | Medium | `GAMMA_` row names are native strings. Repeated row names (case-insensitive) are an error. | Food and Footwear give `GAMMA_Food` and `GAMMA_Footwear` in the model and in the final `ptModelCompare` table: no repeated label, and the same row count as without names. Guard: `ptmodelv_duplicate_names` (a shifter named `BETA_LX`). |
+| 7 | Medium | Incidence labels use `%.15g`, then `%.17g` if labels still collide; a remaining collision is an error. | Codes 1.1, 1.2 and 1.3 give `G1.1`, `G1.2`, `G1.3` and `All` for both SE sources, with the same cells as codes 1..3 (which still give `G1`..`G3`). Codes 1 and 1 + 1e-9 stay distinct. |
+| 8 | Low | Explicit finiteness checks: `quaidsEvalPoint` weights and a finite positive weight sum; the Slutzky tolerance, `b`, `v` and the point. | Guards: `evalpoint_inf_weight`, `evalpoint_nan_weight`, `evalpoint_weight_sum_overflow`, `slutzkyfit_inf_tol`, `slutzkysample_nan_tol`. In-test checks reject inf, -inf, NaN and missing. |
+| 9 | Low | `quaidsSlutzkyFit.md` and the source header describe the matrix as the structural system at the supplied coefficients, which for LA-AIDS and Stone QUAIDS is not the derivative of the one-step regression (fixed mean-share Stone index, plain squared deflated expenditure). Symmetry is qualified by successful imposition. The zero eigenvalue from adding-up belongs to `s`, and to the symmetric part only when the rows also sum to zero. The NSD flag is a numerical check. | The docs checks pass. |
+
+Coverage guards from the review: `slutzkyfit_bad_v_dims`,
+`slutzkyfit_nonscalar_tol`, `ptworkflowv_no_robust` (robust tables
+without robust SEs), and the invalid selectors
+`printworkflow_bad_setype`, `ptworkflowv_bad_setype`,
+`ptincidence_bad_setype` and `ptmodelv_bad_eqidx`. That makes 19 new
+guard scripts in the review round, 30 in all for stage C.
+
+O17 after the fixes: three of the four pinned files changed
+(`quaidspost`, `quaidsslutzkyfit`, `pubtable_quaidsext`). The fourth
+re-issue had not left the branch, so it was regenerated through the same
+pinned tool. FREEZE_MANIFEST.json was restored from the kept
+`FREEZE_MANIFEST.r3.json` (the third issue, `aede2818…`), the
+`ADDED_O17` pins were set to the new committed blobs, and
+`reissue-added-o17` was rerun. The kept r3 copy and every earlier issue
+are unchanged. A fixture for deleting an older entry was added to
+`test_dc2_reissue_o17.py`, for a v1 entry and for the first re-issue's
+addition.
+
 ## New API
 
 Core, in the `package.json` `src` array after `quaidstrend.src`:

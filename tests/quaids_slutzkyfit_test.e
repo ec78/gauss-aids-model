@@ -18,6 +18,13 @@
 **      and equals the eigenvalues of quaidsSlutzky()'s own matrix (its
 **      formula, transposed); violation flags on hand-made NSD/non-NSD
 **      parameters.
+**   5. Stage C review fixes: the full covariance J v J' (off-diagonal
+**      elements included) against central differences; zero and near-zero
+**      fitted shares (finite s, SEs and sample eigenvalues, against the
+**      hand formula); exogenous-mode fits (row count set by the
+**      expenditure mode); rounding-sized negative variances clamped
+**      consistently in v and se; the finiteness check. The error paths
+**      are guard scripts in tests/guard_error_cases/.
 **
 ** Run from the tests/ directory:
 **   tgauss -b -x quaids_slutzkyfit_test.e
@@ -32,6 +39,7 @@ new;
 #include ../src/quaidsslutzky.src
 #include ../src/quaids.src;
 #include ../src/quaidsrobust.src
+#include ../src/quaidsendog.src
 #include ../src/quaidspost.src
 #include ../src/quaidsslutzkyfit.src
 #include quaidsfixtures.src;
@@ -78,6 +86,31 @@ proc (1) = oldSlutzkyAt(b, intcptRow, pricesRow, lxTot, struct quaidsControl aCt
     retp(-diagrv(eye(n), w') + w'w + gama + (_beta'_beta + _beta'mu + mu'_beta + 2*mu'mu)*lx);
 endp;
 
+/* independent central-difference delta-method covariance of vec(s) */
+proc (1) = centralV(b, v, ip, pp, tp, struct quaidsControl aCtl);
+    local b0, jac, k, h, bp, bm, sp, sm, wp, wm;
+    b0 = vec(b);
+    jac = zeros(rows(pp)^2, rows(b0));
+    k = 1;
+    do while k <= rows(b0);
+        h = 1e-6*maxc(1|abs(b0[k]));
+        bp = b0;
+        bp[k] = b0[k] + h;
+        bm = b0;
+        bm[k] = b0[k] - h;
+        { sp, wp } = _quaidsSlutzkyPt(reshape(bp, cols(b), rows(b))', ip, pp, tp, aCtl);
+        { sm, wm } = _quaidsSlutzkyPt(reshape(bm, cols(b), rows(b))', ip, pp, tp, aCtl);
+        jac[., k] = (vec(sp) - vec(sm))/(2*h);
+        k = k + 1;
+    endo;
+    retp(jac*v*jac');
+endp;
+
+/* hand formula for a linear system with zero gamma and beta: s = -diag(w) + w w' */
+proc (1) = flatS(w);
+    retp(-diagrv(eye(rows(w)), w) + w*w');
+endp;
+
 /* independent central-difference delta-method SE of vec(s) */
 proc (1) = centralSE(b, v, ip, pp, tp, struct quaidsControl aCtl);
     local b0, jac, k, h, bp, bm, sp, sm, wp, wm;
@@ -108,7 +141,7 @@ aCtl = quaidsSetHomogeneity(aCtl, 0);
 g = { -.10 .04 .06, .04 -.08 .04, .06 .04 -.10 };
 be = { .05 -.02 -.03 };
 al = { .30 .30 .40 };
-bh = al | g | be;
+bh = al | g | be | zeros(1, 3);   // IV layout: a u row (ignored)
 ip = 1;
 pp = { .1, -.2, .05 };
 tp = 2.5;
@@ -135,12 +168,15 @@ call check(sOut.nsd == 1 and abs(sOut.eigval[3]) < 1e-12 and sOut.eigval[1] < 0,
 call check(maxAbs(sOut.eigval, sortc(eigh((sh + sh')/2), 1)) < 1e-14, "known answer: eigenvalues of the symmetric part, ascending");
 call check(maxAbs(sOut.se, centralSE(bh, vh, ip, pp, tp, aCtl)) < 1e-6, "known answer: SE == central-difference delta method");
 call check(abs(sOut.se[2, 3] - sqrt(sOut.v[(3-1)*3 + 2, (3-1)*3 + 2])) < 1e-15, "known answer: se[i,j] = sqrt(v) at vec position (j-1)n+i");
+vC = centralV(bh, vh, ip, pp, tp, aCtl);
+call check(maxAbs(sOut.v, vC) < 1e-6*maxc(maxc(abs(vC))), "known answer: full J v J' (off-diagonal included) == central differences");
+call check(maxAbs(sOut.se^2, reshape(diag(sOut.v), 3, 3)') < 1e-18, "known answer: se^2 == diag(v) exactly (consistent)");
 call printQuaidsSlutzky(sOut);
 
 gBad = g;
 gBad[1, 1] = .5;
 gBad[2, 2] = .5;
-sBad = quaidsSlutzkyFit(al | gBad | be, vh, ip, pp, tp, aCtl);
+sBad = quaidsSlutzkyFit(al | gBad | be | zeros(1, 3), vh, ip, pp, tp, aCtl);
 call check(sBad.nsd == 0 and sBad.maxEig > 0, "known answer: positive own-price gammas give a non-NSD matrix");
 call printQuaidsSlutzky(sBad);
 
@@ -189,6 +225,9 @@ do while c <= 4;
     endif;
     seC = centralSE(qOut.bestB, qOut.bestV, ip, pp, tp, aC);
     call check(maxAbs(sOut.se, seC) < 1e-4*maxc(1e-3|maxc(maxc(seC))), names[c] $+ ": SE == central-difference delta method");
+    vC = centralV(qOut.bestB, qOut.bestV, ip, pp, tp, aC);
+    call check(maxAbs(sOut.v, vC) < 1e-4*maxc(1e-6|maxc(maxc(abs(vC)))), names[c] $+ ": full J v J' (off-diagonal included) == central differences");
+    call check(maxAbs(sOut.se^2, reshape(diag(sOut.v), 5, 5)') < 1e-15*maxc(1|maxc(diag(sOut.v))), names[c] $+ ": se^2 == diag(v) (consistent)");
 
     /* --- 4. sample-wide --- */
     ss = quaidsSlutzkySampleFit(qOut.bestB, qOut.intcptFull, prices, totexp, aC);
@@ -211,8 +250,64 @@ pS = { .1 -.2 .05, 0 0 0, -.1 .1 .2 };
 tS = { 2.5, 2.0, 3.0 };
 iS = ones(3, 1);
 ssG = quaidsSlutzkySampleFit(bh, iS, pS, tS, aCtl);
-ssB = quaidsSlutzkySampleFit(al | gBad | be, iS, pS, tS, aCtl);
+ssB = quaidsSlutzkySampleFit(al | gBad | be | zeros(1, 3), iS, pS, tS, aCtl);
 call check(ssG.nViolate == 0 and ssB.nViolate == 3 and ssB.shareViolate == 1, "sample: violation flags on hand-made parameters");
+
+/* --- 5a. zero and near-zero fitted shares --- */
+vz = .0001*eye(6*3);
+pp3 = { .1, -.2, .05 };
+tp3 = 2.5;
+c = 1;
+do while c <= 2;
+    if c == 1;
+        alz = { 0 .5 .5 };
+        lab = "zero share";
+    else;
+        alz = { 1e-12 .5 .5 };
+        alz[2] = .5 - .5e-12;
+        alz[3] = .5 - .5e-12;
+        lab = "near-zero share (1e-12)";
+    endif;
+    bz = alz | zeros(3, 3) | zeros(1, 3) | zeros(1, 3);
+    sZ = quaidsSlutzkyFit(bz, vz, 1, pp3, tp3, aCtl);
+    call check(_quaidsSlutzkyFinite(sZ.s) and _quaidsSlutzkyFinite(sZ.se) and _quaidsSlutzkyFinite(sZ.eigval),
+        lab $+ ": s, se and eigenvalues finite");
+    call check(maxAbs(sZ.s, flatS(alz')) < 1e-15 and maxAbs(sZ.shares, alz') < 1e-15, lab $+ ": s == -diag(w) + w w' (hand formula)");
+    call check(maxAbs(sZ.eigval, sortc(eigh(flatS(alz')), 1)) < 1e-14, lab $+ ": eigenvalues == eigh of the hand matrix");
+    vC = centralV(bz, vz, 1, pp3, tp3, aCtl);
+    call check(maxAbs(sZ.v, vC) < 1e-6*maxc(maxc(abs(vC))), lab $+ ": full J v J' == central differences");
+    ssZ = quaidsSlutzkySampleFit(bz, iS, pS, tS, aCtl);
+    call check(_quaidsSlutzkyFinite(ssZ.eigval) and maxAbs(ssZ.eigval[2, .]', sortc(eigh(flatS(alz')), 1)) < 1e-14
+        and ssZ.nViolate == 0, lab $+ ": sample eigenvalues finite and == the hand matrix, no violation");
+    c = c + 1;
+endo;
+
+/* --- 5b. exogenous-mode fits: no u row; the row count follows the mode --- */
+aCx = quaidsSetExpenditureMode(aCtlH, "exogenous");
+qX = quaidsFit(w, intcpt, prices, totexp, instr, aCx);
+call check(qX.nu == 0 and rows(qX.bestB) == 1 + qX.nint + 5 + 1 and qX.nint == 1, "exogenous: bestB has no u row (k rows), one shifter");
+{ ip, pp, tp } = quaidsEvalPoint(qX, prices, totexp);
+sX = quaidsSlutzkyFit(qX.bestB, qX.bestV, ip, pp, tp, aCx);
+eo = quaidsElasFit(qX.bestB, qX.bestV, ip, pp, tp, aCx);
+so = quaidsSharesFit(qX.bestB, qX.bestV, ip, pp, tp, aCx);
+sc = maxc(1|maxc(maxc(abs(sX.s))));
+call check(maxAbs(sX.s, diagrv(eye(5), so.w)*eo.epc) < 1e-10*sc, "exogenous: s == diag(w) * epc at the correct point");
+ssX = quaidsSlutzkySampleFit(qX.bestB, qX.intcptFull, prices, totexp, aCx);
+call check(ssX.nobs == rows(prices) and _quaidsSlutzkyFinite(ssX.eigval), "exogenous: sample fit on qOut.intcptFull");
+call check(_quaidsSlutzkyRowsB(2, 5, aCx, "t") == 8 and _quaidsSlutzkyRowsB(2, 5, aCtlH, "t") == 9
+    and _quaidsSlutzkyRowsB(2, 5, aCtlQH, "t") == 10, "layout: expected rows of b follow the expenditure mode and the model");
+
+/* --- 5c. rounding-sized negative variance: accepted, clamped consistently --- */
+vr = vh;
+vr[1, 1] = -1e-14*vh[1, 1];
+sR = quaidsSlutzkyFit(bh, vr, 1, pp3, tp3, aCtl);
+call check(minc(diag(sR.v)) >= 0 and maxAbs(sR.se^2, reshape(diag(sR.v), 3, 3)') < 1e-18,
+    "variance: rounding-sized negative input accepted; v and se agree, no negative variance");
+
+/* --- 5d. finiteness check used by the guards --- */
+call check(_quaidsSlutzkyFinite(1) and not _quaidsSlutzkyFinite(__INFp) and not _quaidsSlutzkyFinite(-__INFp)
+    and not _quaidsSlutzkyFinite(__INFp - __INFp) and not _quaidsSlutzkyFinite(miss(0, 0)) and not _quaidsSlutzkyFinite(1|__INFp),
+    "finite: rejects inf, -inf, NaN and missing");
 
 print;
 print "-----------------------------------------------------------";

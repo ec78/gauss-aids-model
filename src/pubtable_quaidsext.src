@@ -36,18 +36,68 @@
 /*
 ** _ptQxNames: row names of one equation of qOut.bestB -- the layout of
 ** ptModelFromQuaids(), with the u rows only when the fit has them (an
-** exogenous-mode fit has nu = 0 and no u row).
+** exogenous-mode fit has nu = 0 and no u row). Built as native string
+** arrays, so "GAMMA_" + a good name is not cut to an 8-character legacy
+** cell (Food and Footwear stay GAMMA_Food and GAMMA_Footwear; the old
+** adapter's legacy concatenation makes both GAMMA_Fo). The names must be
+** distinct: ptModelCompare() matches rows by name.
 */
 proc (1) = _ptQxNames(xnam, wnam, unam, linear, nu);
-    local rn;
-    rn = _ptQuaidsToStrArray(xnam | (0$+"GAMMA_"$+wnam) | (0$+"BETA_LX"));
+    local rn, i, j, lo;
+    rn = _ptQuaidsToStrArray(xnam) $| ("GAMMA_" $+ _ptQuaidsToStrArray(wnam)) $| "BETA_LX";
     if not linear;
         rn = rn $| "LAMBDA_LX2";
     endif;
     if nu > 0;
         rn = rn $| _ptQuaidsToStrArray(unam);
     endif;
+    lo = lower(rn);
+    i = 1;
+    do while i < rows(lo);
+        j = i + 1;
+        do while j <= rows(lo);
+            if lo[i] $== lo[j];
+                errorlog "ptModelFromQuaidsV: coefficient row names are not distinct (\"" $+ rn[i] $+ "\" appears twice); "
+                    $+ "give distinct good, shifter and instrument names with quaidsSetNames().";
+                end;
+            endif;
+            j = j + 1;
+        endo;
+        i = i + 1;
+    endo;
     retp(rn);
+endp;
+
+/*
+** _ptQxGroupLabels: "G" + group code, with as many digits as needed for
+** distinct labels (codes 1.1 and 1.2 stay G1.1 and G1.2; integer codes
+** print as G1, G2, ...).
+*/
+proc (1) = _ptQxGroupLabels(codes);
+    local lab, d, i, j, dup;
+    d = 15;
+    do while d <= 17;
+        lab = sprintf("G%." $+ ftos(d, "%*.*lf", 1, 0) $+ "g", codes);
+        dup = 0;
+        i = 1;
+        do while i < rows(lab) and dup == 0;
+            j = i + 1;
+            do while j <= rows(lab);
+                if lab[i] $== lab[j];
+                    dup = 1;
+                    break;
+                endif;
+                j = j + 1;
+            endo;
+            i = i + 1;
+        endo;
+        if dup == 0;
+            retp(lab);
+        endif;
+        d = d + 1;
+    endo;
+    errorlog "ptFromQuaidsIncidence: group codes are not distinct.";
+    end;
 endp;
 
 /* value row and "(se)" row per good, for a vector block with several columns */
@@ -265,7 +315,7 @@ proc (struct ptTable) = ptFromQuaidsIncidence(...);
         endif;
 
         if inc.nGroups > 0;
-            lab = sprintf("G%.0f", inc.groupCode[1:inc.nGroups]) $| "All";
+            lab = _ptQxGroupLabels(inc.groupCode[1:inc.nGroups]) $| "All";
         else;
             lab = "All";
         endif;

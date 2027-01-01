@@ -10,6 +10,10 @@
 **   ptTablesFromQuaidsWorkflowV: "classical" == ptTablesFromQuaidsWorkflow(),
 **     "robust" carries the *RobustSE fields
 **   ptFromQuaidsWelfare / ptFromQuaidsIncidence: values and SEs
+**   Stage C review fixes: GAMMA_ row names are native strings, so goods
+**     that share their first characters (Food, Footwear) stay distinct all
+**     the way to the compared table; incidence group labels keep enough
+**     precision for non-integer codes (1.1, 1.2, 1.3), for both SE sources
 **
 ** Run from the tests/ directory:
 **   tgauss -b -x quaids_pubtable_ext_test.e
@@ -97,6 +101,46 @@ tR = ptFromQuaidsV(qOut, rf.bestV, "robust (HC)");
 call check(rows(tR.body) == rows(t0.body) and not (tR.body $== t0.body) and hasNote(tR, "robust (HC)"),
     "ptFromQuaidsV(robust v): same layout, different SEs");
 
+/* distinct GAMMA_ names for goods sharing their first characters */
+gn = "Food" $| "Footwear";
+i = 3;
+do while i <= n;
+    gn = gn $| ("Good" $+ ftos(i, "%*.*lf", 1, 0));
+    i = i + 1;
+endo;
+qN = quaidsSetNames(qOut, gn);
+tN = ptFromQuaidsV(qN, 0, "classical");
+rnN = tN.rowNames;
+nonEmpty = 0;
+nDup = 0;
+i = 1;
+do while i <= rows(rnN);
+    if rnN[i] $/= "";
+        nonEmpty = nonEmpty + 1;
+        j = i + 1;
+        do while j <= rows(rnN);
+            if lower(rnN[i]) $== lower(rnN[j]);
+                nDup = nDup + 1;
+            endif;
+            j = j + 1;
+        endo;
+    endif;
+    i = i + 1;
+endo;
+hasFood = 0;
+hasFoot = 0;
+i = 1;
+do while i <= rows(rnN);
+    hasFood = hasFood or (rnN[i] $== "GAMMA_Food");
+    hasFoot = hasFoot or (rnN[i] $== "GAMMA_Footwear");
+    i = i + 1;
+endo;
+call check(hasFood and hasFoot and nDup == 0 and rows(tN.body) == rows(t0.body),
+    "ptFromQuaidsV: GAMMA_Food and GAMMA_Footwear stay distinct through ptModelCompare (no merged rows)");
+mN = ptModelFromQuaidsV("g1", qN, 1, 0);
+call check(mN.termNames[qN.nint + 2] $== "GAMMA_Food" and mN.termNames[qN.nint + 3] $== "GAMMA_Footwear",
+    "ptModelFromQuaidsV: native-string GAMMA_ term names, not cut to 8 characters");
+
 aX = quaidsSetExpenditureMode(aL, "exogenous");
 qX = quaidsFit(w, zi, pr, tx, instr, aX);
 tblX = ptFromQuaidsV(qX, 0, "classical");
@@ -148,6 +192,17 @@ call check(abs(stof(tI.body[1, 1]) - inc.cv[1, 2]) < 5e-4 and abs(stof(tI.body[2
     "ptFromQuaidsIncidence: mean CV (group 1) and CV % (All)");
 call check(tI.rowNames[2*inc.nGroups + 1] $== "All" and hasNote(tI, "sampling design") and hasNote(tP, "parameter"),
     "ptFromQuaidsIncidence: All row and SE source note");
+
+/* non-integer group codes keep distinct labels; both SE sources */
+grp2 = 1 + grp/10;
+inc2 = quaidsWelfareIncidenceFit(qOut.bestB, qOut.bestV, zi, pr, sc, tx, aL, des, grp2);
+tI2 = ptFromQuaidsIncidence(inc2, "design");
+tP2 = ptFromQuaidsIncidence(inc2, "param");
+call check(inc2.nGroups == 3 and tI2.rowNames[1] $== "G1.1" and tI2.rowNames[3] $== "G1.2" and tI2.rowNames[5] $== "G1.3"
+    and tI2.rowNames[7] $== "All" and tP2.rowNames $== tI2.rowNames, "ptFromQuaidsIncidence: codes 1.1, 1.2, 1.3 label G1.1, G1.2, G1.3 and All (both SE sources)");
+call check(tI2.body $== tI.body and tP2.body $== tP.body and tI.rowNames[1] $== "G1" and tI.rowNames[5] $== "G3",
+    "ptFromQuaidsIncidence: same groups, same cells; integer codes still label G1..G3");
+call check(_ptQxGroupLabels(1|(1 + 1e-9)|2) $== ("G1"$|"G1.000000001"$|"G2"), "group labels: codes 1 and 1 + 1e-9 stay distinct");
 
 call ptExport(tR, "pubtable_ext_test_coef.md");
 call ptExport(tI, "pubtable_ext_test_inc.csv");

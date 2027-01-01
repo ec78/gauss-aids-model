@@ -91,6 +91,23 @@ class O17Tests(unittest.TestCase):
         self.put_manifest(man)
         self.assertTrue(any("third-issue entry src/quaids.src" in b for b in t.verify(REV)))
 
+    def test_deleted_older_entry(self):
+        # an entry of the third issue (here a v1 entry) removed from the
+        # current manifest, sidecar recomputed, O17 record and kept r3 intact
+        man = self.man()
+        del man["files"]["src/quaidsutil.src"]
+        self.put_manifest(man)
+        bad = t.verify(REV)
+        self.assertTrue(any("third-issue entry src/quaidsutil.src changed or removed" in b for b in bad), bad)
+
+    def test_deleted_older_added_entry(self):
+        # the first re-issue's addition (src/quaidsscenario.src) removed
+        man = self.man()
+        del man["files"]["src/quaidsscenario.src"]
+        self.put_manifest(man)
+        bad = t.verify(REV)
+        self.assertTrue(any("third-issue entry src/quaidsscenario.src changed or removed" in b for b in bad), bad)
+
     def test_unapproved_addition(self):
         man = self.man()
         man["files"]["src/quaidsother.src"] = "1" * 64

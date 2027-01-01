@@ -67,6 +67,23 @@ struct quaidsRobustFullOut {
 **
 *******************************************************************************/
 
+/* 1 only for a nonempty numeric matrix of finite, non-missing values */
+proc (1) = _quaidsPostFinite(x);
+    if type(x) /= 6 or rows(x) == 0 or cols(x) == 0;
+        retp(0);
+    endif;
+    if ismiss(x);
+        retp(0);
+    endif;
+    if sumc(vec(x .== x)) /= rows(x)*cols(x);
+        retp(0);
+    endif;
+    if maxc(abs(vec(x))) >= __INFp;
+        retp(0);
+    endif;
+    retp(1);
+endp;
+
 proc (3) = quaidsEvalPoint(struct quaidsOut qOut, prices, totexp, weight=0);
     local nobs, n, nint, m_, wsum, wgt;
 
@@ -95,8 +112,8 @@ proc (3) = quaidsEvalPoint(struct quaidsOut qOut, prices, totexp, weight=0);
             errorlog "quaidsEvalPoint: weight must be scalar 0 (unweighted) or a T x 1 vector of nonnegative weights.";
             end;
         endif;
-        if sumc(weight .== weight) /= nobs;
-            errorlog "quaidsEvalPoint: weight must contain only finite, non-missing values.";
+        if not _quaidsPostFinite(weight);
+            errorlog "quaidsEvalPoint: weight must contain only finite, non-missing values (no NaN or infinity).";
             end;
         endif;
         if minc(weight) < 0;
@@ -104,6 +121,10 @@ proc (3) = quaidsEvalPoint(struct quaidsOut qOut, prices, totexp, weight=0);
             end;
         endif;
         wsum = sumc(weight);
+        if not _quaidsPostFinite(wsum);
+            errorlog "quaidsEvalPoint: the total weight is not finite (it overflows); rescale the weights.";
+            end;
+        endif;
         if wsum <= 0;
             errorlog "quaidsEvalPoint: weight must have positive total weight.";
             end;
@@ -450,35 +471,55 @@ proc (0) = printQuaidsWorkflow(struct quaidsWorkflowOut wfOut, seType="classical
     endif;
     print;
 
-    print "" $+ "TESTS";
-    if wfOut.symValid == 1;
-        print "" $+ "  Symmetry (given homogeneity): chi2(" $+ _quaidsFmtWf(wfOut.symDf, 0) $+ ") = "
-            $+ _quaidsFmtWf(wfOut.symStat, 3) $+ ", p = " $+ _quaidsFmtWf(wfOut.symPval, 4);
+    /* Demand-system tests read the estimated coefficients, so they are
+       reported only for a converged fit (the workflow can fill some of
+       them before it checks convergence). The first-stage statistics come
+       from the first-stage regression alone and are reported either way,
+       in their own block. */
+    print "" $+ "DEMAND-SYSTEM TESTS";
+    if wfOut.converged /= 1;
+        print "" $+ "  Not reported: the fit did not converge, so symmetry, overidentification, quadratic-term";
+        print "" $+ "  and expenditure-endogeneity results would describe a failed iterate.";
     else;
-        print "" $+ "  Symmetry: not computed (homogeneity not imposed)";
+        if wfOut.symValid == 1;
+            print "" $+ "  Symmetry (given homogeneity): chi2(" $+ _quaidsFmtWf(wfOut.symDf, 0) $+ ") = "
+                $+ _quaidsFmtWf(wfOut.symStat, 3) $+ ", p = " $+ _quaidsFmtWf(wfOut.symPval, 4);
+        elseif wfOut.homogeneous == 1;
+            print "" $+ "  Symmetry: not available (the symmetry-constrained step failed to invert; the homogeneity-only estimate is reported)";
+        else;
+            print "" $+ "  Symmetry: not computed (homogeneity not imposed)";
+        endif;
+        if wfOut.overidValid == 1;
+            i = 1;
+            do while i <= rows(wfOut.overidFstat);
+                print "" $+ "  Overidentification, eq. " $+ _quaidsFmtWf(i, 0) $+ ": chi2(" $+ _quaidsFmtWf(wfOut.overidDf, 0) $+ ") = "
+                    $+ _quaidsFmtWf(wfOut.overidFstat[i], 3) $+ ", p = " $+ _quaidsFmtWf(wfOut.overidPvf[i], 4);
+                i = i + 1;
+            endo;
+        elseif wfOut.expenditureMode $== "exogenous";
+            print "" $+ "  Overidentification: not defined in exogenous mode (no control function)";
+        else;
+            print "" $+ "  Overidentification: not computed (exactly identified: as many instruments as endogenous regressors)";
+        endif;
+        if wfOut.quadraticValid == 1;
+            print "" $+ "  Quadratic term: chi2(" $+ _quaidsFmtWf(wfOut.quadraticDf, 0) $+ ") = "
+                $+ _quaidsFmtWf(wfOut.quadraticStat, 3) $+ ", p = " $+ _quaidsFmtWf(wfOut.quadraticPval, 4);
+        elseif wfOut.linear == 1;
+            print "" $+ "  Quadratic term: not applicable (linear model)";
+        else;
+            print "" $+ "  Quadratic term: not computed (homogeneity imposed)";
+        endif;
+        if wfOut.endogTestValid == 1;
+            print "" $+ "  Expenditure endogeneity (u coefficients = 0): chi2(" $+ _quaidsFmtWf(wfOut.endogTestDf, 0) $+ ") = "
+                $+ _quaidsFmtWf(wfOut.endogTestStat, 3) $+ ", p = " $+ _quaidsFmtWf(wfOut.endogTestPval, 4);
+        else;
+            print "" $+ "  Expenditure endogeneity: not computed";
+        endif;
     endif;
-    if wfOut.overidValid == 1;
-        i = 1;
-        do while i <= rows(wfOut.overidFstat);
-            print "" $+ "  Overidentification, eq. " $+ _quaidsFmtWf(i, 0) $+ ": F = " $+ _quaidsFmtWf(wfOut.overidFstat[i], 3)
-                $+ ", p = " $+ _quaidsFmtWf(wfOut.overidPvf[i], 4);
-            i = i + 1;
-        endo;
-    else;
-        print "" $+ "  Overidentification: not computed (exactly identified or no instruments)";
-    endif;
-    if wfOut.quadraticValid == 1;
-        print "" $+ "  Quadratic term: chi2(" $+ _quaidsFmtWf(wfOut.quadraticDf, 0) $+ ") = "
-            $+ _quaidsFmtWf(wfOut.quadraticStat, 3) $+ ", p = " $+ _quaidsFmtWf(wfOut.quadraticPval, 4);
-    endif;
-    if wfOut.endogTestValid == 1;
-        print "" $+ "  Expenditure endogeneity (u coefficients = 0): chi2(" $+ _quaidsFmtWf(wfOut.endogTestDf, 0) $+ ") = "
-            $+ _quaidsFmtWf(wfOut.endogTestStat, 3) $+ ", p = " $+ _quaidsFmtWf(wfOut.endogTestPval, 4);
-    else;
-        print "" $+ "  Expenditure endogeneity: not computed";
-    endif;
+    print;
     if not scalmiss(wfOut.ivPartialF);
-        txt = "  First stage: excluded-instrument F = " $+ _quaidsFmtWf(wfOut.ivPartialF, 2)
+        print "" $+ "FIRST STAGE (the expenditure regression alone; valid whether or not the demand system converged)";
+        txt = "  Excluded-instrument F = " $+ _quaidsFmtWf(wfOut.ivPartialF, 2)
             $+ ", partial R2 = " $+ _quaidsFmtWf(wfOut.ivPartialRsq, 4);
         if not scalmiss(wfOut.ivWeak10Size);
             if wfOut.ivWeak10Size == 1;
@@ -486,8 +527,8 @@ proc (0) = printQuaidsWorkflow(struct quaidsWorkflowOut wfOut, seType="classical
             endif;
         endif;
         print "" $+ txt;
+        print;
     endif;
-    print;
 
     if wfOut.postValid /= 1;
         retp;

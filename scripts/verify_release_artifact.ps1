@@ -107,7 +107,7 @@ try {
     # prevention -- this is what fails a release if either one is ever
     # incomplete.
     $badTempEntries = $entryNames | Where-Object {
-        $_ -match "^tests/(pubtable_test_coef\.(tex|md|csv)|pubtable_ext_test_(coef\.md|inc\.csv)|schema_test_quaids_wrapper_out|print_format_probe_(elas|shares|noint)\.txt|.*\.log)$" -or
+        $_ -match "^tests/(pubtable_test_coef\.(tex|md|csv)|pubtable_ext_test_(coef\.md|inc\.csv)|post_test_capture\.txt|schema_test_quaids_wrapper_out|print_format_probe_(elas|shares|noint)\.txt|.*\.log)$" -or
         $_ -match "^examples/(quaids_coefficients\.(tex|md|csv)|quaids_income_elasticities\.md|quaids_uncompensated_elasticities\.tex|quaids_compensated_elasticities\.csv|quaids_workflow.*|blanciforti_results\.(csv|txt))$"
     }
     if ($badTempEntries.Count -gt 0) {

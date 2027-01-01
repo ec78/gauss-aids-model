@@ -23,8 +23,8 @@ total expenditure. Replaces the manual
 - `prices` (*T x n matrix*) - log prices, as passed to `quaidsFit`.
 - `totexp` (*T x 1 vector*) - log total expenditure, as passed to `quaidsFit`.
 - `weight` (*OPTIONAL keyword, default `0`*) - `0` for the unweighted
-  mean, or a T x 1 vector of nonnegative weights with a positive sum for
-  the weighted mean.
+  mean, or a T x 1 vector of finite, nonnegative weights (no NaN, missing
+  or infinite value) with a finite, positive sum for the weighted mean.
 
 ## Returns
 

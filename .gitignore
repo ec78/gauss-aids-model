@@ -21,6 +21,7 @@ tests/pubtable_test_coef.md
 tests/pubtable_test_coef.csv
 tests/pubtable_ext_test_coef.md
 tests/pubtable_ext_test_inc.csv
+tests/post_test_capture.txt
 tests/*.log
 *.log
 tests/convergence_sweep_report.txt

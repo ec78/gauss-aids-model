@@ -36,6 +36,11 @@ Load order: the Reporting extension block in
 With `v = 0` the model equals [ptModelFromQuaids](ptModelFromQuaids.md)'s.
 The differences from that adapter: a fit with `converged /= 1` is refused
 (`errorlog` + `end`), and an exogenous-mode fit (no `u` row) exports.
+The row names are native strings, so `GAMMA_` plus a good name is not cut
+to 8 characters: Food and Footwear give `GAMMA_Food` and `GAMMA_Footwear`
+(the older adapter gives `GAMMA_Fo` for both). The names must be distinct
+(case-insensitively), because `ptModelCompare` matches rows by name; a
+repeated name, such as a shifter called `BETA_LX`, is an error.
 
 ## Examples
 

@@ -15,7 +15,10 @@ tbls = ptTablesFromQuaidsWorkflowV(wfOut, seType);
 ## Parameters
 
 - `wfOut` (*`quaidsWorkflowOut` structure*) - with `postValid == 1`.
-- `seType` (*string*) - `"classical"` or `"robust"`.
+- `seType` (*string*) - `"classical"` or `"robust"`; any other value is
+  an error. `"robust"` needs robust SEs (`wfOut.postRobustValid = 1`, and
+  `wfOut.welfareRobustValid = 1` when there is a welfare scenario); it is
+  refused otherwise rather than filled with classical SEs.
 
 ## Returns
 

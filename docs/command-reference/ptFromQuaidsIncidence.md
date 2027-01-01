@@ -18,11 +18,14 @@ tbl = ptFromQuaidsIncidence(inc, seType);
 - `inc` (*`quaidsIncidenceOut` structure*).
 - `seType` (*string*) - `"param"` (parameter uncertainty, `cvSeParam`/
   `evSeParam`) or `"design"` (sampling design, `cvSeDesign`/`evSeDesign`).
+  Any other value is an error.
 
 ## Returns
 
 - `tbl` (*`ptTable` structure*) - one value row and one `(SE)` row per
-  group and All; columns CV mean, CV % of expenditure, EV mean, EV % of
+  group and All (rows labelled `G` plus the group code, with as many
+  digits as distinct labels need: `G1`, `G2`, ... for integer codes,
+  `G1.1`, `G1.2` for codes 1.1 and 1.2); columns CV mean, CV % of expenditure, EV mean, EV % of
   expenditure; notes with the SE source, model and tier.
 
 ## Remarks
