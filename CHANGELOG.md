@@ -303,7 +303,7 @@ estimate changes, and the old spellings give the same results.
   the first time it is called in a GAUSS session (`src/quaidsutil.src`,
   `_quaidsDeprecated`). Field reads and positional arguments cannot print
   a notice; they are listed in "Deprecated" and in `docs/public-api.json`.
-- Tests: new `tests/quaids_stage_e_test.e` (45 checks: every old and new
+- Tests: new `tests/quaids_stage_e_test.e` (47 checks: every old and new
   spelling gives identical results, each notice prints exactly once, the
   new names print none) and six guard scripts
   (`setmodel_bad_model`, `setrestrictions_bad_value`,

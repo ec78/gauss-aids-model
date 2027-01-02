@@ -66,6 +66,12 @@ TOOL = f"{REL_DIR}/reissue_o19.py"
 STAGE = "O19"
 # last commit where the O18 issues (chain and D-C2.2) are current: stage D merged
 BASE = "4e447abd9e2dbb44058a320f85b981f57f04eaec"
+# BASE is the squash merge of the stage D branch. O18's verify derives its
+# authorized revision from the commit history (the parent of the last
+# manifest commit), which a squash merge replaces (BASE's parent is 177816f,
+# the O18 records name 2cac67c), so O18 is verified at the stage D branch
+# head, whose tree must be BASE's tree exactly (checked in verify).
+O18_HEAD = "0eb1a31504c495edaac58fbf51732163eb90f5db"
 
 
 def _load(name, rel):
@@ -845,8 +851,19 @@ def verify(rev="HEAD"):
     bad += dc22_verify(rev)
     bad += frozen_scan(rev)
     bad += golden_verify(rev)
-    # the earlier issues, at BASE (O18 verify there runs O16, D-C2.3 and D-C2.2 at its own base)
-    bad += [f"O18 at BASE: {b}" for b in o18.verify(BASE)]
+    # the earlier issues: O18 verify (which runs O16, D-C2.3 and D-C2.2 at its own base) at the
+    # stage D branch head, whose tree is BASE's
+    try:
+        same = t.git("rev-parse", f"{O18_HEAD}^{{tree}}").strip() == t.git("rev-parse", f"{BASE}^{{tree}}").strip()
+    except Exception:
+        same = None
+    if same is None:
+        bad.append(f"O18: the stage D branch head {O18_HEAD[:12]} is not in this clone (the squash merge "
+                   "dropped it from master); O18 cannot be rebuilt here")
+    elif not same:
+        bad.append(f"O18: the tree of {O18_HEAD[:12]} is not BASE's tree")
+    else:
+        bad += [f"O18 at {O18_HEAD[:12]} (tree of BASE): {b}" for b in o18.verify(O18_HEAD)]
     install()
     for b in bad:
         print(b)

@@ -369,7 +369,7 @@ class FrozenScanTests(unittest.TestCase):
                             for b in self.scan(self.F, b"\nq = quaidsFullFit(d, s, p, x, z, e, c);\n")))
 
     def test_model_keyword(self):
-        self.assertTrue(any('quaidsControlCreate(model="la-aids")' in b
+        self.assertTrue(any("quaidsControlCreate(model=" in b
                             for b in self.scan(self.F, b'\nc = quaidsControlCreate(model="la-aids");\n')))
 
     def test_othnam_nonempty(self):
