@@ -176,7 +176,7 @@
       "name": "quaidsElas_",
       "status": "deprecated",
       "replacement": "quaidsElasFit",
-      "removal": "not-before-1.0.0"
+      "removal": "1.0.0"
     },
     {
       "name": "getDefaultQuaidsControl",

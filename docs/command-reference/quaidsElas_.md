@@ -37,9 +37,23 @@ returns a `quaidsElasOut` structure with the same point estimates plus
 delta-method standard errors, and is what
 [printQuaidsElas](printQuaidsElas.md)/[quaidsElas](quaidsElas.md)/
 [quaidsSlutzky](quaidsSlutzky.md)-adjacent workflows are built on.
-`quaidsElas_()` is not scheduled for removal before `1.0.0` (see the
-[compatibility policy](../../README.md#compatibility-policy)), but
-carries no further development.
+`quaidsElas_()` is deprecated and will be removed in `1.0.0`, as its
+one-time notice says (see the
+[compatibility policy](../../README.md#compatibility-policy)); it carries
+no further development.
+
+Migration: `quaidsElasFit` also needs the parameter covariance `v`
+(`qOut.bestV`), which `quaidsElas_` never used:
+
+```gauss
+// old
+{ er, ep, epc } = quaidsElas_(b, intcpt, prices, totexp, aCtl);
+// new: the same point estimates, plus standard errors
+eOut = quaidsElasFit(b, v, intcpt, prices, totexp, aCtl);
+er = eOut.er;      // N x 1 income elasticities
+ep = eOut.ep;      // N x N uncompensated
+epc = eOut.epc;    // N x N compensated
+```
 
 ## Examples
 

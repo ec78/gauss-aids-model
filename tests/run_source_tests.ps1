@@ -854,6 +854,10 @@ $guardTests = @(
         Expected = 'quaidsFit: aCtl.othnam has 1 name(s); the fit needs its shifter, good and instrument names in that order'
     },
     [pscustomobject]@{
+        Script = "guard_error_cases\fullfit_name_collision.e"
+        Expected = "quaidsNameVector: names must be distinct in their first 8 characters (a legacy name cell holds 8 characters)."
+    },
+    [pscustomobject]@{
         Script = "guard_error_cases\controlnames_count_mismatch.e"
         Expected = 'quaidsFit: aCtl.goodNames has 3 name(s), but the fit has 5; see quaidsSetControlNames().'
     },

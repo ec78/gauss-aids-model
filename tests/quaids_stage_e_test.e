@@ -436,6 +436,39 @@ wfE = quaidsWorkflowFit(w, intcpt, prices, totexp, instr, aL);
 call check(wfE.endogRobustReason $== eo.endogRobustReason and abs(wfE.endogTestStat - eo.endogTestStat) < 1e-10*abs(eo.endogTestStat),
     "the aligned names match quaidsWorkflowOut's endogTestStat/endogRobustReason");
 
+/* ---------------------------------------------------------------------
+** 12. migration with share columns that collide in 8 characters
+**     (food_exp1..food_exp5): quaidsFull() accepts them (names W1..);
+**     quaidsFullFit() stops (guard_error_cases/fullfit_name_collision.e);
+**     the documented workaround, quaidsFullData() + quaidsFit(), gives the
+**     same fit, and quaidsSetNames() can then give distinct names
+** --------------------------------------------------------------------- */
+svC = "food_exp1" $| "food_exp2" $| "food_exp3" $| "food_exp4" $| "food_exp5";
+dataC = asDF(w[., 1], svC[1]);
+i = 2;
+do while i <= n;
+    dataC = dfaddcol(dataC, svC[i], w[., i]);
+    i = i + 1;
+endo;
+i = 1;
+do while i <= n;
+    dataC = dfaddcol(dataC, pv[i], prices[., i]);
+    i = i + 1;
+endo;
+dataC = dfaddcol(dataC, "lnx", totexp);
+dataC = dfaddcol(dataC, "lninc", instr);
+dataC = dfaddcol(dataC, "age", intcpt);
+qOldC = quaidsFull(dataC, svC, pv, "lnx", "lninc", "age", aL);
+fdC = quaidsFullData(dataC, svC, "age", pv, "lnx", "lninc");
+qWkC = quaidsFit(fdC.w, fdC.intcpt, fdC.prices, fdC.totexp, fdC.instr, aL);
+call check(maxAbs(qOldC.bestB, qL.bestB) == 0 and maxAbs(qOldC.bestV, qL.bestV) == 0 and qOldC.wnam[1] $== "W1",
+    "quaidsFull() accepts share columns that collide in 8 characters (goods named W1..)");
+call check(maxAbs(qWkC.bestB, qOldC.bestB) == 0 and maxAbs(qWkC.bestV, qOldC.bestV) == 0 and qWkC.symStat == qOldC.symStat,
+    "workaround quaidsFullData() + quaidsFit() on colliding columns equals quaidsFull() exactly");
+qWkC = quaidsSetNames(qWkC, "food1" $| "food2" $| "food3" $| "food4" $| "food5", 0, 0);
+call check(qWkC.wnam[2] $== "food2" and maxAbs(qWkC.bestB, qOldC.bestB) == 0,
+    "quaidsSetNames() then gives distinct good names without changing the fit");
+
 print;
 if nfail == 0;
     print "ALL " $+ ftocv(ncheck, 1, 0) $+ " CHECKS PASSED";

@@ -33,7 +33,12 @@ named `W1..Wn`, the shifters `X1..`, the instruments `Z1..`.
 
 `quaidsFull(data, s, p, x, z, e, aCtl)` gives the estimates of
 `quaidsFullFit(data, s, e, p, x, z, aCtl)` exactly; only the names differ
-(`quaidsFullFit` uses the column names). `shareVars` and `priceVars` of
+(`quaidsFullFit` uses the column names). One exception: `quaidsFullFit`
+needs the column names within each block to be distinct in their first 8
+characters (`food_exp1`, `food_exp2`, ... stop there, while `quaidsFull`,
+which names the goods `W1..Wn`, accepts them). For such data, rename the
+columns or use [quaidsFullData](quaidsFullData.md) plus `quaidsFit` (the
+same estimates); see [quaidsFullFit](quaidsFullFit.md). `shareVars` and `priceVars` of
 different lengths stop with `quaidsFull: shareVars and priceVars must be
 the same length (one price column per share column, in matching order).`
 

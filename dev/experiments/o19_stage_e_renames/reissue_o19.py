@@ -649,6 +649,35 @@ def changed_closure(rev):
     return closure
 
 
+def harness_drivers(rev):
+    """the D-C2.4 harness driver paths at rev (the tests substitute this)"""
+    return [p for p in t.git("ls-tree", "--name-only", rev, "--", t.HARNESS_DIR + "/").splitlines()
+            if p.lower().endswith(t.HARNESS_EXT)]
+
+
+# deprecated names that can be used without parentheses (GAUSS calls a
+# zero-argument procedure named bare, e.g. `aCtl = getDefaultQuaidsControl;`);
+# both reach screens count every reference, not only calls
+DEPRECATED = ("getDefaultQuaidsControl", "quaidsSetHomogeneity", "quaidsGetHomogeneity", "quaidsFull",
+              "quaidsWorkflowScenarioFit", "quaidsElas_", "quaidsScenarioCompare", "quaidsScenarioReplicateFit",
+              "quaidsScenarioBootstrapFit", "printQuaidsScenarioCompare")
+
+
+def _refs(text):
+    """every reference (lower case) -> count: whole-word identifiers, with
+    proc definitions (`proc ... = name(`) and struct member reads (`x.name`)
+    left out, and preprocessor lines (`#include quaids.src;` names a file).
+    `text` must have comments and string contents stripped"""
+    text = re.sub(r"(?m)^[ \t]*#.*$", "", text)
+    defs =re.compile(r"(?im)^[ \t]*proc\b[^=\n]*=\s*([A-Za-z_]\w*)")
+    text = defs.sub(lambda mm: mm.group(0)[:mm.start(1) - mm.start(0)], text)
+    cnt = {}
+    for mm in re.finditer(r"(?<![\w.])([A-Za-z_]\w*)(?![\w])", text):
+        k = mm.group(1).lower()
+        cnt[k] = cnt.get(k, 0) + 1
+    return cnt
+
+
 def dc22_reach(rev, verbose=False):
     """no D-C2.4 harness driver calls a changed procedure, directly or through
     a src procedure that calls one (case-insensitive), except the
@@ -661,15 +690,28 @@ def dc22_reach(rev, verbose=False):
     if got_direct != want_direct:
         bad.append(f"changed procedures {sorted(got_direct)} are not DIRECT_CHANGED "
                    f"(extra {sorted(got_direct - want_direct)}, missing {sorted(want_direct - got_direct)})")
-    drivers = [p for p in t.git("ls-tree", "--name-only", rev, "--", t.HARNESS_DIR + "/").splitlines()
-               if p.lower().endswith(t.HARNESS_EXT)]
+    drivers = [p for p in harness_drivers(rev) if t.blob(rev, p) is not None]
     if not drivers:
         bad.append("no D-C2.4 harness drivers found")
+    # every driver at BASE must still be there, under its BASE path (a deleted or
+    # renamed driver would otherwise take its reviewed calls out of the screen)
+    base_drivers = [p for p in harness_drivers(BASE) if t.blob(BASE, p) is not None]
+    for p in sorted(set(base_drivers) - set(drivers)):
+        bad.append(f"D-C2.4 harness driver {p} (present at BASE) is missing at {rev}")
+    for f, _k in sorted(REACH_ALLOWED):
+        if f"{t.HARNESS_DIR}/{f}" not in base_drivers:
+            bad.append(f"allow-listed D-C2.4 harness driver {t.HARNESS_DIR}/{f} is not a driver at BASE")
     closure = changed_closure(rev)
+    deprecated = {d.lower() for d in DEPRECATED}
+    observed = {}
     for p in drivers:
         text = _strip_strings(t.strip_comments((t.blob(rev, p) or b"").decode("utf-8", errors="replace")))
         own = set(_bodies(text))
-        got = {k: v for k, v in _calls(text).items() if k in closure and k not in own}
+        refs = _refs(text)
+        # calls into the closure, plus bare references (no parentheses) to them or to a deprecated name
+        got = {k: v for k, v in refs.items() if (k in closure or k in deprecated) and k not in own}
+        for k, v in got.items():
+            observed[(p, k)] = v
         for k, n in sorted(got.items()):
             allow = REACH_ALLOWED.get((os.path.basename(p), k))
             if allow is not None and allow[0] == n:
@@ -679,9 +721,6 @@ def dc22_reach(rev, verbose=False):
             name = next((c for c in DIRECT_CHANGED if c.lower() == k), k)
             bad.append(f"D-C2.4 harness driver {p} calls {name} ({n} call(s); "
                        + ("not allow-listed" if allow is None else f"allow-listed for {allow[0]}") + ")")
-        for (f, k), (n, why) in REACH_ALLOWED.items():
-            if f == os.path.basename(p) and k not in got:
-                bad.append(f"allow-listed call {f}: {k} x{n} no longer present; review the allow-list")
         if any(f == os.path.basename(p) for f, _ in REACH_ALLOWED):
             base_raw = t.blob(BASE, p)
             if base_raw is None or t.lf(base_raw) != t.lf(t.blob(rev, p) or b""):
@@ -694,6 +733,16 @@ def dc22_reach(rev, verbose=False):
                 if now_calls != base_calls:
                     bad.append(f"D-C2.4 harness driver {p}: allow-listed {k} calls differ from BASE "
                                f"(now {now_calls}, BASE {base_calls})")
+    # the complete observed (driver, procedure, count) set must be exactly the allow-list
+    want = {(f"{t.HARNESS_DIR}/{f}", k): n for (f, k), (n, _why) in REACH_ALLOWED.items()}
+    for key, n in sorted(want.items()):
+        if observed.get(key) != n:
+            bad.append(f"allow-listed call {key[0]}: {key[1]} x{n} "
+                       + ("not present" if key not in observed else f"found x{observed[key]}")
+                       + f" at {rev}; review the allow-list")
+    for key, n in sorted(observed.items()):
+        if key not in want and not any(b.startswith(f"D-C2.4 harness driver {key[0]} calls") for b in bad):
+            bad.append(f"D-C2.4 harness driver {key[0]} references {key[1]} x{n} (not allow-listed)")
     added_names = set()
     for rel in PINNED:
         before = set(t.defined_names((t.blob(BASE, rel) or b"").decode("utf-8", errors="replace")))
@@ -776,7 +825,7 @@ def frozen_scan(rev, verbose=False, files=None):
         nocom = t.strip_comments(raw)
         text = _strip_strings(nocom)
         own = set(_bodies(text))
-        cnt = _calls(text)
+        cnt = _refs(text)   # calls and bare references (a bare zero-argument call also runs)
         for k, n in sorted(cnt.items()):
             if k not in watched or k in own:
                 continue

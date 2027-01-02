@@ -301,6 +301,82 @@ class DC22Tests(unittest.TestCase):
         for (f, k), (n, why) in o.REACH_ALLOWED.items():
             self.assertTrue(n >= 1 and len(why) > 40, (f, k))
 
+    def test_harness_driver_bare_deprecated_name(self):
+        # a zero-argument procedure named without parentheses is still a call
+        bad = self.driver("dc2_harness.e", b"\naCtl = getDefaultQuaidsControl;\n")
+        self.assertTrue(any("getdefaultquaidscontrol" in b.lower() for b in bad), bad)
+        bad = self.driver("dc2_harness.e", b"\naCtl = GETDEFAULTQUAIDSCONTROL;\n")
+        self.assertTrue(any("getdefaultquaidscontrol" in b.lower() for b in bad), bad)
+
+
+class DriverPresenceTests(unittest.TestCase):
+    """a deleted or renamed allow-listed D-C2.4 driver must fail the O19
+    reach screen, dc22_verify, the stock check (default and --issue 6),
+    the stock verify and the full O19 verify"""
+    _real_drivers = staticmethod(o.harness_drivers)
+
+    def setUp(self):
+        self.over = {}
+        t.blob = lambda rev, rel: self.over[rel] if (rev == REV and rel in self.over) else _real_tblob(rev, rel)
+        t.src_tree_at = _real_tree
+        self.paths = None
+        o.harness_drivers = lambda rev: (self.paths if (rev == REV and self.paths is not None)
+                                         else self._real_drivers(rev))
+
+    def tearDown(self):
+        o.harness_drivers = self._real_drivers
+        t.blob = _real_tblob
+        t.src_tree_at = _real_tree
+
+    def test_baseline_ok(self):
+        self.assertEqual(o.dc22_reach(REV), [])
+
+    def _remove(self, name, rename_to=None):
+        drv = f"{t.HARNESS_DIR}/{name}"
+        paths = [q for q in self._real_drivers(REV) if q != drv]
+        self.assertEqual(len(paths) + 1, len(self._real_drivers(REV)), drv)
+        self.over[drv] = None
+        if rename_to:
+            new = f"{t.HARNESS_DIR}/{rename_to}"
+            self.over[new] = _real_tblob(REV, drv)
+            paths.append(new)
+        self.paths = paths
+        return drv
+
+    def _all_fail(self, drv, full=False):
+        msg = f"D-C2.4 harness driver {drv} (present at BASE) is missing at {REV}"
+        self.assertIn(msg, o.dc22_reach(REV))
+        self.assertIn(msg, o.dc22_verify(REV))
+        self.assertTrue(any("not present" in b for b in o.dc22_reach(REV)))
+        self.assertIn(msg, t.check_issue(REV))
+        self.assertIn(msg, t.check_issue(REV, 6))
+        self.assertIn(msg, t.verify(REV))
+        if full:
+            self.assertIn(msg, o.verify(REV))
+
+    def test_dc2_lib_deleted(self):
+        self._all_fail(self._remove("dc2_lib.src"), full=True)
+
+    def test_dc2_prereq_deleted(self):
+        self._all_fail(self._remove("dc2_prereq.e"), full=True)
+
+    def test_dc2_lib_renamed(self):
+        drv = self._remove("dc2_lib.src", rename_to="dc2_lib_v2.src")
+        self._all_fail(drv, full=True)
+        # the renamed copy's calls are not allow-listed under the new name
+        self.assertTrue(any("dc2_lib_v2.src calls quaidsFit" in b for b in o.dc22_reach(REV)))
+
+    def test_dc2_prereq_renamed(self):
+        drv = self._remove("dc2_prereq.e", rename_to="dc2_prereq_v2.e")
+        self._all_fail(drv, full=True)
+        self.assertTrue(any("dc2_prereq_v2.e calls quaidsFit" in b for b in o.dc22_reach(REV)))
+
+    def test_allow_listed_calls_removed_from_driver(self):
+        # the driver stays, its allow-listed calls are edited out: the after-loop comparison sees it
+        drv = f"{t.HARNESS_DIR}/dc2_prereq.e"
+        self.over[drv] = _real_tblob(REV, drv).replace(b"quaidsFit(", b"quaidsFitX(")
+        self.assertTrue(any("dc2_prereq.e: quaidsfit x2 not present" in b for b in o.dc22_reach(REV)))
+
 
 class GoldenTests(unittest.TestCase):
     def tearDown(self):
@@ -413,6 +489,31 @@ class FrozenScanTests(unittest.TestCase):
 
     def test_new_field(self):
         self.assertTrue(any("goodNames" in b for b in self.scan(self.F, b"\naCtl.goodNames = 0;\n")))
+
+    def test_bare_deprecated_constructor(self):
+        # `aCtl = getDefaultQuaidsControl;` runs the procedure (and its notice) without parentheses
+        self.assertTrue(any("getDefaultQuaidsControl" in b
+                            for b in self.scan(self.F, b"\naCtl = getDefaultQuaidsControl;\n")))
+
+    def test_bare_deprecated_constructor_mixed_case(self):
+        self.assertTrue(any("getDefaultQuaidsControl" in b
+                            for b in self.scan(self.F, b"\naCtl = GetDefaultQUAIDSControl;\n")))
+
+    def test_bare_quaids_control_create_ok(self):
+        # the bare zero-argument constructor is permitted (unchanged, silent)
+        self.assertEqual(self.scan(self.F, b"\naCtl = quaidsControlCreate;\n"), [])
+
+    def test_bare_next_to_permitted_constructor(self):
+        bad = self.scan(self.F, b"\naCtl = quaidsControlCreate;\nbCtl = getDefaultQuaidsControl;\n")
+        self.assertEqual(len([b for b in bad if "getDefaultQuaidsControl" in b]), 1, bad)
+        self.assertFalse(any("quaidsControlCreate" in b for b in bad), bad)
+
+    def test_bare_name_in_comment_or_string_ignored(self):
+        self.assertEqual(self.scan(self.F, b'\n// aCtl = getDefaultQuaidsControl;\n'
+                                           b'print "getDefaultQuaidsControl";\n'), [])
+
+    def test_bare_name_in_definition_ignored(self):
+        self.assertEqual(self.scan(self.F, b"\nproc (1) = getDefaultQuaidsControl;\nretp(0);\nendp;\n"), [])
 
     def test_comment_and_string_ignored(self):
         self.assertEqual(self.scan(self.F, b'\n// quaidsFull(d)\nprint "quaidsSetHomogeneity(a, 0)";\n'), [])

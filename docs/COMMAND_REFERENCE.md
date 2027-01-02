@@ -323,11 +323,13 @@ Deprecated in 0.8.0 (stage E of the fresh-user audit), removal in 1.0.0:
 | Old (0.7.0) | New (0.8.0) | Notes |
 | --- | --- | --- |
 | `quaidsWorkflowScenarioFit(...)` | `quaidsWorkflowWelfareFit(...)` | Same arguments and result. |
-| `quaidsFull(data, s, p, x, z, e, aCtl)` | `quaidsFullFit(data, s, e, p, x, z, aCtl)` | Shifters second, as in `quaidsFit`; adds `weight=` and the column names (`quaidsFull` names goods `W1..Wn`). The same estimates. |
+| `quaidsFull(data, s, p, x, z, e, aCtl)` | `quaidsFullFit(data, s, e, p, x, z, aCtl)` | Shifters second, as in `quaidsFit`; adds `weight=` and the column names (`quaidsFull` names goods `W1..Wn`). The same estimates. Column names within a block must be distinct in their first 8 characters; otherwise rename them or use `quaidsFullData` + `quaidsFit` (see [quaidsFullFit](command-reference/quaidsFullFit.md)). |
+| `quaidsFullFit(data, s, p, x, z, e, aCtl, weight=0)` (unreleased, stage C) | `quaidsFullFit(data, s, e, p, x, z, aCtl, weight=0)` | Reordered in place: no release shipped the old order. Column names within a block must be distinct in 8 characters (see [quaidsFullFit](command-reference/quaidsFullFit.md)). |
 | `quaidsFullData(data, s, p, x, z, e)` (unreleased, stage C) | `quaidsFullData(data, s, e, p, x, z)` | Reordered in place: no release shipped the old order. |
 | `quaidsSetHomogeneity(aCtl, 1)` / `(aCtl, 0)` | `quaidsSetRestrictions(aCtl, "homogeneity+symmetry")` / `(aCtl, "none")` | The setting always imposed symmetry too. |
 | `quaidsGetHomogeneity(aCtl)` (1/0) | `quaidsGetRestrictions(aCtl)` (`"homogeneity+symmetry"`/`"none"`) | |
 | `getDefaultQuaidsControl()` | `quaidsControlCreate()` | |
+| `{ er, ep, epc } = quaidsElas_(b, intcpt, prices, totexp, aCtl)` | `out = quaidsElasFit(b, v, intcpt, prices, totexp, aCtl)`; `out.er`, `out.ep`, `out.epc` | Needs the covariance `v` (`qOut.bestV`); the same point estimates, plus `out.ser`/`sep`/`sepc`. |
 | `quaidsControlCreate()` relied on for iterated QUAIDS | `quaidsSetModel(quaidsControlCreate(), "quaids")` (or `"la-aids"`, `"aids"`, `"stone-quaids"`) | `quaidsControlCreate()` is unchanged and silent through `0.x` (frozen gates capture its output); from 1.0.0 its default model is `"la-aids"`. |
 | `aCtl.othnam = ...` | `aCtl = quaidsSetControlNames(aCtl, goodNames, shifterNames=..., instrNames=...)` | `othnam` is a string field and never held a name vector (a non-empty value failed with `G0053`); `""` still works, and a non-empty string is now read as space- or comma-separated names (shifters, goods, instruments) with a one-time notice. |
 | `quaidsSurveyWorkflowFit(..., aCtl, wt)` | `quaidsSurveyWorkflowFit(..., aCtl, weight=wt)` | The positional form still works (no notice is possible). |

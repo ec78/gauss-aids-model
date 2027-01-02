@@ -305,13 +305,16 @@ estimate changes, and the old spellings give the same results.
   the first time it is called in a GAUSS session (`src/quaidsutil.src`,
   `_quaidsDeprecated`). Field reads and positional arguments cannot print
   a notice; they are listed in "Deprecated" and in `docs/public-api.json`.
-- Tests: new `tests/quaids_stage_e_test.e` (51 checks: every old and new
+- Tests: new `tests/quaids_stage_e_test.e` (54 checks: every old and new
   spelling gives identical results, each notice prints exactly once, the
-  new names print none) and six guard scripts
+  new names print none, and the dataframe migration with share columns
+  that collide in 8 characters) and seven guard scripts
   (`setmodel_bad_model`, `setrestrictions_bad_value`,
   `othnam_too_few_names`, `controlnames_count_mismatch`,
   `survey_workflow_requires_weight`,
-  `scenario_workflow_bad_cluster_string`). Five new command-reference pages
+  `scenario_workflow_bad_cluster_string`, `fullfit_name_collision`). The O19
+  reach screens require every D-C2.4 harness driver present at BASE and
+  count bare (no-parentheses) references to deprecated names. Five new command-reference pages
   (`quaidsWorkflowWelfareFit`, `quaidsSetModel`, `quaidsSetRestrictions`,
   `quaidsGetRestrictions`, `quaidsSetControlNames`); the deprecated pages
   are short stubs pointing at their replacements.
@@ -333,12 +336,13 @@ migration table.
 | `quaidsSetHomogeneity(aCtl, 1)` / `(aCtl, 0)` | `quaidsSetRestrictions(aCtl, "homogeneity+symmetry")` / `(aCtl, "none")` | yes |
 | `quaidsGetHomogeneity(aCtl)` | `quaidsGetRestrictions(aCtl)` | yes |
 | `aCtl.othnam` | `quaidsSetControlNames(aCtl, goodNames, shifterNames, instrNames)` | yes, when non-empty (read as space-separated names) |
-| `quaidsFull(data, s, p, x, z, e, aCtl)` | `quaidsFullFit(data, s, e, p, x, z, aCtl)` | yes |
+| `quaidsFull(data, s, p, x, z, e, aCtl)` | `quaidsFullFit(data, s, e, p, x, z, aCtl)` (column names within a block distinct in 8 characters; otherwise `quaidsFullData` + `quaidsFit`) | yes |
 | `quaidsWorkflowScenarioFit(...)` | `quaidsWorkflowWelfareFit(...)` | yes |
 | `quaidsSurveyWorkflowFit(..., aCtl, wt)` | `quaidsSurveyWorkflowFit(..., aCtl, weight=wt)` | no |
 | `quaidsScenarioWorkflowFit(...)` without `clusterId=` | `clusterId=des.psu` or `clusterId=0` | yes, when `des.psu` is set |
 | `eOut.testValid`, `stat`, `pval`, `df`, `robustValid`, ... | `eOut.endogTestValid`, `endogTestStat`, ... | no |
-| `quaidsElas_()` | `quaidsElasFit()` | yes (new in stage E) |
+| `{ er, ep, epc } = quaidsElas_(b, intcpt, prices, totexp, aCtl)` | `out = quaidsElasFit(b, v, intcpt, prices, totexp, aCtl)`, then `out.er`, `out.ep`, `out.epc` (needs the covariance `v`) | yes (new in stage E) |
+| `quaidsFullFit(data, s, p, x, z, e, aCtl, weight=0)` (unreleased, stage C) | `quaidsFullFit(data, s, e, p, x, z, aCtl, weight=0)` | no (reordered in place) |
 | `quaidsScenarioCompare`, `quaidsScenarioReplicateFit`, `quaidsScenarioBootstrapFit`, `printQuaidsScenarioCompare` | the same names with a leading `_` (internal) | yes |
 
 `quaidsElas()` (the printing convenience) and `aCtl.homogenous` (already

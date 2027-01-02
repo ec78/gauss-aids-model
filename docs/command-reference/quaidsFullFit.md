@@ -48,6 +48,8 @@ The estimates equal `quaidsFit`'s on the same matrices and weight, exactly
 selected by column index keep the default names `Z1..`. `shareVars` and
 `priceVars` of different lengths stop with an error.
 
+Within each block (shares, shifters, instruments) the column names must be distinct in their first 8 characters, because they become the legacy 8-character name cells; `food_exp1`, `food_exp2`, ... stop with `quaidsNameVector: names must be distinct in their first 8 characters`. Rename the columns (e.g. `dfname`), or select with [quaidsFullData](quaidsFullData.md) and fit with `quaidsFit(fd.w, fd.intcpt, fd.prices, fd.totexp, fd.instr, aCtl)` (the same estimates, default names), then name the goods with [quaidsSetNames](quaidsSetNames.md) if wanted (`tests/quaids_stage_e_test.e`, `tests/guard_error_cases/fullfit_name_collision.e`).
+
 0.8.0 (stage E): this is the documented dataframe entry point. The old
 [quaidsFull](quaidsFull.md) (deprecated, removal 1.0.0) took the shifters
 sixth, after the instruments; `quaidsFullFit` takes them second, as the
