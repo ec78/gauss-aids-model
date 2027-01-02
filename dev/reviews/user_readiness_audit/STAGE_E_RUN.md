@@ -1,7 +1,7 @@
 # Stage E run record: renames and signature changes (0.8.0)
 
-Branch `ec78/stage-e-renames` from `master` `4e447ab` (stage D merged,
-PR #55). Committed, not pushed, no PR, no merge. Owner decision O19
+Branch `ec78/stage-e-renames`, rebased onto `master` `67f4808` (stage D
+merged as PR #55, then the O18 post-merge fix PR #56). Committed, not pushed, no PR, no merge. Owner decision O19
 (`dev/ROADMAP.md`). Scope: the REPORT.md staging plan's stage E (U1, U7,
 U5, U3, U15, U16, P1/P2) plus the stage E list in `STAGE_D_RUN.md` (the
 `othnam` type, the `quaidsFull` signature).
@@ -25,7 +25,7 @@ documented ones; the old ones are in the Deprecated sections of
 | U5 | `quaidsControlCreate()` with its iterated-QUAIDS default | `aCtl = quaidsSetModel(quaidsControlCreate(), "la-aids")` (`"aids"`, `"stone-quaids"`, `"quaids"`) | `quaidsControlCreate()` unchanged, zero-argument and silent; its default model becomes `"la-aids"` in 1.0.0 (docs only). See "Finding during the run". |
 | P1 | `getDefaultQuaidsControl()` | `quaidsControlCreate()` | notice, same struct |
 | U15 | `quaidsSetHomogeneity(aCtl, 1/0)`, `quaidsGetHomogeneity(aCtl)` | `quaidsSetRestrictions(aCtl, "homogeneity+symmetry"/"none")`, `quaidsGetRestrictions(aCtl)` | notice, same setting; error messages of the tests, `quaidsTrendFit` and curvature name the new setter |
-| U3 | `aCtl.othnam` (a `string` field that could never hold names) | `quaidsSetControlNames(aCtl, goodNames, shifterNames=0, instrNames=0)` and the new `quaidsControl` fields `goodNames`/`shifterNames`/`instrNames` | `othnam` stays `string`, so `aCtl.othnam = ""` still compiles (a `matrix` field rejects it, G0071); a non-empty value, which crashed with G0053 at BASE, is refused with a message naming the setter |
+| U3 | `aCtl.othnam` (a `string` field that could never hold names) | `quaidsSetControlNames(aCtl, goodNames, shifterNames=0, instrNames=0)` and the new `quaidsControl` fields `goodNames`/`shifterNames`/`instrNames` | `othnam` stays `string`, so `aCtl.othnam = ""` still compiles (a `matrix` field rejects it, G0071). A non-empty value, which crashed with G0053 at BASE, is now **mapped**: when the new name field is unset, the fit splits `othnam` on spaces, commas and tabs into the shifter, good and instrument names in that order (the order the name block prints), each cut to 8 characters, and prints a one-time notice naming `quaidsSetControlNames`. Too few names, or duplicates, is an error naming the setter. A set `goodNames`/`shifterNames`/`instrNames` takes precedence over `othnam`. |
 | U12 | `quaidsFull(data, s, p, x, z, e, aCtl)` | `quaidsFullFit(data, s, e, p, x, z, aCtl, weight=0)` | notice, body unchanged |
 | U12 | `quaidsFullFit`/`quaidsFullData` stage C order `(data, s, p, x, z, e, ...)` | `(data, s, e, p, x, z, ...)` | **no alias**: added in stage C, never released, reordered in place |
 | U1 | `quaidsWorkflowScenarioFit(...)` | `quaidsWorkflowWelfareFit(...)` | alias with notice, same arguments and result |
@@ -64,7 +64,16 @@ fixed O18 verifier (imports `reissue_o18.py`, and through it the frozen
 D-C2.3 tool and `dc2_reissue_manifest.py`, unchanged):
 
 - **Pins.** Fifteen `src/` files, content-pinned on both sides (blob and
-  LF SHA-256 at BASE `4e447ab` and after). No `src/` file added.
+  LF SHA-256 at BASE `67f4808` and after). No `src/` file added.
+- **Anchoring (squash-safe).** Every rebuild and verify uses the
+  *authorized state*: BASE `67f4808` (on master) plus the fifteen pinned
+  blobs, built as a private commit in a temporary object directory. The
+  revision the records name (`RECORDED_REVISION`, `68d567d`) is text
+  compared with the records and never read, so the branch commits can be
+  squashed or dropped. The O18 verify runs at BASE `67f4808`, as PR #56
+  does on master (O18 from `177816f` plus its pins). No branch-only
+  commit or extra ref is needed. Git reads use O18's `cat-file`
+  transport; the full verify takes about 20 s.
 - **D-C2.4 harness screen.** The changed procedures are derived from the
   pinned bodies (comments and strings stripped) and must equal the tool's
   list. Their transitive `src` callers are added, case-insensitively. The
@@ -78,7 +87,8 @@ D-C2.3 tool and `dc2_reissue_manifest.py`, unchanged):
   `tests/`/`examples/` file, case-insensitively, with comments and
   strings stripped:
   - every `quaidsControlCreate` call is bare;
-  - no `quaidsControl` `othnam` is set to anything but `""` (the TVP
+  - no frozen file sets a `quaidsControl` `othnam` to anything but `""`
+    (so the new mapping and its notice reach no frozen run; the TVP
     control's own matrix `othnam` is set in
     `tvp_p6_scale/p6_fit_body.inc` and `tests/quaidstvpfit_test.e`,
     allow-listed);
@@ -101,29 +111,41 @@ D-C2.3 tool and `dc2_reissue_manifest.py`, unchanged):
 - **No frozen result or gate changes and no frozen protocol was edited,**
   so nothing needed an owner stop.
 
-**Re-issues** (`c281ed1`, `reissue_o19.py reissue` at `59682e3`):
+**Re-issues** (`fc6dfac`, `reissue_o19.py reissue` at `68d567d`, built
+from the authorized state; the pre-rebase issue was discarded):
 
 | Manifest | Old | New | Kept copy |
 | --- | --- | --- | --- |
-| convergence-anderson | `2cce974c` | `51e538fe` | `FREEZE_MANIFEST.pre-o19.json` |
-| pr202 d1 | `db7c5549` | `6fadf21b` | `MANIFEST.pre-o19.json` |
-| symmetry | `9447dda9` | `c4712c6a` | `SYM_FREEZE_MANIFEST.v5.json` |
-| pr202 d2 | `10ab6214` | `acee9b93` | `FREEZE_MANIFEST.pre-o19.json` |
-| pr202 d5 pre-run | `356963eb` | `bc3acec8` | `PRERUN_MANIFEST.pre-o19.json` |
-| pr202 d5 | `6ba29f22` | `ebaf4db3` | `MANIFEST.pre-o19.json` |
-| A1 | `b3868f2b` | `8a25ee75` | `FREEZE_MANIFEST.pre-o19.json` |
-| TVP T2 / T2 pre-run | `32b023ec` / `96c2f6bb` | `87ff1ab6` / `6c6c4e25` | `o19_stage_e_renames/kept/` |
-| D-C2.2 (sixth issue) | `856e4443` | `da6cbd5f` | `FREEZE_MANIFEST.r5.json` |
+| convergence-anderson | `2cce974c` | `978213d4` | `FREEZE_MANIFEST.pre-o19.json` |
+| pr202 d1 | `db7c5549` | `ac4a39fe` | `MANIFEST.pre-o19.json` |
+| symmetry | `9447dda9` | `15a2f560` | `SYM_FREEZE_MANIFEST.v5.json` |
+| pr202 d2 | `10ab6214` | `0f5d7a47` | `FREEZE_MANIFEST.pre-o19.json` |
+| pr202 d5 pre-run | `356963eb` | `5d605b55` | `PRERUN_MANIFEST.pre-o19.json` |
+| pr202 d5 | `6ba29f22` | `b35cb480` | `MANIFEST.pre-o19.json` |
+| A1 | `b3868f2b` | `620bdfa4` | `FREEZE_MANIFEST.pre-o19.json` |
+| TVP T2 / T2 pre-run | `32b023ec` / `96c2f6bb` | `2096bcec` / `d8e6bfe4` | `o19_stage_e_renames/kept/` |
+| D-C2.2 (sixth issue) | `856e4443` | `95c22937` | `FREEZE_MANIFEST.r5.json` |
 
-**O18 at BASE.** BASE is the squash merge of stage D. O18's verify takes
-its authorized revision from history, as the parent of the last manifest
-commit. On master that parent is `177816f`, while the records name the
-branch commit `2cac67c`, so `reissue_o18.py verify --rev 4e447ab` fails
-on master independently of stage E. O19 therefore runs the O18 verify at
-the stage D branch head `0eb1a31`, after checking that its tree is
-exactly BASE's (`af279d8`). `test_reissue_o18.py` now defaults to that
-revision (`O18_TEST_REV`). `0eb1a31` exists only in the local branch
-`ec78/stage-d-behaviour`, not on the remote (see Left over).
+**Rebase.** The first issue was built on `4e447ab` and ran O18 at the
+stage D branch head `0eb1a31`, a branch-only commit. After PR #56 the
+branch was rebased onto `67f4808` and the whole O19 issue rebuilt from
+the authorized state above, so nothing depends on `0eb1a31`.
+`test_reissue_o18.py` defaults to `67f4808` (`O18_TEST_REV`). The
+pre-rebase branch is kept locally as `backup/stage-e-pre-rebase`
+(`8ca66d1`) and can be deleted.
+
+**Squash proof.** In a temporary clone of `origin/master` (`67f4808`), the
+branch was squashed into one commit on top of master. `FETCH_HEAD` and
+the reflogs were dropped and the objects pruned, and all five branch
+commits were confirmed absent. Then, in that clone:
+
+- `reissue_o19.py verify`: `O19 verify OK at HEAD`, including `O18 verify OK at 67f4808`;
+- `reissue_o18.py verify --rev 67f4808`: OK;
+- stock `dc2_reissue_manifest.py verify`: OK for the fifth issue (O18) and the sixth (O19);
+- `dc2_reissue_manifest.py check` and `check --issue 6`: OK;
+- tests: `test_reissue_o16.py` 11, `test_dc2_reissue_o17.py` 14, `test_reissue_o18.py` 62 and `test_reissue_o19.py` 62, all OK.
+
+The clone was then deleted.
 
 ## GAUSS setup
 
@@ -138,30 +160,33 @@ revision (`O18_TEST_REV`). `0eb1a31` exists only in the local branch
 - `tests/gauss26_cfg_override/gauss.cfg` was replaced for the runs and
   restored byte for byte before each commit (git shows it unchanged).
 
-## Test results (code `59682e3`, manifests `c281ed1`)
+## Test results (code `68d567d`, manifests `fc6dfac`, tool tests `5548334`)
 
 | Run | Result |
 | --- | --- |
-| `tests/quaids_stage_e_test.e` | ALL 47 CHECKS PASSED. Old and new spellings give identical results; each deprecated name's notice appears exactly once over two calls; new names print none; the no-parentheses spelling works. |
-| 6 new guards (`setmodel_bad_model`, `setrestrictions_bad_value`, `othnam_nonempty_refused`, `controlnames_count_mismatch`, `survey_workflow_requires_weight`, `scenario_workflow_bad_cluster_string`) | each fires its expected message |
+| `tests/quaids_stage_e_test.e` | ALL 51 CHECKS PASSED. Old and new spellings give identical results; each deprecated name's notice appears exactly once over two calls; new names print none; the no-parentheses spelling works. A mapped `othnam` gives the same fit and names as `quaidsSetControlNames`, in `quaidsFit`, elasticities and shares, with one notice; a set `goodNames` wins over `othnam`. |
+| 6 new guards (`setmodel_bad_model`, `setrestrictions_bad_value`, `othnam_too_few_names`, `controlnames_count_mismatch`, `survey_workflow_requires_weight`, `scenario_workflow_bad_cluster_string`) | each fires its expected message |
 | `tests/run_source_tests.ps1`, full (bootstrap, curvature, pubtable, TVP/sslib) | **PASS**: 66 files with `ALL N CHECKS PASSED`, 160 guard diagnostics observed (154 + 6), `verify_sslib_pin.ps1 -Strict` PASS. The first run, with the `model=` keyword, failed 14 files with G0159 (above). |
 | `tests/quaids_iv_regression_golden_test.e` | ALL 15 CHECKS PASSED: print output identical to the O18 golden; numeric golden bit-identical (28 fits) |
 | `tests/run_examples_smoke.ps1` | **PASS (17 examples)**; no deprecation notice printed |
 | `verify_package_manifest`, `verify_public_api`, `verify_docs_consistency`, `verify_docs_quality` | all PASS |
 | `tests/package_public_api.e` / `package_public_api_core_only.e` (private package) | PASS / ALL CHECKS PASSED |
-| `reissue_o19.py check` (before the re-issue) / `verify` | `check OK` / `O19 verify OK at HEAD`: rebuilds every record and sidecar; runs the frozen-caller scan, the golden check, and O18 at `0eb1a31`, which runs O16, D-C2.3 and D-C2.2 at `177816f` |
-| `test_reissue_o19.py` | 57 tests OK: chain 19, D-C2.2 22, golden 4, frozen scan 12 |
-| `test_reissue_o18.py` (at `0eb1a31`) / `test_reissue_o16.py` / `test_dc2_reissue_o17.py` | 45 / 11 / 14 tests OK |
+| `reissue_o19.py check` (before the re-issue) / `verify` | `check OK` / `O19 verify OK at HEAD` (20.6 s): rebuilds every record and sidecar from the authorized state; runs the frozen-caller scan, the golden check, and O18 at `67f4808`, which runs O16, D-C2.3 and D-C2.2 at `177816f` |
+| `test_reissue_o19.py` | 62 tests OK, including the state tests: the state is BASE plus the pins, HEAD matches it outside the re-issue outputs, BASE is on HEAD's history, and a forged `RECORDED_REVISION` fails |
+| `test_reissue_o18.py` (at `67f4808`) / `test_reissue_o16.py` / `test_dc2_reissue_o17.py` | 62 / 11 / 14 tests OK |
+| squash-clone proof | all OK (above) |
 | `make_freeze_manifest.py --verify` (stock D-C2.2) | `MANIFEST OK (47 files)` |
-| `a2_covariance/make_manifest.py --verify-prerun` | PRERUN FAILED, "an A1 re-issue" (now `8a25ee75`). Expected, by design. |
+| `a2_covariance/make_manifest.py --verify-prerun` | PRERUN FAILED, "an A1 re-issue" (recorded `095789d5`, now `620bdfa4`). Expected, by design, as after every A1 re-issue. |
 | `tvp_boundary_inference_b3_v31/verify_b3_freeze.py` | `B3V31_FREEZE_FAIL unexpected content in results/`. Expected, as on master. |
+| `convergence-anderson/make_freeze_manifest.py --verify` (stock) | 7 `src`/fixture mismatches, the same 7 on a clean `67f4808` checkout: it checks the pre-D-C2.3 hashes; the current issue is checked by the chain verifiers. |
 
 ## Head
 
-The head commit adds this record. Before it, the code is at `59682e3`
-and the manifests at `c281ed1`; the record commit also carries the O19
-tool fix (O18 verified at `0eb1a31`, plus a test assertion) and the O18
-test pin. Not pushed, no PR, no merge.
+On `67f4808`: `7fe79dd` (renames), `277856f` (run record), `68d567d`
+(the `othnam` mapping and squash-safe O19 anchoring), `fc6dfac` (the O19
+re-issue), `5548334` (the state test after the re-issue, and the O18 test
+naming its revision). The head commit updates this record. Not pushed, no
+PR, no merge.
 
 ## Left over
 
@@ -173,11 +198,9 @@ test pin. Not pushed, no PR, no merge.
   `quaidsControlCreate()`.
 - **Reordered in place, no alias.** `quaidsFullFit`/`quaidsFullData`
   were reordered without an alias because they were never released.
-- **Keep the stage D branch head.** `0eb1a31` is needed to rebuild O18
-  (squash merge). It exists only in the local branch
-  `ec78/stage-d-behaviour`. Keep a ref to it (a tag or the branch), or
-  O18/O19 verify will fail in a fresh clone. The O19 tool reports that
-  case explicitly.
+- **No ref to keep.** O19 depends only on master history (`67f4808`,
+  `177816f`) and pinned blobs (squash proof above). The local
+  `backup/stage-e-pre-rebase` branch can be deleted.
 - `quaidsStabilityMultiStart`'s message still names the `homogenous`
   field (PR-202-hashed file; left alone, as in stage D).
 - `quaidsscenario.src`'s own curvature check is not examined.

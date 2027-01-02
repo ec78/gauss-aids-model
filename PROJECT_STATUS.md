@@ -5,7 +5,7 @@ status`) at the start of a new session instead of relying on prior chat
 history. See `CLAUDE.md` for durable project knowledge and
 `dev/GOLD_STANDARD_TODO.md` for the full historical decision log.
 
-_Last updated: 2027-01-01 (fresh-user audit stage E on `ec78/stage-e-renames`; stage D merged as `4e447ab`, PR #55; stage C merged as `177816f`, PR #54; stage B merged as `dc14119`, PR #53; A3 merged as `fcfb912`, stage A as `efbf870`; QUAIDS 0.7.0 released: PR #47 merged as `9ab6b83`, tag `v0.7.0`, GitHub release published, CI-runner install done, master CI green; earlier: 0.7.0 release step O12 with release gate GO on `c554ad8`, roadmap adopted 2026-12-25, D-C2.5, D-C4.5, D-C4.4, O13 and F8 merged)_
+_Last updated: 2027-01-01 (fresh-user audit stage E on `ec78/stage-e-renames`; O18 post-merge fix merged as `67f4808`, PR #56; stage D merged as `4e447ab`, PR #55; stage C merged as `177816f`, PR #54; stage B merged as `dc14119`, PR #53; A3 merged as `fcfb912`, stage A as `efbf870`; QUAIDS 0.7.0 released: PR #47 merged as `9ab6b83`, tag `v0.7.0`, GitHub release published, CI-runner install done, master CI green; earlier: 0.7.0 release step O12 with release gate GO on `c554ad8`, roadmap adopted 2026-12-25, D-C2.5, D-C4.5, D-C4.4, O13 and F8 merged)_
 
 ## Current Objective
 
@@ -18,7 +18,9 @@ reordered; `quaidsWorkflowWelfareFit` (U1); survey `weight=` and the scenario
 `clusterId` note (U7); aligned `quaidsEndogOut` fields (U16); P1/P2. Every old
 name works until 1.0.0 with a one-time notice. Fifteen freeze-hashed `src/`
 files: pinned re-issues (owner decision O19, `dev/ROADMAP.md`,
-`dev/experiments/o19_stage_e_renames/`); G0 print golden unchanged. Record:
+`dev/experiments/o19_stage_e_renames/`), anchored on BASE `67f4808` plus the
+pins, with no branch-only commit (proven in a squashed clone of master);
+G0 print golden unchanged. Record:
 `dev/reviews/user_readiness_audit/STAGE_E_RUN.md`. Next: owner review, then
 push/PR. Owner decision points: the 1.0.0 defaults (control model, `clusterId`).
 
