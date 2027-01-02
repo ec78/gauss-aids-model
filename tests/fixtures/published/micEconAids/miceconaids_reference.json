@@ -1,6 +1,6 @@
 {
   "generator": "tests/fixtures/published/micEconAids/generate_miceconaids_reference.R",
-  "generator_sha256": "e4c634c8fefc13ba73990683b4f65daf79059ffb61ad9e16369a576bbde245e3",
+  "generator_sha256": "62942b8f79c11993d682fa007aab18d1ed2373f7d3702c2719a1e1eea9b753aa",
   "r_version": "R version 4.5.0 (2025-04-11 ucrt)",
   "packages": {
     "micEconAids": "0.6.20",

@@ -106,8 +106,10 @@ out <- list(
     "IL = iterated linear least squares (Blundell-Robin 1999): translog index re-evaluated at the previous coefficients; its fixed point is not the nonlinear ML estimate."),
   runs = runs)
 
+con <- file(outPath, open = "wb")   # binary: LF line endings on Windows too
 writeLines(toJSON(out, auto_unbox = TRUE, digits = NA, pretty = TRUE, null = "null"),
-           outPath, useBytes = TRUE)
+           con, useBytes = TRUE)
+close(con)
 for (id in names(runs)) {
   cat(sprintf("%-28s ILiter=%s alpha=%s\n", id, format(runs[[id]]$ILiter),
               paste(signif(runs[[id]]$alpha, 7), collapse = " ")))
