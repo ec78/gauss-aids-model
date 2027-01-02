@@ -346,7 +346,7 @@
         "quaidsControl"
       ],
       "name": "othnam",
-      "replacement": "goodNames/shifterNames/instrNames, set with quaidsSetControlNames (othnam is a string field and cannot hold names; \"\" still works)",
+      "replacement": "goodNames/shifterNames/instrNames, set with quaidsSetControlNames; a non-empty othnam string is read as space- or comma-separated names (shifters, goods, instruments) with a one-time notice",
       "deprecated": "0.8.0",
       "removal": "1.0.0"
     },

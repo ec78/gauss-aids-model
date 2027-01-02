@@ -117,14 +117,14 @@ proc (struct quaidsTrendOut) = quaidsTrendFit(w, intcpt, prices, totexp, instr, 
     else;
         nint = cols(intcpt);
         intcpt = ones(nobs, 1)~intcpt;
-        xnam = _quaidsCtlNames(aCtl, 1, nint, "quaidsTrendFit");
+        xnam = _quaidsCtlNames(aCtl, 1, nint, 0, "quaidsTrendFit");
         if xnam $== 0;
             xnam=0$+"X"$+ftocv(seqa(1, 1, nint), __vpad*(floor(log(nint)+1), 0));
         endif;
         xnam = "CONSTANT"|xnam;
     endif;
 
-    wnam = _quaidsCtlNames(aCtl, 2, n, "quaidsTrendFit");
+    wnam = _quaidsCtlNames(aCtl, 2, n, nint, "quaidsTrendFit");
     if wnam $== 0;
         wnam = 0$+"W"$+ftocv(seqa(1, 1, n), __vpad*(floor(log(n)+1), 0));
     endif;

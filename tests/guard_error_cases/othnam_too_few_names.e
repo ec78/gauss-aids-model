@@ -1,5 +1,5 @@
 /*
-** Expected-failure guard test (stage E, 0.8.0): a non-empty aCtl.othnam (deprecated string field, which failed with a GAUSS index error before 0.8.0) must be refused with a message naming quaidsSetControlNames().
+** Expected-failure guard test (stage E, 0.8.0): a deprecated aCtl.othnam with fewer names than the fit needs (shifters, goods, instruments, in that order) must stop with a message naming quaidsSetControlNames().
 */
 
 new;

@@ -26,10 +26,23 @@ Two manifest families, as under O18:
     through dc2_reissue_manifest.py, imported unchanged. The fifth issue
     (O18) is kept as FREEZE_MANIFEST.r5.json.
 
-The earlier issues are verified at BASE (the last commit where the O18
+The authorized state (squash-safe, as O18 after PR #56). The re-issue
+ran at the clean branch commit RECORDED_REVISION and every O19 record names
+it (`gitHead`, D-C2.2 `checkedRevision`), but the verifier never reads it
+(a squash merge drops it). Every rebuild reads AUTHORIZED STATE = BASE's
+tree with exactly the PINNED blobs substituted: a commit object made in the
+O18 transport's private temporary object directory, parent BASE, nothing
+written to the repository. The re-issue builds from that same state (after
+checking at HEAD that no hashed file differs from it), so the records are a
+function of BASE (on master) and the pinned blobs only. The D-C2.2 file map
+is derived from BASE's fifth issue plus the pins, never from the candidate,
+and the retained v1-r4 copies must be the BASE copies byte for byte.
+
+The earlier issues are verified at BASE (master 67f4808, where the O18
 issues are current): `verify` runs the O18 verify at BASE (which itself
-runs the O16, D-C2.3 and D-C2.2 verifies at O18's base), then checks that
-each kept pre-O19 copy is that BASE manifest byte for byte.
+runs the O16, D-C2.3 and D-C2.2 verifies at O18's base 177816f), then
+checks that each kept pre-O19 copy is that BASE manifest byte for byte.
+All git reads go through O18's cat-file transport (reissue_o18.GIT).
 
 G0 print golden: stage E does not change it. The bare quaidsControlCreate()
 call that tests/quaidsg0print.src makes inside its output capture prints
@@ -57,6 +70,7 @@ import importlib.util
 import json
 import os
 import re
+import subprocess
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -64,38 +78,41 @@ ROOT = os.path.normpath(os.path.join(HERE, "..", "..", ".."))
 REL_DIR = "dev/experiments/o19_stage_e_renames"
 TOOL = f"{REL_DIR}/reissue_o19.py"
 STAGE = "O19"
-# last commit where the O18 issues (chain and D-C2.2) are current: stage D merged
-BASE = "4e447abd9e2dbb44058a320f85b981f57f04eaec"
-# BASE is the squash merge of the stage D branch. O18's verify derives its
-# authorized revision from the commit history (the parent of the last
-# manifest commit), which a squash merge replaces (BASE's parent is 177816f,
-# the O18 records name 2cac67c), so O18 is verified at the stage D branch
-# head, whose tree must be BASE's tree exactly (checked in verify).
-O18_HEAD = "0eb1a31504c495edaac58fbf51732163eb90f5db"
+# master commit where the O18 issues (chain and D-C2.2) are current: PR #56,
+# the O18 post-merge fix (its tree equals the stage D merge 4e447ab in src/
+# and every manifest)
+BASE = "67f48088914b027bdc98b60e23d00a60135812b2"
+# the clean branch HEAD the O19 re-issue ran at, named by every O19 record;
+# never read (see "The authorized state")
+RECORDED_REVISION = None
 
 
 def _load(name, rel):
+    if name in sys.modules:
+        return sys.modules[name]
     spec = importlib.util.spec_from_file_location(name, os.path.join(ROOT, rel))
     mod = importlib.util.module_from_spec(spec)
+    sys.modules[name] = mod
     spec.loader.exec_module(mod)
     return mod
 
 
 o18 = _load("reissue_o18", "dev/experiments/o18_stage_d_behaviour/reissue_o18.py")
 m, t = o18.m, o18.t   # the same D-C2.3 and D-C2.2 tool modules O18 uses
+GIT = o18.GIT         # O18's read-only cat-file transport (m.git and t.git are it)
 
 # BEGIN PINS (content pins: git blob id and SHA-256 of the LF bytes, at BASE and after)
 PINNED = {
     "src/quaids.sdf": dict(old_blob="f812d8f3465d74233dff3a6f614489ca74ad5b59", old_sha256="600c28dcf7382f89b6341ab813c966b3511270d30266ef1afaf3757ce2bc5a6c",
         blob="6816429278a5ecc7cf414b6ac2d744fce09114c4", sha256="327485b8312042e3abe5eb6542fabb41b0829c39a8345118dd08bc350646c2f4"),
     "src/quaids.src": dict(old_blob="d37d19cc5da1b5232aad184082d25d5283eca8be", old_sha256="5df1615954ad43018a57865a73da6a04d2d09ff55864603e3a1daca2e9106085",
-        blob="845eb1c1481c47cecaf0859f9d39ed30ffd6f60a", sha256="d2a6127d34d938112b1b42486eaa428e0b5937313aee6a03c9ee079467cdd10f"),
+        blob="082e36fc5f0e49a3a56a463cf6930a5beb3863fb", sha256="1704efa54c6513f47c37ea5024d33a45ef2295a4193283b18052f9516bde296c"),
     "src/quaidscurvature.src": dict(old_blob="595b92b4e96933106beba98262ffdbecacf74fd8", old_sha256="9dc6c3aea3c15929786f01fcf594f0cc0d92e9c985ea94a0929905e9cc67bc06",
         blob="08e3add75f04be8bc4a2b08e3ef4932de517593e", sha256="de5d1637f577a0befd2493a91c247bf53479a3973e538b4c87e1782ab7b3af0f"),
     "src/quaidsdata.src": dict(old_blob="699c220f2a43ca5910382641b74fba9945ecb0ea", old_sha256="e1ed6c722f194f17dfa1ea4ca74f153fe66d79f6f2a9a039b1cfe80cf14bd4a8",
         blob="1b9c236f3209bab3a326cc96e2579c8dd6e29b6c", sha256="44ba9136745f656ce9938da80f154c1d9f295d17c07b4f87cb50008067c00770"),
     "src/quaidselas.src": dict(old_blob="4a666e8919fcb7bd9dd5ccc99ec6b6eb1e06afaf", old_sha256="f957c56103653800f6bdc347fb24aa5854bd2e62cd4ca3b4cec505dc69493862",
-        blob="043013a92b115229bf0e05431e19bac3ca7986e8", sha256="6573adff45b1f28a61cb8b3cffe00121a42ea58b9e0fbc14b1e0bb75ea074c0f"),
+        blob="91dc610d73792e6d4be94f02dbfa2b9d082bd97b", sha256="4f9bd734b93f71892d61d8312522f8fe78f512cc6c5acac22f1960ba591fbfaa"),
     "src/quaidsendog.src": dict(old_blob="aa5dc7c0083c57ceb6107867b3a25f8aa11b3b56", old_sha256="bc5a8d52d915847bc457a82251e4bdadceb2edd546f85a0df006509e2241cbeb",
         blob="117e716914f48d4405251b943df2580507f2088d", sha256="823add91ebee2731f5671bcf0cbe63c3729dfc488c374d925c129a24d2f9eae5"),
     "src/quaidsformula.src": dict(old_blob="f834b6f61cc4effc138a72543cc467a7998f8715", old_sha256="1749dd01bb612380fa482ec0cfb4579e9f69cb276c00e2e1556aa0b9b2a3db12",
@@ -105,15 +122,15 @@ PINNED = {
     "src/quaidsscenario.src": dict(old_blob="6b910ed3dbfe906f471dc3740567f01df52e33a7", old_sha256="cfc5f9643803918dd1d37bb0e21600132b6ae409b58b7b5a0c727cc7e8636fa0",
         blob="e0f5def708990056cdc0871d0524300465a82815", sha256="6d1c97a29a18cecf1799c1095b995a84df9f845ec614a1802665405880ef855b"),
     "src/quaidsshares.src": dict(old_blob="7ee5b6792848cf8bc38f6a65c471ff6c1cf9b8b2", old_sha256="276dd0f9a1e5c12e6f8e987e63e72d79a613dc3c707c1c1dcf67a7b6bcfa4980",
-        blob="a9ad06287a22920d9fdc9025f4f82683d02276b1", sha256="691f0d2fc7f9d8fdb142e10cfb71f18208b07dec90ed8f5667965369cf1bc814"),
+        blob="7debb5f166062abcd101ea443c32821beb3deb0c", sha256="5d9ea484b6101be450563f6b50e757859287c21a3ff0e21b471ac1a6ce26db1b"),
     "src/quaidssurvey.src": dict(old_blob="f3c059a496f6f6787b035ba9e298fb7ea5440db6", old_sha256="80acd51a6f4d7ace9dd7455b9b5776ff838e2ecc7c6ca6a18ad9287200dd2729",
         blob="e8f0f1839f1ad937650f103fd8993659e065108c", sha256="2ec7bc263f46ac59b259d5e927a4d6ef32c80a08e4f9137a0975f9ac6802ac3f"),
     "src/quaidstests.src": dict(old_blob="14bb003fa03db5b03e421b4ba15447cdcda9aaeb", old_sha256="24d4b33212b47c13b8f5cc6a618c374f4443c0da51882c83f4c4d0c985416467",
         blob="05d8a11beafcfb9015b7254a702bc5f8e0c16bc4", sha256="0969a0db62301a3b44a222d90e2232fc4eeeefad1a6b18e8418a19dbb388d396"),
     "src/quaidstrend.src": dict(old_blob="4557b2b17d8af960d77786cc417e1f5c51fda641", old_sha256="7dc7641452b456a2843070b2b2f9bd19151f1dfdc3f95681d0cdaeab684bb6f4",
-        blob="dbf65bb0e532a97e891b78f063533d1527940cf1", sha256="026209f1b847e47b5242f37f6b51a6e0b71bfd90fc1433e4458c215d7e93a6e3"),
+        blob="fc14f93f6be3a0f858760af18dbe3f4425f94681", sha256="c06ee9ab6ad3dc0fd674ebbc9127e04a89bcc34c4ad3e495d3d6e640cf7e57ab"),
     "src/quaidsutil.src": dict(old_blob="cee65369fcf1bb729467b24dd650a4d587fc9d2a", old_sha256="cc2192d5c182d3b8130d50b5c7b88607fedb89c9fc59aa62571a5829b402c845",
-        blob="35db9b260c44657aa63de8c2cc44978e3c8bcf64", sha256="41a531b8d37191ec76274e54a7378cb5868cc775ae5fb229e4ce0db7501a9e4f"),
+        blob="cd2abd5dc9902fb4e68d3df7a4f3fc4e3955cd98", sha256="72d97e3f7eb7547070bb50bac570adaeafe78d1168ed0baae0b9426a3604620b"),
     "src/quaidsworkflow.src": dict(old_blob="efc1c2e1c6388940e3bf2b3cb9b771f11ae82291", old_sha256="49973501c131560a4aaeb2b430da1dcff039d86757e2f957da6be09ae9b1d199",
         blob="8a7974d7d33333c729ebcfc9df08773371151634", sha256="9f4b80674e6d842ec3ced9c8a8059448fdbde576f604d8d9eb63fb91c870bebd"),
 }
@@ -240,7 +257,8 @@ REACH = ("stage E renames and signature changes, all with a deprecation path: th
          "no-parentheses spelling still compiles), keeps its defaults and prints nothing; quaidsControl "
          "gains goodNames/shifterNames/instrNames at the end, read by quaidsFit, quaidsElasFit, quaidsSharesFit "
          "and quaidsTrendFit only when set (othnam \"\" and unset fields give the BASE names; a non-empty "
-         "othnam, which crashed at BASE, is refused); quaidsEndogOut gains ten aligned fields at the end; "
+         "othnam, which always stopped with G0053 at BASE, is now read as space- or comma-separated names "
+         "in its documented layout, with a one-time notice); quaidsEndogOut gains ten aligned fields at the end; "
          "quaidsSurveyWorkflowFit takes weight= as a keyword (positional still binds) and refuses a missing "
          "weight; quaidsScenarioWorkflowFit keeps HC1 when clusterId is omitted and prints a note if des.psu is "
          "set; quaidsFullFit/quaidsFullData (unreleased) take the shifters second; error-message text names "
@@ -350,19 +368,76 @@ def chain_check(rev="HEAD", verbose=True):
     return allp
 
 
-def authorized_head(rev):
-    """The revision every O19 record must name: the parent of the last commit
-    (in rev's history) that changed any re-issued manifest, i.e. the clean
-    HEAD the re-issue ran at. Read from git history, never from a record."""
-    paths = [c["path"] for c in m.cfgs().values()] + [f"{DC22}/FREEZE_MANIFEST.json"]
+_STATE = []
+
+
+def authorized_state():
+    """The commit every O19 rebuild (and the re-issue) reads: BASE's tree
+    with exactly the PINNED blobs substituted, parent BASE, made once per
+    process in GIT's private object directory (nothing is written to the
+    repository). Needs only BASE and the pinned blobs, never a branch
+    commit. Returns (commit id, problems)."""
+    if _STATE:
+        return _STATE[0]
+    env = dict(GIT.env(), GIT_INDEX_FILE=os.path.join(GIT._tmp, "index-o19"),
+               GIT_AUTHOR_NAME="O19 verifier", GIT_AUTHOR_EMAIL="o19@invalid", GIT_AUTHOR_DATE="2027-01-01T00:00:00Z",
+               GIT_COMMITTER_NAME="O19 verifier", GIT_COMMITTER_EMAIL="o19@invalid",
+               GIT_COMMITTER_DATE="2027-01-01T00:00:00Z")
+
+    def run(*a, inp=None):
+        return subprocess.run(["git", *a], cwd=ROOT, env=env, input=inp, capture_output=True,
+                              check=True).stdout.decode().strip()
+
+    bad, info = [], []
     try:
-        last = m.git("log", "-1", "--format=%H", rev, "--", *paths).strip()
-        return m.git("rev-parse", last + "^").strip() if last else None
-    except Exception:
-        return None
+        run("cat-file", "-e", BASE + "^{commit}")
+    except subprocess.CalledProcessError:
+        _STATE.append((None, [f"BASE {BASE[:12]} is not in this repository"]))
+        return _STATE[0]
+    for rel, pin in sorted(PINNED.items()):
+        line = run("ls-tree", BASE, "--", rel)
+        mode, typ, oid = line.split("\t")[0].split() if line else ("", "", "")
+        if typ != "blob" or oid != pin["old_blob"]:
+            bad.append(f"{rel} at BASE is not the pinned previous blob {pin['old_blob'][:12]}")
+        r = GIT.batch("--batch", pin["blob"])
+        if r is None or r[1] != "blob" or m.sha(m.lf(r[2])) != pin["sha256"]:
+            bad.append(f"pinned blob {pin['blob'][:12]} of {rel} is missing or not its pinned LF SHA-256")
+        info.append(f"{mode or '100644'} {pin['blob']}\t{rel}")
+    if bad:
+        _STATE.append((None, bad))
+        return _STATE[0]
+    run("read-tree", BASE)
+    run("update-index", "--index-info", inp=("\n".join(info) + "\n").encode())
+    tree = run("write-tree")
+    commit = run("commit-tree", tree, "-p", BASE, "-m",
+                 f"O19 authorized state: BASE plus the {len(PINNED)} pinned blobs (private to the verifier)")
+    _STATE.append((commit, []))
+    return _STATE[0]
 
 
-def chain_build(head, decision, date):
+def state_matches(rev):
+    """every path a manifest hashes, and every src/ file, is the same blob at
+    rev as in the authorized state (the re-issue precondition that makes the
+    rebuild from the state equal to one from rev)"""
+    st, probs = authorized_state()
+    if st is None:
+        return probs
+    bad = []
+    paths = set(t.src_tree_at(rev)) | set(t.src_tree_at(st))
+    for c in m.cfgs().values():
+        man = json.loads(m.lf(m.blob(rev, c["path"]) or b"{}"))
+        for key, prefix in c["sections"]:
+            for rel in man.get(key, {}):
+                paths.add(prefix + rel)
+    man = json.loads(t.blob(rev, f"{DC22}/FREEZE_MANIFEST.json") or b"{}")
+    paths |= set(man.get("files", {}))
+    for rel in sorted(paths):
+        if blob_id(rev, rel) != blob_id(st, rel):
+            bad.append(f"{rel} at {rev} is not the authorized state's blob (BASE plus the pins)")
+    return bad
+
+
+def chain_build(head, decision, date, recorded=None):
     """The complete expected O19 issue of every chain, A1 and T2 manifest,
     built from the manifests and sources at `head`, the pins and the
     approved decision and date. Returns ({name: dict(old, new, side, copy)}, problems)."""
@@ -408,7 +483,7 @@ def chain_build(head, decision, date):
                     "signature changes with a deprecation path; not additions only; pinned by content on both "
                     "sides), and digests of re-issued manifests of the same chain; every other entry is "
                     "unchanged"),
-            reach=REACH, previousManifestSha256=old_d, previousManifestCopy=cp, gitHead=head,
+            reach=REACH, previousManifestSha256=old_d, previousManifestCopy=cp, gitHead=recorded or head,
             entries=rec, tool=TOOL))
         nb = m.dump(man, c["sort"])
         newdig[name] = m.sha(nb)
@@ -419,7 +494,11 @@ def chain_build(head, decision, date):
 
 def chain_reissue(decision, date):
     head = m.git("rev-parse", "HEAD").strip()
-    built, probs = chain_build(head, decision, date)
+    st, probs = authorized_state()
+    if st is None:
+        print("\n".join(probs))
+        sys.exit("REFUSED: no authorized state")
+    built, probs = chain_build(st, decision, date, recorded=head)
     if probs:
         print("\n".join(probs))
         sys.exit("REFUSED: chain re-issue preconditions fail")
@@ -449,11 +528,13 @@ def chain_verify_rebuild(rev="HEAD"):
     for full in CHAIN_PINNED:
         if blob_id(rev, full) != PINNED[full]["blob"]:
             bad.append(f"{full} at {rev} is not the pinned O19 blob {PINNED[full]['blob'][:12]}")
-    head = authorized_head(rev)
+    if RECORDED_REVISION is None:
+        return bad + ["chain: RECORDED_REVISION is not pinned (set it to the revision the re-issue ran at)"]
+    head, probs = authorized_state()
     if head is None:
-        return bad + ["chain: no commit re-issuing the manifests found"]
-    built, probs = chain_build(head, DECISION, DATE)
-    bad += [f"chain at the authorized revision {head[:12]}: {p}" for p in probs]
+        return bad + [f"chain: authorized state: {p}" for p in probs]
+    built, probs = chain_build(head, DECISION, DATE, recorded=RECORDED_REVISION)
+    bad += [f"chain at the authorized state (BASE plus the pins): {p}" for p in probs]
     for name, c in m.cfgs().items():
         if name not in built:
             bad.append(f"{name}: no expected O19 issue could be built")
@@ -471,7 +552,7 @@ def chain_verify_rebuild(rev="HEAD"):
         if cur_b != b["new"]:
             bad.append(f"{name}: committed manifest is not the complete expected O19 issue "
                        f"(expected {m.sha(b['new'])[:12]}, committed {m.sha(cur_b)[:12]}; every record field "
-                       f"is rebuilt from {head[:12]}, the pins, the decision and the date)")
+                       f"is rebuilt from BASE plus the pins, the recorded revision, the decision and the date)")
         if c["sidecar"]:
             sb = m.blob(rev, c["sidecar"])
             if sb is None or m.lf(sb) != b["side"]:
@@ -480,7 +561,7 @@ def chain_verify_rebuild(rev="HEAD"):
 
 
 # ------------------------------------------------------------------ D-C2.2
-def dc22_build(head, decision, date):
+def dc22_build(head, decision, date, recorded=None):
     """The complete expected sixth issue and its sidecar, from the fifth
     issue at `head` (which must be the one at BASE), the pins and the
     approved decision and date."""
@@ -496,7 +577,7 @@ def dc22_build(head, decision, date):
                 "entry, seed, gate or design changes, no src/ file added, and any other change under src/ "
                 "still fails"),
         previousManifestSha256=R5_DIGEST, previousManifestCopy=R5_COPY,
-        checkedRevision=head,
+        checkedRevision=recorded or head,
         modified={rel: dict(previousSha256=p["old_sha256"], previousBlob=p["old_blob"], sha256=p["sha256"],
                             blob=p["blob"], provenance=provenance(rel)) for rel, p in sorted(PINNED.items())},
         reach=REACH,
@@ -749,7 +830,9 @@ def dc22_reissue(decision, date):
     probs = dc22_check(head)
     if os.path.exists(os.path.join(ROOT, R5_COPY)):
         probs.append(f"{R5_COPY} exists")
-    b, p2 = dc22_build(head, decision, date)
+    st, p1 = authorized_state()
+    probs += p1
+    b, p2 = dc22_build(st, decision, date, recorded=head) if st is not None else (None, [])
     probs += p2
     if probs:
         print("\n".join(probs))
@@ -774,25 +857,85 @@ def dc22_verify(rev="HEAD"):
         return [f"D-C2.2: manifest, sidecar or {R5_COPY} not committed at {rev}"]
     if t.sha(kept) != R5_DIGEST or t.blob(BASE, f"{DC22}/FREEZE_MANIFEST.json") != kept:
         bad.append("D-C2.2: kept r5 copy is not the fifth issue at BASE")
-    head = authorized_head(rev)
+    if RECORDED_REVISION is None:
+        return bad + ["D-C2.2: RECORDED_REVISION is not pinned"]
+    head, probs = authorized_state()
     if head is None:
-        return bad + ["D-C2.2: no commit re-issuing the manifest found"]
-    b, probs = dc22_build(head, DECISION, DATE)
-    bad += [f"D-C2.2 at the authorized revision {head[:12]}: {p}" for p in probs]
+        return bad + [f"D-C2.2: authorized state: {p}" for p in probs]
+    b, probs = dc22_build(head, DECISION, DATE, recorded=RECORDED_REVISION)
+    bad += [f"D-C2.2 at the authorized state (BASE plus the pins): {p}" for p in probs]
     if b is not None:
         if t.lf(kept) != b["old"]:
-            bad.append("D-C2.2: kept r5 copy is not the fifth issue at the authorized revision")
+            bad.append("D-C2.2: kept r5 copy is not the fifth issue at the authorized state")
         if t.lf(cur) != b["new"]:
             bad.append(f"D-C2.2: committed manifest is not the complete expected sixth issue (expected "
                        f"{t.sha(b['new'])[:12]}, committed {t.sha(cur)[:12]}; every record field is rebuilt "
-                       f"from {head[:12]}, the pins, the decision and the date)")
+                       f"from BASE plus the pins, the recorded revision, the decision and the date)")
         if t.lf(side) != b["side"]:
             bad.append("D-C2.2: sidecar is not exactly the expected text (digest, two spaces, "
                        "FREEZE_MANIFEST.json, newline)")
     if t.lf(side) != f"{t.sha(cur)}  FREEZE_MANIFEST.json\n".encode():
         bad.append("D-C2.2: sidecar does not match the committed manifest")
-    man = json.loads(cur)
-    for rel, digest in sorted(man.get("files", {}).items()):
+    return bad + dc22_retained(rev) + dc22_state(rev)
+
+
+DC22_RETAINED = [f"{DC22}/FREEZE_MANIFEST.{s_}.json" for s_ in ("v1", "r1", "r2", "r3", "r4")]
+
+
+def dc22_expected_files():
+    """the sixth issue's file map, derived without reading the candidate:
+    the fifth issue at BASE (authenticated by R5_DIGEST) with the pinned
+    digests substituted. Returns (map or None, problems)."""
+    r5 = t.blob(BASE, f"{DC22}/FREEZE_MANIFEST.json")
+    if r5 is None or t.sha(r5) != R5_DIGEST:
+        return None, [f"D-C2.2: manifest at BASE is not the fifth issue {R5_DIGEST[:12]}"]
+    files = dict(json.loads(r5)["files"])
+    missing = sorted(rel for rel in PINNED if rel not in files)
+    if missing:
+        return None, [f"D-C2.2: pinned files not in the fifth issue: {missing}"]
+    for rel, pin in PINNED.items():
+        files[rel] = pin["sha256"]
+    return files, []
+
+
+def dc22_retained(rev="HEAD"):
+    """the retained v1, r1-r4 copies at REV are the BASE copies, byte for
+    byte (LF); r5 is checked by dc22_verify"""
+    bad = []
+    for rel in DC22_RETAINED:
+        base, now = t.blob(BASE, rel), t.blob(rev, rel)
+        if base is None:
+            bad.append(f"D-C2.2: retained copy {rel} missing at BASE")
+        elif now is None:
+            bad.append(f"D-C2.2: retained copy {rel} missing at {rev}")
+        elif now != base:
+            bad.append(f"D-C2.2: retained copy {rel} at {rev} differs from BASE")
+    return bad
+
+
+def dc22_state(rev="HEAD"):
+    """REV is covered by the sixth issue: the committed file map is exactly
+    the independently derived one, every expected entry hashes to it at REV,
+    the src/ tree is BASE's, the pinned files are the pinned blobs, and the
+    D-C2.4 reach screen passes. No digest is taken from the candidate."""
+    bad = []
+    cur = t.blob(rev, f"{DC22}/FREEZE_MANIFEST.json")
+    if cur is None:
+        return [f"D-C2.2: manifest not committed at {rev}"]
+    exp, probs = dc22_expected_files()
+    if exp is None:
+        return probs
+    got = json.loads(cur).get("files", {})
+    if not isinstance(got, dict):
+        got = {}
+    for rel in sorted(set(exp) - set(got)):
+        bad.append(f"D-C2.2: entry {rel} missing from the committed manifest")
+    for rel in sorted(set(got) - set(exp)):
+        bad.append(f"D-C2.2: extra entry {rel} in the committed manifest")
+    for rel in sorted(set(exp) & set(got)):
+        if got[rel] != exp[rel]:
+            bad.append(f"D-C2.2: entry {rel} is not the expected digest {exp[rel][:12]}")
+    for rel, digest in sorted(exp.items()):
         if t.digest_at(rev, rel) != digest:
             bad.append(f"D-C2.2: hash mismatch {rel} at {rev}")
     if t.src_tree_at(rev) != t.src_tree_at(BASE):
@@ -846,24 +989,18 @@ def check(rev="HEAD"):
 
 def verify(rev="HEAD"):
     install()
-    bad = chain_verify_rebuild(rev)
+    bad = []
+    try:
+        GIT("merge-base", "--is-ancestor", BASE, rev)
+    except subprocess.CalledProcessError:
+        bad.append(f"BASE {BASE[:12]} is not an ancestor of {rev}")
+    bad += chain_verify_rebuild(rev)
     bad += [f"chain: {b}" for b in m.verify(rev)]
     bad += dc22_verify(rev)
     bad += frozen_scan(rev)
     bad += golden_verify(rev)
-    # the earlier issues: O18 verify (which runs O16, D-C2.3 and D-C2.2 at its own base) at the
-    # stage D branch head, whose tree is BASE's
-    try:
-        same = t.git("rev-parse", f"{O18_HEAD}^{{tree}}").strip() == t.git("rev-parse", f"{BASE}^{{tree}}").strip()
-    except Exception:
-        same = None
-    if same is None:
-        bad.append(f"O18: the stage D branch head {O18_HEAD[:12]} is not in this clone (the squash merge "
-                   "dropped it from master); O18 cannot be rebuilt here")
-    elif not same:
-        bad.append(f"O18: the tree of {O18_HEAD[:12]} is not BASE's tree")
-    else:
-        bad += [f"O18 at {O18_HEAD[:12]} (tree of BASE): {b}" for b in o18.verify(O18_HEAD)]
+    # the earlier issues, at BASE on master (O18 verify there runs O16, D-C2.3 and D-C2.2 at 177816f)
+    bad += [f"O18 at BASE: {b}" for b in o18.verify(BASE)]
     install()
     for b in bad:
         print(b)
@@ -895,7 +1032,7 @@ def main():
             sys.exit(f"REFUSED: the approved record is decision {DECISION!r}, date {DATE!r}")
         if m.git("status", "--porcelain").strip():
             sys.exit("REFUSED: working tree not clean; commit first (the tool hashes committed blobs at HEAD)")
-        probs = check("HEAD")
+        probs = check("HEAD") + state_matches("HEAD")
         if probs:
             print("\n".join(probs))
             sys.exit("REFUSED: re-issue preconditions fail")

@@ -183,18 +183,17 @@ endp;
 ** _quaidsCtlNames -- PRIVATE (stage E, U3): the names of one block of the
 ** fit from the control struct: block 1 shifters (aCtl.shifterNames),
 ** 2 goods (aCtl.goodNames), 3 instruments (aCtl.instrNames). Returns
-** scalar 0 when the field is unset or 0 (the caller then uses its default
-** X1.., W1.., Z1.. names), else the k x 1 legacy character vector.
-** aCtl.othnam (deprecated) is a string field and can never hold a name
-** vector: "" (the default) is accepted as before; any other value, which
-** failed with a GAUSS index error before 0.8.0, is refused here.
+** scalar 0 when no name is set (the caller then uses its default X1..,
+** W1.., Z1.. names), else the k x 1 legacy character vector.
+** offset is the number of names before this block in the deprecated
+** aCtl.othnam layout (shifters, goods, instruments). aCtl.othnam is a
+** string field; before 0.8.0 only "" worked (any other value stopped with
+** a GAUSS index error). A non-empty othnam is now read as names separated
+** by spaces, commas or tabs in that layout, with a one-time notice naming
+** quaidsSetControlNames(); a set name field takes precedence over it.
 */
-proc (1) = _quaidsCtlNames(struct quaidsControl aCtl, block, k, caller);
-    local nm, fld;
-    if not (aCtl.othnam $== "");
-        errorlog caller $+ ": aCtl.othnam is deprecated and cannot hold names (it is a string field); use aCtl = quaidsSetControlNames(aCtl, goodNames, shifterNames, instrNames), or qOut = quaidsSetNames(qOut, ...) after the fit.";
-        end;
-    endif;
+proc (1) = _quaidsCtlNames(struct quaidsControl aCtl, block, k, offset, caller);
+    local nm, fld, sa, t, unset;
     if block == 1;
         nm = aCtl.shifterNames;
         fld = "shifterNames";
@@ -205,13 +204,28 @@ proc (1) = _quaidsCtlNames(struct quaidsControl aCtl, block, k, caller);
         nm = aCtl.instrNames;
         fld = "instrNames";
     endif;
-    if rows(nm)*cols(nm) == 0;
-        retp(0);
-    endif;
+    unset = rows(nm)*cols(nm) == 0;
     if rows(nm)*cols(nm) == 1;
         if nm $== 0;
+            unset = 1;
+        endif;
+    endif;
+    if unset;
+        if aCtl.othnam $== "";
             retp(0);
         endif;
+        _quaidsNoticeOnce("aCtl.othnam", "NOTE: aCtl.othnam is deprecated and will be removed in 1.0.0; use aCtl = quaidsSetControlNames(aCtl, goodNames, shifterNames, instrNames) instead (shown once per session).");
+        sa = strsplit(aCtl.othnam)';
+        if rows(sa) < offset + k;
+            errorlog caller $+ ": aCtl.othnam has " $+ ftos(rows(sa), "%*.*lf", 1, 0) $+ " name(s); the fit needs its shifter, good and instrument names in that order (" $+ ftos(offset + k, "%*.*lf", 1, 0) $+ " or more up to this block); use quaidsSetControlNames().";
+            end;
+        endif;
+        t = strsect(sa[offset+1:offset+k], 1, 8);
+        if rows(unique(t)) /= k;
+            errorlog caller $+ ": aCtl.othnam names must be distinct in their first 8 characters; use quaidsSetControlNames().";
+            end;
+        endif;
+        retp(0 $+ t);
     endif;
     if rows(nm) /= k or cols(nm) /= 1;
         errorlog caller $+ ": aCtl." $+ fld $+ " has " $+ ftos(rows(nm)*cols(nm), "%*.*lf", 1, 0) $+ " name(s), but the fit has " $+ ftos(k, "%*.*lf", 1, 0) $+ "; see quaidsSetControlNames().";

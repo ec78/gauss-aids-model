@@ -38,8 +38,11 @@ first 8 characters ([quaidsNameVector](quaidsNameVector.md)). The counts
 are checked when the fit runs: a count that does not match the data stops
 `quaidsFit` with an error.
 
-Since 0.8.0 (stage E) this replaces `aCtl.othnam`, which is a `string`
-field and could never hold the name vector (deprecated, removal 1.0.0).
+Since 0.8.0 (stage E) this replaces `aCtl.othnam` (deprecated, removal
+1.0.0), a `string` field that could never hold the name vector. A
+non-empty `othnam` is now read as names separated by spaces, commas or
+tabs (shifters, goods, instruments, in that order), with a one-time
+notice; a name set here takes precedence over it.
 After a fit, [quaidsSetNames](quaidsSetNames.md) renames a `quaidsOut`;
 [quaidsFullFit](quaidsFullFit.md) takes the names from the dataframe.
 

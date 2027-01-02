@@ -217,7 +217,7 @@ proc (struct quaidsOut) = quaidsFit(w,  intcpt,  prices,  totexp,  instr,  struc
     else;
         nint = cols(intcpt);
         intcpt = ones(nobs, 1)~intcpt;
-        ctlNam = _quaidsCtlNames(aCtl, 1, nint, "quaidsFit");
+        ctlNam = _quaidsCtlNames(aCtl, 1, nint, 0, "quaidsFit");
         if ctlNam $== 0;
             xnam=0$+"X"$+ftocv(seqa(1, 1, nint), __vpad*(floor(log(nint)+1), 0));
         else;
@@ -226,7 +226,7 @@ proc (struct quaidsOut) = quaidsFit(w,  intcpt,  prices,  totexp,  instr,  struc
         xnam = "CONSTANT"|xnam;
     endif;
 
-    ctlNam = _quaidsCtlNames(aCtl, 2, n, "quaidsFit");
+    ctlNam = _quaidsCtlNames(aCtl, 2, n, nint, "quaidsFit");
     if ctlNam $== 0;
         wnam = 0$+"W"$+ftocv(seqa(1, 1, n), __vpad*(floor(log(n)+1), 0));
     else;
@@ -239,7 +239,7 @@ proc (struct quaidsOut) = quaidsFit(w,  intcpt,  prices,  totexp,  instr,  struc
         znam = 0;
     else;
     ninst = cols(instr);
-    ctlNam = _quaidsCtlNames(aCtl, 3, ninst, "quaidsFit");
+    ctlNam = _quaidsCtlNames(aCtl, 3, ninst, nint + n, "quaidsFit");
     if ctlNam $== 0;
         znam=0$+"Z"$+ftocv(seqa(1, 1, ninst), __vpad*(floor(log(ninst)+1), 0));
     else;

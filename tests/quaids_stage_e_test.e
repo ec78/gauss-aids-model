@@ -396,6 +396,33 @@ qHc = quaidsFit(w, intcpt, prices, totexp, instr, hCtl);
 call check(maxAbs(qHc.bestB, qL.bestB) == 0 and qHc.wnam[1] $== "W1",
     "a hand-built control with othnam = \"\" and the name fields unset fits as before");
 
+/* deprecated othnam: one string, names separated by spaces, commas or
+   tabs, in the old layout (shifters, goods, instruments); mapped to the
+   name fields with a one-time notice */
+struct quaidsControl aOn;
+aOn = aL;
+aOn.othnam = "Age Food,Housing Transport  Cloth Other Income";
+output file = .stage_e_othnam.txt reset;
+screen off;
+qOn = quaidsFit(w, intcpt, prices, totexp, instr, aOn);
+qOn2 = quaidsFit(w, intcpt, prices, totexp, instr, aOn);
+eOn = quaidsElasFit(qL.bestB, qL.bestV, iPt, p0, x0, aOn);
+sOn = quaidsSharesFit(qL.bestB, qL.bestV, iPt, p0, x0, aOn);
+screen on;
+output off;
+capO = readCapture(".stage_e_othnam.txt");
+call check(countOcc(capO, "NOTE: aCtl.othnam is deprecated and will be removed in 1.0.0; use aCtl = quaidsSetControlNames(aCtl, goodNames, shifterNames, instrNames) instead (shown once per session).") == 1
+    and countOcc(capO, "NOTE: ") == 1, "a non-empty othnam prints its notice exactly once (two fits, elasticities, shares)");
+call check(maxAbs(qOn.bestB, qNm.bestB) == 0 and maxAbs(qOn.bestV, qNm.bestV) == 0 and qOn.wnam $== qNm.wnam
+    and qOn.xnam $== qNm.xnam and qOn.znam $== qNm.znam and qOn2.wnam $== qNm.wnam,
+    "othnam \"Age Food,Housing ...\" gives exactly the fit and names of quaidsSetControlNames()");
+call check(eOn.wnam $== eN.wnam and sOn.wnam $== sN.wnam and maxAbs(eOn.er, eN.er) == 0,
+    "quaidsElasFit()/quaidsSharesFit() read the goods from othnam after the shifters, as quaidsFit()");
+aOn2 = quaidsSetControlNames(aOn, "A" $| "B" $| "C" $| "D" $| "E");
+qOn3 = quaidsFit(w, intcpt, prices, totexp, instr, aOn2);
+call check(qOn3.wnam[1] $== "A" and qOn3.xnam[2] $== "Age",
+    "a set goodNames takes precedence over othnam; unset blocks still come from othnam");
+
 /* ---------------------------------------------------------------------
 ** 11. U16: quaidsEndogOut aligned names
 ** --------------------------------------------------------------------- */

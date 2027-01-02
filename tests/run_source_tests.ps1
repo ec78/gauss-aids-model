@@ -850,8 +850,8 @@ $guardTests = @(
         Expected = 'quaidsSetRestrictions: restrictions must be "homogeneity+symmetry" or "none", got "homogeneity".'
     },
     [pscustomobject]@{
-        Script = "guard_error_cases\othnam_nonempty_refused.e"
-        Expected = 'quaidsFit: aCtl.othnam is deprecated and cannot hold names (it is a string field); use aCtl = quaidsSetControlNames(aCtl, goodNames, shifterNames, instrNames)'
+        Script = "guard_error_cases\othnam_too_few_names.e"
+        Expected = 'quaidsFit: aCtl.othnam has 1 name(s); the fit needs its shifter, good and instrument names in that order'
     },
     [pscustomobject]@{
         Script = "guard_error_cases\controlnames_count_mismatch.e"

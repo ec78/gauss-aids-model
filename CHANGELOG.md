@@ -265,10 +265,12 @@ estimate changes, and the old spellings give the same results.
   struct) and `aCtl = quaidsSetControlNames(aCtl, goodNames, shifterNames=0, instrNames=0)`.
   `quaidsFit`, `quaidsElasFit`, `quaidsSharesFit` and `quaidsTrendFit`
   read them; a count that does not match the fit is an error. `othnam`
-  stays a string field (so `aCtl.othnam = ""` still compiles), but a
-  non-empty `othnam` is now refused with a message naming
-  `quaidsSetControlNames()`; before, it stopped with a raw GAUSS indexing
-  error, because a string cannot hold the name vector.
+  stays a string field (so `aCtl.othnam = ""` still compiles). A
+  non-empty `othnam`, which before stopped with a raw GAUSS indexing error
+  (a string cannot hold the name vector), is now read as names separated
+  by spaces, commas or tabs in its documented layout (shifters, goods,
+  instruments), with a one-time notice naming `quaidsSetControlNames()`;
+  too few names is an error, and a set name field takes precedence.
 - **`quaidsFullFit()`/`quaidsFullData()` argument order.** The column
   selections now come in `quaidsFit()`'s order: `(data, shareVars,
   extraVars, priceVars, totexpVar, instrVars, ...)`. Both were added in
@@ -303,11 +305,11 @@ estimate changes, and the old spellings give the same results.
   the first time it is called in a GAUSS session (`src/quaidsutil.src`,
   `_quaidsDeprecated`). Field reads and positional arguments cannot print
   a notice; they are listed in "Deprecated" and in `docs/public-api.json`.
-- Tests: new `tests/quaids_stage_e_test.e` (47 checks: every old and new
+- Tests: new `tests/quaids_stage_e_test.e` (51 checks: every old and new
   spelling gives identical results, each notice prints exactly once, the
   new names print none) and six guard scripts
   (`setmodel_bad_model`, `setrestrictions_bad_value`,
-  `othnam_nonempty_refused`, `controlnames_count_mismatch`,
+  `othnam_too_few_names`, `controlnames_count_mismatch`,
   `survey_workflow_requires_weight`,
   `scenario_workflow_bad_cluster_string`). Five new command-reference pages
   (`quaidsWorkflowWelfareFit`, `quaidsSetModel`, `quaidsSetRestrictions`,
@@ -330,7 +332,7 @@ migration table.
 | `quaidsControlCreate()` relied on for iterated QUAIDS | `quaidsSetModel(quaidsControlCreate(), "quaids")`, or the model you mean (`"la-aids"` is the Stable one) | no (default changes in 1.0.0) |
 | `quaidsSetHomogeneity(aCtl, 1)` / `(aCtl, 0)` | `quaidsSetRestrictions(aCtl, "homogeneity+symmetry")` / `(aCtl, "none")` | yes |
 | `quaidsGetHomogeneity(aCtl)` | `quaidsGetRestrictions(aCtl)` | yes |
-| `aCtl.othnam` | `quaidsSetControlNames(aCtl, goodNames, shifterNames, instrNames)` | error if non-empty |
+| `aCtl.othnam` | `quaidsSetControlNames(aCtl, goodNames, shifterNames, instrNames)` | yes, when non-empty (read as space-separated names) |
 | `quaidsFull(data, s, p, x, z, e, aCtl)` | `quaidsFullFit(data, s, e, p, x, z, aCtl)` | yes |
 | `quaidsWorkflowScenarioFit(...)` | `quaidsWorkflowWelfareFit(...)` | yes |
 | `quaidsSurveyWorkflowFit(..., aCtl, wt)` | `quaidsSurveyWorkflowFit(..., aCtl, weight=wt)` | no |

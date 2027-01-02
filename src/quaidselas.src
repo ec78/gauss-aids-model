@@ -135,7 +135,7 @@ proc (struct quaidsElasOut) = quaidsElasFit(b, v, intcpt, prices, totexp, struct
     nint =  rows(intcpt);
     n = rows(prices);
 
-    wnam = _quaidsCtlNames(aCtl, 2, n, "quaidsElasFit");
+    wnam = _quaidsCtlNames(aCtl, 2, n, nint - 1, "quaidsElasFit");
     if wnam $== 0;
         wnam = 0$+"W"$+ftocv(seqa(1, 1, n), __vpad*(floor(log(n)+1), 0));
     endif;

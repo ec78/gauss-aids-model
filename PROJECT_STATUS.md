@@ -10,10 +10,10 @@ _Last updated: 2027-01-01 (fresh-user audit stage E on `ec78/stage-e-renames`; s
 ## Current Objective
 
 **In progress (2027-01-01): fresh-user audit stage E, renames and signature
-changes** (branch `ec78/stage-e-renames` from `master` `4e447ab`; committed,
+changes** (branch `ec78/stage-e-renames` on `master` `67f4808`; committed,
 not pushed, no PR). `quaidsSetModel()` (U5); `quaidsSetRestrictions`/
 `quaidsGetRestrictions` (U15); `quaidsSetControlNames` and the control name
-fields, non-empty `othnam` refused (U3); `quaidsFullFit`/`quaidsFullData`
+fields, a non-empty `othnam` mapped to them with a notice (U3); `quaidsFullFit`/`quaidsFullData`
 reordered; `quaidsWorkflowWelfareFit` (U1); survey `weight=` and the scenario
 `clusterId` note (U7); aligned `quaidsEndogOut` fields (U16); P1/P2. Every old
 name works until 1.0.0 with a one-time notice. Fifteen freeze-hashed `src/`

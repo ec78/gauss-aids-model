@@ -335,6 +335,32 @@ class GoldenTests(unittest.TestCase):
         self.assertTrue(any("pre-O18" in b or "differs from BASE" in b for b in o.golden_verify(REV)))
 
 
+class StateTests(unittest.TestCase):
+    """the authorized state is BASE plus exactly the pins: no branch commit"""
+    def test_state_is_base_plus_pins(self):
+        st, probs = o.authorized_state()
+        self.assertEqual(probs, [])
+        self.assertEqual(o.GIT("rev-parse", st + "^").strip(), o.BASE)
+        diff = [x for x in o.GIT("diff", "--name-only", o.BASE, st).splitlines() if x]
+        self.assertEqual(sorted(diff), sorted(o.PINNED))
+        for rel, pin in o.PINNED.items():
+            self.assertEqual(o.blob_id(st, rel), pin["blob"])
+
+    def test_head_matches_state(self):
+        self.assertEqual(o.state_matches(REV), [])
+
+    def test_base_on_master_history(self):
+        o.GIT("merge-base", "--is-ancestor", o.BASE, REV)
+
+    def test_recorded_revision_forged(self):
+        saved = o.RECORDED_REVISION
+        try:
+            o.RECORDED_REVISION = "0" * 40
+            self.assertTrue(any("complete expected sixth issue" in b for b in o.dc22_verify(REV)))
+        finally:
+            o.RECORDED_REVISION = saved
+
+
 class FrozenScanTests(unittest.TestCase):
     """frozen_scan on one file with its blob substituted in memory"""
     def setUp(self):
