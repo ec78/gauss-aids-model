@@ -180,8 +180,11 @@ inherits the fitted model's tier.
   `dev/experiments/e2_data_sourcing/SOURCING.md` section 7: `food.dta`
   committed with attribution in `tests/fixtures/published/poi_food/`,
   QUAIDS reference Poi 2002/2008, ENIGH as the real-data holdout, EASI
-  data deferred to C7, `food_consumption.dta` noted for C3); E3, E4 not
-  started.
+  data deferred to C7, `food_consumption.dta` noted for C3). E3 done pending review (branch
+  `ec78/e3-open-references`; `tests/fixtures/published/micEconAids/`,
+  `poi_quaids/`, `replica_quaids/`; replica reproduces Poi 2002/2008 and
+  [R] nlsur Example 5 to display rounding; GAUSS-side comparison not yet
+  scheduled). E4 not started.
 - **F:** open T2 follow-ups (roadmap F7): `run_t2.ps1` line 893
   `Get-CalRecordDir` (`$ResultsDir`/`$resultsDir`) and results-review
   nits N2, N5, N7. Branch `ec78/tvp-boundary-inference-b0` still exists

@@ -71,4 +71,6 @@ reproduced):
   Stata.
 
 See `dev/experiments/e2_data_sourcing/SOURCING.md` for the full sourcing
-and licence research. **Used by:** nothing yet (E3).
+and licence research. **Used by:** the E3 references in
+`../poi_quaids/` (published targets), `../replica_quaids/` (independent
+Python replica) and `../micEconAids/` (R `micEconAids` runs).
