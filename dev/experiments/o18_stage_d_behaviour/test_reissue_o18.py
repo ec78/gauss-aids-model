@@ -399,7 +399,7 @@ class StockToolTests(DC22Tests.__base__):
     def test_stock_verify_r1_altered(self):
         rel = f"{o.DC22}/FREEZE_MANIFEST.r1.json"
         self.over[rel] = _real_tblob(REV, rel).replace(b"{", b"{ ", 1)
-        self.assertTrue(any("r1.json at HEAD differs from BASE" in b for b in t.verify(REV)))
+        self.assertTrue(any(f"r1.json at {REV} differs from BASE" in b for b in t.verify(REV)))
 
     def test_retained_copies_ok(self):
         self.assertEqual(o.dc22_retained(REV), [])

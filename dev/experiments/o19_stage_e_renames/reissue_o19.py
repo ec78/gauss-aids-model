@@ -415,10 +415,24 @@ def authorized_state():
     return _STATE[0]
 
 
-def state_matches(rev):
+def reissue_outputs():
+    """the paths the O19 re-issue writes: every chain, A1 and T2 manifest and
+    sidecar, their kept pre-o19 copies, the D-C2.2 issue and its r5 copy"""
+    out = {f"{DC22}/FREEZE_MANIFEST.json", f"{DC22}/FREEZE_MANIFEST.sha256", R5_COPY}
+    for _n, path, side, _sec, copy, _srt in MANIFESTS:
+        out.add(path)
+        if side:
+            out.add(side)
+        out.add(copy if "/" in copy else os.path.dirname(path) + "/" + copy)
+    return out
+
+
+def state_matches(rev, reissued=False):
     """every path a manifest hashes, and every src/ file, is the same blob at
     rev as in the authorized state (the re-issue precondition that makes the
-    rebuild from the state equal to one from rev)"""
+    rebuild from the state equal to one from rev). With reissued=True (rev is
+    after the re-issue commit) the re-issue outputs are skipped: they differ
+    from BASE by design and chain_verify_rebuild / dc22_verify check them."""
     st, probs = authorized_state()
     if st is None:
         return probs
@@ -431,6 +445,8 @@ def state_matches(rev):
                 paths.add(prefix + rel)
     man = json.loads(t.blob(rev, f"{DC22}/FREEZE_MANIFEST.json") or b"{}")
     paths |= set(man.get("files", {}))
+    if reissued:
+        paths -= reissue_outputs()
     for rel in sorted(paths):
         if blob_id(rev, rel) != blob_id(st, rel):
             bad.append(f"{rel} at {rev} is not the authorized state's blob (BASE plus the pins)")

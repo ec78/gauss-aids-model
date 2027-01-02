@@ -347,7 +347,14 @@ class StateTests(unittest.TestCase):
             self.assertEqual(o.blob_id(st, rel), pin["blob"])
 
     def test_head_matches_state(self):
-        self.assertEqual(o.state_matches(REV), [])
+        # REV is after the re-issue commit: everything but the re-issue outputs
+        self.assertEqual(o.state_matches(REV, reissued=True), [])
+
+    def test_reissue_outputs_differ_from_state(self):
+        # the strict pre-re-issue form does see the re-issued manifests
+        bad = o.state_matches(REV)
+        self.assertTrue(bad)
+        self.assertTrue(all(b.split(" at ")[0] in o.reissue_outputs() for b in bad))
 
     def test_base_on_master_history(self):
         o.GIT("merge-base", "--is-ancestor", o.BASE, REV)
