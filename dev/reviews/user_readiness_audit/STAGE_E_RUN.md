@@ -180,13 +180,68 @@ The clone was then deleted.
 | `tvp_boundary_inference_b3_v31/verify_b3_freeze.py` | `B3V31_FREEZE_FAIL unexpected content in results/`. Expected, as on master. |
 | `convergence-anderson/make_freeze_manifest.py --verify` (stock) | 7 `src`/fixture mismatches, the same 7 on a clean `67f4808` checkout: it checks the pre-D-C2.3 hashes; the current issue is checked by the chain verifiers. |
 
+## Review fixes (Codex review of `4723b18`, FIX FIRST)
+
+The review found no break of a released signature (`quaidsFull` keeps its
+0.7.0 order; only the unreleased `quaidsFullData`/`quaidsFullFit` moved) and
+no estimator change. Its four findings are fixed in `e0fd5e8`:
+
+1. **High: a missing D-C2.4 driver passed.** `dc22_reach` (which the O19
+   verify and the stock `check`/`check --issue 6` both run) looked only at
+   drivers that still existed, so deleting `dc2_lib.src` passed. Now every
+   driver present at BASE must be present under its BASE path, and the
+   complete observed (driver, procedure, count) set is compared with
+   `REACH_ALLOWED` after the loop. Tests delete and rename `dc2_lib.src`
+   and `dc2_prereq.e`, running each through the reach screen,
+   `dc22_verify`, the stock check (default and `--issue 6`), the stock
+   verify and the O19 verify. A further test edits the allow-listed calls
+   out of a driver.
+2. **Medium: a bare deprecated call passed.** The screens counted only
+   calls with parentheses, so `aCtl = getDefaultQuaidsControl;` was not
+   seen, although it runs the procedure and prints its notice. Both reach
+   screens now count every reference, case-insensitively. Comments,
+   strings, definitions, member reads and preprocessor lines (which name
+   files) are left out. The bare `quaidsControlCreate;` stays permitted in
+   frozen files. Tests cover mixed case, a comment or string, a definition,
+   and a bare deprecated call next to the permitted bare constructor. The
+   clean frozen inputs still pass: no deprecated bare call exists there.
+3. **Low: migration table.** It now has rows for the unreleased
+   `quaidsFullFit(data, s, p, x, z, e, aCtl, weight=0)` order and for
+   `{ er, ep, epc } = quaidsElas_(...)` to
+   `out = quaidsElasFit(b, v, ...)` with `out.er`/`ep`/`epc`; the
+   replacement needs the covariance `v`. This is in
+   `docs/COMMAND_REFERENCE.md` and `CHANGELOG.md`, and
+   `quaidsElas_.md` has a code example. The removal of `quaidsElas_` is now
+   `1.0.0` in `public-api.json` and its page, as the notice says.
+4. **Low: colliding column names.** `quaidsFullFit` names the goods after
+   their columns, so shares named `food_exp1`, `food_exp2`, ... stop with
+   the 8-character uniqueness message; `quaidsFull` accepts them.
+   `quaidsFullFit.md` and `quaidsFull.md` now document this, with the
+   workaround: rename the columns, or use `quaidsFullData` + `quaidsFit`,
+   then `quaidsSetNames`. The new guard `fullfit_name_collision.e` checks
+   the message. Three new stage E checks confirm that `quaidsFull` accepts
+   such columns, that the workaround gives the same fit exactly, and that
+   `quaidsSetNames` then sets distinct names (54 checks).
+
+No record text changed, so the O19 issue at `fc6dfac` stands unchanged: no
+re-issue was needed. Results at `e0fd5e8`:
+
+| Run | Result |
+| --- | --- |
+| `tests/run_source_tests.ps1`, full | **PASS**: 66 files `ALL N CHECKS PASSED`, 161 guard diagnostics (160 + `fullfit_name_collision`), stage E 54/54, G0 golden 15/15, `verify_sslib_pin.ps1 -Strict` PASS |
+| `quaids_stage_e_test.e` / new guard, run directly | ALL 54 CHECKS PASSED / `quaidsNameVector: names must be distinct in their first 8 characters` |
+| the four checks (public API, docs consistency, docs quality, package manifest) | all PASS |
+| `test_reissue_o19.py` / `test_reissue_o18.py` | 75 / 62 tests OK |
+| squash proof (temp clone of `origin/master` `67f4808`; the branch squashed into one commit; the 7 branch commits pruned and confirmed absent) | O19 verify, O18 verify at `67f4808`, and the stock dc2 verify, check and `check --issue 6`: all OK. Tests O16 11, O17 14, O18 62, O19 75: all OK. Clone deleted afterwards. |
+| negative controls in that clone (child commits of the squash) | deleting or renaming `dc2_lib.src` or `dc2_prereq.e`: the stock check, `check --issue 6` and O19 verify all FAIL ("present at BASE ... is missing"). A new `dc4_4_validation/review.e` with `aCtl = getDefaultQuaidsControl;`: O19 verify FAILS in its frozen scan. The stock check passes there, because it covers the D-C2.4 harness screen only; a bare use inside a harness driver fails that screen (tested). `aCtl = quaidsControlCreate;` in the same file: frozen scan passes. |
+
 ## Head
 
 On `67f4808`: `7fe79dd` (renames), `277856f` (run record), `68d567d`
 (the `othnam` mapping and squash-safe O19 anchoring), `fc6dfac` (the O19
 re-issue), `5548334` (the state test after the re-issue, and the O18 test
-naming its revision). The head commit updates this record. Not pushed, no
-PR, no merge.
+naming its revision), `4723b18` (record), `e0fd5e8` (review fixes). The
+head commit updates this record. Not pushed, no PR, no merge.
 
 ## Left over
 
