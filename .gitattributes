@@ -8,3 +8,9 @@ dev/experiments/tvp_diagnostics_public_d5/results/public_p6.txt text eol=lf
 
 # D-C2.3 G0 golden fixture: a GAUSS binary matrix file, never text-normalized.
 tests/fixtures/g0/*.fmt binary
+
+# E3 open-source references: the pinned JSON outputs record raw-byte
+# sha256s of their generator scripts and inputs, so keep the LF form.
+tests/fixtures/published/micEconAids/** text eol=lf
+tests/fixtures/published/poi_quaids/** text eol=lf
+tests/fixtures/published/replica_quaids/** text eol=lf

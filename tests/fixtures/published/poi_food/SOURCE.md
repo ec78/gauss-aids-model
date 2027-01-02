@@ -57,8 +57,10 @@ reading. Conditions:
 If StataCorp objects, remove the file and switch E3 to fetching it at run
 time against the sha256 above.
 
-**Published reference numbers on this file** (the E3 targets, not yet
-reproduced):
+**Published reference numbers on this file** (the E3 targets,
+reproduced by the E3 Python replica in `../replica_quaids/`; measured
+precision in `../poi_quaids/README.md`, "What reproduces, and to what
+precision"):
 
 - Poi (2002, p. 408): QUAIDS by ML, alpha0 = 5. Final log likelihood
   13093.487.
@@ -71,4 +73,6 @@ reproduced):
   Stata.
 
 See `dev/experiments/e2_data_sourcing/SOURCING.md` for the full sourcing
-and licence research. **Used by:** nothing yet (E3).
+and licence research. **Used by:** the E3 references in
+`../poi_quaids/` (published targets), `../replica_quaids/` (independent
+Python replica) and `../micEconAids/` (R `micEconAids` runs).

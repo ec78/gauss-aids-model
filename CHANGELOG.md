@@ -350,6 +350,18 @@ deprecated) are kept.
 
 ### Documentation
 
+- **E3 open-source reference numbers (dev/test fixtures only, no
+  package change).** `tests/fixtures/published/micEconAids/`: R
+  `micEconAids` LA-AIDS and iterated AIDS (homogeneity + symmetry, SUR) on
+  Blanciforti86 and `food.dta`, pinned as JSON with versions and sha256s.
+  `tests/fixtures/published/poi_quaids/`: the Poi (2002, 2008) QUAIDS and
+  [R] nlsur Example 5 AIDS tables on `food.dta`, transcribed with page
+  references. `tests/fixtures/published/replica_quaids/`: an independent
+  Python QUAIDS/AIDS replica (iterated FGNLS = ML) that reproduces all three
+  tables. Measured max abs differences: coefficients 5.5e-8, Gauss-Newton
+  SEs 5e-8, Poi 2002 Hessian SEs 3.5e-7 (the last is not display
+  rounding). No GAUSS comparison yet. The ENIGH fetch and derived subset
+  (E2 decision 3) are still to do.
 - **LA-AIDS needs both switches.** Every LA-AIDS recipe and tier table
   now sets `aCtl.linear = 1` *and* `aCtl.maxiter = 1`. With the default
   `aCtl.linear = 0`, `aCtl.maxiter = 1` fits a one-step Stone-index
