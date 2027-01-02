@@ -5,13 +5,12 @@ status`) at the start of a new session instead of relying on prior chat
 history. See `CLAUDE.md` for durable project knowledge and
 `dev/GOLD_STANDARD_TODO.md` for the full historical decision log.
 
-_Last updated: 2027-01-01 (fresh-user audit stage E on `ec78/stage-e-renames`; O18 post-merge fix merged as `67f4808`, PR #56; stage D merged as `4e447ab`, PR #55; stage C merged as `177816f`, PR #54; stage B merged as `dc14119`, PR #53; A3 merged as `fcfb912`, stage A as `efbf870`; QUAIDS 0.7.0 released: PR #47 merged as `9ab6b83`, tag `v0.7.0`, GitHub release published, CI-runner install done, master CI green; earlier: 0.7.0 release step O12 with release gate GO on `c554ad8`, roadmap adopted 2026-12-25, D-C2.5, D-C4.5, D-C4.4, O13 and F8 merged)_
+_Last updated: 2027-01-01 (1.0.0 defaults decided, O20; fresh-user audit stage E merged as `0336ea0`, PR #57; O18 post-merge fix merged as `67f4808`, PR #56; stage D merged as `4e447ab`, PR #55; stage C merged as `177816f`, PR #54; stage B merged as `dc14119`, PR #53; A3 merged as `fcfb912`, stage A as `efbf870`; QUAIDS 0.7.0 released: PR #47 merged as `9ab6b83`, tag `v0.7.0`, GitHub release published, CI-runner install done, master CI green; earlier: 0.7.0 release step O12 with release gate GO on `c554ad8`, roadmap adopted 2026-12-25, D-C2.5, D-C4.5, D-C4.4, O13 and F8 merged)_
 
 ## Current Objective
 
-**In progress (2027-01-01): fresh-user audit stage E, renames and signature
-changes** (branch `ec78/stage-e-renames` on `master` `67f4808`; committed,
-not pushed, no PR). `quaidsSetModel()` (U5); `quaidsSetRestrictions`/
+**Done (merged as `0336ea0`, PR #57): fresh-user audit stage E, renames and signature
+changes** (branch `ec78/stage-e-renames` from `master` `67f4808`). `quaidsSetModel()` (U5); `quaidsSetRestrictions`/
 `quaidsGetRestrictions` (U15); `quaidsSetControlNames` and the control name
 fields, a non-empty `othnam` mapped to them with a notice (U3); `quaidsFullFit`/`quaidsFullData`
 reordered; `quaidsWorkflowWelfareFit` (U1); survey `weight=` and the scenario
@@ -21,8 +20,11 @@ files: pinned re-issues (owner decision O19, `dev/ROADMAP.md`,
 `dev/experiments/o19_stage_e_renames/`), anchored on BASE `67f4808` plus the
 pins, with no branch-only commit (proven in a squashed clone of master);
 G0 print golden unchanged. Record:
-`dev/reviews/user_readiness_audit/STAGE_E_RUN.md`. Next: owner review, then
-push/PR. Owner decision points: the 1.0.0 defaults (control model, `clusterId`).
+`dev/reviews/user_readiness_audit/STAGE_E_RUN.md`. The 1.0.0 defaults (control
+model, `clusterId`) are decided (owner, 2027-01-01, O20 in `dev/ROADMAP.md`):
+announced now, they flip in 1.0.0: `quaidsControlCreate()` defaults to
+`"la-aids"`, and `quaidsScenarioWorkflowFit()` clusters on `des.psu` when
+`clusterId` is omitted.
 
 **Done (merged as `67f4808`, PR #56): stage D post-merge fix.** The O18 verifier depended on the branch commit
 `2cac67c`, which the squash merge dropped. It now rebuilds from BASE plus
