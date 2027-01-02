@@ -210,7 +210,7 @@ checked against the committed manifest itself.
 | `test_reissue_o16.py` / `test_dc2_reissue_o17.py` (pinned to `177816f`) | 11 tests OK / 14 tests OK |
 | `reissue_o16.py verify --rev 177816f` | `O16 verify OK` |
 | `dc2_reissue_manifest.py verify --rev 177816f` | `manifest OK ... (47 files; sidecar d9c45af1…)` |
-| `dc2_reissue_manifest.py verify` at HEAD | FAILED, by design: the unchanged O17 tool knows issues 1-4 only; the fifth is checked by `reissue_o18.py verify` |
+| `dc2_reissue_manifest.py verify` at HEAD | FAILED on the branch: the O17 tool knew issues 1-4 only, and the fifth was checked only by `reissue_o18.py verify`. Since the post-merge fix it defers the fifth issue (see below) and passes |
 | `make_freeze_manifest.py --verify` (stock D-C2.2, working tree) | `MANIFEST OK (47 files)` |
 | `a2_covariance/make_manifest.py --verify-prerun` | PRERUN FAILED, "an A1 re-issue" (now digest `1e01f0a0`). Expected, by design as under O16. |
 | `tvp_boundary_inference_b3_v31/verify_b3_freeze.py` | `B3V31_FREEZE_FAIL unexpected content in results/`. Expected: already fails on `master`; not touched here. |
@@ -234,6 +234,113 @@ Code and freeze state: `a41991f`, plus the records
 in the commit that adds this section (`ec78/stage-d-behaviour`). Not
 pushed; no PR; no merge. `tests/gauss26_cfg_override/gauss.cfg` is
 unchanged on the branch.
+
+## Post-merge fix (after the PR #55 squash merge)
+
+PR #55 was squash-merged as `4e447ab`, and the branch was deleted. On a
+fresh clone of master, three things failed:
+- `reissue_o18.py verify`: no expected issue could be built for the nine
+  chain manifests, and the D-C2.2 manifest and sidecar were not the
+  expected fifth issue;
+- the stock `dc2_reissue_manifest.py verify` and `check`;
+- `test_reissue_o18.py`, which took more than 10 minutes.
+
+**Cause (reproduced on a fresh clone of `origin/master`, `core.autocrlf=true`).**
+- The verifier took its authorized revision from git history: the parent
+  of the last commit that changed a re-issued manifest. On the branch that
+  was `2cac67c`, the pin commit, and every O18 record names it (`gitHead`,
+  D-C2.2 `checkedRevision`). After the squash, the last such commit is
+  `4e447ab`, whose parent is `177816f`. There the sources are unchanged, so
+  nothing could be re-issued, and the D-C2.2 record was rebuilt with
+  `checkedRevision` `177816f` (`ca1bed15…` instead of the committed
+  `856e4443…`). Neither `core.autocrlf` nor other local git state plays a
+  part; the failure depends only on which commits exist.
+- The stock O17 tool knew issues 1-4 only, so the fifth issue failed there
+  (already on the branch, as recorded above). The claim that the stock
+  verify and check were OK held only at `--rev 177816f`.
+- Slowness: the imported tools ran one `git show` subprocess per blob,
+  about 11 800 of them at roughly 30 ms each. The verify took 5.5 minutes,
+  and the tests rebuilt it many times.
+
+**Fix (`ec78/o18-postmerge-fix` from `4e447ab`; no manifest, record,
+protocol or result changes).**
+- `reissue_o18.py` rebuilds from the *authorized state*: `BASE`'s tree
+  with exactly the 13 pinned blobs substituted. This is a commit made in a
+  private temporary object directory, with the repository's objects as an
+  alternate, so nothing is written to the repository. It needs only
+  `177816f` and the pinned blobs, which are in master's tree since
+  `4e447ab`.
+- `2cac67c` is pinned in the tool as `RECORDED_REVISION`: the text the
+  records carry. It is never read, and a forged `gitHead` or
+  `checkedRevision` still fails.
+- Proof that the two rebuilds agree: in a workspace that still has
+  `2cac67c`, the chain and D-C2.2 rebuilds from `2cac67c` and from the
+  authorized state are byte-identical for all ten manifests and sidecars.
+  The two trees differ in 63 paths, none of which any of these manifests
+  hashes.
+- Git transport: the imported tools' `git()` (their files are unchanged)
+  is replaced by one `git cat-file --batch`/`--batch-check` process plus
+  memoized read-only commands. A test checks that it returns the same bytes
+  as `git show` / `git rev-parse`.
+- The stock `dc2_reissue_manifest.py` defers when the fifth `reissues`
+  record is the O18 one (its `stage` is `O18` and its `tool` is
+  `reissue_o18.py`; this record in the D-C2.2 chain is the key):
+  - `verify` checks issues 1-4 at `177816f` with its own logic, then calls
+    `reissue_o18.py` `dc22_verify`;
+  - `check` defaults to that issue and calls `dc22_state` (entry hashes,
+    src/ tree, pins, reach);
+  - `--issue 2/3/4` are unchanged.
+- New tests:
+  - stock deferral: passes, a forged fifth record fails, a changed entry
+    fails, and no deferral happens without the O18 record;
+  - the authorized state is `BASE` plus the pins;
+  - no git call names the recorded revision;
+  - a missing pinned blob is reported;
+  - cat-file returns the same bytes as `git show`.
+
+**Squash simulation.** A fresh clone of `origin/master` with the branch
+squashed onto `4e447ab`, the branch ref deleted and its objects pruned (so
+neither `2cac67c` nor any branch commit exists):
+
+| Run | Result |
+| --- | --- |
+| `reissue_o18.py verify` | `O18 verify OK at HEAD` (8.6 s) |
+| `dc2_reissue_manifest.py verify` / `check` | `manifest OK ... at HEAD (... fifth issue O18, verified by reissue_o18.py)` / `check OK` |
+| `dc2_reissue_manifest.py check --issue 5 --rev 177816f` / `check --issue 4` at HEAD | FAILED / FAILED, as they should |
+| `test_reissue_o18.py` | 54 tests OK in 21 s (before: 45 tests, 357 s on the branch, more than 10 min on a fresh clone) |
+| `test_reissue_o16.py` / `test_dc2_reissue_o17.py` | 11 OK (141 s) / 14 OK (145 s); these are O16/O17 tools with their own transport, not changed here |
+| `reissue_o16.py verify --rev 177816f`, `dc2_reissue_manifest.py verify --rev 177816f`, `make_freeze_manifest.py --verify` (D-C2.2) | OK, OK, `MANIFEST OK (47 files)` |
+| `a3_comparison/verify_manifests.py` (20 verifiers) | 13 OK. The 7 failures are the same at `177816f`, run in the same way on a clone: `a2` pre-run, the `convergence-anderson` stock verify (`MISMATCH tests/quaidsfixtures.src`), the `dc2_size_power_d4` pre-run, the T2 `--prerun-verify` and final manifest, `verify_b3_freeze` v31 and `sym_analyze.py verify-manifest`. None is caused by stage D, and they are not touched here |
+
+**Review of `7a3dbd0` (FIX FIRST, two findings in the stock deferral), fixed
+in `3d786e3`:**
+
+| # | Severity | Finding | Fix |
+| --- | --- | --- | --- |
+| 1 | High | The stock `check` trusted the candidate. It dispatched on the candidate's record, and `dc22_state` took the file list and digests from the same candidate. A fake fifth record (only `stage` O18 and the tool) with an empty `files` map and a recomputed sidecar passed `check`. | `dc22_state` derives the expected 47-entry map from the fourth issue at BASE (authenticated by its digest) plus the 13 pins, and rejects missing, extra and rehashed entries. The stock `check` for issue 5, whether by default or with `--issue 5`, runs the complete `dc22_verify`, so a forged record can neither trigger nor satisfy a weaker check. |
+| 2 | Medium | The stock `verify` returned through the O18 branch before it checked the retained copies, so deleting `FREEZE_MANIFEST.r3.json` passed. | `dc22_verify` requires `FREEZE_MANIFEST.v1/r1/r2/r3.json` at REV to equal the BASE copies byte for byte (LF), as r4 already was. |
+
+Tests (`test_reissue_o18.py`, now 62):
+- the fake record with empty files (default dispatch and `--issue 5`);
+- a dropped entry, an extra entry, and an unpinned change with an updated
+  digest;
+- r3 deleted, all retained copies hidden, and r1 altered;
+- the retained copies unchanged (passes).
+
+The reviewer's two commit-level probes (scratch script `probe.py`, in
+scratch clones):
+
+| Probe | At the `7a3dbd0` squash | At the `3d786e3` squash |
+| --- | --- | --- |
+| fake O18 record, empty `files`: stock `check` / `check --issue 5` / `verify` | exit 0 / exit 0 / exit 1 | exit 1 / exit 1 / exit 1 |
+| `FREEZE_MANIFEST.r3.json` deleted: stock `verify` / `check` | exit 0 / exit 0 | exit 1 / exit 1 |
+| clean: stock `verify` / `check` | exit 0 / exit 0 | exit 0 / exit 0 |
+
+On the new squash clone (branch commits and `2cac67c` absent):
+- `reissue_o18.py verify`: OK;
+- `test_reissue_o18.py`: 62/62 OK in 42 s;
+- `test_reissue_o16.py`: 11/11 OK;
+- `test_dc2_reissue_o17.py`: 14/14 OK.
 
 ## For stage E (breaking; not done here)
 

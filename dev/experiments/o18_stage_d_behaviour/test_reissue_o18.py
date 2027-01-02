@@ -11,6 +11,12 @@ pre-run manifest, D-C2.2), which no later digest covers, so only the
 complete rebuilt record can catch them. Each baseline (no tampering) must pass; every tampered case must
 fail. The full `verify` (which also re-hashes every entry and verifies the
 O16 and O17 issues at BASE) is run separately.
+
+StockToolTests: the stock dc2_reissue_manifest.py defers its verify and
+check to this tool for the O18 fifth issue, and still fails a tampered one.
+AuthorizedStateTests (post-merge fix): the rebuild reads only BASE plus the
+pinned blobs, never the recorded branch revision (which a squash merge
+drops), and the cat-file transport returns the same bytes as `git show`.
 """
 import json
 import os
@@ -300,6 +306,176 @@ class DC22Tests(unittest.TestCase):
         self.assertTrue(o.REACH_ALLOWED)
         for (f, k), (n, why) in o.REACH_ALLOWED.items():
             self.assertTrue(n >= 1 and len(why) > 40, (f, k))
+
+
+class StockToolTests(DC22Tests.__base__):
+    """the stock dc2_reissue_manifest.py defers the fifth issue to this tool
+    (keyed on the fifth record's stage and tool) and still fails a tampered one"""
+
+    setUp, tearDown, man, put = DC22Tests.setUp, DC22Tests.tearDown, DC22Tests.man, DC22Tests.put
+
+    def test_stock_verify_defers_ok(self):
+        self.assertIs(t._o18(), o)
+        self.assertEqual(t.verify(REV), [])
+
+    def test_stock_check_defers_ok(self):
+        self.assertEqual(t.check_issue(REV), [])
+
+    def test_stock_verify_forged_fifth_record(self):
+        man = self.man()
+        man["reissues"][-1]["checkedRevision"] = "0" * 40
+        self.put(man)
+        self.assertTrue(any("complete expected fifth issue" in b for b in t.verify(REV)))
+
+    def test_stock_check_changed_entry(self):
+        man = self.man()
+        rel = next(r for r in man["files"] if r not in o.PINNED)
+        self.over[rel] = b"tampered\n"
+        self.assertTrue(any(rel in b for b in t.check_issue(REV)))
+
+    def test_stock_no_deferral_without_o18_record(self):
+        man = self.man()
+        man["reissues"][-1]["tool"] = "somewhere/else.py"
+        self.assertFalse(t._o18_issue(man))
+        self.put(man)
+        self.assertTrue(t.verify(REV))
+
+
+    # review of 7a3dbd0, finding 1: a forged O18 record must not trigger or
+    # satisfy a weaker check; the file map comes from BASE plus the pins
+    def test_stock_check_fake_o18_record_empty_files(self):
+        man = self.man()
+        man["files"] = {}
+        man["reissues"][-1] = {"stage": "O18", "tool": t.O18_TOOL}
+        self.put(man)
+        self.assertTrue(t._o18_issue(man))
+        self.assertTrue(t.check_issue(REV))
+        self.assertTrue(t.check_issue(REV, 5))
+        self.assertTrue(any("missing from the committed manifest" in b for b in o.dc22_state(REV)))
+        self.assertTrue(t.verify(REV))
+
+    def test_state_dropped_entry(self):
+        man = self.man()
+        del man["files"]["src/quaidsdata.src"]
+        self.put(man)
+        self.assertTrue(any("src/quaidsdata.src missing" in b for b in o.dc22_state(REV)))
+        self.assertTrue(t.check_issue(REV))
+
+    def test_state_extra_entry(self):
+        man = self.man()
+        man["files"]["dev/extra.txt"] = "0" * 64
+        self.put(man)
+        self.assertTrue(any("extra entry dev/extra.txt" in b for b in o.dc22_state(REV)))
+
+    def test_state_unpinned_change_with_updated_digest(self):
+        rel = "src/quaidsdata.src"
+        self.assertNotIn(rel, o.PINNED)
+        self.over[rel] = _real_tblob(REV, rel) + b"\n// changed\n"
+        man = self.man()
+        man["files"][rel] = t.sha(self.over[rel])
+        self.put(man)
+        bad = o.dc22_state(REV)
+        self.assertTrue(any(f"entry {rel} is not the expected digest" in b for b in bad), bad)
+        self.assertTrue(any(f"hash mismatch {rel}" in b for b in bad), bad)
+        self.assertTrue(t.check_issue(REV))
+        self.assertTrue(t.check_issue(REV, 5))
+
+    # finding 2: the retained v1-r3 copies must be the BASE copies
+    def test_stock_verify_r3_deleted(self):
+        self.over[f"{o.DC22}/FREEZE_MANIFEST.r3.json"] = None
+        bad = t.verify(REV)
+        self.assertTrue(any("FREEZE_MANIFEST.r3.json missing" in b for b in bad), bad)
+        self.assertTrue(t.check_issue(REV))
+
+    def test_stock_verify_all_retained_hidden(self):
+        for rel in o.DC22_RETAINED:
+            self.over[rel] = None
+        bad = t.verify(REV)
+        for rel in o.DC22_RETAINED:
+            self.assertTrue(any(f"{rel} missing" in b for b in bad), rel)
+
+    def test_stock_verify_r1_altered(self):
+        rel = f"{o.DC22}/FREEZE_MANIFEST.r1.json"
+        self.over[rel] = _real_tblob(REV, rel).replace(b"{", b"{ ", 1)
+        self.assertTrue(any("r1.json at HEAD differs from BASE" in b for b in t.verify(REV)))
+
+    def test_retained_copies_ok(self):
+        self.assertEqual(o.dc22_retained(REV), [])
+
+
+class AuthorizedStateTests(unittest.TestCase):
+    """the rebuild needs only BASE and the pinned blobs, never a branch commit"""
+
+    def test_state_is_base_plus_pins(self):
+        head, probs = o.authorized_state()
+        self.assertEqual(probs, [])
+        self.assertEqual(o.GIT("rev-parse", head + "^").strip(), o.BASE)
+        self.assertEqual(sorted(o.GIT("diff", "--name-only", o.BASE, head).split()), sorted(o.PINNED))
+        for rel, pin in o.PINNED.items():
+            self.assertEqual(o.GIT("rev-parse", f"{head}:{rel}").strip(), pin["blob"])
+
+    def test_no_recorded_or_branch_revision_read(self):
+        seen = []
+        real = {mod: mod.git for mod in (m, t, o.o16.m)}
+
+        def spy(*a, **k):
+            seen.append(a)
+            return o.GIT(*a, **k)
+        try:
+            for mod in real:
+                mod.git = spy
+            o.GIT._memo.clear()
+            o.GIT._cat.clear()
+            m._blob_cache.clear()
+            o.install()
+            self.assertEqual(o.chain_verify_rebuild(REV), [])
+            self.assertEqual(o.dc22_verify(REV), [])
+        finally:
+            for mod, g in real.items():
+                mod.git = g
+        self.assertTrue(seen)
+        for a in seen:
+            self.assertFalse(any(o.RECORDED_REVISION[:7] in x for x in a), a)
+
+    def test_missing_pinned_blob_is_reported(self):
+        saved, state = o.PINNED["src/quaidstrend.src"]["blob"], o.GIT.state
+        try:
+            o.PINNED["src/quaidstrend.src"]["blob"] = "0" * 40
+            o.GIT.state = None
+            head, probs = o.authorized_state()
+            self.assertIsNone(head)
+            self.assertTrue(any("src/quaidstrend.src" in p for p in probs))
+            self.assertTrue(any("authorized state" in b for b in o.chain_verify_rebuild(REV)))
+        finally:
+            o.PINNED["src/quaidstrend.src"]["blob"] = saved
+            o.GIT.state = state
+
+    def test_fast_git_matches_subprocess(self):
+        import subprocess
+
+        def plain(*a):
+            r = subprocess.run(["git", *a], cwd=o.ROOT, capture_output=True)
+            return r.stdout if r.returncode == 0 else None
+
+        specs = [f"{o.BASE}:{r}" for r in ("src/quaids.src", "tests/fixtures/g0/g0_print_golden.txt",
+                                            "dev/experiments/dc2_size_power_d2/FREEZE_MANIFEST.json",
+                                            "src/no_such_file.src")]
+        specs += [f"{REV}:{r}" for r in ("src/quaidsrobust.src", o.R4_COPY)]
+        specs += [f"{REV}:{r}" for r in o.GIT("ls-tree", "-r", "--name-only", REV, "--", "tests/fixtures/g0/").split()]
+        for s in specs:
+            want = plain("show", s)
+            try:
+                got = o.GIT("show", s, binary=True)
+            except subprocess.CalledProcessError:
+                got = None
+            self.assertEqual(got, want, s)
+            want = plain("rev-parse", s)
+            try:
+                got = o.GIT("rev-parse", s).encode()
+            except subprocess.CalledProcessError:
+                got = None
+            self.assertEqual(got, want, s)
+        self.assertEqual(o.GIT("rev-parse", REV).strip(), plain("rev-parse", REV).decode().strip())
 
 
 class GoldenTests(unittest.TestCase):

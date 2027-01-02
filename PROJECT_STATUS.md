@@ -9,6 +9,13 @@ _Last updated: 2027-01-01 (fresh-user audit stage D on `ec78/stage-d-behaviour`;
 
 ## Current Objective
 
+**Stage D post-merge fix (2027-01-01, branch `ec78/o18-postmerge-fix` from
+`4e447ab`, not pushed):** the O18 verifier depended on the branch commit
+`2cac67c`, which the squash merge dropped. It now rebuilds from BASE plus
+the pinned blobs. The stock D-C2.2 tool defers the fifth issue to it, and
+the O18 tests run in about 20 s. Verified on a simulated squash clone; see
+`STAGE_D_RUN.md` "Post-merge fix".
+
 **In progress (2027-01-01): fresh-user audit stage D, behaviour changes**
 (branch `ec78/stage-d-behaviour` from `master` `177816f`; committed, not
 pushed, no PR). `quaidsSlutzky()` fixed for asymmetric gamma; U8
