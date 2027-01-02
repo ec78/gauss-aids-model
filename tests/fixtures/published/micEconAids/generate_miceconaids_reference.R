@@ -25,6 +25,10 @@ b86Path <- file.path(pub, "blanciforti86_food32.csv")
 outPath <- file.path(here, "miceconaids_reference.json")
 scriptPath <- file.path(here, "generate_miceconaids_reference.R")
 
+lfSha <- function(path) {
+  b <- readBin(path, "raw", file.info(path)$size)
+  digest(b[b != as.raw(13)], algo = "sha256", serialize = FALSE)
+}
 foodSha <- digest(file = foodPath, algo = "sha256")
 stopifnot(foodSha == "fa393d6c90c9468a344434a1ce7edadf39dd238923fc29231726beb0d684e6e4")
 
@@ -97,7 +101,11 @@ out <- list(
                   jsonlite = pkgv("jsonlite"), digest = pkgv("digest")),
   inputs = list(
     food_dta_sha256 = foodSha,
-    blanciforti86_csv_sha256 = digest(file = b86Path, algo = "sha256"),
+    # The CSV is text (git text=auto): the committed blob is LF, a Windows
+    # checkout with core.autocrlf is CRLF. Record the LF form, which equals
+    # the committed blob in every checkout, and the raw checkout bytes.
+    blanciforti86_csv_sha256_lf = lfSha(b86Path),
+    blanciforti86_csv_sha256_checkout_raw = digest(file = b86Path, algo = "sha256"),
     blanciforti86_csv_vs_package_max_abs_diff = b86CsvMaxDiff),
   notes = c(
     "hom = TRUE, sym = TRUE for every run; expenditure exogenous (SUR, systemfit defaults: one-step FGLS).",

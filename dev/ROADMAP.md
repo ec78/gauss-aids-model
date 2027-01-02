@@ -365,11 +365,16 @@ decisions in [`SOURCING.md`](experiments/e2_data_sourcing/SOURCING.md)
 section 7: `food.dta` committed with attribution in
 `tests/fixtures/published/poi_food/`, QUAIDS reference Poi 2002/2008,
 ENIGH as the real-data holdout, EASI data deferred to C7,
-`food_consumption.dta` noted for C3). E3 done pending review (branch
-`ec78/e3-open-references`: `micEconAids` AIDS references, transcribed
-Poi 2002/2008 and [R] nlsur tables, and an independent Python QUAIDS
-replica that reproduces them, under `tests/fixtures/published/`; the
-GAUSS-side comparison is a separate follow-up). E4 not started. Real data: Blanciforti86 (R and Python references, LA-AIDS and
+`food_consumption.dta` noted for C3). E3 partly done: the reference numbers are
+ready for review (branch `ec78/e3-open-references`: `micEconAids` AIDS
+references, transcribed Poi 2002/2008 and [R] nlsur tables, and an
+independent Python QUAIDS replica that reproduces them, under
+`tests/fixtures/published/`; max abs differences 5.5e-8 for coefficients,
+5e-8 for Gauss-Newton SEs, 3.5e-7 for Poi 2002 Hessian SEs). Still to do
+in E3: the ENIGH fetch and derived committed subset
+([`SOURCING.md`](experiments/e2_data_sourcing/SOURCING.md) section 7,
+decision 3). The GAUSS-side comparison is a separate follow-up. E4 not
+started. Real data: Blanciforti86 (R and Python references, LA-AIDS and
 iterated AIDS only). The small-sample panel (U7) and real-data holdout (U8)
 of the symmetry protocol were not run. QUAIDS reference: E3 (above).
 

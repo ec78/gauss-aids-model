@@ -51,7 +51,7 @@
       "source": "StataCorp. Stata 19 Base Reference Manual, [R] nlsur, Example 5 'Fitting the basic AIDS model using nlsur', pages 15-18 of https://www.stata.com/manuals/rnlsur.pdf (downloaded 2027-01-02, sha256 39f729b658ee5c25657723bcb7d3635933ed2fa83320f21cdc5cfb3654147efc). Table on page 18; lincom for alpha4 on page 18.",
       "model": "AIDS (QUAIDS with lambda = 0), translog index, alpha0 = 5, iterated FGNLS",
       "se_type": "nlsur default, as above",
-      "note": "The printed iteration log stops at parameter change 2.18e-06 (FGNLS iteration 3), so the published point estimates carry that much convergence error on top of display rounding.",
+      "note": "The printed iteration log reports a parameter change of 2.18e-06 at its last iteration (FGNLS iteration 3). That is the last step size only and does not measure the remaining estimation error.",
       "equation_stats": {
         "w1": {"rmse": 0.1333175, "uncentered_r2": 0.9017},
         "w2": {"rmse": 0.1024166, "uncentered_r2": 0.8480},

@@ -358,8 +358,10 @@ deprecated) are kept.
   [R] nlsur Example 5 AIDS tables on `food.dta`, transcribed with page
   references. `tests/fixtures/published/replica_quaids/`: an independent
   Python QUAIDS/AIDS replica (iterated FGNLS = ML) that reproduces all three
-  tables to display rounding (coefficients within 5.5e-8; Gauss-Newton SEs
-  within 5e-8; Poi 2002 Hessian SEs within 3.5e-7). No GAUSS comparison yet.
+  tables. Measured max abs differences: coefficients 5.5e-8, Gauss-Newton
+  SEs 5e-8, Poi 2002 Hessian SEs 3.5e-7 (the last is not display
+  rounding). No GAUSS comparison yet. The ENIGH fetch and derived subset
+  (E2 decision 3) are still to do.
 - **LA-AIDS needs both switches.** Every LA-AIDS recipe and tier table
   now sets `aCtl.linear = 1` *and* `aCtl.maxiter = 1`. With the default
   `aCtl.linear = 0`, `aCtl.maxiter = 1` fits a one-step Stone-index

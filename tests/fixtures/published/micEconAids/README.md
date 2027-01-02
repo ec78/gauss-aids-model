@@ -30,7 +30,12 @@ micEconAids's `coef$stat` table (estimate and SE for every parameter of
 all K equations).
 
 **Data.** Blanciforti86 is taken from the package and checked equal (max
-abs diff 0) to `../blanciforti86_food32.csv`. `food.dta` is read with
+abs diff 0) to `../blanciforti86_food32.csv`. That CSV is a text file (git `text=auto`):
+its committed blob is LF, but a Windows checkout with `core.autocrlf` has
+CRLF. The JSON records `blanciforti86_csv_sha256_lf` (sha256 of the file
+with CR bytes removed, `0278e4f0...c6333d`, equal to the committed blob in
+any checkout) and `blanciforti86_csv_sha256_checkout_raw` (raw bytes of
+the checkout the script ran on, `79f82bb6...b885e9` for a CRLF checkout). `food.dta` is read with
 `haven`; prices and expenditure are rebuilt as `exp(lnp1..4)` and
 `exp(lnexp)` so that micEconAids's internal logs equal the stored
 regressors used by Poi and [R] nlsur.

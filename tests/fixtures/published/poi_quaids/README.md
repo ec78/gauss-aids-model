@@ -31,16 +31,25 @@ Poi (2008) and [R] nlsur print the same symmetric entries as `g12`, `g13`,
   `6a084c0294cce73ff192332a27547d7aea4b1b0317be3d54a9c5990dcdd54296`) and
   `https://www.stata.com/manuals/rnlsur.pdf` (sha256
   `39f729b658ee5c25657723bcb7d3635933ed2fa83320f21cdc5cfb3654147efc`).
-- Every one of the 112 transcribed numbers was then found as a literal
-  token in a PyMuPDF text extraction of the same PDFs (110 by script; the
-  two `-.0000235` entries by eye, because Python prints them as
-  `-2.35e-05`). The E2 text extracts agree.
+- The JSON holds 115 result values: 100 estimates and SEs (the `coef`
+  entries of the three tables), 12 equation statistics (RMSE and
+  uncentered R-sq for three equations in two tables) and 3 scalars from
+  Poi (2002) (log likelihood 13093.487, Wald chi2 0.58, p 0.9020). Degrees
+  of freedom and page metadata are not counted.
+- A script found 110 of the 112 estimates, SEs and equation statistics as
+  literal tokens in a PyMuPDF text extraction of the same PDFs. The two
+  `-.0000235` entries (lambda2 in Poi 2002 and Poi 2008) were found by
+  eye, because Python prints them as `-2.35e-05`. The 3 scalars were
+  checked separately by searching the Poi (2002) extraction for
+  `13093.487`, `0.58` and `0.9020`; each occurs there. The E2 text extracts
+  agree.
 - Stata prints about 7 significant digits, so each point estimate carries
   a display rounding of up to 5e-8 (half a unit in the 7th decimal place).
-- [R] nlsur's iteration log stops at parameter change 2.18e-06, and Poi
-  (2002) prints alpha1 = .3136616 where Poi (2008) prints .3136617 for the
-  same estimate. So the published numbers also carry Stata's convergence
-  error, which can move the last printed digit.
+- [R] nlsur's iteration log reports a parameter change of 2.18e-06 at its
+  last FGNLS iteration. That is the size of the last step only; it does
+  not measure the remaining estimation error. Poi (2002) prints alpha1 =
+  .3136616 where Poi (2008) prints .3136617 for the same estimate, so the
+  published last digit can depend on where Stata stopped.
 
 ## What reproduces, and to what precision
 
@@ -53,17 +62,25 @@ Reproduced by the independent Python replica in `../replica_quaids/`
 | Poi (2008) QUAIDS ifgnls, 15 params | 5.49e-8 (beta1) | 4.3e-8 with Gauss-Newton SEs | RMSE diff 2.5e-8; uncentered R-sq diff 3.7e-5 (printed to 4 decimals) |
 | [R] nlsur Example 5 AIDS, 13 params | 4.8e-8 | 4.7e-8 with Gauss-Newton SEs | RMSE diff 3.0e-8; R-sq diff 4.9e-5 |
 
-- **Point estimates and Gauss-Newton SEs reproduce to display rounding.**
-  Only alpha1 and beta1 exceed 5e-8, by under 5e-9: at the replica's fully
-  converged optimum they sit almost exactly on a rounding boundary (alpha1
-  = .31366165498), which is where Poi (2002) and Poi (2008) themselves
+**Measured bounds, stated separately (use these, not "display rounding",
+when setting test tolerances):**
+
+- **Coefficients: max abs diff 5.5e-8** over all three tables. This is
+  slightly above the 5e-8 half-unit display rounding: alpha1 (Poi 2002,
+  5.498e-8) and beta1 (Poi 2002 and 2008, 5.49e-8) exceed it. At the
+  replica's converged optimum these two sit close to a rounding boundary
+  (alpha1 = .31366165498), where Poi (2002) and Poi (2008) themselves
   print different last digits.
-- **Poi (2002)'s Hessian SEs reproduce to about 3.5e-7 absolute (4e-5
-  relative), not to display rounding.** Stata's `ml d0` builds the Hessian
-  by numerical differences. The replica's Hessian (central differences of
-  an analytic score) is stable to 1e-11 across steps 1e-5 to 1e-7, so the
-  remaining gap is attributed to Stata's numerical Hessian. Compare SEs of
-  this type with a relative tolerance of about 1e-4.
+- **Gauss-Newton SEs: max abs diff 5e-8** (4.3e-8 for Poi 2008, 4.7e-8
+  for nlsur Example 5).
+- **Poi (2002) Hessian SEs: max abs diff 3.5e-7** (beta1, 3.44e-7, about
+  seven half-units at seven decimal places; max relative diff 3.9e-5).
+  These do not reproduce to display rounding. Repeating the replica's
+  Hessian (central differences of an analytic score) at steps 1e-5, 1e-6
+  and 1e-7 changes any SE by at most 2.12e-10 (lambda3), which is tiny
+  next to the gap. Stata's `ml d0` numerical differentiation is a
+  plausible explanation, but this comparison cannot isolate the cause.
+  Compare SEs of this type with a relative tolerance of about 1e-4.
 - The log likelihood (printed to 3 decimals) and the Wald statistic
   (2 decimals) reproduce to their printed precision.
 - **Not reproducible as published:** Poi (2012), *Stata Journal* 12(3)

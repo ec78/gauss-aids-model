@@ -3,7 +3,7 @@
   "generator_sha256": "ebc3d460096c0184af182b135dc1228b18f235be968f63fc444cef74ffdca4f2",
   "author": "Claude agent (roadmap E3); independent of src/ (see README.md)",
   "data_sha256": "fa393d6c90c9468a344434a1ce7edadf39dd238923fc29231726beb0d684e6e4",
-  "targets_sha256": "b95930593e6d1acbc5af5b603b7c10f3539e481d3339ffbee6a64323340b6982",
+  "targets_sha256": "26c5a6fc1951ab31e3bae9570000510129b11ee319942db85361fa2fa16575bf",
   "N": 4048,
   "versions": {
     "python": "3.12.0",

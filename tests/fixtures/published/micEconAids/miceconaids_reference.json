@@ -1,6 +1,6 @@
 {
   "generator": "tests/fixtures/published/micEconAids/generate_miceconaids_reference.R",
-  "generator_sha256": "62942b8f79c11993d682fa007aab18d1ed2373f7d3702c2719a1e1eea9b753aa",
+  "generator_sha256": "63f7b635e211cc0b2c610f7055e2c6fd7ed9ad080d42f50363745266f11d189a",
   "r_version": "R version 4.5.0 (2025-04-11 ucrt)",
   "packages": {
     "micEconAids": "0.6.20",
@@ -12,7 +12,8 @@
   },
   "inputs": {
     "food_dta_sha256": "fa393d6c90c9468a344434a1ce7edadf39dd238923fc29231726beb0d684e6e4",
-    "blanciforti86_csv_sha256": "79f82bb69df5ae4e64ba18f1aa159f4f7da120b8f17ff4e98c5c8e2174b885e9",
+    "blanciforti86_csv_sha256_lf": "0278e4f0011ae41f6122502ca196342be6d53afee0039e503ed3f89d8bc6333d",
+    "blanciforti86_csv_sha256_checkout_raw": "79f82bb69df5ae4e64ba18f1aa159f4f7da120b8f17ff4e98c5c8e2174b885e9",
     "blanciforti86_csv_vs_package_max_abs_diff": 0
   },
   "notes": ["hom = TRUE, sym = TRUE for every run; expenditure exogenous (SUR, systemfit defaults: one-step FGLS).", "stat_names/estimate/std_error list all K equations' parameters (K-th recovered by micEconAids).", "gamma is the K x K matrix, row-major as printed by R (gamma[i][j] = gamma_ij).", "IL = iterated linear least squares (Blundell-Robin 1999): translog index re-evaluated at the previous coefficients; its fixed point is not the nonlinear ML estimate."],
