@@ -15,7 +15,11 @@
 
 /*******************************************************************************
 **
-** QUAIDSFULL
+** QUAIDSFULL -- DEPRECATED (0.8.0, removal 1.0.0). Use quaidsFullFit()
+** (quaidsdata.src): the same fit, with the matrix API's argument order
+** (shifters second), weight= and the column names. quaidsFull() keeps its
+** signature and its results (default W1.. names) and prints a one-time
+** notice.
 **
 ** Purpose:   estimate a (Q)AIDS demand system from a GAUSS dataframe by
 **            column name instead of assembling the w/intcpt/prices/totexp/
@@ -60,6 +64,8 @@
 proc (struct quaidsOut) = quaidsFull(data, shareVars, priceVars, totexpVar, instrVars, extraVars, aCtl);
 
     local w, prices, totexp, instr, intcpt;
+
+    _quaidsDeprecated("quaidsFull()", "quaidsFullFit(data, shareVars, extraVars, priceVars, totexpVar, instrVars, aCtl, weight=0)");
 
     if rows(shareVars) /= rows(priceVars);
         errorlog "quaidsFull: shareVars and priceVars must be the same length (one price column per share column, in matching order).";

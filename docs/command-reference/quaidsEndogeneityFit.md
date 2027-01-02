@@ -35,9 +35,10 @@ eOut = quaidsEndogeneityFit(w, intcpt, prices, totexp, instr, aCtl, clusterId=my
 | Field | Meaning |
 | --- | --- |
 | `mode`, `model`, `n` | `"iv"` or `"exogenous"` (from `aCtl`); `"LA-AIDS"`/`"Stone QUAIDS"`/`"AIDS"`/`"QUAIDS"`; number of goods |
-| `testValid`, `testReason` | `1` if the test was computed; otherwise why not (`"IV fit did not converge"`, `"auxiliary IV fit did not converge"`, `"u-block covariance not positive definite"`) |
-| `stat`, `pval`, `df` | classical Wald chi-square on the `u` coefficients (uses the IV fit's `bestV`), p-value, `n-1` |
-| `robustValid`, `robustType`, `robustStat`, `robustPval`, `robustReason` | robust Wald: **not reported in this release** (`robustValid = 0`, statistics missing, `robustReason` says why); `robustType` is what it would be (`"HC1"`/`"CR1"`) |
+| `endogTestValid`, `endogTestReason` | `1` if the test was computed; otherwise why not (`"IV fit did not converge"`, `"auxiliary IV fit did not converge"`, `"u-block covariance not positive definite"`) |
+| `endogTestStat`, `endogTestPval`, `endogTestDf` | classical Wald chi-square on the `u` coefficients (uses the IV fit's `bestV`), p-value, `n-1` |
+| `endogRobustValid`, `endogRobustType`, `endogRobustStat`, `endogRobustPval`, `endogRobustReason` | robust Wald: **not reported in this release** (`endogRobustValid = 0`, statistics missing, `endogRobustReason` says why); `endogRobustType` is what it would be (`"HC1"`/`"CR1"`) |
+| `testValid`, `testReason`, `stat`, `pval`, `df`, `robustValid`, `robustType`, `robustStat`, `robustPval`, `robustReason` | **deprecated (0.8.0, removal 1.0.0)** short names of the ten fields above, with the same values. The `endogTest*`/`endogRobust*` names are the ones `quaidsOut` and `quaidsWorkflowOut` use. A field read cannot print a notice. |
 | `ivConverged`, `ivIterations` | convergence of the IV fit the test uses |
 | `uCoef`, `uSE` | `(n-1) x 1` `u` coefficients of that fit and their classical standard errors |
 | `weakValid`, `weakNinst`, `weakPartialF`, `weakPartialFPval`, `weakPartialFDf1`, `weakPartialFDf2`, `weakRobustF`, `weakRobustFPval`, `weakRobustType`, `weakPartialRsq`, `weakSyCritSize`, `weakSyCritBias`, `weakWeak10Size`, `weakPrimaryStat` | the [quaidsWeakIVFit](quaidsWeakIVFit.md) fields, with a `weak` prefix |
@@ -68,13 +69,11 @@ Size and power evidence and its limits: see
 ## Examples
 
 ```gauss
-aCtl = quaidsControlCreate();
-aCtl.linear = 1;
-aCtl.maxiter = 1;                                   // LA-AIDS
+aCtl = quaidsSetModel(quaidsControlCreate(), "la-aids");   // LA-AIDS (Stable)
 eOut = quaidsEndogeneityFit(w, intcpt, prices, totexp, instr, aCtl);
 call printQuaidsEndogeneity(eOut);
 
-if eOut.testValid == 1 and eOut.pval < .05;
+if eOut.endogTestValid == 1 and eOut.endogTestPval < .05;
     print "Exogeneity rejected at 5%: keep the IV estimator.";
 endif;
 ```

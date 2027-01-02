@@ -24,8 +24,10 @@ None.
   [quaidsTVPFit](quaidsTVPFit.md)). Set to `0` to return only the
   filtered (real-time-causal) path, skipping the full-sample smoother.
 - `othnam` - `0` by default: auto-generated `W1..Wn` good names. Set to
-  a legacy character matrix of `n` names to override. Unlike
-  `quaidsControl.othnam` (`string`-typed, defaults to `""`), this field is
+  a legacy character matrix of `n` names to override. Unlike the
+  deprecated `quaidsControl.othnam` (`string`-typed, defaults to `""`;
+  `quaidsControl` now names goods with `goodNames`, set by
+  [quaidsSetControlNames](quaidsSetControlNames.md)), this field is
   `matrix`-typed and defaults to `0` -- a `string`-typed field was found
   to reject a real character-matrix assignment (`error G0071 : Type
   mismatch`), so this field uses the same `matrix` type every output

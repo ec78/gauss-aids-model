@@ -16,7 +16,7 @@ call printQuaids(qOut);
 ## Parameters
 
 - `qOut` (*`quaidsOut` structure*) - the result of
-  [quaidsFit](quaidsFit.md) or [quaidsFull](quaidsFull.md).
+  [quaidsFit](quaidsFit.md) or [quaidsFullFit](quaidsFullFit.md).
 
 ## Returns
 

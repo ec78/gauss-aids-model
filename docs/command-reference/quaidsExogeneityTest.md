@@ -72,9 +72,7 @@ does not establish exogeneity: check the first-stage partial F
 ## Examples
 
 ```gauss
-aCtl = quaidsControlCreate();
-aCtl.linear = 1;
-aCtl.maxiter = 1;                         // LA-AIDS
+aCtl = quaidsSetModel(quaidsControlCreate(), "la-aids");   // LA-AIDS (Stable)
 qOut = quaidsFit(w, intcpt, prices, totexp, instr, aCtl);
 
 { stat, pval, df } = quaidsExogeneityTest(qOut);

@@ -24,7 +24,7 @@ is no iteration that can fail to converge. Both switches are needed:
 (iterated QUAIDS), so `maxiter = 1` on its own fits the quadratic
 Stone-index model, labelled `"Stone QUAIDS"` in `qOut.model`, which is
 Experimental and not LA-AIDS. The examples impose homogeneity with the
-setter, `aCtl = quaidsSetHomogeneity(aCtl, 1);`.
+setter, `aCtl = quaidsSetRestrictions(aCtl, "homogeneity+symmetry");`.
 
 Three examples choose an iterated model, and say why where they do it:
 
@@ -76,7 +76,7 @@ procedure, see the [Troubleshooting guide](../docs/TROUBLESHOOTING_GUIDE.md#libr
 | --- | --- | --- | --- | --- |
 | 00 | [`00_real_data_quickstart.e`](00_real_data_quickstart.e) | `loadd()`, `quaidsPreflight`, `quaidsFit`/`printQuaids`, `quaidsElasFit`, a real published-data comparison against an independent R reference, and a plain-text results export -- all against real Blanciforti86 food-consumption data | LA-AIDS | -- |
 | 01 | [`01_basic_estimation.e`](01_basic_estimation.e) | `quaidsControlCreate`, `quaidsFit`/`printQuaids`, `quaids()`, the model switches and support tiers, and the checks an iterated QUAIDS fit needs (`quaidsStabilityDiagnostics`, `quaidsStabilityMultiStart`) | LA-AIDS, then QUAIDS | -- |
-| 02 | [`02_dataframe_input.e`](02_dataframe_input.e) | `quaidsFull()` -- selecting columns from a named-column dataframe instead of assembling matrices by hand | LA-AIDS | -- |
+| 02 | [`02_dataframe_input.e`](02_dataframe_input.e) | `quaidsFullFit()` -- selecting columns from a named-column dataframe instead of assembling matrices by hand | LA-AIDS | -- |
 | 03 | [`03_preflight_diagnostics.e`](03_preflight_diagnostics.e) | `quaidsPreflight`/`printQuaidsPreflight` -- a warning, a second warning, and a hard failure | LA-AIDS | -- |
 | 04 | [`04_hypothesis_tests.e`](04_hypothesis_tests.e) | `quaidsHomogeneityTest`, `quaidsJointTest`, `quaidsQuadraticTest` | LA-AIDS, then QUAIDS | -- |
 | 05 | [`05_elasticities_shares_slutzky.e`](05_elasticities_shares_slutzky.e) | `quaidsElasFit`, `quaidsSharesFit`, `quaidsSlutzky` at the mean and a counterfactual price scenario | LA-AIDS | -- |
@@ -86,7 +86,7 @@ procedure, see the [Troubleshooting guide](../docs/TROUBLESHOOTING_GUIDE.md#libr
 | 09 | [`09_replicate_weights.e`](09_replicate_weights.e) | `quaidsReplicateWeightFit`/`printQuaidsReplicateWeight` -- a hand-built JK1 delete-one-cluster design | LA-AIDS | -- |
 | 10 | [`10_curvature_imposition.e`](10_curvature_imposition.e) | `quaidsCurvatureFit` (AIDS and QUAIDS), `quaidsCurvatureBootstrapFit`, `quaidsCurvatureBootstrapCI` | iterated AIDS and QUAIDS | `optmt` |
 | 11 | [`11_survey_weighted_estimation.e`](11_survey_weighted_estimation.e) | `quaidsFit`'s `weight=` argument, `quaidsSurveyWorkflowFit` -- naive vs. weighted estimation on an informatively-sampled dataset | LA-AIDS | -- |
-| 12 | [`12_applied_workflow.e`](12_applied_workflow.e) | `quaidsWorkflowFit`/`quaidsWorkflowScenarioFit` -- preflight, fit, shares/elasticities, robust SE, and a CV/EV scenario in one call | LA-AIDS | -- |
+| 12 | [`12_applied_workflow.e`](12_applied_workflow.e) | `quaidsWorkflowFit`/`quaidsWorkflowWelfareFit` -- preflight, fit, shares/elasticities, robust SE, and a CV/EV scenario in one call | LA-AIDS | -- |
 | 13 | [`13_pubtable_reporting.e`](13_pubtable_reporting.e) | `ptFromQuaids`, `ptTablesFromQuaidsElas`, `ptTablesFromQuaidsWorkflow` -- LaTeX/Markdown/CSV export | LA-AIDS | `pubtable` |
 | 14 | [`14_tvp_aids_estimation.e`](14_tvp_aids_estimation.e) | `quaidsTVPFit`/`printQuaidsTVP`, `quaidsTVPControlCreate`, `quaidsTVPElasFit`, `quaidsTVPDiagnostics` -- genuine time-varying-parameter AIDS estimation, filtered vs. smoothed paths, and the cheap post-fit diagnostic (the expensive multi-start diagnostic is documented but not run) | LA-AIDS, then TVP | `sslib` |
 | 15 | [`15_exogenous_and_endogeneity.e`](15_exogenous_and_endogeneity.e) | `quaidsWeakIVFit`/`printQuaidsWeakIV`, `quaidsExogeneityTest`, `quaidsEndogeneityFit`/`printQuaidsEndogeneity`, `quaidsSetExpenditureMode`/`quaidsGetExpenditureMode` -- weak-instrument statistics, the expenditure-endogeneity test on an IV fit, and the opt-in exogenous-expenditure mode with its warning (Experimental) | LA-AIDS | -- |

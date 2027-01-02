@@ -10,7 +10,6 @@
     "deprecated_removal": "not-before-1.0.0"
   },
   "supported_procedures": [
-    "getDefaultQuaidsControl",
     "printQuaids",
     "printQuaidsCurvature",
     "printQuaidsCurvatureBootstrap",
@@ -54,11 +53,10 @@
     "quaidsEvalPoint",
     "quaidsExogeneityTest",
     "quaidsFit",
-    "quaidsFull",
     "quaidsFullData",
     "quaidsFullFit",
     "quaidsGetExpenditureMode",
-    "quaidsGetHomogeneity",
+    "quaidsGetRestrictions",
     "quaidsHomogeneityTest",
     "quaidsHouseholdWelfareFit",
     "quaidsJointTest",
@@ -77,9 +75,11 @@
     "quaidsScenarioPrice",
     "quaidsScenarioSpecific",
     "quaidsScenarioWorkflowFit",
+    "quaidsSetControlNames",
     "quaidsSetExpenditureMode",
-    "quaidsSetHomogeneity",
+    "quaidsSetModel",
     "quaidsSetNames",
+    "quaidsSetRestrictions",
     "quaidsSharesFit",
     "quaidsSlutzky",
     "quaidsSlutzkyFit",
@@ -102,8 +102,8 @@
     "quaidsWelfareIncidence",
     "quaidsWelfareIncidenceFit",
     "quaidsWorkflowFit",
-    "quaidsWorkflowScenarioFit",
     "quaidsWorkflowTier",
+    "quaidsWorkflowWelfareFit",
     "quaidsZeroFit"
   ],
   "optional_modules": [
@@ -176,15 +176,50 @@
       "name": "quaidsElas_",
       "status": "deprecated",
       "replacement": "quaidsElasFit",
-      "removal": "not-before-1.0.0"
+      "removal": "1.0.0"
+    },
+    {
+      "name": "getDefaultQuaidsControl",
+      "status": "deprecated",
+      "replacement": "quaidsControlCreate",
+      "deprecated": "0.8.0",
+      "removal": "1.0.0"
+    },
+    {
+      "name": "quaidsSetHomogeneity",
+      "status": "deprecated",
+      "replacement": "quaidsSetRestrictions",
+      "deprecated": "0.8.0",
+      "removal": "1.0.0"
+    },
+    {
+      "name": "quaidsGetHomogeneity",
+      "status": "deprecated",
+      "replacement": "quaidsGetRestrictions",
+      "deprecated": "0.8.0",
+      "removal": "1.0.0"
+    },
+    {
+      "name": "quaidsFull",
+      "status": "deprecated",
+      "replacement": "quaidsFullFit",
+      "deprecated": "0.8.0",
+      "removal": "1.0.0"
+    },
+    {
+      "name": "quaidsWorkflowScenarioFit",
+      "status": "deprecated",
+      "replacement": "quaidsWorkflowWelfareFit",
+      "deprecated": "0.8.0",
+      "removal": "1.0.0"
     }
   ],
   "internal_procedures": [
     "quantile",
-    "printQuaidsScenarioCompare",
-    "quaidsScenarioBootstrapFit",
-    "quaidsScenarioCompare",
-    "quaidsScenarioReplicateFit"
+    "_printQuaidsScenarioCompare",
+    "_quaidsScenarioBootstrapFit",
+    "_quaidsScenarioCompare",
+    "_quaidsScenarioReplicateFit"
   ],
   "public_structs": {
     "source": "src/quaids.sdf",
@@ -276,7 +311,7 @@
     "excluded_fields": [
       {
         "struct": "quaidsIncidenceOut",
-        "reason": "replication output of the non-public quaidsScenarioReplicateFit/quaidsScenarioBootstrapFit (internal_procedures); the public procedures leave these fields missing, empty or 0; not part of the 0.7.0 struct contract and may change",
+        "reason": "replication output of the non-public _quaidsScenarioReplicateFit/_quaidsScenarioBootstrapFit (internal_procedures; deprecated aliases without the underscore until 1.0.0); the public procedures leave these fields missing, empty or 0; not part of the 0.7.0 struct contract and may change",
         "names": [
           "cvSeRep",
           "evSeRep",
@@ -303,8 +338,167 @@
         "quaidsWorkflowOut"
       ],
       "name": "homogenous",
-      "replacement": "quaidsSetHomogeneity/quaidsGetHomogeneity for control; homogeneous for returned structs",
+      "replacement": "quaidsSetRestrictions/quaidsGetRestrictions for control; homogeneous for returned structs",
       "removal": "not-before-1.0.0"
+    },
+    {
+      "structs": [
+        "quaidsControl"
+      ],
+      "name": "othnam",
+      "replacement": "goodNames/shifterNames/instrNames, set with quaidsSetControlNames; a non-empty othnam string is read as space- or comma-separated names (shifters, goods, instruments) with a one-time notice",
+      "deprecated": "0.8.0",
+      "removal": "1.0.0"
+    },
+    {
+      "structs": [
+        "quaidsEndogOut"
+      ],
+      "name": "testValid",
+      "replacement": "endogTestValid",
+      "deprecated": "0.8.0",
+      "removal": "1.0.0"
+    },
+    {
+      "structs": [
+        "quaidsEndogOut"
+      ],
+      "name": "testReason",
+      "replacement": "endogTestReason",
+      "deprecated": "0.8.0",
+      "removal": "1.0.0"
+    },
+    {
+      "structs": [
+        "quaidsEndogOut"
+      ],
+      "name": "stat",
+      "replacement": "endogTestStat",
+      "deprecated": "0.8.0",
+      "removal": "1.0.0"
+    },
+    {
+      "structs": [
+        "quaidsEndogOut"
+      ],
+      "name": "pval",
+      "replacement": "endogTestPval",
+      "deprecated": "0.8.0",
+      "removal": "1.0.0"
+    },
+    {
+      "structs": [
+        "quaidsEndogOut"
+      ],
+      "name": "df",
+      "replacement": "endogTestDf",
+      "deprecated": "0.8.0",
+      "removal": "1.0.0"
+    },
+    {
+      "structs": [
+        "quaidsEndogOut"
+      ],
+      "name": "robustValid",
+      "replacement": "endogRobustValid",
+      "deprecated": "0.8.0",
+      "removal": "1.0.0"
+    },
+    {
+      "structs": [
+        "quaidsEndogOut"
+      ],
+      "name": "robustType",
+      "replacement": "endogRobustType",
+      "deprecated": "0.8.0",
+      "removal": "1.0.0"
+    },
+    {
+      "structs": [
+        "quaidsEndogOut"
+      ],
+      "name": "robustStat",
+      "replacement": "endogRobustStat",
+      "deprecated": "0.8.0",
+      "removal": "1.0.0"
+    },
+    {
+      "structs": [
+        "quaidsEndogOut"
+      ],
+      "name": "robustPval",
+      "replacement": "endogRobustPval",
+      "deprecated": "0.8.0",
+      "removal": "1.0.0"
+    },
+    {
+      "structs": [
+        "quaidsEndogOut"
+      ],
+      "name": "robustReason",
+      "replacement": "endogRobustReason",
+      "deprecated": "0.8.0",
+      "removal": "1.0.0"
+    }
+  ],
+  "deprecated_internal_aliases": [
+    {
+      "name": "printQuaidsScenarioCompare",
+      "replacement": "_printQuaidsScenarioCompare",
+      "deprecated": "0.8.0",
+      "removal": "1.0.0",
+      "note": "installed without the underscore of an internal procedure before 0.8.0; never public API"
+    },
+    {
+      "name": "quaidsScenarioBootstrapFit",
+      "replacement": "_quaidsScenarioBootstrapFit",
+      "deprecated": "0.8.0",
+      "removal": "1.0.0",
+      "note": "installed without the underscore of an internal procedure before 0.8.0; never public API"
+    },
+    {
+      "name": "quaidsScenarioCompare",
+      "replacement": "_quaidsScenarioCompare",
+      "deprecated": "0.8.0",
+      "removal": "1.0.0",
+      "note": "installed without the underscore of an internal procedure before 0.8.0; never public API"
+    },
+    {
+      "name": "quaidsScenarioReplicateFit",
+      "replacement": "_quaidsScenarioReplicateFit",
+      "deprecated": "0.8.0",
+      "removal": "1.0.0",
+      "note": "installed without the underscore of an internal procedure before 0.8.0; never public API"
+    }
+  ],
+  "deprecated_signatures": [
+    {
+      "procedure": "quaidsControlCreate",
+      "old": "quaidsControlCreate() relied on for its iterated-QUAIDS default (linear = 0, maxiter = 50)",
+      "new": "aCtl = quaidsSetModel(quaidsControlCreate(), \"la-aids\"|\"aids\"|\"stone-quaids\"|\"quaids\")",
+      "change_in": "1.0.0",
+      "note": "quaidsControlCreate() itself is unchanged and takes no arguments; its default model becomes \"la-aids\" in 1.0.0; it prints no notice because frozen gates capture its output"
+    },
+    {
+      "procedure": "quaidsSurveyWorkflowFit",
+      "old": "quaidsSurveyWorkflowFit(w, intcpt, prices, totexp, instr, aCtl, weight, clusterId=0) with weight positional",
+      "new": "quaidsSurveyWorkflowFit(w, intcpt, prices, totexp, instr, aCtl, weight=wt, clusterId=0)",
+      "change_in": "1.0.0",
+      "note": "the positional weight keeps working through 0.x; no notice is possible"
+    },
+    {
+      "procedure": "quaidsScenarioWorkflowFit",
+      "old": "clusterId omitted with des.psu set: HC1, not clustered",
+      "new": "clusterId=des.psu (CR1) or clusterId=0 (HC1)",
+      "change_in": "1.0.0",
+      "note": "from 1.0.0 an omitted clusterId clusters on des.psu; until then a one-time note"
+    },
+    {
+      "procedure": "quaidsFullFit/quaidsFullData",
+      "old": "(data, shareVars, priceVars, totexpVar, instrVars, extraVars, ...)",
+      "new": "(data, shareVars, extraVars, priceVars, totexpVar, instrVars, ...)",
+      "change_in": "0.8.0",
+      "note": "reordered in place: the stage C order was never released"
     }
   ]
 }

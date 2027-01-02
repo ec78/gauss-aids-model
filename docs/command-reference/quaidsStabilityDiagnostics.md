@@ -79,7 +79,7 @@ development seeds and was dropped.
 
 The three workflow helpers
 ([quaidsWorkflowFit](quaidsWorkflowFit.md),
-[quaidsWorkflowScenarioFit](quaidsWorkflowScenarioFit.md),
+[quaidsWorkflowWelfareFit](quaidsWorkflowWelfareFit.md),
 [quaidsSurveyWorkflowFit](quaidsSurveyWorkflowFit.md)) run this tier on
 their core fit and echo `status`/`statusLabel` as
 `wfOut.stabilityStatus`/`wfOut.stabilityLabel`. Their

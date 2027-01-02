@@ -13,6 +13,7 @@ robust covariance. Prints nothing; see
 ## Format
 
 ```gauss
+scOut = quaidsScenarioWorkflowFit(w, intcpt, prices, totexp, instr, aCtl, sc, des, grp, clusterId=des.psu);
 scOut = quaidsScenarioWorkflowFit(w, intcpt, prices, totexp, instr, aCtl, sc, des, grp, clusterId=0);
 ```
 
@@ -30,8 +31,16 @@ scOut = quaidsScenarioWorkflowFit(w, intcpt, prices, totexp, instr, aCtl, sc, de
   (`H x 1`, `H = rows(w)`) is both the estimator weight and the expansion
   weight of the aggregation.
 - `grp` (*matrix*) - `H x 1` group codes or scalar `0`.
-- `clusterId` (*matrix*, optional) - `H x 1` cluster identifiers for the
-  cluster-robust covariance behind `incRobust`; `0` (default) gives HC1.
+- `clusterId` (*keyword*, optional) - `H x 1` cluster identifiers for the
+  cluster-robust (CR1) covariance behind `incRobust`, usually
+  `clusterId=des.psu`; `0` gives HC1. **Omitted** (the default, internally
+  the string `"default"`): HC1, exactly as in 0.7.0, even when `des.psu`
+  holds PSU codes. That default is deprecated: from 1.0.0 an omitted
+  `clusterId` clusters on `des.psu` when it is set. Until then, a call
+  without `clusterId=` on a design with PSUs prints one note per session
+  (`NOTE: quaidsScenarioWorkflowFit() without clusterId= gives HC1 SEs that
+  ignore des.psu; ...`); pass `clusterId=des.psu` or `clusterId=0` to
+  choose explicitly and silence it. Any other string stops with an error.
 
 ## Returns
 
@@ -78,15 +87,13 @@ equals the hand-run steps; the robust `seParam` equals
 ## Examples
 
 ```gauss
-aCtl = quaidsControlCreate();
-aCtl.linear = 1;
-aCtl.maxiter = 1;                                   // LA-AIDS
+aCtl = quaidsSetModel(quaidsControlCreate(), "la-aids");   // LA-AIDS (Stable)
 sc  = quaidsScenarioAdValorem("VAT 20% on food", zeros(1, 4), 0.2~0~0~0);
 des = quaidsSurveyDesignCreate(weight);
 des.strata = stratum;
 des.psu = psu;
 grp = quaidsWeightedQuantileGroups(totexp, weight, 5);
-scOut = quaidsScenarioWorkflowFit(w, intcpt, prices, totexp, instr, aCtl, sc, des, grp, clusterId=psu);
+scOut = quaidsScenarioWorkflowFit(w, intcpt, prices, totexp, instr, aCtl, sc, des, grp, clusterId=des.psu);
 call printQuaidsScenarioWorkflow(scOut);
 ```
 
@@ -99,5 +106,5 @@ call printQuaidsScenarioWorkflow(scOut);
 [printQuaidsScenarioWorkflow](printQuaidsScenarioWorkflow.md),
 [quaidsWelfareIncidenceFit](quaidsWelfareIncidenceFit.md),
 [quaidsWorkflowFit](quaidsWorkflowFit.md),
-[quaidsWorkflowScenarioFit](quaidsWorkflowScenarioFit.md),
+[quaidsWorkflowWelfareFit](quaidsWorkflowWelfareFit.md),
 [quaidsSurveyWorkflowFit](quaidsSurveyWorkflowFit.md)

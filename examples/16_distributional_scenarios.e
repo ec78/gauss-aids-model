@@ -50,10 +50,8 @@ print "Households:" H "  goods:" n "  population represented:" sumc(sampwt);
 ** 1. Weighted LA-AIDS fit and its robust covariance
 ** --------------------------------------------------------------------- */
 
-aCtl = quaidsControlCreate();
-aCtl.linear = 1;
-aCtl.maxiter = 1;                     // LA-AIDS; aCtl.alpha0 stays 0
-aCtl = quaidsSetHomogeneity(aCtl, 1); // the default, set explicitly
+aCtl = quaidsSetModel(quaidsControlCreate(), "la-aids");   // LA-AIDS (Stable)
+aCtl = quaidsSetRestrictions(aCtl, "homogeneity+symmetry"); // the default, set explicitly
 qOut = quaidsFit(w, intcpt, prices, totexp, instr, aCtl, weight=sampwt);
 rOut = quaidsRobustFit(qOut, w, prices, totexp, aCtl, clusterId=psu, weight=sampwt);
 { bRobust, vRobust } = quaidsRobustCovariance(qOut, rOut, aCtl);

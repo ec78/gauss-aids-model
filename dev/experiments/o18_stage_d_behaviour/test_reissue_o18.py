@@ -26,7 +26,9 @@ import unittest
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # -I omits the script directory
 import reissue_o18 as o  # noqa: E402
 
-REV = "HEAD"
+# the O18 issues are current at master 67f4808 (PR #56); stage E (O19) re-issues the
+# manifests at HEAD, so these tests read that reachable master commit
+REV = os.environ.get("O18_TEST_REV", "67f48088914b027bdc98b60e23d00a60135812b2")
 m, t = o.m, o.t
 DMAN = f"{o.DC22}/FREEZE_MANIFEST.json"
 DSIDE = f"{o.DC22}/FREEZE_MANIFEST.sha256"
@@ -397,7 +399,7 @@ class StockToolTests(DC22Tests.__base__):
     def test_stock_verify_r1_altered(self):
         rel = f"{o.DC22}/FREEZE_MANIFEST.r1.json"
         self.over[rel] = _real_tblob(REV, rel).replace(b"{", b"{ ", 1)
-        self.assertTrue(any("r1.json at HEAD differs from BASE" in b for b in t.verify(REV)))
+        self.assertTrue(any(f"r1.json at {REV} differs from BASE" in b for b in t.verify(REV)))
 
     def test_retained_copies_ok(self):
         self.assertEqual(o.dc22_retained(REV), [])

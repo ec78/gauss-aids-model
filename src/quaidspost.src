@@ -210,9 +210,10 @@ endp;
 ** Output:   qOut with wnam (and xnam, znam) replaced; nothing else changes.
 **
 ** Post-estimation procedures that build their own names from the control
-** struct (quaidsElasFit, quaidsSharesFit, ...) still print W1..Wn; set their
-** wnam field with quaidsNameVector(), or pass qOut.wnam:
-** elasOut.wnam = qOut.wnam;
+** struct (quaidsElasFit, quaidsSharesFit, ...) print W1..Wn unless the
+** control carries names: set them once, before the fit, with
+** aCtl = quaidsSetControlNames(aCtl, goodNames, ...) (stage E), or set
+** their wnam field: elasOut.wnam = qOut.wnam;
 **
 *******************************************************************************/
 
@@ -233,6 +234,56 @@ proc (struct quaidsOut) = quaidsSetNames(struct quaidsOut qOut, goodNames, shift
     endif;
 
     retp(qOut);
+endp;
+
+/*******************************************************************************
+**
+** QUAIDSSETCONTROLNAMES
+**
+** Purpose:  name the goods (and optionally the intercept shifters and the
+**           instruments) in the control struct, so quaidsFit() and every
+**           procedure that takes aCtl (quaidsElasFit, quaidsSharesFit,
+**           quaidsTrendFit, the workflows) label their output with them.
+**           Stage E (U3, 0.8.0): replaces aCtl.othnam, a string field that
+**           cannot hold the name vector.
+**
+** Format:   aCtl = quaidsSetControlNames(aCtl, goodNames, shifterNames=0, instrNames=0);
+**
+** Input:    aCtl         -- struct quaidsControl.
+**           goodNames    -- n names, in the order of the share columns, or
+**                           scalar 0 to clear them (W1..Wn).
+**           shifterNames -- scalar 0 (default: X1..) or one name per
+**                           intercept-shifter column (the constant keeps
+**                           the name CONSTANT).
+**           instrNames   -- scalar 0 (default: Z1..) or one name per
+**                           instrument column.
+**
+**           Each may be a string array, a single string or a character
+**           matrix; see quaidsNameVector() for the 8-character limit. The
+**           counts are checked against the data when the fit runs.
+**
+** Output:   aCtl with goodNames, shifterNames and instrNames set (legacy
+**           character vectors, or 0).
+**
+*******************************************************************************/
+
+proc (struct quaidsControl) = quaidsSetControlNames(struct quaidsControl aCtl, goodNames, shifterNames=0, instrNames=0);
+    if _quaidsIsZeroArg(goodNames);
+        aCtl.goodNames = 0;
+    else;
+        aCtl.goodNames = quaidsNameVector(_quaidsNamesToSA(goodNames, "quaidsSetControlNames"));
+    endif;
+    if _quaidsIsZeroArg(shifterNames);
+        aCtl.shifterNames = 0;
+    else;
+        aCtl.shifterNames = quaidsNameVector(_quaidsNamesToSA(shifterNames, "quaidsSetControlNames"));
+    endif;
+    if _quaidsIsZeroArg(instrNames);
+        aCtl.instrNames = 0;
+    else;
+        aCtl.instrNames = quaidsNameVector(_quaidsNamesToSA(instrNames, "quaidsSetControlNames"));
+    endif;
+    retp(aCtl);
 endp;
 
 /* 1 if x is the numeric scalar 0 (the "leave unchanged" default) */

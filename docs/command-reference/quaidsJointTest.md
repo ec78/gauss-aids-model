@@ -14,7 +14,7 @@ hold, against an unconstrained fit.
 ## Parameters
 
 - `qOut` (*`quaidsOut` structure*) - from [quaidsFit](quaidsFit.md) called
-  with `quaidsSetHomogeneity(aCtl, 0)`. **Errors clearly if `qOut.homogeneous /= 0`.**
+  with `quaidsSetRestrictions(aCtl, "none")`. **Errors clearly if `qOut.homogeneous /= 0`.**
 
 ## Returns
 
@@ -27,7 +27,7 @@ hold, against an unconstrained fit.
 ## Remarks
 
 On a fit with homogeneity imposed it stops with `quaidsJointTest: requires an
-unconstrained fit; set aCtl = quaidsSetHomogeneity(aCtl, 0) before
+unconstrained fit; set aCtl = quaidsSetRestrictions(aCtl, "none") before
 quaidsFit().` (0.8.0: an `errorlog` message; before, a printed `ERROR -`
 line that recommended `aCtl.homogenous = 0`).
 
@@ -45,10 +45,8 @@ Validated for both size and power in
 ## Examples
 
 ```gauss
-aCtl = quaidsControlCreate();
-aCtl.linear = 1;
-aCtl.maxiter = 1;   // LA-AIDS (Stable); set both switches
-aCtl = quaidsSetHomogeneity(aCtl, 0);
+aCtl = quaidsSetModel(quaidsControlCreate(), "la-aids");   // LA-AIDS (Stable)
+aCtl = quaidsSetRestrictions(aCtl, "none");
 
 qOut = quaidsFit(w, intcpt, prices, totexp, instr, aCtl);
 

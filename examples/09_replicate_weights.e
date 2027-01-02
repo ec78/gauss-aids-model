@@ -45,10 +45,8 @@ endo;
 
 scaleFactorJK1 = (nRegions-1)/nRegions;
 
-aCtl = quaidsControlCreate();
-aCtl.linear = 1;         // LA-AIDS (Stable tier): both switches are
-aCtl.maxiter = 1;        // needed -- see 01_basic_estimation.e, section 2
-aCtl = quaidsSetHomogeneity(aCtl, 1);
+aCtl = quaidsSetModel(quaidsControlCreate(), "la-aids");   // LA-AIDS (Stable)
+aCtl = quaidsSetRestrictions(aCtl, "homogeneity+symmetry");
 
 rOut = quaidsReplicateWeightFit(w, intcpt, prices, totexp, instr, aCtl,
     replicateWeights, scaleFactorJK1, weight=baseWeight, method="JK1");

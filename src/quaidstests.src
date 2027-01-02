@@ -70,7 +70,7 @@ proc (3) = quaidsHomogeneityTest(struct quaidsOut qOut);
     local n, nint, ng, priceRows, df, L, i, idx, rvec, Vsub, stat, pval;
 
     if qOut.homogenous /= 0;
-        errorlog "quaidsHomogeneityTest: requires an unconstrained fit; set aCtl = quaidsSetHomogeneity(aCtl, 0) before quaidsFit().";
+        errorlog "quaidsHomogeneityTest: requires an unconstrained fit; set aCtl = quaidsSetRestrictions(aCtl, \"none\") before quaidsFit().";
         end;
     endif;
 
@@ -124,7 +124,7 @@ proc (3) = quaidsJointTest(struct quaidsOut qOut);
     local n, nint, ng, priceRows, df, L, i, j, col, idx, idxIJ, idxJI, rvec, Vsub, stat, pval;
 
     if qOut.homogenous /= 0;
-        errorlog "quaidsJointTest: requires an unconstrained fit; set aCtl = quaidsSetHomogeneity(aCtl, 0) before quaidsFit().";
+        errorlog "quaidsJointTest: requires an unconstrained fit; set aCtl = quaidsSetRestrictions(aCtl, \"none\") before quaidsFit().";
         end;
     endif;
 
@@ -202,7 +202,7 @@ proc (3) = quaidsQuadraticTest(struct quaidsOut qOut);
     local n, nint, ng, lambdaRow, df, L, i, idx, rvec, Vsub, stat, pval;
 
     if qOut.homogenous /= 0;
-        errorlog "quaidsQuadraticTest: requires an unconstrained fit; set aCtl = quaidsSetHomogeneity(aCtl, 0) before quaidsFit().";
+        errorlog "quaidsQuadraticTest: requires an unconstrained fit; set aCtl = quaidsSetRestrictions(aCtl, \"none\") before quaidsFit().";
         end;
     endif;
 

@@ -130,9 +130,7 @@ was found, so no published-table check is claimed.
 ## Examples
 
 ```gauss
-aCtl = quaidsControlCreate();
-aCtl.linear = 1;
-aCtl.maxiter = 1;                     // LA-AIDS (alpha0 stays 0)
+aCtl = quaidsSetModel(quaidsControlCreate(), "la-aids");   // LA-AIDS (Stable)
 qOut = quaidsFit(w, intcpt, prices, totexp, instr, aCtl);
 
 sc = quaidsScenarioPrice("Food +10%", ln(1.10)~0~0~0);

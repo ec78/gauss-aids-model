@@ -22,10 +22,8 @@ library quaids;
 nClusters = 40;
 { w, intcpt, prices, totexp, instr, clusterId } = quaidsExampleClusterData(1000, 204, nClusters);
 
-aCtl = quaidsControlCreate();
-aCtl.linear = 1;         // LA-AIDS (Stable tier): both switches are
-aCtl.maxiter = 1;        // needed -- see 01_basic_estimation.e, section 2
-aCtl = quaidsSetHomogeneity(aCtl, 1);
+aCtl = quaidsSetModel(quaidsControlCreate(), "la-aids");   // LA-AIDS (Stable)
+aCtl = quaidsSetRestrictions(aCtl, "homogeneity+symmetry");
 
 qOut = quaidsFit(w, intcpt, prices, totexp, instr, aCtl);
 

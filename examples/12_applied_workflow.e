@@ -5,7 +5,7 @@
 ** this suite (preflight, quaidsFit, predicted shares/elasticities at
 ** the sample mean, robust standard errors) into one silent, struct-
 ** returning call -- the fastest path from raw data to a usable applied
-** result. quaidsWorkflowScenarioFit() adds an explicit CV/EV price-
+** result. quaidsWorkflowWelfareFit() adds an explicit CV/EV price-
 ** change scenario on top. See docs/USAGE_GUIDE.md's "Choosing An API"
 ** section.
 **
@@ -20,10 +20,8 @@ library quaids;
 { w, intcpt, prices, totexp, instr } = quaidsExampleData(3000, 204);
 goodNames = quaidsExampleGoodNames();
 
-aCtl = quaidsControlCreate();
-aCtl.linear = 1;         // LA-AIDS (Stable tier): both switches are
-aCtl.maxiter = 1;        // needed -- see 01_basic_estimation.e, section 2
-aCtl = quaidsSetHomogeneity(aCtl, 1);
+aCtl = quaidsSetModel(quaidsControlCreate(), "la-aids");   // LA-AIDS (Stable)
+aCtl = quaidsSetRestrictions(aCtl, "homogeneity+symmetry");
 
 /* ---------------------------------------------------------------------
 ** One call: preflight summary, fit, mean-point shares/elasticities, and
@@ -82,7 +80,7 @@ print "Robust-propagated predicted-share SE:" wfOut.sharesRobustSE';
 pricesPt1 = wfOut.evalPrices;
 pricesPt1[2] = pricesPt1[2] + ln(1.10);
 
-wfScenario = quaidsWorkflowScenarioFit(w, intcpt, prices, totexp, instr, aCtl,
+wfScenario = quaidsWorkflowWelfareFit(w, intcpt, prices, totexp, instr, aCtl,
     wfOut.evalIntcpt, wfOut.evalPrices, pricesPt1, wfOut.evalTotexp);
 
 print "";

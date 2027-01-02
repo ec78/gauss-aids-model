@@ -21,12 +21,12 @@ Same as [quaidsFit](quaidsFit.md): `w`, `intcpt`, `prices`, `totexp`,
 
 ## Returns
 
-- `b1`, `v1` (*matrix*) - if `quaidsGetHomogeneity(aCtl) == 1`,
-  homogeneity-constrained estimates/covariance; if `quaidsGetHomogeneity(aCtl) == 0`,
+- `b1`, `v1` (*matrix*) - if `quaidsGetRestrictions(aCtl) $== "homogeneity+symmetry"`,
+  homogeneity-constrained estimates/covariance; if `quaidsGetRestrictions(aCtl) $== "none"`,
   the unconstrained (reparametrized) estimates/covariance.
-- `b2`, `v2` (*matrix*) - if `quaidsGetHomogeneity(aCtl) == 1`,
+- `b2`, `v2` (*matrix*) - if `quaidsGetRestrictions(aCtl) $== "homogeneity+symmetry"`,
   homogeneity+symmetry-constrained estimates/covariance; if
-  `quaidsGetHomogeneity(aCtl) == 0`, `0`.
+  `quaidsGetRestrictions(aCtl) $== "none"`, `0`.
 
 Identical to `qOut.b`, `qOut.v`, `qOut.bS`, `qOut.vS` from
 [quaidsFit](quaidsFit.md) -- verified exactly (not approximately) equal by
@@ -46,10 +46,8 @@ unchanged.
 ## Examples
 
 ```gauss
-aCtl = quaidsControlCreate();
-aCtl.linear = 1;
-aCtl.maxiter = 1;   // LA-AIDS (Stable); set both switches
-aCtl = quaidsSetHomogeneity(aCtl, 1);
+aCtl = quaidsSetModel(quaidsControlCreate(), "la-aids");   // LA-AIDS (Stable)
+aCtl = quaidsSetRestrictions(aCtl, "homogeneity+symmetry");
 
 { b1, v1, b2, v2 } = quaids(w, intcpt, prices, totexp, instr, aCtl);
 ```

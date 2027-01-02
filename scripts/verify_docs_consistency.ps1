@@ -43,7 +43,7 @@ foreach ($p in @($utilPath, $controlDocPath, $usageGuidePath)) {
 # --- 1. Defaults: quaidsControlCreate()'s coded defaults vs. its own documented table ---
 
 $utilText = Get-Content -LiteralPath $utilPath -Raw
-$createBodyMatch = [regex]::Match($utilText, '(?s)proc\s*\(struct quaidsControl\)\s*=\s*quaidsControlCreate\(\);.*?endp;')
+$createBodyMatch = [regex]::Match($utilText, '(?s)proc\s*\(struct quaidsControl\)\s*=\s*quaidsControlCreate\([^)]*\);.*?endp;')
 if (-not $createBodyMatch.Success) {
     throw "could not locate quaidsControlCreate() body in src/quaidsutil.src"
 }

@@ -54,7 +54,7 @@ not rejected.
 - `startStable` - always `0` or `1`, never missing. `1` exactly when the
   status is `0` or `6` and at least `minValid` arms are valid.
 - `applicable`, `outsideEvidence` - `outsideEvidence = 1` when
-  `quaidsGetHomogeneity(aCtl) != 1`, `weight` is not the scalar `0`, or `aCtl.b0` is not
+  `quaidsGetRestrictions(aCtl)` is not `"homogeneity+symmetry"`, `weight` is not the scalar `0`, or `aCtl.b0` is not
   the scalar `0`.
 - `nArms`, `nConverged`, `nValid`, `nClusters`, `dominated` - counts and the
   dominance flag. `dominated` stays visible under a higher-precedence status.

@@ -29,7 +29,7 @@
 **
 ** Format:    struct quaidsWorkflowOut wfOut =
 **                quaidsSurveyWorkflowFit(w, intcpt, prices, totexp, instr,
-**                    aCtl, weight, clusterId=0);
+**                    aCtl, weight=wt, clusterId=0);
 **
 ** Milestone 28: `clusterId` converted to a genuine keyword default,
 ** moved after the required `weight` argument (GAUSS requires every
@@ -37,9 +37,15 @@
 ** one) -- `weight` itself stays required with no default, since it is
 ** this proc's entire purpose, not an optional add-on.
 **
+** Stage E (U7, 0.8.0): `weight` is a keyword argument, weight=, like every
+** other weighted procedure, and still required: omitting it stops with a
+** message. The positional form (the weight seventh) keeps working, with the
+** same meaning and results; keyword order is free, so weight= and
+** clusterId= can be given in either order.
+**
 *******************************************************************************/
 
-proc (struct quaidsWorkflowOut) = quaidsSurveyWorkflowFit(w, intcpt, prices, totexp, instr, struct quaidsControl aCtl, weight, clusterId=0);
+proc (struct quaidsWorkflowOut) = quaidsSurveyWorkflowFit(w, intcpt, prices, totexp, instr, struct quaidsControl aCtl, weight=0, clusterId=0);
 
     local nobs, n, nint, wgt, wsum, m_, intcptPt, pricesPt, totexpPt,
         intcptFull;
@@ -52,6 +58,10 @@ proc (struct quaidsWorkflowOut) = quaidsSurveyWorkflowFit(w, intcpt, prices, tot
     nobs = rows(w);
     n = cols(w);
 
+    if rows(weight)*cols(weight) == 1 and nobs > 1;
+        errorlog "quaidsSurveyWorkflowFit: weight= is required: a T x 1 sampling-weight vector (quaidsSurveyWorkflowFit(w, intcpt, prices, totexp, instr, aCtl, weight=wt)).";
+        end;
+    endif;
     if rows(weight) /= nobs or cols(weight) /= 1;
         errorlog "quaidsSurveyWorkflowFit: weight must be a Tx1 vector matching the sample.";
         end;

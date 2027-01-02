@@ -3,7 +3,7 @@
  "hash_rule": "sha256 of file bytes after CRLF -> LF normalization (= git blob)",
  "git_head": "e9dea8f6213758405dbcbe295fe5655c322c4ca1",
  "git_head_note": "commit the pre-run files were written on; the manifest itself is committed next",
- "d2_freeze_manifest_digest": "10ab6214341ec3c1e2eff7bd35be6bd4c05bd522892c32dbe5b9e5c1c02b9dd0",
+ "d2_freeze_manifest_digest": "0f5d7a4752b3673295d8ded30e0acc9670b2f89ae7d998254837289b642dec64",
  "d2_freeze_commit": "229e10b (D2 freeze); manifest re-issued in D4 (src/quaids.sdf hash only, owner-approved)",
  "versions": {
   "gauss": "GAUSS 26.1.4 (Aug 17 2026, 5565) 64-bit",
@@ -58,12 +58,12 @@
  },
  "files": {
   "src/quaidsstability.src": "3253c3e56b4825ddec3236856a4ed0b9f4644d043b97d54775c454aad96ab787",
-  "src/quaids.sdf": "600c28dcf7382f89b6341ab813c966b3511270d30266ef1afaf3757ce2bc5a6c",
-  "src/quaidsutil.src": "cc2192d5c182d3b8130d50b5c7b88607fedb89c9fc59aa62571a5829b402c845",
+  "src/quaids.sdf": "327485b8312042e3abe5eb6542fabb41b0829c39a8345118dd08bc350646c2f4",
+  "src/quaidsutil.src": "72d97e3f7eb7547070bb50bac570adaeafe78d1168ed0baae0b9426a3604620b",
   "src/quaidsiv.src": "a2116024212210e54232ab7771b2861fbd18044a348442b987670261f074d735",
-  "src/quaidselas.src": "f957c56103653800f6bdc347fb24aa5854bd2e62cd4ca3b4cec505dc69493862",
+  "src/quaidselas.src": "4f9bd734b93f71892d61d8312522f8fe78f512cc6c5acac22f1960ba591fbfaa",
   "src/quaidsslutzky.src": "7cc9d508be92c2540c956f6927e643d9c2df55c2273c6352888886f6d825f714",
-  "src/quaids.src": "5df1615954ad43018a57865a73da6a04d2d09ff55864603e3a1daca2e9106085",
+  "src/quaids.src": "1704efa54c6513f47c37ea5024d33a45ef2295a4193283b18052f9516bde296c",
   "tests/quaidsfixtures.src": "3c736a09ca1e15c48e56bef5b1e54077f6f13af1462ef8a407db33f0b504c3df",
   "tests/fixtures/published/blanciforti86_food32.csv": "0278e4f0011ae41f6122502ca196342be6d53afee0039e503ed3f89d8bc6333d",
   "dev/experiments/convergence-anderson/direct_objective.src": "5d0b761f81a50d69f9631455ca8cd099e27eeb60fd71b7030860e53df24f3b8e",
@@ -85,8 +85,8 @@
   "dev/experiments/pr202_stability_d5/d5_lib.py": "37189aed2bfeac1c7257c99fe4826fd361a04aab18dc528c0172e79e001db49d",
   "dev/experiments/pr202_stability_d5/d5_analyze.py": "213c98d8cad2680c004740e006d05a437a34ec3a0fcf81e483e87e7f74896090",
   "dev/experiments/pr202_stability_d5/test_d5_analyze.py": "86b3cfa92998ee3498ea0586a3040208669108ae11189acecd21f6e34bd9e924",
-  "dev/experiments/pr202_stability_d2/FREEZE_MANIFEST.json": "10ab6214341ec3c1e2eff7bd35be6bd4c05bd522892c32dbe5b9e5c1c02b9dd0",
-  "dev/experiments/pr202_stability_d2/FREEZE_MANIFEST.sha256": "e223a6748c652cdfcf7fa18ad3addd47bdd84ac017ed3271505ea70b494b2be6"
+  "dev/experiments/pr202_stability_d2/FREEZE_MANIFEST.json": "0f5d7a4752b3673295d8ded30e0acc9670b2f89ae7d998254837289b642dec64",
+  "dev/experiments/pr202_stability_d2/FREEZE_MANIFEST.sha256": "18c2b462b01ff7426dd2cf11005d8a009fc5c9a7b8627301c02313c81a3902e2"
  },
  "reissues": [
   {
@@ -276,6 +276,82 @@
     }
    },
    "tool": "dev/experiments/o18_stage_d_behaviour/reissue_o18.py"
+  },
+  {
+   "stage": "O19",
+   "date": "2027-01-01",
+   "decision": "owner decision O19 (2027-01-01), dev/ROADMAP.md",
+   "reason": "pinned modifications of the stage E source files this manifest hashes (renames and signature changes with a deprecation path; not additions only; pinned by content on both sides), and digests of re-issued manifests of the same chain; every other entry is unchanged",
+   "reach": "stage E renames and signature changes, all with a deprecation path: the old procedure names (getDefaultQuaidsControl, quaidsSetHomogeneity, quaidsGetHomogeneity, quaidsFull, quaidsWorkflowScenarioFit, quaidsElas_ and the four internal scenario helpers now named with a leading underscore) still work and give the same results, plus a one-time printed notice; quaidsSetModel(aCtl, model) is new, and quaidsControlCreate() still takes no arguments (so the no-parentheses spelling still compiles), keeps its defaults and prints nothing; quaidsControl gains goodNames/shifterNames/instrNames at the end, read by quaidsFit, quaidsElasFit, quaidsSharesFit and quaidsTrendFit only when set (othnam \"\" and unset fields give the BASE names; a non-empty othnam, which always stopped with G0053 at BASE, is now read as space- or comma-separated names in its documented layout, with a one-time notice); quaidsEndogOut gains ten aligned fields at the end; quaidsSurveyWorkflowFit takes weight= as a keyword (positional still binds) and refuses a missing weight; quaidsScenarioWorkflowFit keeps HC1 when clusterId is omitted and prints a note if des.psu is set; quaidsFullFit/quaidsFullData (unreleased) take the shifters second; error-message text names quaidsSetRestrictions. No estimate, variance, seed, iteration, gate or protocol changes for any input a frozen file uses: the G0 print golden and the G0 numeric golden (28 IV fits) are unchanged. Frozen callers (case-insensitive scan of dev/experiments, dev/prototypes and the manifest-hashed tests and examples): quaidsControlCreate is always called with no arguments, no quaidsControl othnam is set to anything but \"\" (the TVP control's own matrix othnam is set in dev/experiments/tvp_p6_scale/p6_fit_body.inc, tests/quaidstvpfit_test.e, unchanged), the new fields are never named, and the renamed or re-signed names are called only by dev/experiments/dc4_4_validation/timing_h10000.e: quaidsscenarioreplicatefit x1 (dc4_4_validation/timing_h10000.e is a descriptive timing run (wall-clock per stage); no gate compares its output, its reference_rerun_hashes.txt covers only the R1/R2 Python references, and the old names give the same numbers. It will print the one-time deprecation notice of the internal alias (it now calls _quaidsScenarioReplicateFit with the same arguments)); dev/experiments/dc4_4_validation/timing_h10000.e: quaidsscenarioworkflowfit x1 (dc4_4_validation/timing_h10000.e is a descriptive timing run (wall-clock per stage); no gate compares its output, its reference_rerun_hashes.txt covers only the R1/R2 Python references, and the old names give the same numbers. It will print the one-time clusterId note (des.psu is set, clusterId omitted; still HC1 as at BASE)); tests/quaids_exogenous_test.e: quaidsfull x3 (tests/quaids_exogenous_test.e (hashed by the D-C2.3 chain; not edited) is an assertion test: the old name gives the same result as before and its checks compare results only; it prints the one-time deprecation notice, which no check or gate compares (run_source_tests.ps1 keys on its ALL N CHECKS PASSED line); quaidsFull's body is unchanged apart from the notice); tests/quaids_exogenous_test.e: quaidssurveyworkflowfit x1 (tests/quaids_exogenous_test.e line 272 passes a non-constant T x 1 weight positionally, which still binds to weight=; the new missing-weight guard does not fire, no notice is printed and the result is as at BASE); tests/quaids_exogenous_test.e: quaidsworkflowscenariofit x1 (tests/quaids_exogenous_test.e (hashed by the D-C2.3 chain; not edited) is an assertion test: the old name gives the same result as before and its checks compare results only; it prints the one-time deprecation notice, which no check or gate compares (run_source_tests.ps1 keys on its ALL N CHECKS PASSED line); the alias returns quaidsWorkflowWelfareFit with the same arguments). D-C2.4 drivers (screened against the changed procedures and every src procedure that calls one): only the allow-listed compatible calls dc2_lib.src _quaidsauxivfit x1 (line 652: refits quaidsFit on the same sample with the same control; a control from the bare quaidsControlCreate() (or a hand-set one) with othnam \"\" and the new name fields unset, so _quaidsCtlNames returns 0 and quaidsFit/quaidsElasFit/quaidsSharesFit/quaidsTrendFit use the same default names as at BASE; nothing else in them changes (the G0 numeric golden, 28 IV fits, every field, is bit-identical)); dc2_lib.src quaidscontrolcreate x1 (the bare quaidsControlCreate(), still without parameters: every field gets its BASE default, the three new name fields are 0 and nothing is printed); dc2_lib.src quaidsfit x2 (lines 549 and 635, unchanged from O18's review: a control from the bare quaidsControlCreate() (or a hand-set one) with othnam \"\" and the new name fields unset, so _quaidsCtlNames returns 0 and quaidsFit/quaidsElasFit/quaidsSharesFit/quaidsTrendFit use the same default names as at BASE; nothing else in them changes (the G0 numeric golden, 28 IV fits, every field, is bit-identical)); dc2_prereq.e quaidscontrolcreate x1 (the bare quaidsControlCreate(): BASE defaults, nothing printed); dc2_prereq.e quaidsfit x2 (lines 162 and 196: a control from the bare quaidsControlCreate() (or a hand-set one) with othnam \"\" and the new name fields unset, so _quaidsCtlNames returns 0 and quaidsFit/quaidsElasFit/quaidsSharesFit/quaidsTrendFit use the same default names as at BASE; nothing else in them changes (the G0 numeric golden, 28 IV fits, every field, is bit-identical)); see dev/ROADMAP.md O19",
+   "previousManifestSha256": "356963ebbe758d7ae4e36ede1b052b93a304e15f6a3d03a8b29747658763a9f2",
+   "previousManifestCopy": "dev/experiments/pr202_stability_d5/PRERUN_MANIFEST.pre-o19.json",
+   "gitHead": "68d567d189812b83cc888e08fd89b56c9db05a96",
+   "entries": {
+    "src/quaids.sdf": {
+     "kind": "pinned-modification",
+     "old": "600c28dcf7382f89b6341ab813c966b3511270d30266ef1afaf3757ce2bc5a6c",
+     "new": "327485b8312042e3abe5eb6542fabb41b0829c39a8345118dd08bc350646c2f4",
+     "previousBlob": "f812d8f3465d74233dff3a6f614489ca74ad5b59",
+     "blob": "6816429278a5ecc7cf414b6ac2d744fce09114c4",
+     "frozenBase": "4e447abd9e2dbb44058a320f85b981f57f04eaec",
+     "hashForm": "blob",
+     "linesAdded": 7,
+     "linesDeleted": 1,
+     "provenance": "stage E (ec78/stage-e-renames), owner decision O19"
+    },
+    "src/quaidsutil.src": {
+     "kind": "pinned-modification",
+     "old": "cc2192d5c182d3b8130d50b5c7b88607fedb89c9fc59aa62571a5829b402c845",
+     "new": "72d97e3f7eb7547070bb50bac570adaeafe78d1168ed0baae0b9426a3604620b",
+     "previousBlob": "cee65369fcf1bb729467b24dd650a4d587fc9d2a",
+     "blob": "cd2abd5dc9902fb4e68d3df7a4f3fc4e3955cd98",
+     "frozenBase": "4e447abd9e2dbb44058a320f85b981f57f04eaec",
+     "hashForm": "blob",
+     "linesAdded": 192,
+     "linesDeleted": 10,
+     "provenance": "stage E (ec78/stage-e-renames), owner decision O19"
+    },
+    "src/quaidselas.src": {
+     "kind": "pinned-modification",
+     "old": "f957c56103653800f6bdc347fb24aa5854bd2e62cd4ca3b4cec505dc69493862",
+     "new": "4f9bd734b93f71892d61d8312522f8fe78f512cc6c5acac22f1960ba591fbfaa",
+     "previousBlob": "4a666e8919fcb7bd9dd5ccc99ec6b6eb1e06afaf",
+     "blob": "91dc610d73792e6d4be94f02dbfa2b9d082bd97b",
+     "frozenBase": "5ca377b29765d7428352e458bfe2488883b620b1",
+     "hashForm": "blob",
+     "linesAdded": 5,
+     "linesDeleted": 5,
+     "provenance": "stage E (ec78/stage-e-renames), owner decision O19"
+    },
+    "src/quaids.src": {
+     "kind": "pinned-modification",
+     "old": "5df1615954ad43018a57865a73da6a04d2d09ff55864603e3a1daca2e9106085",
+     "new": "1704efa54c6513f47c37ea5024d33a45ef2295a4193283b18052f9516bde296c",
+     "previousBlob": "d37d19cc5da1b5232aad184082d25d5283eca8be",
+     "blob": "082e36fc5f0e49a3a56a463cf6930a5beb3863fb",
+     "frozenBase": "4e447abd9e2dbb44058a320f85b981f57f04eaec",
+     "hashForm": "blob",
+     "linesAdded": 13,
+     "linesDeleted": 8,
+     "provenance": "stage E (ec78/stage-e-renames), owner decision O19"
+    },
+    "dev/experiments/pr202_stability_d2/FREEZE_MANIFEST.json": {
+     "kind": "chained-manifest",
+     "old": "10ab6214341ec3c1e2eff7bd35be6bd4c05bd522892c32dbe5b9e5c1c02b9dd0",
+     "new": "0f5d7a4752b3673295d8ded30e0acc9670b2f89ae7d998254837289b642dec64"
+    },
+    "dev/experiments/pr202_stability_d2/FREEZE_MANIFEST.sha256": {
+     "kind": "chained-sidecar",
+     "old": "e223a6748c652cdfcf7fa18ad3addd47bdd84ac017ed3271505ea70b494b2be6",
+     "new": "18c2b462b01ff7426dd2cf11005d8a009fc5c9a7b8627301c02313c81a3902e2"
+    },
+    "field:d2_freeze_manifest_digest": {
+     "kind": "chained-digest-field",
+     "old": "10ab6214341ec3c1e2eff7bd35be6bd4c05bd522892c32dbe5b9e5c1c02b9dd0",
+     "new": "0f5d7a4752b3673295d8ded30e0acc9670b2f89ae7d998254837289b642dec64"
+    }
+   },
+   "tool": "dev/experiments/o19_stage_e_renames/reissue_o19.py"
   }
  ]
 }

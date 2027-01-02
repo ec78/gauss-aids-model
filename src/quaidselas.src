@@ -80,11 +80,12 @@ endp;
 
 /*
 ** Deprecated compatibility wrapper. This historical underscore-suffixed
-** name remains callable through the 0.x series, but is not supported public
-** API. Use quaidsElasFit() for a documented, struct-returning interface.
+** name remains callable until its removal in 1.0.0 (a one-time notice
+** since 0.8.0), but is not supported public API. Use quaidsElasFit() for a documented, struct-returning interface.
 */
 proc 3 = quaidsElas_(b, intcpt, prices, totexp, struct quaidsControl aCtl);
     local er, ep, epc;
+    _quaidsDeprecated("quaidsElas_()", "quaidsElasFit()");
     { er, ep, epc } = _quaidsElas(b, intcpt, prices, totexp, aCtl);
     retp(er, ep, epc);
 endp;
@@ -134,10 +135,9 @@ proc (struct quaidsElasOut) = quaidsElasFit(b, v, intcpt, prices, totexp, struct
     nint =  rows(intcpt);
     n = rows(prices);
 
-    if aCtl.othnam $== 0;
+    wnam = _quaidsCtlNames(aCtl, 2, n, nint - 1, "quaidsElasFit");
+    if wnam $== 0;
         wnam = 0$+"W"$+ftocv(seqa(1, 1, n), __vpad*(floor(log(n)+1), 0));
-    else;
-        wnam = aCtl.othnam[nint:nint-1+n];
     endif;
 
     { er, ep, epc } = _quaidsElas(b, intcpt, prices, totexp, aCtl);

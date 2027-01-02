@@ -15,7 +15,7 @@ tier = quaidsWorkflowTier(wfOut);
 
 - `wfOut` (*`quaidsWorkflowOut` structure*) - from `quaidsWorkflowFit`,
   [quaidsSurveyWorkflowFit](quaidsSurveyWorkflowFit.md) or
-  [quaidsWorkflowScenarioFit](quaidsWorkflowScenarioFit.md).
+  [quaidsWorkflowWelfareFit](quaidsWorkflowWelfareFit.md).
 
 ## Returns
 

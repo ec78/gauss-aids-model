@@ -131,6 +131,18 @@ O18 record (_o18_issue), it defers:
     it at REV, the src/ tree is BASE's, and the D-C2.4 reach screen passes.
 Issues 1-4 are checked exactly as before; `--issue 2/3/4` still selects the
 earlier states.
+
+Sixth issue (owner decision O19, 2027-01-01, stage E). Made and verified by
+dev/experiments/o19_stage_e_renames/reissue_o19.py, whose sixth `reissues`
+record says so; the fifth issue is kept as FREEZE_MANIFEST.r5.json. When the
+manifest at REV has exactly six records, the fifth the O18 one and the sixth
+that O19 record (_o19_issue), `verify` runs its own verify at the O19 tool's
+BASE (master 67f4808, where the fifth issue is current, so issues 1-5 are
+checked there through the O18 deferral above), then the O19 tool's
+dc22_verify(REV) (the sixth issue rebuilt byte for byte from BASE plus the
+pins, the retained v1-r4 copies, the file map from BASE's fifth issue plus
+the pins, the state and the reach screen); `check` (default `--issue` 6 for
+such a manifest) runs the same dc22_verify(REV).
 """
 import argparse
 import hashlib
@@ -881,6 +893,38 @@ def _o18():
     return mod
 
 
+O19_TOOL = "dev/experiments/o19_stage_e_renames/reissue_o19.py"
+
+
+def _o19_issue(man):
+    """the manifest's current issue is the O19 sixth issue (its own records say so)"""
+    recs = man.get("reissues", [])
+    return (len(recs) == 6 and recs[4].get("stage") == "O18" and recs[4].get("tool") == O18_TOOL
+            and recs[5].get("stage") == "O19" and recs[5].get("tool") == O19_TOOL)
+
+
+def _o19():
+    mod = sys.modules.get("reissue_o19")
+    if mod is None:
+        spec = importlib.util.spec_from_file_location("reissue_o19", os.path.join(ROOT, O19_TOOL))
+        mod = importlib.util.module_from_spec(spec)
+        sys.modules["reissue_o19"] = mod
+        spec.loader.exec_module(mod)
+    return mod
+
+
+def verify_o19(rev, man, side):
+    o19 = _o19()
+    print(f"sixth issue (O19): issues 1-5 are verified at {o19.BASE[:12]}, the sixth by {O19_TOOL}")
+    bad = [f"issues 1-5 at {o19.BASE[:12]}: {b}" for b in verify(o19.BASE)]
+    bad += o19.dc22_verify(rev)
+    for b in dict.fromkeys(bad):
+        print(b)
+    print(f"manifest {'OK' if not bad else 'FAILED'} against committed blobs at {rev} "
+          f"({len(man['files'])} files; sidecar {side}; sixth issue O19, verified by {O19_TOOL})")
+    return bad
+
+
 def verify_o18(rev, man, side):
     o18 = _o18()
     print(f"fifth issue (O18): issues 1-4 are verified at {o18.BASE[:12]}, the fifth by {O18_TOOL}")
@@ -901,7 +945,12 @@ def check_issue(rev="HEAD", issue=None):
     weaker check nor satisfy it"""
     if issue is None:
         cur = blob(rev, f"{REL_DIR}/FREEZE_MANIFEST.json")
-        issue = 5 if cur is not None and _o18_issue(json.loads(cur)) else 4
+        cur_man = json.loads(cur) if cur is not None else {}
+        issue = 6 if _o19_issue(cur_man) else 5 if _o18_issue(cur_man) else 4
+    if issue == 6:
+        print(f"sixth issue (O19): {rev} is checked by {O19_TOOL} (dc22_verify: the rebuilt sixth issue, "
+              f"the retained copies, the file map from BASE plus the pins, and the state)")
+        return _o19().dc22_verify(rev)
     if issue == 5:
         print(f"fifth issue (O18): {rev} is checked by {O18_TOOL} (dc22_verify: the rebuilt fifth issue, "
               f"the retained copies, the file map from BASE plus the pins, and the state)")
@@ -928,6 +977,8 @@ def verify(rev="HEAD"):
     if sha(man_bytes) != side:
         bad.append("manifest does not match its sidecar")
     man = json.loads(man_bytes)
+    if _o19_issue(man):
+        return bad + verify_o19(rev, man, side)
     if _o18_issue(man):
         return bad + verify_o18(rev, man, side)
     recs = man.get("reissues", [])
@@ -980,8 +1031,9 @@ def main():
     sub = ap.add_subparsers(dest="cmd", required=True)
     c = sub.add_parser("check")
     c.add_argument("--rev", default="HEAD")
-    c.add_argument("--issue", type=int, choices=(2, 3, 4, 5), default=None,
-                   help="default: 5 if the manifest at REV is the O18 fifth issue, else 4; 5: the O18 state "
+    c.add_argument("--issue", type=int, choices=(2, 3, 4, 5, 6), default=None,
+                   help="default: 6 if the manifest at REV is the O19 sixth issue, 5 if the O18 fifth issue, "
+                        "else 4; 6: the O19 state (reissue_o19.py dc22_verify); 5: the O18 state "
                         "(reissue_o18.py dc22_verify); 4: the O17 state; 3: the O16 state and its pins; "
                         "2: the O15 state")
     r = sub.add_parser("reissue")

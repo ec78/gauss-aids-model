@@ -15,7 +15,7 @@ tbls = ptTablesFromQuaidsWorkflow(wfOut);
 
 - `wfOut` - a `quaidsWorkflowOut` returned by
   [quaidsWorkflowFit](quaidsWorkflowFit.md) or
-  [quaidsWorkflowScenarioFit](quaidsWorkflowScenarioFit.md), with
+  [quaidsWorkflowWelfareFit](quaidsWorkflowWelfareFit.md), with
   `wfOut.postValid == 1`.
 
 ## Returns
@@ -61,5 +61,5 @@ call ptExport(wfTbls[2], "income_elasticities.md");
 ## See Also
 
 [quaidsWorkflowFit](quaidsWorkflowFit.md),
-[quaidsWorkflowScenarioFit](quaidsWorkflowScenarioFit.md),
+[quaidsWorkflowWelfareFit](quaidsWorkflowWelfareFit.md),
 [ptTablesFromQuaidsElas](ptTablesFromQuaidsElas.md)

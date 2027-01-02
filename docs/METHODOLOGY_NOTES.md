@@ -254,7 +254,7 @@ and are not a claim of size control.
 4. **Overidentification test**, if `ninst > nu`.
 5. **Symmetry test given homogeneity**, and a **symmetry-constrained
    re-estimation** via minimum distance, if homogeneity is imposed
-   (`quaidsSetHomogeneity(aCtl, 1)`).
+   (`quaidsSetRestrictions(aCtl, "homogeneity+symmetry")`).
 6. **Recovery**: reparametrized/relative-price-form coefficients are
    converted back to absolute-price, full-`N`-equation form
    (`qOut.b`/`qOut.v`/`qOut.bS`/`qOut.vS`; `qOut.bestB`/`qOut.bestV` holds
@@ -579,8 +579,8 @@ exactly zero -- the same `design()`-based selection-matrix construction
 `quaidsFit()`'s own symmetry-restriction stage already uses, just with a
 diagonal (not `gamma_ij=gamma_ji`) restriction pattern.
 
-**Homogeneity and symmetry** (`quaidsSetHomogeneity(aCtl, 1)`) impose homogeneity
-via the same `n1 = n - quaidsGetHomogeneity(aCtl)` reparametrization `quaidsFit()`
+**Homogeneity and symmetry** (`quaidsSetRestrictions(aCtl, "homogeneity+symmetry")`) impose homogeneity
+via the same `n1 = n - h` (`h = 1` under `"homogeneity+symmetry"`, `0` under `"none"`) reparametrization `quaidsFit()`
 uses (only `n1` relative price columns as regressors), and symmetry
 simultaneously with the diagonal-delta restriction in one combined
 minimum-distance projection. A genuinely new derivation was needed here,
@@ -729,7 +729,7 @@ used `K = n1*k` instead of the per-equation `k`. The test suite's
 this. Since 0.6.1 `tests/quaids_robust_test.e` checks `rOut.se` against
 R's `sandwich::vcovHC`/`vcovCL` (type `"HC1"`) per equation on
 Blanciforti86 (LA-AIDS and QUAIDS, `aCtl.maxiter = 1`,
-`quaidsSetHomogeneity(aCtl, 0)`), to `1e-7` relative.
+`quaidsSetRestrictions(aCtl, "none")`), to `1e-7` relative.
 
 Robust is the literal `G=nobs` (every row its own cluster) special case
 of cluster-robust -- confirmed by an exact-identity regression test
@@ -743,7 +743,7 @@ It does *not* replicate `quaidsFit()`'s nonlinear-translog-price-index
 Jacobian (its `Ji`/`J` construction), the minimum-distance homogeneity/
 symmetry stage, or the first-stage (generated-regressor) variance of
 `u`. For LA-AIDS/QUAIDS with `aCtl.maxiter = 1` and
-`quaidsSetHomogeneity(aCtl, 0)` it is exactly the per-equation OLS sandwich. Under
+`quaidsSetRestrictions(aCtl, "none")` it is exactly the per-equation OLS sandwich. Under
 homoskedasticity its SE agree with `qOut`'s classical SE up to those
 omitted terms. Earlier documentation reported robust SE "often more than
 an order of magnitude larger" than `qOut`'s and attributed it to this

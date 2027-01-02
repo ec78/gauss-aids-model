@@ -17,9 +17,14 @@
 **   Incidence     quaidsWeightedQuantileGroups, quaidsSurveyDesignCreate,
 **                 quaidsWelfareIncidence (seDesign), quaidsWelfareIncidenceFit
 **                 (seParam and seDesign), printQuaidsIncidence
-**   Comparison    quaidsScenarioCompare, printQuaidsScenarioCompare
-**   Replication   quaidsScenarioReplicateFit, quaidsScenarioBootstrapFit
+**   Comparison    _quaidsScenarioCompare, _printQuaidsScenarioCompare
+**   Replication   _quaidsScenarioReplicateFit, _quaidsScenarioBootstrapFit
 **   Workflow      quaidsScenarioWorkflowFit, printQuaidsScenarioWorkflow
+**
+** Stage E (P2, 0.8.0): the comparison and replication procedures are not
+** public API (docs/public-api.json, internal) and now carry the underscore
+** prefix. The old names are deprecated aliases (removal 1.0.0) at the end
+** of this file, with the same arguments and results.
 **
 ** Sign convention (unchanged from quaidsWelfareFit): positive = loss.
 **
@@ -1286,11 +1291,11 @@ endp;
 **           scList = sc1 | sc2 | sc3). Returns a struct array of
 **           quaidsIncidenceOut, one per scenario, in the same order.
 **
-** Format:   incArr = quaidsScenarioCompare(b, v, intcpt, P0, totexp, aCtl, scList, des, grp, vSource="bestV");
+** Format:   incArr = _quaidsScenarioCompare(b, v, intcpt, P0, totexp, aCtl, scList, des, grp, vSource="bestV");
 **
 *******************************************************************************/
 
-proc (struct quaidsIncidenceOut) = quaidsScenarioCompare(b, v, intcpt, P0, totexp, struct quaidsControl aCtl, struct quaidsScenario scList, struct quaidsSurveyDesign des, grp, vSource="bestV");
+proc (struct quaidsIncidenceOut) = _quaidsScenarioCompare(b, v, intcpt, P0, totexp, struct quaidsControl aCtl, struct quaidsScenario scList, struct quaidsSurveyDesign des, grp, vSource="bestV");
     local i;
     struct quaidsIncidenceOut out;
     struct quaidsIncidenceOut one;
@@ -1523,11 +1528,11 @@ endp;
 **           dropped and counted (repWarning when > 10% fail). seParam
 **           (bestV) and seDesign are filled too.
 **
-** Format:   inc = quaidsScenarioReplicateFit(w, intcpt, prices, totexp, instr, aCtl, sc, P0, grp, des, replicateWeights, scaleFactor, method="custom");
+** Format:   inc = _quaidsScenarioReplicateFit(w, intcpt, prices, totexp, instr, aCtl, sc, P0, grp, des, replicateWeights, scaleFactor, method="custom");
 **
 *******************************************************************************/
 
-proc (struct quaidsIncidenceOut) = quaidsScenarioReplicateFit(w, intcpt, prices, totexp, instr, struct quaidsControl aCtl, struct quaidsScenario sc, P0, grp, struct quaidsSurveyDesign des, replicateWeights, scaleFactor, method="custom");
+proc (struct quaidsIncidenceOut) = _quaidsScenarioReplicateFit(w, intcpt, prices, totexp, instr, struct quaidsControl aCtl, struct quaidsScenario sc, P0, grp, struct quaidsSurveyDesign des, replicateWeights, scaleFactor, method="custom");
     local H, R, scaleVec;
     struct quaidsIncidenceOut inc;
 
@@ -1639,7 +1644,7 @@ endp;
 **
 *******************************************************************************/
 
-proc (struct quaidsIncidenceOut) = quaidsScenarioBootstrapFit(w, intcpt, prices, totexp, instr, struct quaidsControl aCtl, struct quaidsScenario sc, P0, grp, struct quaidsSurveyDesign des, B, seed=0);
+proc (struct quaidsIncidenceOut) = _quaidsScenarioBootstrapFit(w, intcpt, prices, totexp, instr, struct quaidsControl aCtl, struct quaidsScenario sc, P0, grp, struct quaidsSurveyDesign des, B, seed=0);
     local H, repW, multH, c0, c1;
     struct quaidsIncidenceOut inc;
     H = rows(w);
@@ -1665,13 +1670,32 @@ endp;
 **           robust covariance (incRobust; HC1, or cluster-robust with
 **           clusterId). Silent; see printQuaidsScenarioWorkflow().
 **
-** Format:   scOut = quaidsScenarioWorkflowFit(w, intcpt, prices, totexp, instr, aCtl, sc, des, grp, clusterId=0);
+** Format:   scOut = quaidsScenarioWorkflowFit(w, intcpt, prices, totexp, instr, aCtl, sc, des, grp, clusterId="default");
+**
+** clusterId: "default" (omitted), 0 (HC1, no clustering) or an H x 1
+**           cluster vector (CR1), as in quaidsWorkflowFit(). Stage E (U7,
+**           0.8.0): omitted, the robust SEs are HC1 and not clustered,
+**           exactly as before; when des.psu holds PSU codes a one-time
+**           notice says that from 1.0.0 the default clusters on des.psu.
+**           Pass clusterId=des.psu to cluster on the PSUs now, or
+**           clusterId=0 to keep HC1 (both silent).
 **
 *******************************************************************************/
 
-proc (struct quaidsScenarioWorkflowOut) = quaidsScenarioWorkflowFit(w, intcpt, prices, totexp, instr, struct quaidsControl aCtl, struct quaidsScenario sc, struct quaidsSurveyDesign des, grp, clusterId=0);
+proc (struct quaidsScenarioWorkflowOut) = quaidsScenarioWorkflowFit(w, intcpt, prices, totexp, instr, struct quaidsControl aCtl, struct quaidsScenario sc, struct quaidsSurveyDesign des, grp, clusterId="default");
     struct quaidsWorkflowOut wfOut;
     struct quaidsScenarioWorkflowOut out;
+
+    if type(clusterId) == 13;
+        if not (lower(clusterId) $== "default");
+            errorlog "quaidsScenarioWorkflowFit: clusterId must be 0, an H x 1 cluster vector (for example des.psu), or omitted.";
+            end;
+        endif;
+        clusterId = 0;
+        if rows(des.psu)*cols(des.psu) > 1;
+            _quaidsNoticeOnce("quaidsScenarioWorkflowFit:clusterId", "NOTE: quaidsScenarioWorkflowFit() without clusterId= gives HC1 SEs that ignore des.psu; from 1.0.0 the default clusters on des.psu. Pass clusterId=des.psu to cluster now, or clusterId=0 to keep HC1 (shown once per session).");
+        endif;
+    endif;
 
     if rows(des.weight) /= rows(w) or cols(des.weight) /= 1;
         errorlog "quaidsScenarioWorkflowFit: the survey weight must be an H x 1 vector of positive, finite values.";
@@ -1814,14 +1838,14 @@ endp;
 ** PRINTQUAIDSSCENARIOCOMPARE
 **
 ** Purpose:  compact comparison of a struct array from
-**           quaidsScenarioCompare(): CV loss as % of expenditure (ratio of
+**           _quaidsScenarioCompare(): CV loss as % of expenditure (ratio of
 **           totals) and mean CV, groups as rows, scenarios as columns.
 **
-** Format:   call printQuaidsScenarioCompare(incArr);
+** Format:   call _printQuaidsScenarioCompare(incArr);
 **
 *******************************************************************************/
 
-proc 0 = printQuaidsScenarioCompare(struct quaidsIncidenceOut incArr);
+proc 0 = _printQuaidsScenarioCompare(struct quaidsIncidenceOut incArr);
     local K, lab, i, j, lineS, G1;
     K = rows(incArr);
     lab = _qsLabels(incArr[1]);
@@ -1888,4 +1912,38 @@ proc 0 = printQuaidsScenarioWorkflow(struct quaidsScenarioWorkflowOut scOut);
         print "" $+ "Robust parameter SE (seParam source: robust)";
         call _qsPrintMeasure(scOut.incRobust, "Compensating variation (CV), robust seParam", scOut.incRobust.cv, scOut.incRobust.cvSeParam, scOut.incRobust.cvSeDesign, _qsLabels(scOut.incRobust));
     endif;
+endp;
+
+
+/* ----------------------------------------------------------------------
+** Deprecated aliases (stage E, P2; 0.8.0, removal 1.0.0). The procedures
+** were installed without the underscore of internal procedures. Each alias
+** has the old signature, prints a one-time notice and returns the renamed
+** procedure's result unchanged.
+** ---------------------------------------------------------------------- */
+
+proc (struct quaidsIncidenceOut) = quaidsScenarioCompare(b, v, intcpt, P0, totexp, struct quaidsControl aCtl, struct quaidsScenario scList, struct quaidsSurveyDesign des, grp, vSource="bestV");
+    struct quaidsIncidenceOut out;
+    _quaidsDeprecated("quaidsScenarioCompare()", "_quaidsScenarioCompare() (internal; not public API)");
+    out = _quaidsScenarioCompare(b, v, intcpt, P0, totexp, aCtl, scList, des, grp, vSource);
+    retp(out);
+endp;
+
+proc 0 = printQuaidsScenarioCompare(struct quaidsIncidenceOut incArr);
+    _quaidsDeprecated("printQuaidsScenarioCompare()", "_printQuaidsScenarioCompare() (internal; not public API)");
+    call _printQuaidsScenarioCompare(incArr);
+endp;
+
+proc (struct quaidsIncidenceOut) = quaidsScenarioReplicateFit(w, intcpt, prices, totexp, instr, struct quaidsControl aCtl, struct quaidsScenario sc, P0, grp, struct quaidsSurveyDesign des, replicateWeights, scaleFactor, method="custom");
+    struct quaidsIncidenceOut inc;
+    _quaidsDeprecated("quaidsScenarioReplicateFit()", "_quaidsScenarioReplicateFit() (internal; not public API)");
+    inc = _quaidsScenarioReplicateFit(w, intcpt, prices, totexp, instr, aCtl, sc, P0, grp, des, replicateWeights, scaleFactor, method);
+    retp(inc);
+endp;
+
+proc (struct quaidsIncidenceOut) = quaidsScenarioBootstrapFit(w, intcpt, prices, totexp, instr, struct quaidsControl aCtl, struct quaidsScenario sc, P0, grp, struct quaidsSurveyDesign des, B, seed=0);
+    struct quaidsIncidenceOut inc;
+    _quaidsDeprecated("quaidsScenarioBootstrapFit()", "_quaidsScenarioBootstrapFit() (internal; not public API)");
+    inc = _quaidsScenarioBootstrapFit(w, intcpt, prices, totexp, instr, aCtl, sc, P0, grp, des, B, seed);
+    retp(inc);
 endp;

@@ -2,8 +2,7 @@
 
 ## Purpose
 
-Alias for [quaidsControlCreate](quaidsControlCreate.md), kept for callers
-who prefer the `getDefault...Control` naming convention.
+**Deprecated (0.8.0, removal 1.0.0).** Alias of [quaidsControlCreate](quaidsControlCreate.md), named after a convention of another package. One name for one procedure: use `quaidsControlCreate`.
 
 ## Format
 
@@ -17,18 +16,22 @@ None.
 
 ## Returns
 
-Identical to [quaidsControlCreate](quaidsControlCreate.md) -- see that page
-for the full field list and defaults.
+The struct of `quaidsControlCreate()`, unchanged.
 
 ## Remarks
 
-Purely a naming-convention alias; both procs return the same defaults.
-Prefer whichever name reads better in your own code.
+Returns `quaidsControlCreate()`. The first call in a GAUSS session prints one line,
+`NOTE: getDefaultQuaidsControl() is deprecated and will be removed in 1.0.0; use ... instead
+(shown once per session).`; later calls print nothing. See the
+[migration table](../COMMAND_REFERENCE.md#migrating-from-deprecated-names).
 
 ## Examples
 
 ```gauss
+// old
 aCtl = getDefaultQuaidsControl();
+// new (and pick the model)
+aCtl = quaidsSetModel(quaidsControlCreate(), "la-aids");
 ```
 
 ## Source

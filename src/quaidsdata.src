@@ -4,12 +4,16 @@
 ** quaidsdata.src
 **
 ** Stage C of the fresh-user readiness audit (findings U12 and U3): the
-** dataframe entry point without the dead ends of quaidsFull() (frozen,
-** quaidsformula.src, unchanged). quaidsFullData() returns the matrices and
+** dataframe entry point without the dead ends of quaidsFull() (deprecated
+** in 0.8.0, quaidsformula.src). quaidsFullData() returns the matrices and
 ** the column names, for the matrix API and post-estimation;
-** quaidsFullFit() is quaidsFull() plus a sampling weight and the column
-** names passed through to the fit. The quaidsData struct is defined here
-** (src/quaids.sdf is hashed by freeze manifests).
+** quaidsFullFit() is the fit, with a sampling weight and the column names
+** passed through. Stage E (U12/U7): both take the column selections in the
+** matrix API's order, data, shareVars, extraVars, priceVars, totexpVar,
+** instrVars, as quaidsFit(w, intcpt, prices, totexp, instr, ...); the
+** quaidsFull() order (shifters sixth) stays only on quaidsFull(). The
+** quaidsData struct is defined here (src/quaids.sdf is hashed by freeze
+** manifests).
 */
 
 struct quaidsData {
@@ -35,9 +39,11 @@ struct quaidsData {
 **           as quaidsFull() does, and return them with their names instead
 **           of fitting.
 **
-** Format:   fd = quaidsFullData(data, shareVars, priceVars, totexpVar, instrVars, extraVars);
+** Format:   fd = quaidsFullData(data, shareVars, extraVars, priceVars, totexpVar, instrVars);
 **
-** Input:    the first six arguments of quaidsFull(), with the same meaning.
+** Input:    data and the column selections, with the meaning they have in
+**           quaidsFull() (extraVars: shifter column names, or 0 for none),
+**           in the order of quaidsFit()'s w, intcpt, prices, totexp, instr.
 **
 ** Output:   struct quaidsData (defined in quaidsdata.src): fd.w, fd.intcpt,
 **           fd.prices, fd.totexp, fd.instr go straight into quaidsFit(),
@@ -46,7 +52,7 @@ struct quaidsData {
 **
 *******************************************************************************/
 
-proc (struct quaidsData) = quaidsFullData(data, shareVars, priceVars, totexpVar, instrVars, extraVars);
+proc (struct quaidsData) = quaidsFullData(data, shareVars, extraVars, priceVars, totexpVar, instrVars);
     local instrByName;
     struct quaidsData fd;
 
@@ -106,15 +112,16 @@ endp;
 **
 ** QUAIDSFULLFIT
 **
-** Purpose:  quaidsFull() with an optional sampling weight, and with the
-**           share, shifter and instrument column names as the names of the
-**           goods, shifters and instruments in the returned fit.
+** Purpose:  the dataframe entry point: quaidsFit() on columns selected by
+**           name, with an optional sampling weight, and with the share,
+**           shifter and instrument column names as the names of the goods,
+**           shifters and instruments in the returned fit.
 **
-** Format:   qOut = quaidsFullFit(data, shareVars, priceVars, totexpVar, instrVars, extraVars, aCtl, weight=0);
+** Format:   qOut = quaidsFullFit(data, shareVars, extraVars, priceVars, totexpVar, instrVars, aCtl, weight=0);
 **
-** Input:    the seven arguments of quaidsFull(), and weight -- scalar 0
-**           (default, unweighted) or a T x 1 sampling-weight vector, as in
-**           quaidsFit().
+** Input:    data and the column selections as in quaidsFullData(), aCtl,
+**           and weight -- scalar 0 (default, unweighted) or a T x 1
+**           sampling-weight vector, as in quaidsFit().
 **
 ** Output:   struct quaidsOut. The estimates equal quaidsFull()'s (and
 **           quaidsFit()'s on the selected matrices); only wnam, xnam and
@@ -123,12 +130,12 @@ endp;
 **
 *******************************************************************************/
 
-proc (struct quaidsOut) = quaidsFullFit(data, shareVars, priceVars, totexpVar, instrVars, extraVars, struct quaidsControl aCtl, weight=0);
+proc (struct quaidsOut) = quaidsFullFit(data, shareVars, extraVars, priceVars, totexpVar, instrVars, struct quaidsControl aCtl, weight=0);
     local sn, zn;
     struct quaidsData fd;
     struct quaidsOut qOut;
 
-    fd = quaidsFullData(data, shareVars, priceVars, totexpVar, instrVars, extraVars);
+    fd = quaidsFullData(data, shareVars, extraVars, priceVars, totexpVar, instrVars);
     qOut = quaidsFit(fd.w, fd.intcpt, fd.prices, fd.totexp, fd.instr, aCtl, weight);
 
     sn = 0;

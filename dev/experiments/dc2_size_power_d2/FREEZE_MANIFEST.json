@@ -137,35 +137,35 @@
   "dev/experiments/dc2_size_power_d2/make_freeze_manifest.py": "6f4a1212c6182f4ccd91dc09b06968b275c211ee917e9f251ceaf39e00292c59",
   "src/pubtable_quaids.src": "a5ebdd1a4a8d0e0386951e1d19db3f6048d92e341f23417b9bf6beaa7862f31c",
   "src/pubtable_quaidsext.src": "2e4b905f876415b5712d0a9e1f2b2fd29ea2d609a5e59eec5282f88e4e8b02a6",
-  "src/quaids.sdf": "600c28dcf7382f89b6341ab813c966b3511270d30266ef1afaf3757ce2bc5a6c",
-  "src/quaids.src": "5df1615954ad43018a57865a73da6a04d2d09ff55864603e3a1daca2e9106085",
-  "src/quaidscurvature.src": "9dc6c3aea3c15929786f01fcf594f0cc0d92e9c985ea94a0929905e9cc67bc06",
-  "src/quaidsdata.src": "e1ed6c722f194f17dfa1ea4ca74f153fe66d79f6f2a9a039b1cfe80cf14bd4a8",
+  "src/quaids.sdf": "327485b8312042e3abe5eb6542fabb41b0829c39a8345118dd08bc350646c2f4",
+  "src/quaids.src": "1704efa54c6513f47c37ea5024d33a45ef2295a4193283b18052f9516bde296c",
+  "src/quaidscurvature.src": "de5d1637f577a0befd2493a91c247bf53479a3973e538b4c87e1782ab7b3af0f",
+  "src/quaidsdata.src": "44ba9136745f656ce9938da80f154c1d9f295d17c07b4f87cb50008067c00770",
   "src/quaidsdiagnostics.src": "99a29c635929afa2bf8440a4750b47c4410d0142012f4867d6c0de2f8e98edcd",
-  "src/quaidselas.src": "f957c56103653800f6bdc347fb24aa5854bd2e62cd4ca3b4cec505dc69493862",
-  "src/quaidsendog.src": "bc5a8d52d915847bc457a82251e4bdadceb2edd546f85a0df006509e2241cbeb",
-  "src/quaidsformula.src": "1749dd01bb612380fa482ec0cfb4579e9f69cb276c00e2e1556aa0b9b2a3db12",
+  "src/quaidselas.src": "4f9bd734b93f71892d61d8312522f8fe78f512cc6c5acac22f1960ba591fbfaa",
+  "src/quaidsendog.src": "823add91ebee2731f5671bcf0cbe63c3729dfc488c374d925c129a24d2f9eae5",
+  "src/quaidsformula.src": "3d32e7911c41e4e758777214160b63e5e5d29ab180bd0622f2c8f40964845840",
   "src/quaidsiv.src": "a2116024212210e54232ab7771b2861fbd18044a348442b987670261f074d735",
-  "src/quaidspost.src": "386edeaa2b0ea9dbc30e7d1fc49e891484410ed6fe34522d20cfb1f1f7001ef5",
+  "src/quaidspost.src": "092338c8c932f68145c1eb2fec41244fd19c874a68c911e8b6b09cad98d1f32c",
   "src/quaidsreplicate.src": "1cd9b3c94998dd49d8120825642e440a8ea3f565c9e6823c77aa7c7a1ce81323",
   "src/quaidsrobust.src": "82b598c3f7e5d258f922fdafa7c1cf8c83394c3ab722cc7dafaf86f861ca0cd2",
-  "src/quaidsscenario.src": "cfc5f9643803918dd1d37bb0e21600132b6ae409b58b7b5a0c727cc7e8636fa0",
-  "src/quaidsshares.src": "276dd0f9a1e5c12e6f8e987e63e72d79a613dc3c707c1c1dcf67a7b6bcfa4980",
+  "src/quaidsscenario.src": "6d1c97a29a18cecf1799c1095b995a84df9f845ec614a1802665405880ef855b",
+  "src/quaidsshares.src": "5d9ea484b6101be450563f6b50e757859287c21a3ff0e21b471ac1a6ce26db1b",
   "src/quaidsslutzky.src": "7cc9d508be92c2540c956f6927e643d9c2df55c2273c6352888886f6d825f714",
   "src/quaidsslutzkyfit.src": "54a9b82d4ec47abeb7f8660c5e92f113c5b9f02da0cb214e92a74df95be101e9",
   "src/quaidsstability.src": "3253c3e56b4825ddec3236856a4ed0b9f4644d043b97d54775c454aad96ab787",
-  "src/quaidssurvey.src": "80acd51a6f4d7ace9dd7455b9b5776ff838e2ecc7c6ca6a18ad9287200dd2729",
-  "src/quaidstests.src": "24d4b33212b47c13b8f5cc6a618c374f4443c0da51882c83f4c4d0c985416467",
-  "src/quaidstrend.src": "7dc7641452b456a2843070b2b2f9bd19151f1dfdc3f95681d0cdaeab684bb6f4",
+  "src/quaidssurvey.src": "2ec7bc263f46ac59b259d5e927a4d6ef32c80a08e4f9137a0975f9ac6802ac3f",
+  "src/quaidstests.src": "0969a0db62301a3b44a222d90e2232fc4eeeefad1a6b18e8418a19dbb388d396",
+  "src/quaidstrend.src": "c06ee9ab6ad3dc0fd674ebbc9127e04a89bcc34c4ad3e495d3d6e640cf7e57ab",
   "src/quaidstvp.src": "1c4a65fc1b705ba93916c0c770e5f66f714979a1bb71eea67570bc1c51caaa7a",
   "src/quaidstvpelas.src": "61806182606355ca68a2710bcb6ec7d6de424ce65f93b45d48938bbd54e9dc28",
   "src/quaidstvpfit.src": "bfc014697099f4571b4d5773ae4c7651e90509d4e3930e6fa3cca3542fe020cd",
   "src/quaidstvpkalman.src": "6e60e68843cf2bcd22228d2627afb12801ffe50e5cda2c659d6e73ea9389d1c1",
   "src/quaidstvpmle.src": "d81f8666b2a37e866b56b72114555679e67b7ff4387f1aadb4df05d354a61c74",
   "src/quaidstvpsmooth.src": "80bd3ecceba2d47b54cf1ff4f8457412fc94945f9544b0264d8a94515e16aefc",
-  "src/quaidsutil.src": "cc2192d5c182d3b8130d50b5c7b88607fedb89c9fc59aa62571a5829b402c845",
+  "src/quaidsutil.src": "72d97e3f7eb7547070bb50bac570adaeafe78d1168ed0baae0b9426a3604620b",
   "src/quaidswelfare.src": "6e812b0255c3e5fb7f7f38629d22a638d4e96b34e8ded8e859a1541d88750a56",
-  "src/quaidsworkflow.src": "49973501c131560a4aaeb2b430da1dcff039d86757e2f957da6be09ae9b1d199",
+  "src/quaidsworkflow.src": "9f4b80674e6d842ec3ced9c8a8059448fdbde576f604d8d9eb63fb91c870bebd",
   "src/quaidszerocorrect.src": "68b3bef04de4b0dab12085bd18ffeb70d3d98098c6e30b37ffe9f29e695db1b9",
   "tests/fixtures/published/blanciforti86_food32.csv": "0278e4f0011ae41f6122502ca196342be6d53afee0039e503ed3f89d8bc6333d",
   "tests/fixtures/published/python_exogenous_reference_check.py": "1281388e2eacb18e8ab63735a757706cb9cf5ca56b1a3dff7319b299fa1e586f",
@@ -434,6 +434,126 @@
    "gCompatNote": "protocol section 8.2 G-COMPAT is unchanged: the run commit is still a branch from the freeze commit, where the v1 manifest verifies",
    "hashForm": "sha256 of committed blob bytes after CRLF -> LF (the make_freeze_manifest.py rule)",
    "tool": "dev/experiments/o18_stage_d_behaviour/reissue_o18.py"
+  },
+  {
+   "stage": "O19",
+   "date": "2027-01-01",
+   "decision": "owner decision O19 (2027-01-01), dev/ROADMAP.md",
+   "reason": "15 pinned modifications of src/ files (stage E renames and signature changes with a deprecation path; not additions only; pinned by content on both sides); no other entry, seed, gate or design changes, no src/ file added, and any other change under src/ still fails",
+   "previousManifestSha256": "856e4443dd50d7f7178c8106efa0c629eea1f3d1c5aca1bcebbb44f8f91f73f3",
+   "previousManifestCopy": "dev/experiments/dc2_size_power_d2/FREEZE_MANIFEST.r5.json",
+   "checkedRevision": "68d567d189812b83cc888e08fd89b56c9db05a96",
+   "modified": {
+    "src/quaids.sdf": {
+     "previousSha256": "600c28dcf7382f89b6341ab813c966b3511270d30266ef1afaf3757ce2bc5a6c",
+     "previousBlob": "f812d8f3465d74233dff3a6f614489ca74ad5b59",
+     "sha256": "327485b8312042e3abe5eb6542fabb41b0829c39a8345118dd08bc350646c2f4",
+     "blob": "6816429278a5ecc7cf414b6ac2d744fce09114c4",
+     "provenance": "stage E (ec78/stage-e-renames), owner decision O19"
+    },
+    "src/quaids.src": {
+     "previousSha256": "5df1615954ad43018a57865a73da6a04d2d09ff55864603e3a1daca2e9106085",
+     "previousBlob": "d37d19cc5da1b5232aad184082d25d5283eca8be",
+     "sha256": "1704efa54c6513f47c37ea5024d33a45ef2295a4193283b18052f9516bde296c",
+     "blob": "082e36fc5f0e49a3a56a463cf6930a5beb3863fb",
+     "provenance": "stage E (ec78/stage-e-renames), owner decision O19"
+    },
+    "src/quaidscurvature.src": {
+     "previousSha256": "9dc6c3aea3c15929786f01fcf594f0cc0d92e9c985ea94a0929905e9cc67bc06",
+     "previousBlob": "595b92b4e96933106beba98262ffdbecacf74fd8",
+     "sha256": "de5d1637f577a0befd2493a91c247bf53479a3973e538b4c87e1782ab7b3af0f",
+     "blob": "08e3add75f04be8bc4a2b08e3ef4932de517593e",
+     "provenance": "stage E (ec78/stage-e-renames), owner decision O19"
+    },
+    "src/quaidsdata.src": {
+     "previousSha256": "e1ed6c722f194f17dfa1ea4ca74f153fe66d79f6f2a9a039b1cfe80cf14bd4a8",
+     "previousBlob": "699c220f2a43ca5910382641b74fba9945ecb0ea",
+     "sha256": "44ba9136745f656ce9938da80f154c1d9f295d17c07b4f87cb50008067c00770",
+     "blob": "1b9c236f3209bab3a326cc96e2579c8dd6e29b6c",
+     "provenance": "stage E (ec78/stage-e-renames), owner decision O19"
+    },
+    "src/quaidselas.src": {
+     "previousSha256": "f957c56103653800f6bdc347fb24aa5854bd2e62cd4ca3b4cec505dc69493862",
+     "previousBlob": "4a666e8919fcb7bd9dd5ccc99ec6b6eb1e06afaf",
+     "sha256": "4f9bd734b93f71892d61d8312522f8fe78f512cc6c5acac22f1960ba591fbfaa",
+     "blob": "91dc610d73792e6d4be94f02dbfa2b9d082bd97b",
+     "provenance": "stage E (ec78/stage-e-renames), owner decision O19"
+    },
+    "src/quaidsendog.src": {
+     "previousSha256": "bc5a8d52d915847bc457a82251e4bdadceb2edd546f85a0df006509e2241cbeb",
+     "previousBlob": "aa5dc7c0083c57ceb6107867b3a25f8aa11b3b56",
+     "sha256": "823add91ebee2731f5671bcf0cbe63c3729dfc488c374d925c129a24d2f9eae5",
+     "blob": "117e716914f48d4405251b943df2580507f2088d",
+     "provenance": "stage E (ec78/stage-e-renames), owner decision O19"
+    },
+    "src/quaidsformula.src": {
+     "previousSha256": "1749dd01bb612380fa482ec0cfb4579e9f69cb276c00e2e1556aa0b9b2a3db12",
+     "previousBlob": "f834b6f61cc4effc138a72543cc467a7998f8715",
+     "sha256": "3d32e7911c41e4e758777214160b63e5e5d29ab180bd0622f2c8f40964845840",
+     "blob": "aa57474d782cade2becbe9af32fc5d43ace53167",
+     "provenance": "stage E (ec78/stage-e-renames), owner decision O19"
+    },
+    "src/quaidspost.src": {
+     "previousSha256": "386edeaa2b0ea9dbc30e7d1fc49e891484410ed6fe34522d20cfb1f1f7001ef5",
+     "previousBlob": "f73896caa23657bf92425aa2c05a6078ceede9bb",
+     "sha256": "092338c8c932f68145c1eb2fec41244fd19c874a68c911e8b6b09cad98d1f32c",
+     "blob": "6252c5fe6e8aee88c8e57c24613babf24f4069e8",
+     "provenance": "stage E (ec78/stage-e-renames), owner decision O19"
+    },
+    "src/quaidsscenario.src": {
+     "previousSha256": "cfc5f9643803918dd1d37bb0e21600132b6ae409b58b7b5a0c727cc7e8636fa0",
+     "previousBlob": "6b910ed3dbfe906f471dc3740567f01df52e33a7",
+     "sha256": "6d1c97a29a18cecf1799c1095b995a84df9f845ec614a1802665405880ef855b",
+     "blob": "e0f5def708990056cdc0871d0524300465a82815",
+     "provenance": "stage E (ec78/stage-e-renames), owner decision O19"
+    },
+    "src/quaidsshares.src": {
+     "previousSha256": "276dd0f9a1e5c12e6f8e987e63e72d79a613dc3c707c1c1dcf67a7b6bcfa4980",
+     "previousBlob": "7ee5b6792848cf8bc38f6a65c471ff6c1cf9b8b2",
+     "sha256": "5d9ea484b6101be450563f6b50e757859287c21a3ff0e21b471ac1a6ce26db1b",
+     "blob": "7debb5f166062abcd101ea443c32821beb3deb0c",
+     "provenance": "stage E (ec78/stage-e-renames), owner decision O19"
+    },
+    "src/quaidssurvey.src": {
+     "previousSha256": "80acd51a6f4d7ace9dd7455b9b5776ff838e2ecc7c6ca6a18ad9287200dd2729",
+     "previousBlob": "f3c059a496f6f6787b035ba9e298fb7ea5440db6",
+     "sha256": "2ec7bc263f46ac59b259d5e927a4d6ef32c80a08e4f9137a0975f9ac6802ac3f",
+     "blob": "e8f0f1839f1ad937650f103fd8993659e065108c",
+     "provenance": "stage E (ec78/stage-e-renames), owner decision O19"
+    },
+    "src/quaidstests.src": {
+     "previousSha256": "24d4b33212b47c13b8f5cc6a618c374f4443c0da51882c83f4c4d0c985416467",
+     "previousBlob": "14bb003fa03db5b03e421b4ba15447cdcda9aaeb",
+     "sha256": "0969a0db62301a3b44a222d90e2232fc4eeeefad1a6b18e8418a19dbb388d396",
+     "blob": "05d8a11beafcfb9015b7254a702bc5f8e0c16bc4",
+     "provenance": "stage E (ec78/stage-e-renames), owner decision O19"
+    },
+    "src/quaidstrend.src": {
+     "previousSha256": "7dc7641452b456a2843070b2b2f9bd19151f1dfdc3f95681d0cdaeab684bb6f4",
+     "previousBlob": "4557b2b17d8af960d77786cc417e1f5c51fda641",
+     "sha256": "c06ee9ab6ad3dc0fd674ebbc9127e04a89bcc34c4ad3e495d3d6e640cf7e57ab",
+     "blob": "fc14f93f6be3a0f858760af18dbe3f4425f94681",
+     "provenance": "stage E (ec78/stage-e-renames), owner decision O19"
+    },
+    "src/quaidsutil.src": {
+     "previousSha256": "cc2192d5c182d3b8130d50b5c7b88607fedb89c9fc59aa62571a5829b402c845",
+     "previousBlob": "cee65369fcf1bb729467b24dd650a4d587fc9d2a",
+     "sha256": "72d97e3f7eb7547070bb50bac570adaeafe78d1168ed0baae0b9426a3604620b",
+     "blob": "cd2abd5dc9902fb4e68d3df7a4f3fc4e3955cd98",
+     "provenance": "stage E (ec78/stage-e-renames), owner decision O19"
+    },
+    "src/quaidsworkflow.src": {
+     "previousSha256": "49973501c131560a4aaeb2b430da1dcff039d86757e2f957da6be09ae9b1d199",
+     "previousBlob": "efc1c2e1c6388940e3bf2b3cb9b771f11ae82291",
+     "sha256": "9f4b80674e6d842ec3ced9c8a8059448fdbde576f604d8d9eb63fb91c870bebd",
+     "blob": "8a7974d7d33333c729ebcfc9df08773371151634",
+     "provenance": "stage E (ec78/stage-e-renames), owner decision O19"
+    }
+   },
+   "reach": "stage E renames and signature changes, all with a deprecation path: the old procedure names (getDefaultQuaidsControl, quaidsSetHomogeneity, quaidsGetHomogeneity, quaidsFull, quaidsWorkflowScenarioFit, quaidsElas_ and the four internal scenario helpers now named with a leading underscore) still work and give the same results, plus a one-time printed notice; quaidsSetModel(aCtl, model) is new, and quaidsControlCreate() still takes no arguments (so the no-parentheses spelling still compiles), keeps its defaults and prints nothing; quaidsControl gains goodNames/shifterNames/instrNames at the end, read by quaidsFit, quaidsElasFit, quaidsSharesFit and quaidsTrendFit only when set (othnam \"\" and unset fields give the BASE names; a non-empty othnam, which always stopped with G0053 at BASE, is now read as space- or comma-separated names in its documented layout, with a one-time notice); quaidsEndogOut gains ten aligned fields at the end; quaidsSurveyWorkflowFit takes weight= as a keyword (positional still binds) and refuses a missing weight; quaidsScenarioWorkflowFit keeps HC1 when clusterId is omitted and prints a note if des.psu is set; quaidsFullFit/quaidsFullData (unreleased) take the shifters second; error-message text names quaidsSetRestrictions. No estimate, variance, seed, iteration, gate or protocol changes for any input a frozen file uses: the G0 print golden and the G0 numeric golden (28 IV fits) are unchanged. Frozen callers (case-insensitive scan of dev/experiments, dev/prototypes and the manifest-hashed tests and examples): quaidsControlCreate is always called with no arguments, no quaidsControl othnam is set to anything but \"\" (the TVP control's own matrix othnam is set in dev/experiments/tvp_p6_scale/p6_fit_body.inc, tests/quaidstvpfit_test.e, unchanged), the new fields are never named, and the renamed or re-signed names are called only by dev/experiments/dc4_4_validation/timing_h10000.e: quaidsscenarioreplicatefit x1 (dc4_4_validation/timing_h10000.e is a descriptive timing run (wall-clock per stage); no gate compares its output, its reference_rerun_hashes.txt covers only the R1/R2 Python references, and the old names give the same numbers. It will print the one-time deprecation notice of the internal alias (it now calls _quaidsScenarioReplicateFit with the same arguments)); dev/experiments/dc4_4_validation/timing_h10000.e: quaidsscenarioworkflowfit x1 (dc4_4_validation/timing_h10000.e is a descriptive timing run (wall-clock per stage); no gate compares its output, its reference_rerun_hashes.txt covers only the R1/R2 Python references, and the old names give the same numbers. It will print the one-time clusterId note (des.psu is set, clusterId omitted; still HC1 as at BASE)); tests/quaids_exogenous_test.e: quaidsfull x3 (tests/quaids_exogenous_test.e (hashed by the D-C2.3 chain; not edited) is an assertion test: the old name gives the same result as before and its checks compare results only; it prints the one-time deprecation notice, which no check or gate compares (run_source_tests.ps1 keys on its ALL N CHECKS PASSED line); quaidsFull's body is unchanged apart from the notice); tests/quaids_exogenous_test.e: quaidssurveyworkflowfit x1 (tests/quaids_exogenous_test.e line 272 passes a non-constant T x 1 weight positionally, which still binds to weight=; the new missing-weight guard does not fire, no notice is printed and the result is as at BASE); tests/quaids_exogenous_test.e: quaidsworkflowscenariofit x1 (tests/quaids_exogenous_test.e (hashed by the D-C2.3 chain; not edited) is an assertion test: the old name gives the same result as before and its checks compare results only; it prints the one-time deprecation notice, which no check or gate compares (run_source_tests.ps1 keys on its ALL N CHECKS PASSED line); the alias returns quaidsWorkflowWelfareFit with the same arguments). D-C2.4 drivers (screened against the changed procedures and every src procedure that calls one): only the allow-listed compatible calls dc2_lib.src _quaidsauxivfit x1 (line 652: refits quaidsFit on the same sample with the same control; a control from the bare quaidsControlCreate() (or a hand-set one) with othnam \"\" and the new name fields unset, so _quaidsCtlNames returns 0 and quaidsFit/quaidsElasFit/quaidsSharesFit/quaidsTrendFit use the same default names as at BASE; nothing else in them changes (the G0 numeric golden, 28 IV fits, every field, is bit-identical)); dc2_lib.src quaidscontrolcreate x1 (the bare quaidsControlCreate(), still without parameters: every field gets its BASE default, the three new name fields are 0 and nothing is printed); dc2_lib.src quaidsfit x2 (lines 549 and 635, unchanged from O18's review: a control from the bare quaidsControlCreate() (or a hand-set one) with othnam \"\" and the new name fields unset, so _quaidsCtlNames returns 0 and quaidsFit/quaidsElasFit/quaidsSharesFit/quaidsTrendFit use the same default names as at BASE; nothing else in them changes (the G0 numeric golden, 28 IV fits, every field, is bit-identical)); dc2_prereq.e quaidscontrolcreate x1 (the bare quaidsControlCreate(): BASE defaults, nothing printed); dc2_prereq.e quaidsfit x2 (lines 162 and 196: a control from the bare quaidsControlCreate() (or a hand-set one) with othnam \"\" and the new name fields unset, so _quaidsCtlNames returns 0 and quaidsFit/quaidsElasFit/quaidsSharesFit/quaidsTrendFit use the same default names as at BASE; nothing else in them changes (the G0 numeric golden, 28 IV fits, every field, is bit-identical)); see dev/ROADMAP.md O19",
+   "gCompatNote": "protocol section 8.2 G-COMPAT is unchanged: the run commit is still a branch from the freeze commit, where the v1 manifest verifies",
+   "hashForm": "sha256 of committed blob bytes after CRLF -> LF (the make_freeze_manifest.py rule)",
+   "tool": "dev/experiments/o19_stage_e_renames/reissue_o19.py"
   }
  ]
 }

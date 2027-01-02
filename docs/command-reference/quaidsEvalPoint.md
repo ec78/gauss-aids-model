@@ -52,9 +52,7 @@ fit's sample, or on an invalid weight.
 ## Examples
 
 ```gauss
-aCtl = quaidsControlCreate();
-aCtl.linear = 1;
-aCtl.maxiter = 1;                         // LA-AIDS
+aCtl = quaidsSetModel(quaidsControlCreate(), "la-aids");   // LA-AIDS (Stable)
 qOut = quaidsFit(w, intcpt, prices, totexp, instr, aCtl);
 
 { intcptPt, pricesPt, totexpPt } = quaidsEvalPoint(qOut, prices, totexp);

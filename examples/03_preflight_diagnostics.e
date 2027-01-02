@@ -18,10 +18,8 @@ new;
 library quaids;
 #include example_data.src
 
-aCtl = quaidsControlCreate();
-aCtl.linear = 1;         // LA-AIDS (Stable tier): both switches are
-aCtl.maxiter = 1;        // needed -- see 01_basic_estimation.e, section 2
-aCtl = quaidsSetHomogeneity(aCtl, 1);
+aCtl = quaidsSetModel(quaidsControlCreate(), "la-aids");   // LA-AIDS (Stable)
+aCtl = quaidsSetRestrictions(aCtl, "homogeneity+symmetry");
 
 /* ---------------------------------------------------------------------
 ** 1. A pass with a real, honest warning

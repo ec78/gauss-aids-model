@@ -5,7 +5,7 @@
 ** can otherwise impose by construction: homogeneity, symmetry (jointly
 ** with homogeneity), and whether the QUAIDS quadratic log-expenditure
 ** term is actually needed. All three require an UNCONSTRAINED fit
-** (aCtl = quaidsSetHomogeneity(aCtl, 0)) -- quaidsFit() itself already
+** (aCtl = quaidsSetRestrictions(aCtl, "none")) -- quaidsFit() itself already
 ** reports a symmetry-given-homogeneity test as part of a constrained
 ** fit; these are for testing the restrictions themselves, not assuming
 ** them. See docs/USAGE_GUIDE.md's "Homogeneity, Symmetry, and
@@ -25,10 +25,8 @@ library quaids;
 
 { w, intcpt, prices, totexp, instr } = quaidsExampleData(3000, 204);
 
-aCtl = quaidsControlCreate();
-aCtl.linear = 1;          // LA-AIDS (Stable tier): both switches are
-aCtl.maxiter = 1;         // needed -- see 01_basic_estimation.e, section 2
-aCtl = quaidsSetHomogeneity(aCtl, 0); // UNCONSTRAINED -- required by all three tests
+aCtl = quaidsSetModel(quaidsControlCreate(), "la-aids");   // LA-AIDS (Stable)
+aCtl = quaidsSetRestrictions(aCtl, "none"); // UNCONSTRAINED -- required by all three tests
 
 qOut = quaidsFit(w, intcpt, prices, totexp, instr, aCtl);
 
@@ -75,7 +73,7 @@ endif;
 aCtlQ = quaidsControlCreate();
 aCtlQ.linear = 0;         // QUAIDS -- required for quaidsQuadraticTest
 aCtlQ.maxiter = 100;
-aCtlQ = quaidsSetHomogeneity(aCtlQ, 0);
+aCtlQ = quaidsSetRestrictions(aCtlQ, "none");
 aCtlQ.err = .0001;
 
 qOutQ = quaidsFit(w, intcpt, prices, totexp, instr, aCtlQ);

@@ -4,7 +4,9 @@
 struct quaidsControl {
     matrix maxiter;
     matrix alpha0;
-    string othnam;
+    string othnam;              // DEPRECATED (0.8.0, removal 1.0.0): a string
+                                //   cannot hold the name vector; only "" works.
+                                //   Use goodNames/shifterNames/instrNames.
     matrix linear;
     matrix homogenous;
     matrix err;
@@ -15,6 +17,10 @@ struct quaidsControl {
                                 //   with quaidsSetExpenditureMode()
     matrix _exogInner;          // PRIVATE: set only by the package's own
                                 //   refitting helpers; never set it by hand
+    matrix goodNames;           // 0 (default) or n x 1 names of the goods;
+                                //   set with quaidsSetControlNames()
+    matrix shifterNames;        // 0 (default) or nint x 1 shifter names
+    matrix instrNames;          // 0 (default) or L x 1 instrument names
 };
 
 /*

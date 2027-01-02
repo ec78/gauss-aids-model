@@ -116,10 +116,8 @@ w = w./sumc(w');
 ** for what every field below means and when it's worth acting on.
 ** --------------------------------------------------------------------- */
 
-aCtl = quaidsControlCreate();
-aCtl.linear = 1;     // LA-AIDS: the stable baseline -- see README.md's
-aCtl.maxiter = 1;    // "Model & Feature Support Tiers" table
-aCtl = quaidsSetHomogeneity(aCtl, 1);
+aCtl = quaidsSetModel(quaidsControlCreate(), "la-aids");   // LA-AIDS (Stable)
+aCtl = quaidsSetRestrictions(aCtl, "homogeneity+symmetry");
 
 pOut = quaidsPreflight(w, shifters, prices, totexp, instr, aCtl);
 call printQuaidsPreflight(pOut);

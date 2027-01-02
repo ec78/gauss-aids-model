@@ -49,7 +49,9 @@
 **             variables so they can be ignored unless you need control
 **             over the other options provided by this procedure.
 **
-**             aCtl.othnam -- global vector,  default 0.
+**             aCtl.othnam -- DEPRECATED string field, "" only; the names
+**                            are aCtl.goodNames, shifterNames, instrNames
+**                            (quaidsSetControlNames()), default 0.
 **
 **                         This is a (K+N+H)x1 or
 **                         vector of alternate variable names for the
@@ -121,7 +123,7 @@ proc (struct quaidsOut) = quaidsFit(w,  intcpt,  prices,  totexp,  instr,  struc
     /* D-C2.3 exogenous-expenditure mode: its locals are declared in this
        separate statement so the declaration above stays unchanged. */
     local exog, exogInstr, exogInner, intcptIn, pricesIn, weightIn;
-    local intZero, insZero;
+    local intZero, insZero, ctlNam;
     struct quaidsOut qOut;
 
     nobs = rows(w);
@@ -215,18 +217,20 @@ proc (struct quaidsOut) = quaidsFit(w,  intcpt,  prices,  totexp,  instr,  struc
     else;
         nint = cols(intcpt);
         intcpt = ones(nobs, 1)~intcpt;
-        if aCtl.othnam $== 0;
+        ctlNam = _quaidsCtlNames(aCtl, 1, nint, 0, "quaidsFit");
+        if ctlNam $== 0;
             xnam=0$+"X"$+ftocv(seqa(1, 1, nint), __vpad*(floor(log(nint)+1), 0));
         else;
-            xnam = aCtl.othnam[1:nint];
+            xnam = ctlNam;
         endif;
         xnam = "CONSTANT"|xnam;
     endif;
 
-    if aCtl.othnam $== 0;
+    ctlNam = _quaidsCtlNames(aCtl, 2, n, nint, "quaidsFit");
+    if ctlNam $== 0;
         wnam = 0$+"W"$+ftocv(seqa(1, 1, n), __vpad*(floor(log(n)+1), 0));
     else;
-        wnam = aCtl.othnam[nint+1:nint+n];
+        wnam = ctlNam;
     endif;
 
     if exog and not exogInstr;
@@ -235,10 +239,11 @@ proc (struct quaidsOut) = quaidsFit(w,  intcpt,  prices,  totexp,  instr,  struc
         znam = 0;
     else;
     ninst = cols(instr);
-    if aCtl.othnam $== 0;
+    ctlNam = _quaidsCtlNames(aCtl, 3, ninst, nint + n, "quaidsFit");
+    if ctlNam $== 0;
         znam=0$+"Z"$+ftocv(seqa(1, 1, ninst), __vpad*(floor(log(ninst)+1), 0));
     else;
-        znam = aCtl.othnam[nint+n+1:nint+n+ninst];
+        znam = ctlNam;
     endif;
     endif;
 

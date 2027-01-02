@@ -62,11 +62,8 @@ k_states = 2*n1 + n1*(n1+1)/2;
 ** 0.001) slowed the CMLMT step.
 ** --------------------------------------------------------------------- */
 
-aCtl = quaidsControlCreate();
-aCtl.linear = 1;
-aCtl.maxiter = 1;          // static LA-AIDS needs both switches; the default
-                           // maxiter = 50 would fit iterated AIDS instead
-aCtl = quaidsSetHomogeneity(aCtl, 1);
+aCtl = quaidsSetModel(quaidsControlCreate(), "la-aids");   // static LA-AIDS (Stable)
+aCtl = quaidsSetRestrictions(aCtl, "homogeneity+symmetry");
 
 qOut = quaidsFit(w, intcpt, prices, totexp, instr, aCtl);
 print "Static LA-AIDS fit converged:" qOut.converged;

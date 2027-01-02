@@ -207,7 +207,8 @@ $gaussTests = @(
     "quaids_slutzkyfit_test.e",
     "quaids_slutzky_legacy_test.e",
     "quaids_stage_d_test.e",
-    "quaids_data_test.e"
+    "quaids_data_test.e",
+    "quaids_stage_e_test.e"
 )
 
 # Private direct-LM prototype: present in a source checkout only (see header).
@@ -462,7 +463,7 @@ $guardTests = @(
     },
     [pscustomobject]@{
         Script = "guard_error_cases\trend_requires_homogenous.e"
-        Expected = "quaidsTrendFit: requires homogeneity imposed, aCtl = quaidsSetHomogeneity(aCtl, 1)"
+        Expected = 'quaidsTrendFit: requires homogeneity imposed, aCtl = quaidsSetRestrictions(aCtl, "homogeneity+symmetry")'
     },
     [pscustomobject]@{
         Script = "guard_error_cases\tvp_elas_bad_linear.e"
@@ -758,15 +759,15 @@ $guardTests = @(
     },
     [pscustomobject]@{
         Script = "guard_error_cases\homogtest_requires_unconstrained.e"
-        Expected = "quaidsHomogeneityTest: requires an unconstrained fit; set aCtl = quaidsSetHomogeneity(aCtl, 0) before quaidsFit()."
+        Expected = 'quaidsHomogeneityTest: requires an unconstrained fit; set aCtl = quaidsSetRestrictions(aCtl, "none") before quaidsFit().'
     },
     [pscustomobject]@{
         Script = "guard_error_cases\jointtest_requires_unconstrained.e"
-        Expected = "quaidsJointTest: requires an unconstrained fit; set aCtl = quaidsSetHomogeneity(aCtl, 0) before quaidsFit()."
+        Expected = 'quaidsJointTest: requires an unconstrained fit; set aCtl = quaidsSetRestrictions(aCtl, "none") before quaidsFit().'
     },
     [pscustomobject]@{
         Script = "guard_error_cases\quadtest_requires_unconstrained.e"
-        Expected = "quaidsQuadraticTest: requires an unconstrained fit; set aCtl = quaidsSetHomogeneity(aCtl, 0) before quaidsFit()."
+        Expected = 'quaidsQuadraticTest: requires an unconstrained fit; set aCtl = quaidsSetRestrictions(aCtl, "none") before quaidsFit().'
     },
     [pscustomobject]@{
         Script = "guard_error_cases\quadtest_requires_quaids.e"
@@ -834,11 +835,39 @@ $guardTests = @(
     },
     [pscustomobject]@{
         Script = "guard_error_cases\curvature_fit_requires_homogeneity.e"
-        Expected = "quaidsCurvatureFit: qOut must come from a homogeneity+symmetry-constrained fit (aCtl = quaidsSetHomogeneity(aCtl, 1))"
+        Expected = 'quaidsCurvatureFit: qOut must come from a homogeneity+symmetry-constrained fit (aCtl = quaidsSetRestrictions(aCtl, "homogeneity+symmetry"))'
     },
     [pscustomobject]@{
         Script = "guard_error_cases\curvature_requires_homogeneity.e"
-        Expected = "quaidsCurvatureBootstrapFit: requires homogeneity imposed, aCtl = quaidsSetHomogeneity(aCtl, 1)"
+        Expected = 'quaidsCurvatureBootstrapFit: requires homogeneity imposed, aCtl = quaidsSetRestrictions(aCtl, "homogeneity+symmetry")'
+    },
+    [pscustomobject]@{
+        Script = "guard_error_cases\setmodel_bad_model.e"
+        Expected = 'quaidsSetModel: model must be "la-aids", "aids", "stone-quaids" or "quaids", got "la-quaids".'
+    },
+    [pscustomobject]@{
+        Script = "guard_error_cases\setrestrictions_bad_value.e"
+        Expected = 'quaidsSetRestrictions: restrictions must be "homogeneity+symmetry" or "none", got "homogeneity".'
+    },
+    [pscustomobject]@{
+        Script = "guard_error_cases\othnam_too_few_names.e"
+        Expected = 'quaidsFit: aCtl.othnam has 1 name(s); the fit needs its shifter, good and instrument names in that order'
+    },
+    [pscustomobject]@{
+        Script = "guard_error_cases\fullfit_name_collision.e"
+        Expected = "quaidsNameVector: names must be distinct in their first 8 characters (a legacy name cell holds 8 characters)."
+    },
+    [pscustomobject]@{
+        Script = "guard_error_cases\controlnames_count_mismatch.e"
+        Expected = 'quaidsFit: aCtl.goodNames has 3 name(s), but the fit has 5; see quaidsSetControlNames().'
+    },
+    [pscustomobject]@{
+        Script = "guard_error_cases\survey_workflow_requires_weight.e"
+        Expected = 'quaidsSurveyWorkflowFit: weight= is required: a T x 1 sampling-weight vector'
+    },
+    [pscustomobject]@{
+        Script = "guard_error_cases\scenario_workflow_bad_cluster_string.e"
+        Expected = 'quaidsScenarioWorkflowFit: clusterId must be 0, an H x 1 cluster vector (for example des.psu), or omitted.'
     }
 )
 

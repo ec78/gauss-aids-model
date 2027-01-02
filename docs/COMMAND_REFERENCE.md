@@ -10,10 +10,10 @@ sections.
 | I want to... | Use | Example |
 | --- | --- | --- |
 | Fit a first model from my own data, with checks | [quaidsWorkflowFit](command-reference/quaidsWorkflowFit.md) + [printQuaidsWorkflow](command-reference/printQuaidsWorkflow.md) (or [quaidsFit](command-reference/quaidsFit.md) + [printQuaids](command-reference/printQuaids.md)); set the model with [quaidsControlCreate](command-reference/quaidsControlCreate.md) | `examples/00`, `01`, `12` |
-| Choose a model and know its reliability | [quaidsControlCreate](command-reference/quaidsControlCreate.md) (`linear`, `maxiter`); [quaidsTier](command-reference/quaidsTier.md); [support tiers](../README.md#model--feature-support-tiers) | `examples/01` |
+| Choose a model and know its reliability | [quaidsControlCreate](command-reference/quaidsControlCreate.md) and [quaidsSetModel](command-reference/quaidsSetModel.md) (`"la-aids"`, or `linear`, `maxiter`); [quaidsTier](command-reference/quaidsTier.md); [support tiers](../README.md#model--feature-support-tiers) | `examples/01` |
 | Check my data before fitting | [quaidsPreflight](command-reference/quaidsPreflight.md) | `examples/03` |
 | Elasticities and predicted shares with SEs | [quaidsElasFit](command-reference/quaidsElasFit.md), [quaidsSharesFit](command-reference/quaidsSharesFit.md) at the point from [quaidsEvalPoint](command-reference/quaidsEvalPoint.md); Slutzky matrix with SEs: [quaidsSlutzkyFit](command-reference/quaidsSlutzkyFit.md), [quaidsSlutzkySampleFit](command-reference/quaidsSlutzkySampleFit.md) | `examples/05` |
-| Welfare (CV/EV) for a price change | [quaidsWelfareFit](command-reference/quaidsWelfareFit.md) (one point), [quaidsWorkflowScenarioFit](command-reference/quaidsWorkflowScenarioFit.md) | `examples/06`, `12` |
+| Welfare (CV/EV) for a price change | [quaidsWelfareFit](command-reference/quaidsWelfareFit.md) (one point), [quaidsWorkflowWelfareFit](command-reference/quaidsWorkflowWelfareFit.md) | `examples/06`, `12` |
 | Distributional tax scenario with survey weights | [quaidsScenarioWorkflowFit](command-reference/quaidsScenarioWorkflowFit.md) | `examples/16` |
 | Robust, cluster, bootstrap or replicate-weight SEs | [quaidsRobustFullFit](command-reference/quaidsRobustFullFit.md) (or [quaidsRobustFit](command-reference/quaidsRobustFit.md)), [quaidsRobustBootstrapFit](command-reference/quaidsRobustBootstrapFit.md), [quaidsReplicateWeightFit](command-reference/quaidsReplicateWeightFit.md) | `examples/08`, `09`, `11` |
 | Zero budget shares | [quaidsZeroFit](command-reference/quaidsZeroFit.md) | `examples/07` |
@@ -21,7 +21,7 @@ sections.
 | Endogenous expenditure and instrument strength | [quaidsEndogeneityFit](command-reference/quaidsEndogeneityFit.md), [quaidsAddEndogTest](command-reference/quaidsAddEndogTest.md), [quaidsWeakIVFit](command-reference/quaidsWeakIVFit.md) | `examples/15` |
 | Diagnose a suspicious iterated fit | [quaidsStabilityDiagnostics](command-reference/quaidsStabilityDiagnostics.md), [quaidsStabilityMultiStart](command-reference/quaidsStabilityMultiStart.md); [Troubleshooting guide](TROUBLESHOOTING_GUIDE.md) | `examples/01` |
 | Publication tables | [ptFromQuaids](command-reference/ptFromQuaids.md), [ptFromQuaidsV](command-reference/ptFromQuaidsV.md) (robust SEs) and the other `pubtable` adapters below | `examples/13` |
-| Name the goods in printed and exported output | [quaidsSetNames](command-reference/quaidsSetNames.md), [quaidsNameVector](command-reference/quaidsNameVector.md); from a dataframe: [quaidsFullFit](command-reference/quaidsFullFit.md) | `examples/00`, `02` |
+| Name the goods in printed and exported output | [quaidsSetControlNames](command-reference/quaidsSetControlNames.md) (before the fit), [quaidsSetNames](command-reference/quaidsSetNames.md) (after), [quaidsNameVector](command-reference/quaidsNameVector.md); from a dataframe: [quaidsFullFit](command-reference/quaidsFullFit.md) | `examples/00`, `02` |
 
 ## Loading Optional Modules
 
@@ -80,9 +80,10 @@ library cmlmt, tsmt, sslib, quaids;
 ## Control Struct
 
 - [quaidsControlCreate](command-reference/quaidsControlCreate.md) -- create the control struct (model switches, tolerances); start here
-- [getDefaultQuaidsControl](command-reference/getDefaultQuaidsControl.md) -- alias of `quaidsControlCreate`
-- [quaidsSetHomogeneity](command-reference/quaidsSetHomogeneity.md) -- impose (1) or drop (0) homogeneity and symmetry
-- [quaidsGetHomogeneity](command-reference/quaidsGetHomogeneity.md) -- read the homogeneity setting
+- [quaidsSetModel](command-reference/quaidsSetModel.md) -- choose the model: `"la-aids"` (Stable), `"aids"`, `"stone-quaids"`, `"quaids"`
+- [quaidsSetRestrictions](command-reference/quaidsSetRestrictions.md) -- impose homogeneity and symmetry (`"homogeneity+symmetry"`, default) or none (`"none"`)
+- [quaidsGetRestrictions](command-reference/quaidsGetRestrictions.md) -- read the restriction setting
+- [quaidsSetControlNames](command-reference/quaidsSetControlNames.md) -- name the goods, shifters and instruments for every report that takes `aCtl`
 - [quaidsSetExpenditureMode](command-reference/quaidsSetExpenditureMode.md) -- instrument log expenditure (`"iv"`, default) or treat it as exogenous
 - [quaidsGetExpenditureMode](command-reference/quaidsGetExpenditureMode.md) -- read the expenditure mode
 
@@ -91,11 +92,10 @@ library cmlmt, tsmt, sslib, quaids;
 - [quaidsFit](command-reference/quaidsFit.md) -- estimate LA-AIDS, iterated AIDS or QUAIDS from matrices (silent, returns `quaidsOut`)
 - [printQuaids](command-reference/printQuaids.md) -- print the estimation report for a `quaidsFit` result
 - [quaids](command-reference/quaids.md) -- compatibility wrapper: fit and print everything in one call
-- [quaidsFull](command-reference/quaidsFull.md) -- estimate from a dataframe by column name
-- [quaidsFullFit](command-reference/quaidsFullFit.md) -- `quaidsFull` with a sampling weight and the column names as output names
+- [quaidsFullFit](command-reference/quaidsFullFit.md) -- estimate from a dataframe by column name (the matrix API's argument order, `weight=`, the column names as output names)
 - [quaidsFullData](command-reference/quaidsFullData.md) -- the `quaidsFit` matrices and column names from a dataframe, without fitting
 - [quaidsWorkflowFit](command-reference/quaidsWorkflowFit.md) -- recommended applied path: preflight, fit, shares, elasticities, robust SE in one call
-- [quaidsWorkflowScenarioFit](command-reference/quaidsWorkflowScenarioFit.md) -- `quaidsWorkflowFit` plus CV/EV at the mean for one price change
+- [quaidsWorkflowWelfareFit](command-reference/quaidsWorkflowWelfareFit.md) -- `quaidsWorkflowFit` plus CV/EV at one point for one price change (household incidence: `quaidsScenarioWorkflowFit` below)
 - [quaidsSurveyWorkflowFit](command-reference/quaidsSurveyWorkflowFit.md) -- workflow with a sampling weight in the fit and the evaluation point
 - [printQuaidsWorkflow](command-reference/printQuaidsWorkflow.md) -- print a workflow result (tier, checks, tests, shares, elasticities, welfare)
 - [quaidsTier](command-reference/quaidsTier.md) -- support tier (`"Stable"`/`"Experimental"`) of a `quaidsFit` result
@@ -294,10 +294,48 @@ convergence guard, exogenous-mode fits, and welfare and incidence tables:
 
 ## Compatibility (Deprecated)
 
-Retained callable through the `0.x` series (not removed before `1.0.0`)
-but not part of the supported API for new code -- see the
+Retained callable through the `0.x` series and removed in `1.0.0`, but not
+part of the supported API for new code -- see the
 [compatibility policy](../README.md#compatibility-policy) and
-[`docs/public-api.json`](public-api.json).
+[`docs/public-api.json`](public-api.json) (`compatibility_procedures`,
+`deprecated_internal_aliases`, `deprecated_fields`,
+`deprecated_signatures`). Each deprecated procedure gives the same result
+as before and prints a one-time notice (once per GAUSS session) naming its
+replacement; a deprecated struct field or argument form cannot print one.
 
 - [quaidsElas_](command-reference/quaidsElas_.md) -- use
   [quaidsElasFit](command-reference/quaidsElasFit.md) instead.
+- [getDefaultQuaidsControl](command-reference/getDefaultQuaidsControl.md) -- use
+  [quaidsControlCreate](command-reference/quaidsControlCreate.md).
+- [quaidsSetHomogeneity](command-reference/quaidsSetHomogeneity.md) -- use
+  [quaidsSetRestrictions](command-reference/quaidsSetRestrictions.md).
+- [quaidsGetHomogeneity](command-reference/quaidsGetHomogeneity.md) -- use
+  [quaidsGetRestrictions](command-reference/quaidsGetRestrictions.md).
+- [quaidsFull](command-reference/quaidsFull.md) -- use
+  [quaidsFullFit](command-reference/quaidsFullFit.md) (shifters second).
+- [quaidsWorkflowScenarioFit](command-reference/quaidsWorkflowScenarioFit.md) -- use
+  [quaidsWorkflowWelfareFit](command-reference/quaidsWorkflowWelfareFit.md).
+
+### Migrating from deprecated names
+
+Deprecated in 0.8.0 (stage E of the fresh-user audit), removal in 1.0.0:
+
+| Old (0.7.0) | New (0.8.0) | Notes |
+| --- | --- | --- |
+| `quaidsWorkflowScenarioFit(...)` | `quaidsWorkflowWelfareFit(...)` | Same arguments and result. |
+| `quaidsFull(data, s, p, x, z, e, aCtl)` | `quaidsFullFit(data, s, e, p, x, z, aCtl)` | Shifters second, as in `quaidsFit`; adds `weight=` and the column names (`quaidsFull` names goods `W1..Wn`). The same estimates. Column names within a block must be distinct in their first 8 characters; otherwise rename them or use `quaidsFullData` + `quaidsFit` (see [quaidsFullFit](command-reference/quaidsFullFit.md)). |
+| `quaidsFullFit(data, s, p, x, z, e, aCtl, weight=0)` (unreleased, stage C) | `quaidsFullFit(data, s, e, p, x, z, aCtl, weight=0)` | Reordered in place: no release shipped the old order. Column names within a block must be distinct in 8 characters (see [quaidsFullFit](command-reference/quaidsFullFit.md)). |
+| `quaidsFullData(data, s, p, x, z, e)` (unreleased, stage C) | `quaidsFullData(data, s, e, p, x, z)` | Reordered in place: no release shipped the old order. |
+| `quaidsSetHomogeneity(aCtl, 1)` / `(aCtl, 0)` | `quaidsSetRestrictions(aCtl, "homogeneity+symmetry")` / `(aCtl, "none")` | The setting always imposed symmetry too. |
+| `quaidsGetHomogeneity(aCtl)` (1/0) | `quaidsGetRestrictions(aCtl)` (`"homogeneity+symmetry"`/`"none"`) | |
+| `getDefaultQuaidsControl()` | `quaidsControlCreate()` | |
+| `{ er, ep, epc } = quaidsElas_(b, intcpt, prices, totexp, aCtl)` | `out = quaidsElasFit(b, v, intcpt, prices, totexp, aCtl)`; `out.er`, `out.ep`, `out.epc` | Needs the covariance `v` (`qOut.bestV`); the same point estimates, plus `out.ser`/`sep`/`sepc`. |
+| `quaidsControlCreate()` relied on for iterated QUAIDS | `quaidsSetModel(quaidsControlCreate(), "quaids")` (or `"la-aids"`, `"aids"`, `"stone-quaids"`) | `quaidsControlCreate()` is unchanged and silent through `0.x` (frozen gates capture its output); from 1.0.0 its default model is `"la-aids"`. |
+| `aCtl.othnam = ...` | `aCtl = quaidsSetControlNames(aCtl, goodNames, shifterNames=..., instrNames=...)` | `othnam` is a string field and never held a name vector (a non-empty value failed with `G0053`); `""` still works, and a non-empty string is now read as space- or comma-separated names (shifters, goods, instruments) with a one-time notice. |
+| `quaidsSurveyWorkflowFit(..., aCtl, wt)` | `quaidsSurveyWorkflowFit(..., aCtl, weight=wt)` | The positional form still works (no notice is possible). |
+| `quaidsScenarioWorkflowFit(..., grp)` with `des.psu` set | `quaidsScenarioWorkflowFit(..., grp, clusterId=des.psu)` or `clusterId=0` | Omitted: HC1 as before, one note per session; from 1.0.0 the default clusters on `des.psu`. |
+| `eOut.testValid`, `testReason`, `stat`, `pval`, `df`, `robustValid`, `robustType`, `robustStat`, `robustPval`, `robustReason` (`quaidsEndogOut`) | `eOut.endogTestValid`, `endogTestReason`, `endogTestStat`, `endogTestPval`, `endogTestDf`, `endogRobustValid`, `endogRobustType`, `endogRobustStat`, `endogRobustPval`, `endogRobustReason` | The names `quaidsOut` and `quaidsWorkflowOut` use; same values. |
+| `quaidsScenarioCompare`, `printQuaidsScenarioCompare`, `quaidsScenarioReplicateFit`, `quaidsScenarioBootstrapFit` | `_quaidsScenarioCompare`, `_printQuaidsScenarioCompare`, `_quaidsScenarioReplicateFit`, `_quaidsScenarioBootstrapFit` | Internal, never public API; the underscore marks them as such. |
+
+`quaidsElas` (prints) stays: it is the console convenience for
+`quaidsElasFit` + `printQuaidsElas`.
