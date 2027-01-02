@@ -84,7 +84,7 @@ STAGE = "O19"
 BASE = "67f48088914b027bdc98b60e23d00a60135812b2"
 # the clean branch HEAD the O19 re-issue ran at, named by every O19 record;
 # never read (see "The authorized state")
-RECORDED_REVISION = None
+RECORDED_REVISION = "68d567d189812b83cc888e08fd89b56c9db05a96"
 
 
 def _load(name, rel):

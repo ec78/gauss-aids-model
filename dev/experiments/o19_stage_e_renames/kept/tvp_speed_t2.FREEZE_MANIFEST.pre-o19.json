@@ -1,0 +1,207 @@
+{
+ "stage": "TVP speed T2 freeze manifest (protocol section 9)",
+ "protocol": "dev/TVP_SPEED_PROTOCOL.md",
+ "hash_rule": "sha256 of file bytes after CRLF -> LF normalization (= git blob)",
+ "git_head": "1126e5a0cbffbadf9f00b89a613c1af7e0a5192d",
+ "git_head_note": "informational; --verify compares file hashes and the sidecar only",
+ "versions": {
+  "python": "3.12.0",
+  "quaids_package_json": "0.6.1",
+  "sslib_pin": "v2.1.2 (a32885be37544c41e6379ffda1505f19b66855cb)",
+  "cmlmt_package_json": "0.0.0",
+  "gauss_readme_first_line": "====================================================================="
+ },
+ "groups": {
+  "documents": [
+   "dev/TVP_SPEED_DESIGN.md",
+   "dev/TVP_SPEED_PROTOCOL.md",
+   "dev/experiments/tvp_speed_t2/reviews/INDEPENDENT_PREFREEZE_REVIEW_T1.md"
+  ],
+  "environment": [
+   "sslib.pin.json",
+   "tests/gauss26_cfg_override/gauss.cfg"
+  ],
+  "manifest_script": [
+   "dev/experiments/tvp_speed_t2/make_freeze_manifest.py"
+  ],
+  "p0_tests": [
+   "tests/fixtures/tvp_loglik/README.md",
+   "tests/fixtures/tvp_loglik/export_tvp_loglik_fixture.e",
+   "tests/fixtures/tvp_loglik/sslib_nondiag_h_repro.py",
+   "tests/fixtures/tvp_loglik/statsmodels_reference.py",
+   "tests/fixtures/tvp_loglik/tvp_loglik_cases.txt",
+   "tests/fixtures/tvp_loglik/tvp_loglik_fixture.txt",
+   "tests/fixtures/tvp_loglik/tvp_loglik_reference.json",
+   "tests/fixtures/tvp_loglik/tvp_loglik_reference.txt",
+   "tests/quaidstvp_loglik_xcheck_test.e",
+   "tests/quaidstvpfit_test.e"
+  ],
+  "phase_c": [
+   "dev/experiments/tvp_conv_study/FREEZE.sha256",
+   "dev/experiments/tvp_conv_study/conv_chain.inc",
+   "dev/experiments/tvp_conv_study/conv_lib.src",
+   "dev/experiments/tvp_conv_study/results/summary.csv"
+  ],
+  "s0": [
+   "dev/experiments/tvp_speed_study/s0_lib.src"
+  ],
+  "src_chain": [
+   "examples/example_data.src",
+   "src/quaids.sdf",
+   "src/quaids.src",
+   "src/quaidselas.src",
+   "src/quaidsiv.src",
+   "src/quaidsslutzky.src",
+   "src/quaidstvp.src",
+   "src/quaidstvpelas.src",
+   "src/quaidstvpfit.src",
+   "src/quaidstvpkalman.src",
+   "src/quaidstvpmle.src",
+   "src/quaidstvpsmooth.src",
+   "src/quaidsutil.src",
+   "tests/quaidsfixtures.src"
+  ]
+ },
+ "files": {
+  "dev/TVP_SPEED_DESIGN.md": "d0d0a76fbf2301258842882e0d9658d690170f003cf49433bb587762740eafc6",
+  "dev/TVP_SPEED_PROTOCOL.md": "a3af3a3c2620f2dfcf4297e50bb7c1878eefb299c188fec9c996c4a1800559df",
+  "dev/experiments/tvp_conv_study/FREEZE.sha256": "50f99a53048b9d29b28a8e002b7b1ede8e9e62bd240e9d66cf91faeb2c03f33e",
+  "dev/experiments/tvp_conv_study/conv_chain.inc": "f913deb096cbcb4f7756d226eeb677490eb9a019977eb59bf91945fa1a811a1b",
+  "dev/experiments/tvp_conv_study/conv_lib.src": "a31e7a8704a66711a8f333c83b984a709e28107acfcd30f58857424303f18142",
+  "dev/experiments/tvp_conv_study/results/summary.csv": "6e1a5647c14f514a305c3bbba3d2d5d13c475929da9ad08d7a3071e108a51f92",
+  "dev/experiments/tvp_speed_study/s0_lib.src": "8fc5b0842caddd7586571329f37e70686e3e71a2c3ea4602706462ce3b63b509",
+  "dev/experiments/tvp_speed_t2/make_freeze_manifest.py": "007159bf3350090d65ecd82264e7d0b1147ecdaad5bbb5733fa452fdee03bfa7",
+  "dev/experiments/tvp_speed_t2/reviews/INDEPENDENT_PREFREEZE_REVIEW_T1.md": "8f97347d941c71c60fd52051eb73074ea971787e8c78e9ea9b9f14cde8b6752a",
+  "examples/example_data.src": "0707f4b98bcf6affdde243cfc22c3f9bde13e68ae0adf7b6950fc8d23ba3c219",
+  "src/quaids.sdf": "600c28dcf7382f89b6341ab813c966b3511270d30266ef1afaf3757ce2bc5a6c",
+  "src/quaids.src": "5df1615954ad43018a57865a73da6a04d2d09ff55864603e3a1daca2e9106085",
+  "src/quaidselas.src": "f957c56103653800f6bdc347fb24aa5854bd2e62cd4ca3b4cec505dc69493862",
+  "src/quaidsiv.src": "a2116024212210e54232ab7771b2861fbd18044a348442b987670261f074d735",
+  "src/quaidsslutzky.src": "7cc9d508be92c2540c956f6927e643d9c2df55c2273c6352888886f6d825f714",
+  "src/quaidstvp.src": "1c4a65fc1b705ba93916c0c770e5f66f714979a1bb71eea67570bc1c51caaa7a",
+  "src/quaidstvpelas.src": "61806182606355ca68a2710bcb6ec7d6de424ce65f93b45d48938bbd54e9dc28",
+  "src/quaidstvpfit.src": "bfc014697099f4571b4d5773ae4c7651e90509d4e3930e6fa3cca3542fe020cd",
+  "src/quaidstvpkalman.src": "6e60e68843cf2bcd22228d2627afb12801ffe50e5cda2c659d6e73ea9389d1c1",
+  "src/quaidstvpmle.src": "d81f8666b2a37e866b56b72114555679e67b7ff4387f1aadb4df05d354a61c74",
+  "src/quaidstvpsmooth.src": "80bd3ecceba2d47b54cf1ff4f8457412fc94945f9544b0264d8a94515e16aefc",
+  "src/quaidsutil.src": "cc2192d5c182d3b8130d50b5c7b88607fedb89c9fc59aa62571a5829b402c845",
+  "sslib.pin.json": "a1237c144c49bd803ef20a5aa8de9b4c3e6aed78c20ce9088c8fa66a030fe1be",
+  "tests/fixtures/tvp_loglik/README.md": "8c5fa48cba5b66f0bb26b836dad3ff65fb57b8ebf0531dcb210b2433cb1a76e8",
+  "tests/fixtures/tvp_loglik/export_tvp_loglik_fixture.e": "f13bc6c370fbaefbf364e9d2360e8def2f4b2ea9e3fca4cafc5c5a4fd54a9472",
+  "tests/fixtures/tvp_loglik/sslib_nondiag_h_repro.py": "f42343bc68b4279b4b9bc319429eb51e16aa34d9e50698283f0dd5c17f1bf11c",
+  "tests/fixtures/tvp_loglik/statsmodels_reference.py": "3e921f4d240d961634fe073732f2455fc8cc0e37a0a93197fdf6de3dd8f1414c",
+  "tests/fixtures/tvp_loglik/tvp_loglik_cases.txt": "c286de21c3cef4d408de2b5221adb77a015e3b77fc9da67dbf3c11e49a764c07",
+  "tests/fixtures/tvp_loglik/tvp_loglik_fixture.txt": "0b1ea094cac8189a2aef808da819c4f3d4ff846fed0e3af4904b8b6eb2b62e1d",
+  "tests/fixtures/tvp_loglik/tvp_loglik_reference.json": "b018d28ce247672b9fcebff6eef94851db8fbf3025ad8405bce6b38c1c8cc25e",
+  "tests/fixtures/tvp_loglik/tvp_loglik_reference.txt": "e63b7d635b29c0791d6cf1c879375f83735e9661eff0dd300707f94ab9924937",
+  "tests/gauss26_cfg_override/gauss.cfg": "5cbc4f3a27dcc3be88fa68097eb69d6cab7f21b4e14192fb6cdf7f294f961d95",
+  "tests/quaidsfixtures.src": "3c736a09ca1e15c48e56bef5b1e54077f6f13af1462ef8a407db33f0b504c3df",
+  "tests/quaidstvp_loglik_xcheck_test.e": "ab56edbfeb7a72f23574e8fe5095db3db6059acc0db48364c6cc8c418d88536d",
+  "tests/quaidstvpfit_test.e": "06bc6996f2138c300a5c1429d14290c2dd42af57848df5d87ba3431e89c94af4"
+ },
+ "installed_cmlmt_binding": {
+  "C:\\gauss26\\pkgs\\cmlmt\\src\\cmlmt.src": "9aa1a202e2de7435d708c7604d6ecc41462e71588d70c99318f5807cadf3e572",
+  "C:\\gauss26\\pkgs\\cmlmt\\src\\cmlmtutil.src": "4dc63fc57946986212484e1dc1b882adf2f32cedd3ab830b2577ea57e6dd5390",
+  "C:\\gauss26\\pkgs\\cmlmt\\src\\cmlmt.sdf": "4ab02517869acb60cd71af2bac6aea5945236854395fa7d25dba20d2eea5ee9f",
+  "C:\\gauss26\\pkgs\\cmlmt\\src\\cmlmt.dec": "4172ee7c6ad8312dcf799b3046bad1ef4933171039b3d73f0a4ac93662cb2cdf",
+  "C:\\gauss26\\pkgs\\cmlmt\\src\\cmlmt.ext": "c417ea957bcea710f31ff2df102af8df400be49a1b9633ac64e3e0e47f68e822"
+ },
+ "installed_informational": {
+  "C:\\gauss26\\pkgs\\cmlmt\\lib\\cmlmt.lcg": "fb3e3a34e860f024560589a9abd8a2e99c22ef370d073cb1f5ed85091b4ad2c4",
+  "C:\\gauss26\\pkgs\\tsmt\\lib\\tsmt.lcg": "d3887bbdd89d76d677b4f8e92374e212a46053efbe79e09559a1a538b64b0a42",
+  "C:\\gauss26\\pkgs\\tsmt\\src\\tsmt.sdf": "949093dd4974603d7ab21d607b98884b33516c591bc41984d1a2375301ffe356",
+  "C:\\gauss26\\pkgs\\tsmt\\src\\tsmt.dec": "9429404ae57abc85a12b946e945a5e85f572343642c5da0385b719b1cb1c16e0",
+  "C:\\gauss26\\pkgs\\tsmt\\src\\tsmt.ext": "99208bbdff25bf932daf1b13a5398da15e36e48b84509c6cb36c46c6e8fc614c",
+  "C:\\gauss26\\pkgs\\tsmt\\src\\cusum.src": "e8ebdeba9ba59cba58501a0bed17fea348229d3a1592afe4739f88117cd4d570",
+  "C:\\gauss26\\pkgs\\tsmt\\src\\kalman_filter.src": "62c09373bd287ab3c9753f0d0fede5dff225ef051861327bbefb48db508faea3",
+  "C:\\gauss26\\pkgs\\tsmt\\src\\tsmtgraphutil.src": "50a6c74abe3681a4faaa38e5a601c8d06ec056398f48de45c6f40ee4f1f0ccf3"
+ },
+ "reissues": [
+  {
+   "stage": "O16",
+   "date": "2026-12-31",
+   "decision": "owner decision O16 (2026-12-31), dev/ROADMAP.md",
+   "reason": "one pinned modification of src/quaids.src (and, where hashed, src/quaidsscenario.src) for the Stone QUAIDS model label, and digests of re-issued manifests of the same chain; every other entry is unchanged",
+   "reach": "additions only: the added lines set the label string qOut.model = \"Stone QUAIDS\" (and the scenario engine's _qsModelName) when linear == 0 and maxiter == 1; no estimate, variance, seed, iteration or gate changes; no frozen harness, analyzer or gate reads qOut.model or the scenario tier for that combination (the PR-202/convergence-anderson Stone-QUAIDS start fits never read .model; dc2_prereq.e prints .model on linear = 1 cells only; analyzers key models by integer codes); see dev/ROADMAP.md O16",
+   "previousManifestSha256": "066fabf5d4b92d579e48bca1e9860ef5108fe297a3b5b25a00b9b4c62b479aeb",
+   "previousManifestCopy": "dev/experiments/o16_stone_quaids_label/kept/tvp_speed_t2.FREEZE_MANIFEST.pre-o16.json",
+   "gitHead": "2fcd2aa411084e1e9d932a56358e27fbd7fd8849",
+   "entries": {
+    "src/quaids.src": {
+     "kind": "pinned-modification",
+     "old": "115d0e0bd5d70103e913afcdceb51315daad441964049991c05c3276ac0ebcd1",
+     "new": "0a8c72e9057a00dec120cded370a52dd72a7cefc922fc64f19de8562458f1bc4",
+     "previousBlob": "4c29795a106ecc2de59a0193d3e9a52d8dac4bad",
+     "blob": "e0615c6963681f51b6fb4a3d0e18626495d6f993",
+     "frozenBase": "92574e70ba44c7daf440846932520df36ec029d1",
+     "hashForm": "blob",
+     "linesAdded": 14,
+     "linesDeleted": 0,
+     "provenance": "33a8e0e + df16d3e (branch ec78/stage-a-docs-correctness), owner decision O16"
+    }
+   },
+   "tool": "dev/experiments/o16_stone_quaids_label/reissue_o16.py"
+  },
+  {
+   "stage": "O18",
+   "date": "2027-01-01",
+   "decision": "owner decision O18 (2027-01-01), dev/ROADMAP.md",
+   "reason": "pinned modifications of the stage D source files this manifest hashes (not additions only; pinned by content on both sides), and digests of re-issued manifests of the same chain; every other entry is unchanged",
+   "reach": "stage D changes, all outside every frozen computation: quaidsSlutzky (printed eigenvalue summaries only; unchanged for symmetric gamma), quaidsRobustFit (refuses a sample or weight that is not the fit's, up to scale, compared elementwise with the new qOut.weightNorm; unchanged otherwise), errorlog instead of print+stop and a quaidsFit row-count guard (error paths only; only a nonmissing scalar 0 is a shifter or instrument sentinel), Kish n scaled before squaring only when every weight is below 1e-100 (otherwise bit-identical), printQuaids warning for a fit that did not converge (print only), ptFromQuaids/ptModelFromQuaids (refusal, exogenous export, names, notes), new quaidsRobustBootOut and quaidsOut fields, comments (quaids.sdf, docs in source). No estimate, variance, seed, iteration, gate or protocol changes for valid inputs: the G0 numeric golden (28 IV fits, every field) stays bit-identical. Every other frozen driver (case-insensitive scan of dev/experiments and dev/prototypes): quaidsFit is called in 164 files, always with matrix or scalar-0 shifters and instruments (no other scalar), weighted only in dc4_4_validation/timing_h10000.e, a timing run with ordinary weights (Kish n unchanged there); quaidsStabilityMultiStart (pr202 d3/d5) refits through quaidsFit on its own unweighted samples; _quaidsNormalizeWeight(0, ...) in convergence-anderson/pilot_lib.src is the unchanged unweighted branch, and quaidsfit_anderson_prototype.src keeps its own copy of quaidsFit; quaidsSlutzky and quaidsRobustFit are named only by dev/experiments/convergence-anderson/slutzky_eig_check.e: calls quaidsSlutzky on a fit with symmetry imposed (aCtl.homogenous = 1): gamma is symmetric, where the new and old matrices agree to rounding (tests/quaids_slutzky_legacy_test.e, max diff 3e-16); its conclusions use its own replica _slutzkyMaxEig, which is unchanged; no output of it is recorded; dev/prototypes/aids_direct_lm/quaidsdirectcov_test.e: calls quaidsRobustFit on an unweighted fit with the fit's own full sample, where the U8 guard passes and the result is unchanged (it is run in tests/run_source_tests.ps1). D-C2.4 drivers (screened case-insensitively against the changed procedures and every src procedure that calls one, including the legacy quaids() wrapper): only the allow-listed compatible calls dc2_lib.src _quaidsauxivfit x1 (line 652, weight 0: refits quaidsFit on the same consistent sample; the fit's own consistent sample: w, prices and totexp with T rows, the shifters and instruments T-row matrices or scalar 0, no sampling weight; the new row guards pass, weightNorm is ones and effN = nobs as before, and no estimate changes (the G0 numeric golden, 28 IV fits, every field, is bit-identical)); dc2_lib.src _quaidsnormalizeweight x1 (line 302, _quaidsNormalizeWeight(0, nobs, ...): called with weight 0 (the default): _quaidsNormalizeWeight's unweighted branch returns (0, ones(T,1), nobs, nobs) exactly as at BASE; the scaled Kish n applies only to a real weight below 1e-100); dc2_lib.src quaidsfit x2 (lines 549 and 635: the fit's own consistent sample: w, prices and totexp with T rows, the shifters and instruments T-row matrices or scalar 0, no sampling weight; the new row guards pass, weightNorm is ones and effN = nobs as before, and no estimate changes (the G0 numeric golden, 28 IV fits, every field, is bit-identical)); dc2_lib.src quaidsweakivfit x1 (line 702, no weight argument: called with weight 0 (the default): _quaidsNormalizeWeight's unweighted branch returns (0, ones(T,1), nobs, nobs) exactly as at BASE; the scaled Kish n applies only to a real weight below 1e-100); dc2_prereq.e quaidsfit x2 (lines 162 and 196 (intcpt 0 at 196): the fit's own consistent sample: w, prices and totexp with T rows, the shifters and instruments T-row matrices or scalar 0, no sampling weight; the new row guards pass, weightNorm is ones and effN = nobs as before, and no estimate changes (the G0 numeric golden, 28 IV fits, every field, is bit-identical)); see dev/ROADMAP.md O18",
+   "previousManifestSha256": "52e9e8b2b6a961aa533986ec0828e7d7f8293da0744a71aabef35c9a3a690c67",
+   "previousManifestCopy": "dev/experiments/o18_stage_d_behaviour/kept/tvp_speed_t2.FREEZE_MANIFEST.pre-o18.json",
+   "gitHead": "2cac67c996293f69cee230717ec4a9a1e8aaa189",
+   "entries": {
+    "src/quaids.sdf": {
+     "kind": "pinned-modification",
+     "old": "1bd60ba2dcc56c5bf2eb8bc5472a2a7d3591367dbc6ec506d6c6551dfa1a6972",
+     "new": "600c28dcf7382f89b6341ab813c966b3511270d30266ef1afaf3757ce2bc5a6c",
+     "previousBlob": "b3b790a3c6b184fb3e04fef35d5c5d6537df1b94",
+     "blob": "f812d8f3465d74233dff3a6f614489ca74ad5b59",
+     "frozenBase": "92574e70ba44c7daf440846932520df36ec029d1",
+     "hashForm": "blob",
+     "linesAdded": 75,
+     "linesDeleted": 126,
+     "provenance": "stage D (ec78/stage-d-behaviour), owner decision O18"
+    },
+    "src/quaids.src": {
+     "kind": "pinned-modification",
+     "old": "0a8c72e9057a00dec120cded370a52dd72a7cefc922fc64f19de8562458f1bc4",
+     "new": "5df1615954ad43018a57865a73da6a04d2d09ff55864603e3a1daca2e9106085",
+     "previousBlob": "e0615c6963681f51b6fb4a3d0e18626495d6f993",
+     "blob": "d37d19cc5da1b5232aad184082d25d5283eca8be",
+     "frozenBase": "efbf870313754e5374337afe9a6b0bca93c95162",
+     "hashForm": "blob",
+     "linesAdded": 47,
+     "linesDeleted": 6,
+     "provenance": "stage D (ec78/stage-d-behaviour), owner decision O18"
+    },
+    "src/quaidsslutzky.src": {
+     "kind": "pinned-modification",
+     "old": "8a0599390f7baddd69c75b13acf08cf15640f2a25ce4a1dcdd55f298ff1f15b6",
+     "new": "7cc9d508be92c2540c956f6927e643d9c2df55c2273c6352888886f6d825f714",
+     "previousBlob": "d2d04f2ece6320884480c07f45dceda98953fe47",
+     "blob": "7db606cb9aefbc6ee68bed7a640d2efe93f701f1",
+     "frozenBase": "c83261176daff089662c52f40b055660e3617f7a",
+     "hashForm": "blob",
+     "linesAdded": 43,
+     "linesDeleted": 23,
+     "provenance": "stage D (ec78/stage-d-behaviour), owner decision O18"
+    },
+    "src/quaidsutil.src": {
+     "kind": "pinned-modification",
+     "old": "8c35a998784e443753988d0ab5f461392e7ee9b23a0bb3ec895f76294c0030af",
+     "new": "cc2192d5c182d3b8130d50b5c7b88607fedb89c9fc59aa62571a5829b402c845",
+     "previousBlob": "2cb174a9600cbd1ae5a2f57207555c20978c154a",
+     "blob": "cee65369fcf1bb729467b24dd650a4d587fc9d2a",
+     "frozenBase": "92574e70ba44c7daf440846932520df36ec029d1",
+     "hashForm": "blob",
+     "linesAdded": 11,
+     "linesDeleted": 1,
+     "provenance": "stage D (ec78/stage-d-behaviour), owner decision O18"
+    }
+   },
+   "tool": "dev/experiments/o18_stage_d_behaviour/reissue_o18.py"
+  }
+ ]
+}

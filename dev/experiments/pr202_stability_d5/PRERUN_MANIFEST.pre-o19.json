@@ -1,0 +1,281 @@
+{
+ "stage": "PR-202 D5 pre-run manifest (protocol section 8.2 item 2)",
+ "hash_rule": "sha256 of file bytes after CRLF -> LF normalization (= git blob)",
+ "git_head": "e9dea8f6213758405dbcbe295fe5655c322c4ca1",
+ "git_head_note": "commit the pre-run files were written on; the manifest itself is committed next",
+ "d2_freeze_manifest_digest": "10ab6214341ec3c1e2eff7bd35be6bd4c05bd522892c32dbe5b9e5c1c02b9dd0",
+ "d2_freeze_commit": "229e10b (D2 freeze); manifest re-issued in D4 (src/quaids.sdf hash only, owner-approved)",
+ "versions": {
+  "gauss": "GAUSS 26.1.4 (Aug 17 2026, 5565) 64-bit",
+  "python": "3.12.0",
+  "scipy": "1.18.0"
+ },
+ "groups": {
+  "implementation": [
+   "src/quaidsstability.src",
+   "src/quaids.sdf"
+  ],
+  "shipped_included": [
+   "src/quaidsutil.src",
+   "src/quaidsiv.src",
+   "src/quaidselas.src",
+   "src/quaidsslutzky.src",
+   "src/quaids.src",
+   "tests/quaidsfixtures.src",
+   "tests/fixtures/published/blanciforti86_food32.csv"
+  ],
+  "frozen_included": [
+   "dev/experiments/convergence-anderson/direct_objective.src",
+   "dev/experiments/convergence-anderson/pilot_lib.src",
+   "dev/experiments/convergence-anderson/anderson_sweep_output.txt",
+   "dev/prototypes/aids_direct_lm/quaidsdirect.src",
+   "dev/experiments/pr202_stability_d1/d1_lib.src"
+  ],
+  "harness": [
+   "dev/experiments/pr202_stability_d5/README.md",
+   "dev/experiments/pr202_stability_d5/columns.txt",
+   "dev/experiments/pr202_stability_d5/d5_includes.inc",
+   "dev/experiments/pr202_stability_d5/d5_seed.template.e",
+   "dev/experiments/pr202_stability_d5/run_d5.ps1",
+   "dev/experiments/pr202_stability_d5/d5_a1_integrity.e",
+   "dev/experiments/pr202_stability_d5/d5_a1_check.py",
+   "dev/experiments/pr202_stability_d5/d5_equiv_check.py",
+   "dev/experiments/pr202_stability_d5/d5_interim.py",
+   "dev/experiments/pr202_stability_d5/d5_g6.e",
+   "dev/experiments/pr202_stability_d5/make_manifest.py"
+  ],
+  "analysis": [
+   "dev/experiments/pr202_stability_d5/d5_lib.py",
+   "dev/experiments/pr202_stability_d5/d5_analyze.py"
+  ],
+  "analysis_tests": [
+   "dev/experiments/pr202_stability_d5/test_d5_analyze.py"
+  ],
+  "d2_freeze_manifest": [
+   "dev/experiments/pr202_stability_d2/FREEZE_MANIFEST.json",
+   "dev/experiments/pr202_stability_d2/FREEZE_MANIFEST.sha256"
+  ]
+ },
+ "files": {
+  "src/quaidsstability.src": "3253c3e56b4825ddec3236856a4ed0b9f4644d043b97d54775c454aad96ab787",
+  "src/quaids.sdf": "600c28dcf7382f89b6341ab813c966b3511270d30266ef1afaf3757ce2bc5a6c",
+  "src/quaidsutil.src": "cc2192d5c182d3b8130d50b5c7b88607fedb89c9fc59aa62571a5829b402c845",
+  "src/quaidsiv.src": "a2116024212210e54232ab7771b2861fbd18044a348442b987670261f074d735",
+  "src/quaidselas.src": "f957c56103653800f6bdc347fb24aa5854bd2e62cd4ca3b4cec505dc69493862",
+  "src/quaidsslutzky.src": "7cc9d508be92c2540c956f6927e643d9c2df55c2273c6352888886f6d825f714",
+  "src/quaids.src": "5df1615954ad43018a57865a73da6a04d2d09ff55864603e3a1daca2e9106085",
+  "tests/quaidsfixtures.src": "3c736a09ca1e15c48e56bef5b1e54077f6f13af1462ef8a407db33f0b504c3df",
+  "tests/fixtures/published/blanciforti86_food32.csv": "0278e4f0011ae41f6122502ca196342be6d53afee0039e503ed3f89d8bc6333d",
+  "dev/experiments/convergence-anderson/direct_objective.src": "5d0b761f81a50d69f9631455ca8cd099e27eeb60fd71b7030860e53df24f3b8e",
+  "dev/experiments/convergence-anderson/pilot_lib.src": "55361d219e663f12cfd3cf8b9a839cbd7079c969388886a1e0ffc2112450e498",
+  "dev/experiments/convergence-anderson/anderson_sweep_output.txt": "51ff70ca9fb523fb266b9b5aa8be8c1a38ce8879e5b171e4dead7808b7f03682",
+  "dev/prototypes/aids_direct_lm/quaidsdirect.src": "add3eb1b5be6bc2f8cc750b46cae3cd15167fe20450c0e0b339af2f0d5a55f19",
+  "dev/experiments/pr202_stability_d1/d1_lib.src": "1127c226e63680b248f1395811dbc5cdcb0513d0ea19d8cd92c25c5f83dbc79f",
+  "dev/experiments/pr202_stability_d5/README.md": "6d48cd5ed4de435299c3fcc5614fa6a1da56cdbb0f5f84e2e8a825923d027e1e",
+  "dev/experiments/pr202_stability_d5/columns.txt": "c532d30c867e5b801244fe93942de193df6e4d1ac1e2566d77b210750ff9a252",
+  "dev/experiments/pr202_stability_d5/d5_includes.inc": "292e98b6985d1b18ef35a54b0c92aecea5a3156239123567b5dc8c3b3efaa13b",
+  "dev/experiments/pr202_stability_d5/d5_seed.template.e": "758fa4a6acaaf623e166666ef3692345d7527e3da12c519c6ddbbc8e93acaa92",
+  "dev/experiments/pr202_stability_d5/run_d5.ps1": "4fa1780221646949a93a9e06ed5f79d6c4db7b6e3c1633f203c5be444866dcea",
+  "dev/experiments/pr202_stability_d5/d5_a1_integrity.e": "bfee42eb0d8333fa931b4a7da0b1503e8aa054d106ff4cabc006d5e0609aaeb4",
+  "dev/experiments/pr202_stability_d5/d5_a1_check.py": "ab20e727d4401624db04ac7f4917986458debf386fd0ec7e7f0191f57085c888",
+  "dev/experiments/pr202_stability_d5/d5_equiv_check.py": "7f7f8f664d2a1f0fafc1dae6fbc495239f44b0065368c6b1f7688ac8edea1ff3",
+  "dev/experiments/pr202_stability_d5/d5_interim.py": "7a0040145cdda23553dd0a0b7c940b3ea2b8e0e4d10a81158131bc46ef5f448d",
+  "dev/experiments/pr202_stability_d5/d5_g6.e": "f8f0067dec059acc07873d2196c33891eac5f33fe8526a0910be3de7968115c6",
+  "dev/experiments/pr202_stability_d5/make_manifest.py": "9f948957098e2e5ebb8f1f878e45c2a54216aa83d8854509e4c4016f759a4dbd",
+  "dev/experiments/pr202_stability_d5/d5_lib.py": "37189aed2bfeac1c7257c99fe4826fd361a04aab18dc528c0172e79e001db49d",
+  "dev/experiments/pr202_stability_d5/d5_analyze.py": "213c98d8cad2680c004740e006d05a437a34ec3a0fcf81e483e87e7f74896090",
+  "dev/experiments/pr202_stability_d5/test_d5_analyze.py": "86b3cfa92998ee3498ea0586a3040208669108ae11189acecd21f6e34bd9e924",
+  "dev/experiments/pr202_stability_d2/FREEZE_MANIFEST.json": "10ab6214341ec3c1e2eff7bd35be6bd4c05bd522892c32dbe5b9e5c1c02b9dd0",
+  "dev/experiments/pr202_stability_d2/FREEZE_MANIFEST.sha256": "e223a6748c652cdfcf7fa18ad3addd47bdd84ac017ed3271505ea70b494b2be6"
+ },
+ "reissues": [
+  {
+   "stage": "D-C2.3",
+   "date": "2026-12-23",
+   "decision": "Q1 (owner, 2026-12-23; dev/EXOGENOUS_EXPENDITURE_MODE_DESIGN.md section 12, stage D-C2.3)",
+   "reason": "additions-only changes to frozen files (D-C2.3 exogenous-expenditure mode, plus any earlier additions-only drift not re-issued before), and digests of re-issued manifests of the same chain; checked by the tool; behaviour identity: G0 golden check + manual review (dev/experiments/dc2_exogenous/README.md)",
+   "previousManifestSha256": "106ea616317d1cfcf541d1d9dafd2f49ec6251b6a14f056d74ace202ad75c8f1",
+   "previousManifestCopy": "dev/experiments/pr202_stability_d5/PRERUN_MANIFEST.pre-dc23.json",
+   "gitHead": "699072ca7d96a0a6237985a8b7c28e69c513a588",
+   "entries": {
+    "src/quaidsstability.src": {
+     "kind": "frozen-additions-only",
+     "old": "7713a628e10e5d33398456bfa6696a51eb6461150ae690387ef395bf327039ac",
+     "new": "3253c3e56b4825ddec3236856a4ed0b9f4644d043b97d54775c454aad96ab787",
+     "frozenBase": "b5b7a3616949076363e4288436c452d83d6c0e72",
+     "hashForm": "blob",
+     "linesAdded": 6,
+     "linesDeleted": 0
+    },
+    "src/quaids.sdf": {
+     "kind": "frozen-additions-only",
+     "old": "e4a8e9f3adf12c68c809035b3d91ff1bf3908da028ce86b889189314fe884079",
+     "new": "1bd60ba2dcc56c5bf2eb8bc5472a2a7d3591367dbc6ec506d6c6551dfa1a6972",
+     "frozenBase": "e9dea8f6213758405dbcbe295fe5655c322c4ca1",
+     "hashForm": "blob",
+     "linesAdded": 51,
+     "linesDeleted": 0
+    },
+    "src/quaidsutil.src": {
+     "kind": "frozen-additions-only",
+     "old": "c52995bb10d8b1ffbb0646efb89ca6432a3a59dacbd4a49325da99f70c360983",
+     "new": "8c35a998784e443753988d0ab5f461392e7ee9b23a0bb3ec895f76294c0030af",
+     "frozenBase": "eea25bf06e90e4381a6793a478062d31f1b2700c",
+     "hashForm": "blob",
+     "linesAdded": 298,
+     "linesDeleted": 0
+    },
+    "src/quaids.src": {
+     "kind": "frozen-additions-only",
+     "old": "25144c2cd19a552e896d390a59bbcd28ed11ba0fe7517c24bb93cc81f773d1af",
+     "new": "115d0e0bd5d70103e913afcdceb51315daad441964049991c05c3276ac0ebcd1",
+     "frozenBase": "5ca377b29765d7428352e458bfe2488883b620b1",
+     "hashForm": "blob",
+     "linesAdded": 296,
+     "linesDeleted": 0
+    },
+    "tests/quaidsfixtures.src": {
+     "kind": "frozen-additions-only",
+     "old": "3954a764cc15fa652c6c3e91d0dffb31512c770a6bd5f666562de01a37e76372",
+     "new": "3c736a09ca1e15c48e56bef5b1e54077f6f13af1462ef8a407db33f0b504c3df",
+     "frozenBase": "ccd406654efee8bbbe7d2602eee32db899c3d577",
+     "hashForm": "blob",
+     "linesAdded": 73,
+     "linesDeleted": 0
+    },
+    "dev/experiments/pr202_stability_d2/FREEZE_MANIFEST.json": {
+     "kind": "chained-manifest",
+     "old": "6ca9796fa234d4e2f159045979e66a58253e11fb9404cde6e60c552c91ab5be2",
+     "new": "b8a04adc17f9f3909569edc4460ee43e703d41e1d2c6a98a3445fdd6c27d818e"
+    },
+    "dev/experiments/pr202_stability_d2/FREEZE_MANIFEST.sha256": {
+     "kind": "chained-sidecar",
+     "old": "805c5183992016dcd43ff169380d2aa6df1df8299ba918039e7f98bc80e042f5",
+     "new": "02a6a194e4050f15379b1cf8ba5d875a3ba701050b9f1f67e05dc388ce26b0dd"
+    },
+    "field:d2_freeze_manifest_digest": {
+     "kind": "chained-digest-field",
+     "old": "6ca9796fa234d4e2f159045979e66a58253e11fb9404cde6e60c552c91ab5be2",
+     "new": "b8a04adc17f9f3909569edc4460ee43e703d41e1d2c6a98a3445fdd6c27d818e"
+    }
+   },
+   "tool": "dev/experiments/dc2_exogenous/reissue_frozen_manifests.py"
+  },
+  {
+   "stage": "O16",
+   "date": "2026-12-31",
+   "decision": "owner decision O16 (2026-12-31), dev/ROADMAP.md",
+   "reason": "one pinned modification of src/quaids.src (and, where hashed, src/quaidsscenario.src) for the Stone QUAIDS model label, and digests of re-issued manifests of the same chain; every other entry is unchanged",
+   "reach": "additions only: the added lines set the label string qOut.model = \"Stone QUAIDS\" (and the scenario engine's _qsModelName) when linear == 0 and maxiter == 1; no estimate, variance, seed, iteration or gate changes; no frozen harness, analyzer or gate reads qOut.model or the scenario tier for that combination (the PR-202/convergence-anderson Stone-QUAIDS start fits never read .model; dc2_prereq.e prints .model on linear = 1 cells only; analyzers key models by integer codes); see dev/ROADMAP.md O16",
+   "previousManifestSha256": "abcf7651682c08fd08d78e66c182d693eabd42c32419ec5c352b7ec3623967da",
+   "previousManifestCopy": "dev/experiments/pr202_stability_d5/PRERUN_MANIFEST.pre-o16.json",
+   "gitHead": "2fcd2aa411084e1e9d932a56358e27fbd7fd8849",
+   "entries": {
+    "src/quaids.src": {
+     "kind": "pinned-modification",
+     "old": "115d0e0bd5d70103e913afcdceb51315daad441964049991c05c3276ac0ebcd1",
+     "new": "0a8c72e9057a00dec120cded370a52dd72a7cefc922fc64f19de8562458f1bc4",
+     "previousBlob": "4c29795a106ecc2de59a0193d3e9a52d8dac4bad",
+     "blob": "e0615c6963681f51b6fb4a3d0e18626495d6f993",
+     "frozenBase": "92574e70ba44c7daf440846932520df36ec029d1",
+     "hashForm": "blob",
+     "linesAdded": 14,
+     "linesDeleted": 0,
+     "provenance": "33a8e0e + df16d3e (branch ec78/stage-a-docs-correctness), owner decision O16"
+    },
+    "dev/experiments/pr202_stability_d2/FREEZE_MANIFEST.json": {
+     "kind": "chained-manifest",
+     "old": "b8a04adc17f9f3909569edc4460ee43e703d41e1d2c6a98a3445fdd6c27d818e",
+     "new": "8bda40409d1724208fa88198159471e907512437a5bbfcb18c526f8df9408035"
+    },
+    "dev/experiments/pr202_stability_d2/FREEZE_MANIFEST.sha256": {
+     "kind": "chained-sidecar",
+     "old": "02a6a194e4050f15379b1cf8ba5d875a3ba701050b9f1f67e05dc388ce26b0dd",
+     "new": "b6ffcfea368f5cfbc4a356197e64c7937fd51c7231955f780b753f4e32fa5905"
+    },
+    "field:d2_freeze_manifest_digest": {
+     "kind": "chained-digest-field",
+     "old": "b8a04adc17f9f3909569edc4460ee43e703d41e1d2c6a98a3445fdd6c27d818e",
+     "new": "8bda40409d1724208fa88198159471e907512437a5bbfcb18c526f8df9408035"
+    }
+   },
+   "tool": "dev/experiments/o16_stone_quaids_label/reissue_o16.py"
+  },
+  {
+   "stage": "O18",
+   "date": "2027-01-01",
+   "decision": "owner decision O18 (2027-01-01), dev/ROADMAP.md",
+   "reason": "pinned modifications of the stage D source files this manifest hashes (not additions only; pinned by content on both sides), and digests of re-issued manifests of the same chain; every other entry is unchanged",
+   "reach": "stage D changes, all outside every frozen computation: quaidsSlutzky (printed eigenvalue summaries only; unchanged for symmetric gamma), quaidsRobustFit (refuses a sample or weight that is not the fit's, up to scale, compared elementwise with the new qOut.weightNorm; unchanged otherwise), errorlog instead of print+stop and a quaidsFit row-count guard (error paths only; only a nonmissing scalar 0 is a shifter or instrument sentinel), Kish n scaled before squaring only when every weight is below 1e-100 (otherwise bit-identical), printQuaids warning for a fit that did not converge (print only), ptFromQuaids/ptModelFromQuaids (refusal, exogenous export, names, notes), new quaidsRobustBootOut and quaidsOut fields, comments (quaids.sdf, docs in source). No estimate, variance, seed, iteration, gate or protocol changes for valid inputs: the G0 numeric golden (28 IV fits, every field) stays bit-identical. Every other frozen driver (case-insensitive scan of dev/experiments and dev/prototypes): quaidsFit is called in 164 files, always with matrix or scalar-0 shifters and instruments (no other scalar), weighted only in dc4_4_validation/timing_h10000.e, a timing run with ordinary weights (Kish n unchanged there); quaidsStabilityMultiStart (pr202 d3/d5) refits through quaidsFit on its own unweighted samples; _quaidsNormalizeWeight(0, ...) in convergence-anderson/pilot_lib.src is the unchanged unweighted branch, and quaidsfit_anderson_prototype.src keeps its own copy of quaidsFit; quaidsSlutzky and quaidsRobustFit are named only by dev/experiments/convergence-anderson/slutzky_eig_check.e: calls quaidsSlutzky on a fit with symmetry imposed (aCtl.homogenous = 1): gamma is symmetric, where the new and old matrices agree to rounding (tests/quaids_slutzky_legacy_test.e, max diff 3e-16); its conclusions use its own replica _slutzkyMaxEig, which is unchanged; no output of it is recorded; dev/prototypes/aids_direct_lm/quaidsdirectcov_test.e: calls quaidsRobustFit on an unweighted fit with the fit's own full sample, where the U8 guard passes and the result is unchanged (it is run in tests/run_source_tests.ps1). D-C2.4 drivers (screened case-insensitively against the changed procedures and every src procedure that calls one, including the legacy quaids() wrapper): only the allow-listed compatible calls dc2_lib.src _quaidsauxivfit x1 (line 652, weight 0: refits quaidsFit on the same consistent sample; the fit's own consistent sample: w, prices and totexp with T rows, the shifters and instruments T-row matrices or scalar 0, no sampling weight; the new row guards pass, weightNorm is ones and effN = nobs as before, and no estimate changes (the G0 numeric golden, 28 IV fits, every field, is bit-identical)); dc2_lib.src _quaidsnormalizeweight x1 (line 302, _quaidsNormalizeWeight(0, nobs, ...): called with weight 0 (the default): _quaidsNormalizeWeight's unweighted branch returns (0, ones(T,1), nobs, nobs) exactly as at BASE; the scaled Kish n applies only to a real weight below 1e-100); dc2_lib.src quaidsfit x2 (lines 549 and 635: the fit's own consistent sample: w, prices and totexp with T rows, the shifters and instruments T-row matrices or scalar 0, no sampling weight; the new row guards pass, weightNorm is ones and effN = nobs as before, and no estimate changes (the G0 numeric golden, 28 IV fits, every field, is bit-identical)); dc2_lib.src quaidsweakivfit x1 (line 702, no weight argument: called with weight 0 (the default): _quaidsNormalizeWeight's unweighted branch returns (0, ones(T,1), nobs, nobs) exactly as at BASE; the scaled Kish n applies only to a real weight below 1e-100); dc2_prereq.e quaidsfit x2 (lines 162 and 196 (intcpt 0 at 196): the fit's own consistent sample: w, prices and totexp with T rows, the shifters and instruments T-row matrices or scalar 0, no sampling weight; the new row guards pass, weightNorm is ones and effN = nobs as before, and no estimate changes (the G0 numeric golden, 28 IV fits, every field, is bit-identical)); see dev/ROADMAP.md O18",
+   "previousManifestSha256": "70afdb7ef2a4f3e120efba0bc413d20ed01f52b7e8f4fe27a84781ad3df3950e",
+   "previousManifestCopy": "dev/experiments/pr202_stability_d5/PRERUN_MANIFEST.pre-o18.json",
+   "gitHead": "2cac67c996293f69cee230717ec4a9a1e8aaa189",
+   "entries": {
+    "src/quaids.sdf": {
+     "kind": "pinned-modification",
+     "old": "1bd60ba2dcc56c5bf2eb8bc5472a2a7d3591367dbc6ec506d6c6551dfa1a6972",
+     "new": "600c28dcf7382f89b6341ab813c966b3511270d30266ef1afaf3757ce2bc5a6c",
+     "previousBlob": "b3b790a3c6b184fb3e04fef35d5c5d6537df1b94",
+     "blob": "f812d8f3465d74233dff3a6f614489ca74ad5b59",
+     "frozenBase": "92574e70ba44c7daf440846932520df36ec029d1",
+     "hashForm": "blob",
+     "linesAdded": 75,
+     "linesDeleted": 126,
+     "provenance": "stage D (ec78/stage-d-behaviour), owner decision O18"
+    },
+    "src/quaidsutil.src": {
+     "kind": "pinned-modification",
+     "old": "8c35a998784e443753988d0ab5f461392e7ee9b23a0bb3ec895f76294c0030af",
+     "new": "cc2192d5c182d3b8130d50b5c7b88607fedb89c9fc59aa62571a5829b402c845",
+     "previousBlob": "2cb174a9600cbd1ae5a2f57207555c20978c154a",
+     "blob": "cee65369fcf1bb729467b24dd650a4d587fc9d2a",
+     "frozenBase": "92574e70ba44c7daf440846932520df36ec029d1",
+     "hashForm": "blob",
+     "linesAdded": 11,
+     "linesDeleted": 1,
+     "provenance": "stage D (ec78/stage-d-behaviour), owner decision O18"
+    },
+    "src/quaidsslutzky.src": {
+     "kind": "pinned-modification",
+     "old": "8a0599390f7baddd69c75b13acf08cf15640f2a25ce4a1dcdd55f298ff1f15b6",
+     "new": "7cc9d508be92c2540c956f6927e643d9c2df55c2273c6352888886f6d825f714",
+     "previousBlob": "d2d04f2ece6320884480c07f45dceda98953fe47",
+     "blob": "7db606cb9aefbc6ee68bed7a640d2efe93f701f1",
+     "frozenBase": "c83261176daff089662c52f40b055660e3617f7a",
+     "hashForm": "blob",
+     "linesAdded": 43,
+     "linesDeleted": 23,
+     "provenance": "stage D (ec78/stage-d-behaviour), owner decision O18"
+    },
+    "src/quaids.src": {
+     "kind": "pinned-modification",
+     "old": "0a8c72e9057a00dec120cded370a52dd72a7cefc922fc64f19de8562458f1bc4",
+     "new": "5df1615954ad43018a57865a73da6a04d2d09ff55864603e3a1daca2e9106085",
+     "previousBlob": "e0615c6963681f51b6fb4a3d0e18626495d6f993",
+     "blob": "d37d19cc5da1b5232aad184082d25d5283eca8be",
+     "frozenBase": "efbf870313754e5374337afe9a6b0bca93c95162",
+     "hashForm": "blob",
+     "linesAdded": 47,
+     "linesDeleted": 6,
+     "provenance": "stage D (ec78/stage-d-behaviour), owner decision O18"
+    },
+    "dev/experiments/pr202_stability_d2/FREEZE_MANIFEST.json": {
+     "kind": "chained-manifest",
+     "old": "8bda40409d1724208fa88198159471e907512437a5bbfcb18c526f8df9408035",
+     "new": "10ab6214341ec3c1e2eff7bd35be6bd4c05bd522892c32dbe5b9e5c1c02b9dd0"
+    },
+    "dev/experiments/pr202_stability_d2/FREEZE_MANIFEST.sha256": {
+     "kind": "chained-sidecar",
+     "old": "b6ffcfea368f5cfbc4a356197e64c7937fd51c7231955f780b753f4e32fa5905",
+     "new": "e223a6748c652cdfcf7fa18ad3addd47bdd84ac017ed3271505ea70b494b2be6"
+    },
+    "field:d2_freeze_manifest_digest": {
+     "kind": "chained-digest-field",
+     "old": "8bda40409d1724208fa88198159471e907512437a5bbfcb18c526f8df9408035",
+     "new": "10ab6214341ec3c1e2eff7bd35be6bd4c05bd522892c32dbe5b9e5c1c02b9dd0"
+    }
+   },
+   "tool": "dev/experiments/o18_stage_d_behaviour/reissue_o18.py"
+  }
+ ]
+}
